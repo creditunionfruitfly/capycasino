@@ -120,9 +120,11 @@ function card(m,x,z,y,angle=0) {
 }
 function wheel(m,x,z) {
   m.drum(x,1.035,z,.68,.68,.13,.77,.77,32,F.wood);
-  m.drum(x,1.16,z,.76,.76,.055,.705,.705,36,F.gold);
+
   for(let i=0;i<37;i++){
     const p=(r,j,h)=>[x+r*Math.sin(j*2*Math.PI/37),h,z+r*Math.cos(j*2*Math.PI/37)];
+    m.face([p(.76,i,1.164),p(.76,i+1,1.164),p(.71,i+1,1.215),p(.71,i,1.215)],F.gold);
+    m.face([p(.71,i,1.215),p(.71,i+1,1.215),p(.675,i+1,1.215),p(.675,i,1.215)],F.gold);
     m.face([p(.675,i,1.215),p(.675,i+1,1.215),p(.44,i+1,1.18),p(.44,i,1.18)],i===0?F.turquoise:i%2?F.wine:F.midnight);
   }
   m.drum(x,1.175,z,.435,.435,.12,.13,.13,24,F.wood);
