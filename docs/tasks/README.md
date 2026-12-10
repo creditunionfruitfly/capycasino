@@ -31,3 +31,7 @@ Total allocation is 5% of Week A.
 
 - [Persistent player state, Heat and consecutive losses](M1-9.md)
 - [Welcome dialog and player HUD](M1-10.md)
+
+## M1 resort fixes
+
+- [Flickering doorway, furniture and chandelier surfaces](M1-11.md)

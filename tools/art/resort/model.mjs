@@ -57,8 +57,53 @@ export class Model {
     this.face([[a,e,k],[b,e,k],[b,e,g],[a,e,g]],f);
     this.face([[a,c,g],[b,c,g],[b,c,k],[a,c,k]],f);
   }
+  // A row of equal-width boxes can be one stepped extrusion. Keep the original
+  // long side faces (and their lighting samples), and tile each end exactly once.
+  layeredBoxes(width,layers) {
+    const left=-width/2, right=width/2;
+    const boxes=layers.map(([y,z,h,d,finish])=>({lo:y-h/2,hi:y+h/2,back:z-d/2,front:z+d/2,finish}));
+    // Decimal dimensions can put two touching layers a few ulps apart.
+    const heights=boxes.flatMap(({lo,hi})=>[lo,hi].map(y=>Number(y.toFixed(8))));
+    const levels=[...new Set(heights)].sort((a,b)=>a-b);
+    for(const {lo,hi,back,front,finish} of boxes){
+      this.face([[left,lo,front],[right,lo,front],[right,hi,front],[left,hi,front]],finish);
+      this.face([[right,lo,back],[left,lo,back],[left,hi,back],[right,hi,back]],finish);
+    }
+    // Each band has a solid cross-section, clad in the last layer's finish.
+    const bands=[];
+    for(let i=1;i<levels.length;i++){
+      const lo=levels[i-1],hi=levels[i],mid=(lo+hi)/2;
+      const active=boxes.filter(box=>box.lo<mid && mid<box.hi);
+      if(!active.length)continue;
+      const back=Math.min(...active.map(box=>box.back));
+      const front=Math.max(...active.map(box=>box.front));
+      const finish=active.at(-1).finish;
+      const previous=bands.at(-1);
+      if(previous && previous.hi===lo && previous.back===back && previous.front===front && previous.finish===finish){
+        previous.hi=hi;
+      }else{
+        bands.push({lo,hi,back,front,finish});
+      }
+    }
+    const ledge=(y,back,front,up,finish)=>{
+      if(front<=back)return;
+      const face=[[left,y,front],[right,y,front],[right,y,back],[left,y,back]];
+      this.face(up?face:face.reverse(),finish);
+    };
+    for(const [i,{lo,hi,back,front,finish}] of bands.entries()){
+      this.face([[left,lo,back],[left,lo,front],[left,hi,front],[left,hi,back]],finish);
+      this.face([[right,lo,front],[right,lo,back],[right,hi,back],[right,hi,front]],finish);
+      for(const [y,up,neighbor] of [[lo,false,bands[i-1]],[hi,true,bands[i+1]]]){
+        if(!neighbor || y!==(up?neighbor.lo:neighbor.hi))ledge(y,back,front,up,finish);
+        else {
+          ledge(y,back,Math.min(front,neighbor.back),up,finish);
+          ledge(y,Math.max(back,neighbor.front),front,up,finish);
+        }
+      }
+    }
+  }
   // Rings run clockwise as seen from above. Capped elliptical frusta form moldings, stools and wheels.
-  drum(x,y,z,rx,rz,h,topX,topZ,count,finish) {
+  drum(x,y,z,rx,rz,h,topX,topZ,count,finish,{top=true}={}) {
     const ring = (r,s,level) => Array.from({length:count},(_,i) => {
       const angle = -2*Math.PI*i/count; return [x+r*Math.cos(angle),level,z+s*Math.sin(angle)];
     });
@@ -70,7 +115,7 @@ export class Model {
       this.face([low[i],low[j],high[j],high[i]],finish,[[u,0],[end,0],[end,h/period],[u,h/period]]);
       u=end;
     }
-    this.face(high,finish,finish.startsWith('chips')?high.map(p=>[(p[0]-x)/(2*topX)+.5,.5-(p[2]-z)/(2*topZ)]):undefined);
+    if(top)this.face(high,finish,finish.startsWith('chips')?high.map(p=>[(p[0]-x)/(2*topX)+.5,.5-(p[2]-z)/(2*topZ)]):undefined);
     this.face(low.reverse(),finish);
   }
   // Centers follow endpoints. Square or octagonal profiles keep slender details legible.
