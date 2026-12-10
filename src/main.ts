@@ -1,4 +1,7 @@
+import features from '../data/flags.json' with { type: 'json' };
 import { PlayClock } from './core/clock.ts';
+import { createResortAudio } from './audio/resort-audio.ts';
+import { bindResortAudio } from './floor/resort-audio-controls.ts';
 import { browserStorage } from './save/browser-storage.ts';
 import { createRng } from './core/rng.ts';
 import { SaveStore } from './save/store.ts';
@@ -20,9 +23,10 @@ let playing = false;
 let interpolation = 1;
 let advanceFrame = (_time: number): void => { void _time; };
 let stepScene = (_dt: number): void => { void _dt; };
+const storage = listenTest ? undefined : browserStorage(buildInfo.channel);
 async function startEngine(): Promise<void> {
   if (listenTest) return;
-  const saves = new SaveStore(buildInfo.channel, await browserStorage(buildInfo.channel));
+  const saves = new SaveStore(buildInfo.channel, await storage);
   const requestedSeed = query.get('seed');
   const seed = requestedSeed === 'daily' ? `daily:${new Date().toISOString().slice(0, 10)}`
     : requestedSeed || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
@@ -91,6 +95,12 @@ if (listenTest) {
       stepScene = dt => room.step(dt);
     });
   } else {
+    const requested = query.get('tier');
+    const tier = requested === 'desktop' || requested === 'low' || requested === 'phone'
+      ? requested : matchMedia('(pointer:coarse)').matches ? 'phone' : 'desktop';
+    const audioEnabled = flags.includes('audio') || features.flags.some(flag => flag.id === 'audio' && flag.enabled);
+    const audio = audioEnabled ? createResortAudio(tier) : undefined;
+    if (audio && storage) bindResortAudio(audio, buildInfo.channel, storage);
     // Fullscreen requires transient user activation. A tap on the splash,
     // movement surface, or portrait overlay can all supply it.
     if (matchMedia('(pointer:coarse)').matches) {
@@ -106,7 +116,7 @@ if (listenTest) {
       }, true);
     }
     void Promise.all([import('./floor/resort.ts'), clockReady]).then(async ([{ mountResort }]) => {
-      stepScene = await mountResort(canvas, time => { advanceFrame(time); return interpolation; }, state => { playing = state; }, ready);
+      stepScene = await mountResort(canvas, tier, audio, time => { advanceFrame(time); return interpolation; }, state => { playing = state; }, ready);
     }).catch(() => {
       const error = document.querySelector<HTMLElement>('#floor-error')!;
       error.textContent = 'The resort could not load. Reload to try again.';

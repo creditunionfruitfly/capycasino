@@ -43,3 +43,20 @@
     repeating-conic-gradient(from 245deg at 76% 84%,#214239 0deg 7deg,#2c483a 7deg 7.35deg,#14352d 7.35deg 14deg);
 }
 #loading { color:var(--gold); margin:0; letter-spacing:.055em }
+
+#audio-settings { min-width:0; margin:0 0 14px; padding:4px 12px; border:1px solid #997f53 }
+#audio-settings legend { color:var(--gold); padding:0 5px }
+#audio-settings .volume { display:grid; grid-template-columns:minmax(74px,auto) 1fr 4ch; gap:8px; align-items:center; min-height:44px }
+#guide .volume label { min-height:0 }
+.volume input { width:100%; min-width:0; margin:0; height:44px }
+.volume span { text-align:right; font-variant-numeric:tabular-nums }
+#audio-settings input { accent-color:#e5bb76 }
+#audio-settings summary { cursor:pointer; padding:12px 0 }
+#audio-settings .sfx-preview { display:flex; align-items:center; gap:12px }
+#preview-effects { min-height:44px; border:1px solid #997f53; background:transparent; color:var(--paper); padding:4px 12px }
+#effects-caption { font-size:.9em }
+@media (min-width:650px) and (max-height:540px) {
+  #guide[open] { display:grid; grid-template-columns:1fr 1.15fr; column-gap:22px; align-items:start; width:min(760px,calc(100vw - 40px)) }
+  #guide > :not(#audio-settings) { grid-column:1 }
+  #audio-settings { grid-column:2; grid-row:1 / span 8; margin:0 }
+}

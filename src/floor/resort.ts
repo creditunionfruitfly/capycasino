@@ -6,12 +6,11 @@ import { LightRanker, tiers } from '../render/lights.ts';
 import { createResortMaterials } from '../render/shaders/resort-material.ts';
 import { bindFloorInput } from './resort-input.ts';
 import { Walker, type Layout } from './navigation.ts';
+import type { ResortAudio } from './resort-audio-controls.ts';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-export async function mountResort(canvas: HTMLCanvasElement, advance: (time: number) => number, setPlaying: (playing: boolean) => void, ready: () => void) {
+export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof tiers, audio: ResortAudio | undefined, advance: (time: number) => number, setPlaying: (playing: boolean) => void, ready: () => void) {
   const query = new URLSearchParams(location.search);
-  const requested = query.get('tier');
-  const tier = requested === 'desktop' || requested === 'low' || requested === 'phone' ? requested : matchMedia('(pointer:coarse)').matches ? 'phone' : 'desktop';
   const renderer = new WebGLRenderer({ canvas, antialias: tier === 'desktop', powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5) * tiers[tier].scale);
   const scene = new Scene();
@@ -95,6 +94,7 @@ export async function mountResort(canvas: HTMLCanvasElement, advance: (time: num
   }
   let dirty = true, seconds = 0;
   function titleView() {
+    audio?.setTitle(true);
     canvas.setAttribute('aria-hidden','true');
     arrival.hidden = false; hud.hidden = true; setPlaying(false);
     walker.x = layout.spawn[0]; walker.z = layout.spawn[1];
@@ -107,6 +107,7 @@ export async function mountResort(canvas: HTMLCanvasElement, advance: (time: num
   syncPlayer();
   element('rotate-return').onclick = () => { titleView(); enter.focus(); };
   function enterFloor() {
+    findZone(); audio?.setTitle(false);
     canvas.removeAttribute('aria-hidden');
     arrival.hidden = true; hud.hidden = false; walker.facing = Math.PI; syncPlayer(); cameraPose(true,0);
     captureCamera(); cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); playerFrom.copy(player.position); facingFrom = walker.facing;
@@ -136,7 +137,10 @@ export async function mountResort(canvas: HTMLCanvasElement, advance: (time: num
       const d = (item.x-walker.x)**2 + (item.z-walker.z)**2;
       if (d < distance) { name = item.name; distance = d; }
     }
-    if (name !== zone.textContent) zone.textContent = name;
+    if (name !== zone.textContent) {
+      zone.textContent = name;
+      audio?.setZone(name);
+    }
   }
   findZone(); ranker.update(lights,player.position,0.25);
   let previous = 0;
@@ -156,6 +160,7 @@ export async function mountResort(canvas: HTMLCanvasElement, advance: (time: num
   renderer.setAnimationLoop(time => {
     if (document.hidden) return;
     if (firstFrame) enterFloor();
+    if (diagnostics && audio) document.body.dataset.audioStats = JSON.stringify(audio.getPlaybackState());
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
     if (!active() && !dirty) return;
