@@ -17,6 +17,7 @@ test('enter from the title, walk the promenade, orbit, and return to the title',
   page.on('console', m=>{ if(m.type()==='error') errors.push(m.text()); });
   const released = features.flags.some(flag => flag.id === 'floor' && flag.enabled);
   await page.goto(released ? '?stats=1' : '?flags=floor&stats=1');
+  await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
   await expect(page.getByRole('button',{name:'Enter the casino'})).toBeEnabled({timeout:30_000});
   await expect(page.getByRole('heading',{name:'Capy Casino'})).toBeVisible();
   await page.screenshot({path:info.outputPath('resort-title.png')});
@@ -64,6 +65,7 @@ test('enter from the title, walk the promenade, orbit, and return to the title',
 
 test('low-tier shoulder camera pulls inside the entrance wall as the player backs up', async ({page}) => {
   await page.goto('?flags=floor&tier=low&stats=1');
+  await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
   await page.getByRole('button',{name:'Enter the casino'}).click();
   const state = () => page.evaluate(() => JSON.parse(document.body.dataset.floorStats!));
   const entranceWallZ = 25.68;
