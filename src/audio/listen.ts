@@ -17,7 +17,10 @@ export function mountListen(params = new URLSearchParams(location.search)): void
   title.textContent = 'Music audition';
   panel.append(title);
   type Audition = { id: string; status: string; caption?: string; loop?: boolean; fallback?: { opus: string; aac: string } };
-  const catalogue: Audition[] = [...cues.cues, ...cues.layers, ...cues.stingers];
+  const layers: (Audition & { variants?: Record<string, Audition> })[] = cues.layers;
+  const catalogue: Audition[] = [
+    ...cues.cues, ...layers, ...layers.flatMap(layer => Object.values(layer.variants ?? {})), ...cues.stingers,
+  ];
   const cue = catalogue.find(item => item.id === requested && item.status === 'ready');
   if (!cue?.fallback) {
     panel.append(document.createTextNode('Unknown music cue.'));
