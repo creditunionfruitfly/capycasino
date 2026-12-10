@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resort material and deformation study</title>
+<link rel="icon" href="data:,">
+<style>body{margin:0;background:#302a28}canvas{display:block}</style>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { assetUrl } from '../../../src/core/assets.ts';
+import { LightRanker, tiers } from '../../../src/render/lights.ts';
+import { createResortMaterials } from '../../../src/render/shaders/resort-material.ts';
+import tiles from '../../../src/render/shaders/resort-tiles.json';
+const tier = new URLSearchParams(location.search).get('tier') ?? 'desktop';
+const materials = await createResortMaterials(tier);
+const scene = new T.Scene();
+scene.background = new T.Color('#39322f');
+const camera = new T.PerspectiveCamera(28,innerWidth/innerHeight,.02,70);
+camera.position.set(2.05,1.76,3.0); camera.lookAt(0,.84,0); camera.updateMatrixWorld();
+const renderer=new T.WebGLRenderer({antialias:tier==='desktop',preserveDrawingBuffer:true});
+renderer.setPixelRatio(tiers[tier].scale); renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+const tint={felt:0x426c54,brass:0xbe9150,gold:0xc89436,chrome:0xb3bec0,neon:0xe15445,glass:0xb8cacf,wood:0x88533c,leather:0x845939,foliage:0x577858,water:0x579990};
+function surface(id) { const m = new T.MeshStandardMaterial({color:tint[id] ?? 0xffffff}); m.name=id; return m; }
+const plinth = new T.Mesh(new T.CylinderGeometry(.90,.94,.1,48),surface('brass'));
+plinth.position.y=-.061; scene.add(plinth);
+const rug=new T.Mesh(new T.CylinderGeometry(.883,.893,.016,48),surface('carpet'));
+rug.position.y=-.004; scene.add(rug);
+const player = await new GLTFLoader().loadAsync(assetUrl('art/resort/player.glb'));
+scene.add(player.scene);
+const mixer=new T.AnimationMixer(player.scene);
+const walk=player.animations.find(c=>c.name.endsWith('.walk'));
+const skinned=player.scene.getObjectByProperty('isSkinnedMesh',true);
+function positions() {
+  player.scene.updateMatrixWorld(true);
+  return Array.from({length:skinned.geometry.attributes.position.count},(_,i)=>skinned.getVertexPosition(i,new T.Vector3()));
+}
+const rest=positions(), action=mixer.clipAction(walk).play();
+mixer.setTime(.24);
+const delta = Math.max(...positions().map((v,i)=>v.distanceTo(rest[i])));
+action.stop();
+const shelf=new T.Group(); scene.add(shelf); shelf.visible=false;
+tiles.forEach((name,i)=>{
+  const sample=new T.Mesh(new T.BoxGeometry(.86,.78,.13,8,8,2),surface(name));
+  sample.position.set((i%5-2)*1.01,(1.5-Math.floor(i/5))*.93,0); shelf.add(sample);
+});
+materials.apply(scene);
+const ranker=new LightRanker(tiers[tier].lights);
+ranker.update([[1.8,2.5,2.8],[-2,2,.3],[-.5,.8,2],[3,2,-1]].map((p,i)=>({id:i,position:new T.Vector3(...p),color:new T.Color(i%2?0xffcf9a:0xffeed0),intensity:.55,range:5})),new T.Vector3(),1);
+function draw(){camera.updateMatrixWorld();materials.update(ranker,camera,.5,true);renderer.render(scene,camera);}
+window.sampler=()=>{shelf.visible=true;player.scene.visible=false;plinth.visible=false;rug.visible=false;camera.position.set(0,0,9.3);camera.lookAt(0,0,0);draw()};
+window.benchmark=async()=>{
+  const gl=renderer.getContext(),pixel=new Uint8Array(4),times=[];
+  for (let i=0;i<25;i++){
+    await new Promise(requestAnimationFrame);
+    const start=performance.now(); draw(); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+    if (i>=5) times.push(performance.now()-start);
+  }
+  times.sort((a,b)=>a-b);
+  return {medianMs:times[10],p95Ms:times[18],calls:renderer.info.render.calls};
+};
+window.testFloor=async(url)=>{
+  const {scene:floor}=await new GLTFLoader().loadAsync(url);
+  materials.apply(floor);
+  const finishes=new Set(), invalid=new Set();
+  floor.traverse(obj=>{
+    if (!obj.isMesh) return;
+    for (const m of Array.isArray(obj.material)?obj.material:[obj.material]) {
+      finishes.add(m.name);
+      if(!m.isShaderMaterial || !m.uniforms.atlas || !obj.geometry.hasAttribute('uv')) invalid.add(m.name);
+    }
+  });
+  scene.clear(); scene.add(floor);
+  camera.fov=65; camera.updateProjectionMatrix();camera.position.set(0,2.1,21);camera.lookAt(0,1.5,0);
+  draw();
+  return {finishes:[...finishes].sort(),invalid:[...invalid],calls:renderer.info.render.calls};
+};
+const gl=renderer.getContext(),debugInfo=gl.getExtension('WEBGL_debug_renderer_info');
+window.testInfo={driver:debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL): 'unknown',delta,joints:skinned.skeleton.bones.length,triangles:rest.length/3,clips:player.animations.map(a=>a.name),gl:renderer.getContext().getParameter(renderer.getContext().VERSION)};
+draw();
+document.body.dataset.ready='true';
+</script>
+</html>

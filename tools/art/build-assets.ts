@@ -107,3 +107,6 @@ for (const name of [asset, 'palette.png']) {
   ].join('\n'));
 }
 console.log(`Built ${asset} (${triangles} triangles, ${(glb.byteLength / 1024).toFixed(1)} KiB) and 256x256 palette atlas.`);
+
+await import('./resort/build-floor.mjs' as string);
+await import('./build-resort-materials.mjs' as string);
