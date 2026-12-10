@@ -102,3 +102,7 @@ if (!lightTest) {
   entry.style.cssText = 'display:inline-flex;align-items:center;min-height:44px';
   document.querySelector('#hud')?.append(entry);
 }
+
+if (new URLSearchParams(location.search).has('listen')) {
+  void import('./audio/listen.ts').then(({ mountListen }) => mountListen());
+}

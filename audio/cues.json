@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "bank": {
+    "file": "public/assets/audio/banks/placeholder-piano.sf3",
+    "preset": 0,
+    "maxBytes": 12000000,
+    "status": "placeholder"
+  },
+  "quantization": "nextBar",
+  "voiceCaps": { "desktop": 64, "phone": 32, "lowPhone": 24 },
+  "cues": [
+    {
+      "id": "lounge_m0",
+      "zone": "menu",
+      "status": "ready",
+      "midi": "public/assets/audio/music/lounge-eight-bars.mid",
+      "fallback": { "opus": "audio/music/lounge-eight-bars.webm", "aac": "audio/music/lounge-eight-bars.m4a" },
+      "meter": [3, 4],
+      "tempoBpm": 96,
+      "bars": 8,
+      "loopMarkers": ["LOOP_START", "LOOP_END"],
+      "peakVoices": 4,
+      "caption": "[soft lounge waltz]"
+    }
+  ],
+  "layers": [
+    { "id": "heat_25", "when": { "heatAtLeast": 25 }, "status": "planned", "parts": ["muted trumpet stabs", "tight hi-hat"] },
+    { "id": "heat_50", "when": { "heatAtLeast": 50 }, "status": "planned", "harmony": "parallel minor" },
+    { "id": "heat_75", "when": { "heatAtLeast": 75 }, "status": "planned", "parts": ["walking bass tension"], "tempoMultiplier": 1.06 },
+    { "id": "surround", "when": { "event": "surround" }, "status": "planned", "downbeatSting": "brass", "after": "fluorescent hum" },
+    { "id": "debt_red", "when": { "debtInRed": true }, "status": "planned", "parts": ["baritone sax motif"], "gainFollows": "enforcer proximity" }
+  ],
+  "stingers": [
+    { "id": "net_loss", "status": "planned", "sound": "soft tick", "when": "net result below zero" },
+    { "id": "break_even", "status": "planned", "sound": "one bell", "when": "net result equals zero" },
+    { "id": "win_small", "status": "planned", "sound": "short chime run", "when": "net result up to five times bet" },
+    { "id": "win_medium", "status": "planned", "sound": "bell tree, vibraphone and coin cascade", "when": "net result five to fifty times bet" },
+    { "id": "jackpot", "status": "planned", "sound": "band fanfare and crowd cheer", "when": "net result over fifty times bet" },
+    { "id": "blackjack", "status": "planned" },
+    { "id": "battle_start", "status": "planned" },
+    { "id": "battle_won", "status": "planned" },
+    { "id": "battle_lost", "status": "planned" },
+    { "id": "timeout_release", "status": "planned" },
+    { "id": "cash_out", "status": "planned" }
+  ]
+}

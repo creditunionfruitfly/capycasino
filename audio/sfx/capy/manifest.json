@@ -1,0 +1,680 @@
+{
+  "schemaVersion": 1,
+  "source": "README.md: Capybara sounds from ElevenLabs",
+  "recordingOwner": "owner",
+  "missingPlayback": "silence",
+  "sounds": [
+    {
+      "id": "bark_alarm",
+      "milestone": "M1",
+      "seconds": 1,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_bark_alarm_01.wav",
+        "sfx_capy_bark_alarm_02.wav",
+        "sfx_capy_bark_alarm_03.wav"
+      ],
+      "events": [
+        "capy.bark_alarm"
+      ],
+      "caption": "[capybara bark alarm]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of an adult capybara giving one short, sharp, gruff alarm bark, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "bark_double",
+      "milestone": "M1",
+      "seconds": 1.5,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_bark_double_01.wav",
+        "sfx_capy_bark_double_02.wav"
+      ],
+      "events": [
+        "capy.bark_double"
+      ],
+      "caption": "[capybara bark double]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of an adult capybara giving two quick, gruff barks in a row, alert and annoyed, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "whistle_call",
+      "milestone": "M1",
+      "seconds": 1,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_whistle_call_01.wav",
+        "sfx_capy_whistle_call_02.wav",
+        "sfx_capy_whistle_call_03.wav"
+      ],
+      "events": [
+        "capy.whistle_call"
+      ],
+      "caption": "[capybara whistle call]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara giving a high, thin, nasal whistle that rises at the end, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "whistle_pup",
+      "milestone": "M1",
+      "seconds": 1.5,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_whistle_pup_01.wav",
+        "sfx_capy_whistle_pup_02.wav",
+        "sfx_capy_whistle_pup_03.wav"
+      ],
+      "events": [
+        "capy.whistle_pup"
+      ],
+      "caption": "[capybara whistle pup]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a young capybara pup giving a series of short, high, plaintive whistles, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "chirp_contact",
+      "milestone": "M1",
+      "seconds": 1,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_chirp_contact_01.wav",
+        "sfx_capy_chirp_contact_02.wav",
+        "sfx_capy_chirp_contact_03.wav"
+      ],
+      "events": [
+        "capy.chirp_contact"
+      ],
+      "caption": "[capybara chirp contact]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara making soft, quick chirps and clicks while grazing calmly with others, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "chirp_happy",
+      "milestone": "M1",
+      "seconds": 1,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_chirp_happy_01.wav",
+        "sfx_capy_chirp_happy_02.wav",
+        "sfx_capy_chirp_happy_03.wav"
+      ],
+      "events": [
+        "capy.chirp_happy"
+      ],
+      "caption": "[capybara chirp happy]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara giving a bright little run of chirps, curious and friendly, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "huff_short",
+      "milestone": "M1",
+      "seconds": 0.5,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_huff_short_01.wav",
+        "sfx_capy_huff_short_02.wav",
+        "sfx_capy_huff_short_03.wav"
+      ],
+      "events": [
+        "capy.huff_short"
+      ],
+      "caption": "[capybara huff short]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara giving one short, breathy huff through its nose, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "huff_grumble",
+      "milestone": "M1",
+      "seconds": 1.5,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_huff_grumble_01.wav",
+        "sfx_capy_huff_grumble_02.wav",
+        "sfx_capy_huff_grumble_03.wav"
+      ],
+      "events": [
+        "capy.huff_grumble"
+      ],
+      "caption": "[capybara huff grumble]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara giving a low run of grumbling nasal huffs and grunts, irritated, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "purr_loop",
+      "milestone": "M1",
+      "seconds": 8,
+      "expectedTakes": 1,
+      "files": [
+        "sfx_capy_purr_loop_01.mp3"
+      ],
+      "events": [
+        "capy.purr"
+      ],
+      "caption": "[capybara purr]",
+      "loop": true,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a relaxed capybara purring: a soft, low, rhythmic clicking purr from the throat, steady, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "purr_short",
+      "milestone": "M1",
+      "seconds": 1.5,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_purr_short_01.wav",
+        "sfx_capy_purr_short_02.wav"
+      ],
+      "events": [
+        "capy.purr_short"
+      ],
+      "caption": "[capybara purr short]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a content capybara giving a short burst of soft, clicking purrs, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "sniff",
+      "milestone": "M1",
+      "seconds": 1,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_sniff_01.wav",
+        "sfx_capy_sniff_02.wav"
+      ],
+      "events": [
+        "capy.sniff"
+      ],
+      "caption": "[capybara sniff]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara sniffing curiously: quick, short sniffs through a broad nose, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "yawn",
+      "milestone": "M1",
+      "seconds": 2,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_yawn_01.wav",
+        "sfx_capy_yawn_02.wav"
+      ],
+      "events": [
+        "capy.yawn"
+      ],
+      "caption": "[capybara yawn]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a sleepy capybara yawning wide, ending with a soft squeak, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "sigh",
+      "milestone": "M1",
+      "seconds": 1.5,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_sigh_01.wav",
+        "sfx_capy_sigh_02.wav"
+      ],
+      "events": [
+        "capy.sigh"
+      ],
+      "caption": "[capybara sigh]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara letting out a long, slow, contented sigh through its nose, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "chew_grass_loop",
+      "milestone": "M1",
+      "seconds": 6,
+      "expectedTakes": 1,
+      "files": [
+        "sfx_capy_chew_grass_loop_01.mp3"
+      ],
+      "events": [
+        "capy.chew_grass"
+      ],
+      "caption": "[capybara chew grass]",
+      "loop": true,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara chewing fresh grass: steady, crisp munching and the soft tearing of blades, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "chew_watermelon",
+      "milestone": "M1",
+      "seconds": 3,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_chew_watermelon_01.wav",
+        "sfx_capy_chew_watermelon_02.wav"
+      ],
+      "events": [
+        "capy.chew_watermelon"
+      ],
+      "caption": "[capybara chew watermelon]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara biting into a slice of watermelon: wet, juicy crunching and small slurps, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "steps_tile_loop",
+      "milestone": "M1",
+      "seconds": 4,
+      "expectedTakes": 1,
+      "files": [
+        "sfx_capy_steps_tile_loop_01.mp3"
+      ],
+      "events": [
+        "capy.steps_tile"
+      ],
+      "caption": "[capybara steps tile]",
+      "loop": true,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a heavy, short-legged animal walking slowly across polished stone tiles: soft padded footfalls with faint claw taps, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "steps_carpet_loop",
+      "milestone": "M1",
+      "seconds": 4,
+      "expectedTakes": 1,
+      "files": [
+        "sfx_capy_steps_carpet_loop_01.mp3"
+      ],
+      "events": [
+        "capy.steps_carpet"
+      ],
+      "caption": "[capybara steps carpet]",
+      "loop": true,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a heavy, short-legged animal walking slowly across thick carpet: soft, muffled padded footfalls, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "water_enter",
+      "milestone": "M1",
+      "seconds": 2,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_water_enter_01.wav",
+        "sfx_capy_water_enter_02.wav"
+      ],
+      "events": [
+        "capy.water_enter"
+      ],
+      "caption": "[capybara water enter]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara slipping slowly into a warm pool: a gentle splash and water lapping at the edge, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "water_paddle_loop",
+      "milestone": "M1",
+      "seconds": 6,
+      "expectedTakes": 1,
+      "files": [
+        "sfx_capy_water_paddle_loop_01.mp3"
+      ],
+      "events": [
+        "capy.water_paddle"
+      ],
+      "caption": "[capybara water paddle]",
+      "loop": true,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara swimming slowly: soft, steady paddling and small ripples, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "water_shake",
+      "milestone": "M1",
+      "seconds": 1.5,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_water_shake_01.wav",
+        "sfx_capy_water_shake_02.wav"
+      ],
+      "events": [
+        "capy.water_shake"
+      ],
+      "caption": "[capybara water shake]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a wet capybara shaking water from its coat: a quick spray of droplets, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "bubbles",
+      "milestone": "M1",
+      "seconds": 2,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_bubbles_01.wav",
+        "sfx_capy_bubbles_02.wav"
+      ],
+      "events": [
+        "capy.bubbles"
+      ],
+      "caption": "[capybara bubbles]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara breathing out underwater: a short stream of bubbles rising to the surface, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "bigcheese_huff_laugh",
+      "milestone": "M3",
+      "seconds": 2,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_bigcheese_huff_laugh_01.wav",
+        "sfx_capy_bigcheese_huff_laugh_02.wav",
+        "sfx_capy_bigcheese_huff_laugh_03.wav"
+      ],
+      "events": [
+        "capy.bigcheese_huff_laugh"
+      ],
+      "caption": "[capybara bigcheese huff laugh]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a large old capybara giving a slow, deep, gravelly run of huffs that rise and fall like a low chuckle, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "bigcheese_grunt",
+      "milestone": "M3",
+      "seconds": 1,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_bigcheese_grunt_01.wav",
+        "sfx_capy_bigcheese_grunt_02.wav"
+      ],
+      "events": [
+        "capy.bigcheese_grunt"
+      ],
+      "caption": "[capybara bigcheese grunt]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a large old capybara giving one deep, satisfied grunt, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "knuckles_grunt",
+      "milestone": "M3",
+      "seconds": 1.5,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_knuckles_grunt_01.wav",
+        "sfx_capy_knuckles_grunt_02.wav",
+        "sfx_capy_knuckles_grunt_03.wav"
+      ],
+      "events": [
+        "capy.knuckles_grunt"
+      ],
+      "caption": "[capybara knuckles grunt]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a big, heavy capybara giving a low, rumbling grunt and a gruff huff, menacing, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "pinstripe_chirp_smug",
+      "milestone": "M3",
+      "seconds": 1,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_pinstripe_chirp_smug_01.wav",
+        "sfx_capy_pinstripe_chirp_smug_02.wav",
+        "sfx_capy_pinstripe_chirp_smug_03.wav"
+      ],
+      "events": [
+        "capy.pinstripe_chirp_smug"
+      ],
+      "caption": "[capybara pinstripe chirp smug]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a sleek capybara giving a smug, rising double chirp, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "mudslide_huff_slow",
+      "milestone": "M3",
+      "seconds": 1.5,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_mudslide_huff_slow_01.wav",
+        "sfx_capy_mudslide_huff_slow_02.wav"
+      ],
+      "events": [
+        "capy.mudslide_huff_slow"
+      ],
+      "caption": "[capybara mudslide huff slow]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a sluggish capybara giving a slow, lazy huff and a sleepy grunt, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "lefty_chatter",
+      "milestone": "M3",
+      "seconds": 1.5,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_lefty_chatter_01.wav",
+        "sfx_capy_lefty_chatter_02.wav",
+        "sfx_capy_lefty_chatter_03.wav"
+      ],
+      "events": [
+        "capy.lefty_chatter"
+      ],
+      "caption": "[capybara lefty chatter]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a nervous capybara chattering its teeth with rapid, quiet clicks, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "accountant_click",
+      "milestone": "M3",
+      "seconds": 1,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_accountant_click_01.wav",
+        "sfx_capy_accountant_click_02.wav"
+      ],
+      "events": [
+        "capy.accountant_click"
+      ],
+      "caption": "[capybara accountant click]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a small capybara giving three precise, dry clicks of its teeth, evenly spaced, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "pitboss_bark_low",
+      "milestone": "M3",
+      "seconds": 1,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_pitboss_bark_low_01.wav",
+        "sfx_capy_pitboss_bark_low_02.wav",
+        "sfx_capy_pitboss_bark_low_03.wav"
+      ],
+      "events": [
+        "capy.pitboss_bark_low"
+      ],
+      "caption": "[capybara pitboss bark low]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of an older capybara giving one deep, stern, low bark, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "guard_bark_loud",
+      "milestone": "M3",
+      "seconds": 1,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_guard_bark_loud_01.wav",
+        "sfx_capy_guard_bark_loud_02.wav",
+        "sfx_capy_guard_bark_loud_03.wav"
+      ],
+      "events": [
+        "capy.guard_bark_loud"
+      ],
+      "caption": "[capybara guard bark loud]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a big capybara giving one loud, booming alarm bark, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "dealer_chirp_polite",
+      "milestone": "M3",
+      "seconds": 0.5,
+      "expectedTakes": 3,
+      "files": [
+        "sfx_capy_dealer_chirp_polite_01.wav",
+        "sfx_capy_dealer_chirp_polite_02.wav",
+        "sfx_capy_dealer_chirp_polite_03.wav"
+      ],
+      "events": [
+        "capy.dealer_chirp_polite"
+      ],
+      "caption": "[capybara dealer chirp polite]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a capybara giving one short, polite, bright chirp, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "whale_purr_deep_loop",
+      "milestone": "M3",
+      "seconds": 8,
+      "expectedTakes": 1,
+      "files": [
+        "sfx_capy_whale_purr_deep_loop_01.mp3"
+      ],
+      "events": [
+        "capy.whale_purr_deep"
+      ],
+      "caption": "[capybara whale purr deep]",
+      "loop": true,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close-mic recording of a very large, contented capybara purring deeply and slowly, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "crowd_rest_loop",
+      "milestone": "M3",
+      "seconds": 10,
+      "expectedTakes": 1,
+      "files": [
+        "sfx_capy_crowd_rest_loop_01.mp3"
+      ],
+      "events": [
+        "capy.crowd_rest"
+      ],
+      "caption": "[capybara crowd rest]",
+      "loop": true,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Field recording of a small group of capybaras resting together: scattered soft chirps, clicks, whistles and huffs, relaxed, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "crowd_cheer",
+      "milestone": "M3",
+      "seconds": 2,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_crowd_cheer_01.wav",
+        "sfx_capy_crowd_cheer_02.wav"
+      ],
+      "events": [
+        "capy.crowd_cheer"
+      ],
+      "caption": "[capybara crowd cheer]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close recording of a small group of capybaras reacting excitedly: a burst of rapid chirps, whistles and squeaks, isolated.",
+      "status": "pending"
+    },
+    {
+      "id": "crowd_groan",
+      "milestone": "M3",
+      "seconds": 2,
+      "expectedTakes": 2,
+      "files": [
+        "sfx_capy_crowd_groan_01.wav",
+        "sfx_capy_crowd_groan_02.wav"
+      ],
+      "events": [
+        "capy.crowd_groan"
+      ],
+      "caption": "[capybara crowd groan]",
+      "loop": false,
+      "loopStart": null,
+      "loopEnd": null,
+      "prompt": "Close recording of a small group of capybaras reacting with disappointment: falling huffs and low grunts together, isolated.",
+      "status": "pending"
+    }
+  ]
+}
