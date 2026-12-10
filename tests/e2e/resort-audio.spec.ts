@@ -4,36 +4,34 @@ import { expect, test, type Page } from '@playwright/test';
 test.describe.configure({ timeout: 150_000 });
 
 interface Meter { rms: number; state?: AudioContextState }
-declare global { interface Window { readResortMeter(): Meter; recordPreview(): void; previewPeak(): Promise<number> } }
+declare global { interface Window { readResortMeter(): Meter; recordPreview(): Promise<void>; previewPeak(): Promise<number> } }
 
 async function observeOutput(page: Page) {
   await page.addInitScript(() => {
     let meter: AnalyserNode | undefined;
     let master: AudioNode;
-    window.recordPreview = () => {
+    window.recordPreview = () => new Promise<void>(ready => {
       const context = master.context as AudioContext;
-      const stream = context.createMediaStreamDestination();
-      master.connect(stream);
-      const recorder = new MediaRecorder(stream.stream);
-      const chunks: Blob[] = [];
-      recorder.ondataavailable = event => chunks.push(event.data);
-      const ended = new Promise<void>(resolve => { recorder.onstop = () => resolve(); });
-      recorder.start();
-      window.previewPeak = async () => {
-        // Capture the full chip transient plus codec tail, independently of the WebGL frame rate.
-        await new Promise(resolve => setTimeout(resolve, 400));
-        recorder.stop();
-        await ended;
-        master.disconnect(stream);
-        stream.stream.getTracks().forEach(track => track.stop());
-        const clip = await context.decodeAudioData(await new Blob(chunks).arrayBuffer());
-        return clip.getChannelData(0).reduce((peak,s) => Math.max(peak,Math.abs(s)),0);
+      // Read uncompressed speaker samples. A lossy recorder can add its own transients.
+      const tap = context.createScriptProcessor(1024, 1, 1);
+      let peak = 0;
+      tap.onaudioprocess = event => {
+        for (const sample of event.inputBuffer.getChannelData(0)) peak = Math.max(peak,Math.abs(sample));
+        ready();
       };
-    };
+      master.connect(tap);
+      tap.connect(context.destination); // The test node's output buffer is silent.
+      window.previewPeak = async () => {
+        await new Promise(resolve => setTimeout(resolve,400));
+        master.disconnect(tap);
+        tap.disconnect();
+        return peak;
+      };
+    });
     // Tap the real mix immediately before the speakers. Preserve its destination connection.
     AudioNode.prototype.connect = new Proxy(AudioNode.prototype.connect, {
       apply(connect, source: AudioNode, args) {
-        if (args[0] instanceof AudioDestinationNode) {
+        if (!meter && args[0] instanceof AudioDestinationNode) {
           master = source;
           meter = source.context.createAnalyser();
           Reflect.apply(connect, source, [meter]);
