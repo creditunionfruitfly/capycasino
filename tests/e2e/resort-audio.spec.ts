@@ -133,16 +133,19 @@ test('mix controls change speaker output, persist across reload and synchronize 
   await bgm.press('Home');
   await expect.poll(() => rms(page)).toBe(0);
   const preview = page.getByRole('button',{name:'Preview SFX'});
-  await page.evaluate(() => window.recordPreview());
-  await preview.click();
-  await expect(page.getByText('[chip clack]',{exact:true})).toBeVisible();
-  const previewPeak = await page.evaluate(() => window.previewPeak());
-  expect(previewPeak).toBeGreaterThan(0.01);
+  // Check the silent setting before the first audible chip so a prior transient cannot enter this capture.
   await sfx.press('Home');
   await page.evaluate(() => window.recordPreview());
   await preview.click();
+  await expect(page.getByText('[chip clack]',{exact:true})).toBeVisible();
   const silentPeak = await page.evaluate(() => window.previewPeak());
   expect(silentPeak).toBeLessThan(0.001);
+  await sfx.press('End');
+  await page.evaluate(() => window.recordPreview());
+  await preview.click();
+  const previewPeak = await page.evaluate(() => window.previewPeak());
+  expect(previewPeak).toBeGreaterThan(0.01);
+  await sfx.press('Home');
   await bgm.press('End');
   await audible(page);
   const mute = page.getByLabel('Mute all audio');
