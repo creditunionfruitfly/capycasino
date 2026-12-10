@@ -11,6 +11,7 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle fill='%238F2932' cx='32' cy='32' r='30'/%3E%3Ccircle fill='none' stroke='%23C8A050' stroke-width='4' cx='32' cy='32' r='22'/%3E%3C/svg%3E"
     />
+    <link rel="stylesheet" href="/src/floor/resort.css" />
     <style>
       :root {
         --sky: #4d1d1e;
@@ -24,7 +25,7 @@
       body {
         margin: 0;
         height: 100%;
-        background: var(--cream);
+        background: #0b2924;
         color: var(--capy);
         font: 15px/1.4 "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
         overflow: hidden;
@@ -73,9 +74,9 @@
     </style>
   </head>
   <body>
-    <canvas id="view" aria-label="Casino floor" tabindex="-1"></canvas>
-    <main id="resort" hidden>
-      <section id="arrival" aria-labelledby="resort-title">
+    <canvas id="view" aria-hidden="true" aria-label="Casino floor" tabindex="-1"></canvas>
+    <main id="resort">
+      <section id="arrival" class="loading" aria-labelledby="resort-title">
         <div class="invitation">
           <div class="seal" aria-hidden="true">
             <svg viewBox="0 0 110 64" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -86,8 +87,10 @@
           <p class="overline">A play-money resort</p>
           <h1 id="resort-title">Capy<br><em>Casino</em></h1>
           <div class="rule" aria-hidden="true"></div>
-          <button type="button" class="gold-button" id="enter" disabled>Opening the doors…</button>
-          <button type="button" class="link-button" id="intro-guide">Controls &amp; access</button>
+          <p id="loading" role="status">Opening the doors…</p>
+          <noscript><style>#loading { display:none }</style>Enable JavaScript to enter the resort.</noscript>
+          <button type="button" class="gold-button" id="enter" hidden>Enter the casino</button>
+          <button type="button" class="link-button" id="intro-guide" hidden>Controls &amp; access</button>
           <p id="floor-error" role="alert" hidden></p>
         </div>
         <div class="room-credit" aria-hidden="true"><span>The resort</span><b>Grand Promenade</b></div>
@@ -106,18 +109,12 @@
         <label><input id="reduce-motion" type="checkbox"> Reduce motion</label>
         <button type="button" class="gold-button" id="close-guide">Return</button>
         <button type="button" class="link-button" id="title-return" hidden>Return to title</button>
-        <footer><a href="?flags=light-test">Light-test room</a> <span id="resort-version"></span></footer>
+        <footer><span id="build-stamp"></span></footer>
       </dialog>
     </main>
-    <div class="glass" id="hud">
-      <strong>Capy Casino</strong>
-      <span>Felt table and brass rail · Floor preview</span>
-      <span id="build-stamp"></span>
-    </div>
     <div id="unsupported" hidden>
       <p>Capy Casino needs WebGL 2, which this browser doesn't offer. Try a current Chrome, Edge, Firefox or Safari.</p>
     </div>
-    <noscript>Capy Casino needs JavaScript.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

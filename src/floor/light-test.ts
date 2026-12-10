@@ -92,7 +92,6 @@ export function mountLightTest(canvas: HTMLCanvasElement, ready: () => void, adv
   controls.append(button);
   const stamp = document.querySelector('#build-stamp');
   if (stamp) controls.append(stamp);
-  document.querySelector('#hud')?.setAttribute('hidden', '');
   document.body.append(controls);
   if (query.get('lookdev') === 'capy_player_lod2') {
     try {

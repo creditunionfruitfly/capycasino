@@ -8,7 +8,7 @@ import { bindFloorInput } from './resort-input.ts';
 import { Walker, type Layout } from './navigation.ts';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-export async function mountResort(canvas: HTMLCanvasElement, advance: (time: number) => number, setPlaying: (playing: boolean) => void) {
+export async function mountResort(canvas: HTMLCanvasElement, advance: (time: number) => number, setPlaying: (playing: boolean) => void, ready: () => void) {
   const query = new URLSearchParams(location.search);
   const requested = query.get('tier');
   const tier = requested === 'desktop' || requested === 'low' || requested === 'phone' ? requested : matchMedia('(pointer:coarse)').matches ? 'phone' : 'desktop';
@@ -48,7 +48,6 @@ export async function mountResort(canvas: HTMLCanvasElement, advance: (time: num
   clockPreference.onchange = e => { reduce.checked = e.matches; };
   const guide = element<HTMLDialogElement>('guide');
   const arrival = element('arrival'), hud = element('floor-hud'), enter = element<HTMLButtonElement>('enter');
-  element('resort-version').textContent = element('build-stamp').textContent;
   const rotate = element('rotate');
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
   function active() { return arrival.hidden === true && !guide.open && rotate.hidden === true; }
@@ -96,6 +95,7 @@ export async function mountResort(canvas: HTMLCanvasElement, advance: (time: num
   }
   let dirty = true, seconds = 0;
   function titleView() {
+    canvas.setAttribute('aria-hidden','true');
     arrival.hidden = false; hud.hidden = true; setPlaying(false);
     walker.x = layout.spawn[0]; walker.z = layout.spawn[1];
     walker.yaw = 0; walker.pitch = 0.18; walker.facing = 0; syncPlayer(); orientation();
@@ -104,20 +104,17 @@ export async function mountResort(canvas: HTMLCanvasElement, advance: (time: num
     if (idle) idle.weight = 1; if (walking) walking.weight = 0;
     mixer.update(0); dirty = true;
   }
-  titleView();
+  syncPlayer();
   element('rotate-return').onclick = () => { titleView(); enter.focus(); };
-  enter.disabled = false; enter.textContent = 'Enter the casino';
-  enter.onclick = () => {
+  function enterFloor() {
+    canvas.removeAttribute('aria-hidden');
     arrival.hidden = true; hud.hidden = false; walker.facing = Math.PI; syncPlayer(); cameraPose(true,0);
     captureCamera(); cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); playerFrom.copy(player.position); facingFrom = walker.facing;
-    if (matchMedia('(pointer:coarse)').matches && document.fullscreenEnabled && !document.fullscreenElement) {
-      void document.documentElement.requestFullscreen().then(() => {
-        const orientation = screen.orientation as ScreenOrientation & {lock?: (mode: string) => Promise<void>};
-        return orientation?.lock?.('landscape');
-      }).catch(() => {});
-    }
-    orientation(); canvas.focus(); dirty = true;
-  };
+    orientation();
+    if (rotate.hidden) canvas.focus(); else element('rotate-return').focus();
+    dirty = true;
+  }
+  enter.onclick = enterFloor;
   function openGuide() {
     input.reset(); setPlaying(false); element('title-return').hidden = !arrival.hidden;
     guide.showModal();
@@ -155,10 +152,13 @@ export async function mountResort(canvas: HTMLCanvasElement, advance: (time: num
       };
     });
   }
+  let firstFrame = true;
   renderer.setAnimationLoop(time => {
+    if (document.hidden) return;
+    if (firstFrame) enterFloor();
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
-    if (document.hidden || (!active() && !dirty)) return;
+    if (!active() && !dirty) return;
     if (active()) {
       player.position.lerpVectors(playerFrom, candidate.set(walker.x,0,walker.z),blend);
       player.rotation.y = facingFrom + (walker.facing-facingFrom) * blend;
@@ -167,6 +167,14 @@ export async function mountResort(canvas: HTMLCanvasElement, advance: (time: num
     }
     camera.updateMatrixWorld(); materials.update(ranker,camera,seconds,reduce.checked);
     characterDraws = characterTriangles = 0; renderer.render(scene,camera); dirty = false;
+    if (firstFrame) {
+      firstFrame = false;
+      arrival.classList.remove('loading');
+      element('loading').hidden = true;
+      enter.hidden = false;
+      element('intro-guide').hidden = false;
+      ready();
+    }
     if (diagnostics) {
       samples.push(frameMs); if (samples.length > 120) samples.shift();
       document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
