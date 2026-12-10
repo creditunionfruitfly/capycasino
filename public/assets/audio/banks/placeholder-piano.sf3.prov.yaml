@@ -1,0 +1,6 @@
+source: https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html#UprightKW
+tool: FreePats Upright Piano KW SF2 converted to SF3 with spessasynth_core and wasm-media-encoders; downloaded from https://apps.fuzzyworld.net/shifting-sands/assets/music/piano.sf3
+date: '2026-12-10'
+license: CC0-1.0
+author_role: third-party
+notes: 'Temporary single-preset bank, 3142136 bytes, SHA-256 7053600367a3bad452ff40ce1c98f159bf44e09c072d16f6516502491983251e. Original recordings by Gonzalo and Roberto for FreePats.'

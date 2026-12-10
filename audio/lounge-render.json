@@ -1,0 +1,17 @@
+{
+  "tools": {
+    "spessasynth_core": "4.4.16",
+    "ffmpeg_static": "5.3.0",
+    "ffmpeg": "6.0"
+  },
+  "seconds": 15,
+  "sampleRate": 48000,
+  "channels": 1,
+  "bitrate": 48000,
+  "sha256": {
+    "public/assets/audio/banks/placeholder-piano.sf3": "7053600367a3bad452ff40ce1c98f159bf44e09c072d16f6516502491983251e",
+    "public/assets/audio/music/lounge-eight-bars.mid": "54c06c4ab046688d161b9a99c5a5453b09d8d7a8d4af00a7438b2ad80cbdf467",
+    "public/assets/audio/music/lounge-eight-bars.webm": "7c6d4d3a6aa7caaa57ca1529bb05c0b6a61e8b5dfe6ab7c14b79dfa0feb3d431",
+    "public/assets/audio/music/lounge-eight-bars.m4a": "1da652ae0d401f6c2ed28ea4bdc7731eeb4da14aacc88f9fcf3a6e7474c8c1b4"
+  }
+}
