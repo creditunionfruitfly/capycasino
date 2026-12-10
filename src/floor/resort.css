@@ -60,3 +60,43 @@
   #guide > :not(#audio-settings) { grid-column:1 }
   #audio-settings { grid-column:2; grid-row:1 / span 8; margin:0 }
 }
+
+#welcome { width:min(400px,calc(100vw - 36px)); max-height:calc(100dvh - 22px); overflow:auto; box-sizing:border-box;
+  margin:auto auto auto max(7vw,18px); padding:clamp(18px,3vw,34px); color:var(--paper); background:#10352e;
+  border:1px solid var(--gold); outline:1px solid #b6986259; outline-offset:-7px; box-shadow:0 9px 40px #09161180 }
+#welcome::backdrop { background:linear-gradient(90deg,#09251ee6,transparent 85%) }
+#resort:has(#welcome[open]) #arrival { visibility:hidden }
+#welcome .overline { color:var(--gold); margin:0 0 .6em }
+#welcome h2 { font-size:clamp(30px,3.3vw,45px); margin:0 0 .55em; line-height:1.03 }
+#welcome label { font-weight:650 }
+.name-entry { display:flex; gap:7px; margin:6px 0 1px }
+#guest-name,#roll-name { border:1px solid #c9b284; border-radius:2px; min-height:44px; box-sizing:border-box }
+#guest-name { width:0; flex:1; background:#f9f0df; color:#192c25; padding:5px 9px }
+#roll-name { background:#163f36; color:var(--paper); padding:0 10px }
+#name-limit,.run-seed { color:#e8d5b3; font-size:12px }
+.run-seed { margin:14px 0; border-top:1px solid #a88d606b; padding-top:9px }
+.run-seed code { display:block; overflow-wrap:anywhere; line-height:1.3 }
+#welcome .gold-button { width:100% }
+#welcome .link-button { margin:0 auto }
+#replace-note { font-size:13px }
+.place { max-width:min(265px,calc(100vw - 114px)); pointer-events:none }
+.place .player-card { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 12px; margin-top:5px;
+  border-top:1px solid #b5956566; padding-top:5px; font-size:13px; font-variant-numeric:tabular-nums }
+#player-name { overflow-wrap:anywhere }
+#player-balance { color:#f6d59a }
+.player-card .heat-line,.player-card .loss-line { grid-column:1/-1; display:flex; gap:6px; align-items:center }
+.player-card span { color:var(--paper); font-size:12px; font-weight:500; letter-spacing:0; text-transform:none }
+#heat-meter { width:47px; height:10px; accent-color:#e7b26a }
+#heat-eye { display:grid; place-items:center; color:#ecc482; width:14px; height:2px; border-bottom:2px solid; border-radius:50% }
+#heat-eye:not([data-stage="0"]) { box-sizing:border-box; border:1px solid; height:5px }
+#heat-eye:not([data-stage="0"])::after { content:""; width:3px; height:3px; border-radius:50%; background:currentColor }
+#heat-eye[data-stage="2"] { height:7px } #heat-eye[data-stage="3"] { height:9px }
+#heat-eye[data-stage="4"] { height:12px; color:#ff9489 }
+#ashtray { display:flex; gap:2px; border-bottom:1px solid #cbb083; padding:0 1px 1px }
+#ashtray i { height:4px; width:3px; transform:skew(-14deg); border:1px solid #cbb08380 }
+#ashtray .spent { background:#e0ab73; border-color:#e0ab73 }
+#save-notice { position:fixed; bottom:max(12px,env(safe-area-inset-bottom)); right:12px; max-width:min(350px,65vw);
+  margin:0; background:#102c26ed; border:1px solid var(--gold); padding:6px 10px; font-size:12px }
+@media(max-height:520px) { #welcome { width:min(390px,75vw); padding:15px 24px } #welcome h2 { margin-bottom:.3em }
+  #welcome .overline { margin-bottom:.25em }.run-seed { margin:6px 0; padding-top:4px }.run-seed code { display:inline }
+  .place { padding:4px 9px }.place strong { font-size:17px }.place .player-card { margin-top:3px; padding-top:3px; gap:1px 9px } }
