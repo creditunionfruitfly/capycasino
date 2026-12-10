@@ -1,0 +1,6 @@
+source: Original Capy Casino resort gameplay renders from commits 07f269d and 5210a04
+tool: Chromium WebGL on Apple M5 with ANGLE Metal, Playwright camera capture, Pillow crop and labeling
+date: '2026-12-10'
+license: original
+author_role: artist
+notes: Matching Desktop camera poses at the Poker Room doorway, Security booth, Poker Room chandelier and Poker Room exterior corner.
