@@ -23,7 +23,7 @@ export interface PlaceholderFloor {
   dispose(): void;
 }
 
-export function mountPlaceholderFloor(canvas: HTMLCanvasElement, onFirstFrame: () => void): PlaceholderFloor {
+export function mountPlaceholderFloor(canvas: HTMLCanvasElement, onFirstFrame: () => void, advance: (time: number) => void = () => {}): PlaceholderFloor {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = NeutralToneMapping;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -80,7 +80,8 @@ export function mountPlaceholderFloor(canvas: HTMLCanvasElement, onFirstFrame: (
   resize();
 
   let firstFrame = true;
-  renderer.setAnimationLoop(() => {
+  renderer.setAnimationLoop((time) => {
+    advance(time);
     renderer.render(scene, camera);
     if (firstFrame) {
       firstFrame = false;
