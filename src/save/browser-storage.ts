@@ -60,7 +60,8 @@ export async function browserStorage(channel: string): Promise<StoragePort | und
         try { return await transaction(key, value); }
         catch {
           if (!local) throw new Error('Save storage unavailable');
-          local.setItem(marker, '1');
+          const destination = local;
+          await exclusive(channel, () => destination.setItem(marker, '1'));
         }
       }
       if (!local) throw new Error('Save storage unavailable');
@@ -88,8 +89,8 @@ export async function browserStorage(channel: string): Promise<StoragePort | und
       return true;
     }
     return {
-      getItem: key => exclusive(channel, () => access(key)),
-      setItem: (key, value) => exclusive(channel, async () => { await access(key, value); }),
+      getItem: key => access(key),
+      setItem: async (key, value) => { await access(key, value); },
       replaceItem: (key, previous, next) => exclusive(channel, () => replace(key, previous, next)),
     };
   } catch {

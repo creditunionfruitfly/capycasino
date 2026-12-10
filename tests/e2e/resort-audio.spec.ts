@@ -49,7 +49,7 @@ async function observeOutput(page: Page) {
 }
 const rms = (page: Page) => page.evaluate(() => window.readResortMeter().rms);
 const cueState = (page: Page) => page.evaluate(() => JSON.parse(document.body.dataset.audioStats!));
-const expectCue = (page: Page, cue: string) => expect.poll(async () => (await cueState(page)).cue, { timeout: 30_000 }).toBe(cue);
+const expectCue = (page: Page, cue: string, timeout = 30_000) => expect.poll(async () => (await cueState(page)).cue, { timeout }).toBe(cue);
 const audible = (page: Page) => expect.poll(() => rms(page), { timeout: 20_000 }).toBeGreaterThan(0.001);
 
 test('the first trusted gesture starts the actual resort score and a walk changes it on the next bar', async ({page, isMobile}, info) => {
@@ -104,6 +104,8 @@ test('the first trusted gesture starts the actual resort score and a walk change
 });
 
 test('mix controls change speaker output, persist across reload and synchronize open tabs', async ({page, context, isMobile}, info) => {
+  // Three cold renderer/audio starts and a peer tab share the software-WebGL runner.
+  test.setTimeout(240_000);
   const {channel} = await (await page.request.get('version.json')).json();
   const runKey = `capycasino:${channel}:run`;
   const futureSave = JSON.stringify({schemaVersion:9, seed:'a-future-run'});
@@ -115,12 +117,13 @@ test('mix controls change speaker output, persist across reload and synchronize 
     }, {channel, runKey, futureSave});
   }
   await observeOutput(page);
-  await page.goto('./');
+  await page.goto('?stats=1');
   const menu = page.getByRole('button',{name:'Menu',exact:true});
   await menu.click({timeout:45_000});
   const master = page.getByRole('slider',{name:'Master',exact:true});
   const bgm = page.getByRole('slider',{name:'BGM',exact:true});
   const sfx = page.getByRole('slider',{name:'SFX',exact:true});
+  await expectCue(page, 'grand_lobby', 60_000);
   await audible(page);
   await page.locator('#guide').screenshot({path:info.outputPath('audio-settings.png')});
   await master.press('Home');
@@ -129,6 +132,7 @@ test('mix controls change speaker output, persist across reload and synchronize 
   await page.reload();
   await menu.click({timeout:45_000});
   await expect(master).toHaveValue('100');
+  await expectCue(page, 'grand_lobby', 60_000);
   await audible(page);
   await bgm.press('Home');
   await expect.poll(() => rms(page)).toBe(0);
@@ -161,6 +165,7 @@ test('mix controls change speaker output, persist across reload and synchronize 
   await expect(sfx).toHaveValue('0');
   await page.getByText('More audio options',{exact:true}).click();
   await expect(page.getByLabel('Mono audio')).toBeChecked();
+  await expectCue(page, 'grand_lobby', 60_000);
   await expect.poll(() => page.evaluate(() => window.readResortMeter().state)).toBe('running');
   expect(await rms(page)).toBe(0);
   const other = await context.newPage();
