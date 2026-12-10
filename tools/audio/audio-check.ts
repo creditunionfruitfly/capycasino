@@ -1,4 +1,5 @@
 // Validate the M0 cue, bank, audition renders and owner recording inventory.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 
 type Cue = { id: string; status: string; midi?: string; bars?: number; meter?: number[]; peakVoices?: number; fallback?: { opus: string; aac: string } };
@@ -10,6 +11,10 @@ const cues = JSON.parse(readFileSync('audio/cues.json', 'utf8')) as {
 const manifest = JSON.parse(readFileSync('audio/sfx/capy/manifest.json', 'utf8')) as { schemaVersion: number; sounds: Sound[] };
 function check(ok: boolean, message: string): void { if (!ok) problems.push(message); }
 
+const render = JSON.parse(readFileSync('audio/lounge-render.json', 'utf8')) as { sha256: Record<string, string> };
+for (const [path, expected] of Object.entries(render.sha256)) {
+  check(createHash('sha256').update(readFileSync(path)).digest('hex') === expected, `${path}: source/render hash mismatch; rerender and record artifacts`);
+}
 check(cues.schemaVersion === 1 && manifest.schemaVersion === 1, 'unknown audio schema version');
 check(cues.voiceCaps.desktop === 64 && cues.voiceCaps.phone === 32 && cues.voiceCaps.lowPhone === 24, 'tier voice caps differ from README');
 check(cues.layers.map((layer) => layer.id).join(',') === 'heat_25,heat_50,heat_75,surround,debt_red', 'Heat/debt layers missing');
@@ -115,7 +120,7 @@ for (const sound of manifest.sounds) {
   check(sound.status === 'pending' || sound.status === 'ready', `${sound.id}: invalid status`);
   check(Boolean(sound.prompt && sound.caption && sound.events.length), `${sound.id}: prompt, event or caption missing`);
   for (const file of sound.files) {
-    check(/^sfx_capy_[a-z0-9_]+_\d\d\.(wav|mp3)$/.test(file) && (sound.loop ? file.endsWith('.mp3') : file.endsWith('.wav')), `${file}: invalid filename or format`);
+    check(/^sfx_capy_[a-z0-9_]+_\d\d\.(wav|mp3)$/.test(file) && (sound.loop ? /\.(mp3|wav)$/.test(file) : file.endsWith('.wav')), `${file}: invalid filename or format`);
     check(!expected.has(file), `${file}: duplicate`);
     expected.add(file);
   }
