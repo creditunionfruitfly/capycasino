@@ -1,0 +1,187 @@
+import { AnimationMixer, CanvasTexture, Color, Fog, Mesh, MeshBasicMaterial, PerspectiveCamera, Plane,
+  PlaneGeometry, Quaternion, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { assetUrl } from '../core/assets.ts';
+import { LightRanker, tiers } from '../render/lights.ts';
+import { createResortMaterials } from '../render/shaders/resort-material.ts';
+import { bindFloorInput } from './resort-input.ts';
+import { Walker, type Layout } from './navigation.ts';
+
+const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+export async function mountResort(canvas: HTMLCanvasElement, advance: (time: number) => number, setPlaying: (playing: boolean) => void) {
+  const query = new URLSearchParams(location.search);
+  const requested = query.get('tier');
+  const tier = requested === 'desktop' || requested === 'low' || requested === 'phone' ? requested : matchMedia('(pointer:coarse)').matches ? 'phone' : 'desktop';
+  const renderer = new WebGLRenderer({ canvas, antialias: tier === 'desktop', powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5) * tiers[tier].scale);
+  const scene = new Scene();
+  scene.background = new Color(0x342b2a);
+  scene.fog = new Fog(0x6a5850, 34, 103);
+  const camera = new PerspectiveCamera(58, 1, 0.045, 145);
+  const asset = (file: string) => assetUrl('art/resort/' + file);
+  const loader = new GLTFLoader();
+  const [floor, avatar, layout, materials] = await Promise.all([
+    loader.loadAsync(asset('floor.glb')), loader.loadAsync(asset('player.glb')),
+    fetch(asset('layout.json')).then(async r => { if (!r.ok) throw Error('Missing layout'); return await r.json() as Layout; }),
+    createResortMaterials(tier),
+  ]);
+  const player = avatar.scene;
+  materials.apply(floor.scene); materials.apply(player);
+  scene.add(floor.scene, player);
+  const ink = document.createElement('canvas'); ink.width = ink.height = 32;
+  const brush = ink.getContext('2d')!;
+  const shade = brush.createRadialGradient(16,16,1,16,16,16);
+  shade.addColorStop(0,'#130c09bf'); shade.addColorStop(1,'#130c0900'); brush.fillStyle=shade; brush.fillRect(0,0,32,32);
+  const shadow = new Mesh(new PlaneGeometry(1.05,0.77), new MeshBasicMaterial({map:new CanvasTexture(ink),transparent:true,depthWrite:false}));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.018; scene.add(shadow);
+  const walker = new Walker(layout);
+  const ranker = new LightRanker(tiers[tier].lights);
+  const lights = layout.lights.map((light,id) => ({...light,id,position:new Vector3(...light.position),color:new Color(light.color)}));
+  const mixer = new AnimationMixer(player);
+  const walkClip = avatar.animations.find(a => a.name.endsWith('.walk'));
+  const idleClip = avatar.animations.find(a => a.name.endsWith('.idle'));
+  const walking = walkClip && mixer.clipAction(walkClip).play();
+  const idle = idleClip && mixer.clipAction(idleClip).play();
+  const clockPreference = matchMedia('(prefers-reduced-motion:reduce)');
+  const reduce = element<HTMLInputElement>('reduce-motion');
+  reduce.checked = clockPreference.matches;
+  clockPreference.onchange = e => { reduce.checked = e.matches; };
+  const guide = element<HTMLDialogElement>('guide');
+  const arrival = element('arrival'), hud = element('floor-hud'), enter = element<HTMLButtonElement>('enter');
+  element('resort-version').textContent = element('build-stamp').textContent;
+  const rotate = element('rotate');
+  const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
+  function active() { return arrival.hidden === true && !guide.open && rotate.hidden === true; }
+  function orientation() {
+    rotate.hidden = !arrival.hidden || !portrait.matches;
+    input.reset(); setPlaying(active());
+  }
+  portrait.addEventListener('change',orientation);
+  const ray = new Raycaster(), floorPlane = new Plane(new Vector3(0,1,0),0), hit = new Vector3();
+  const input = bindFloorInput(canvas,element('stick'),walker,active,(x,y) => {
+    ray.setFromCamera(new Vector2(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2),camera);
+    if (ray.ray.intersectPlane(floorPlane,hit)) return [hit.x,hit.z];
+  });
+  const aim = new Vector3(), desired = new Vector3();
+  const velocity = new Vector3();
+  const cameraAt = new Vector3(), cameraFrom = new Vector3();
+  const angleAt = new Quaternion(), angleFrom = new Quaternion();
+  const playerFrom = new Vector3();
+  let facingFrom = 0;
+  function captureCamera() { cameraAt.copy(camera.position); angleAt.copy(camera.quaternion); }
+  const candidate = new Vector3();
+  function cameraPose(snap: boolean, dt: number) {
+    const c = Math.cos(walker.yaw), s = Math.sin(walker.yaw), horizontal = Math.cos(walker.pitch) * 3.2;
+    aim.set(walker.x + c * 0.30, 1.13, walker.z - s * 0.30);
+    desired.set(aim.x + s * horizontal, 1.13 + Math.sin(walker.pitch) * 3.2, aim.z + c * horizontal);
+    // Exact critically damped spring response, followed by an immediate wall constraint.
+    if (snap) { camera.position.copy(desired); velocity.set(0,0,0); }
+    else {
+      const omega = 14, decay = Math.exp(-omega * dt);
+      candidate.subVectors(camera.position,desired);
+      velocity.addScaledVector(candidate,omega);
+      camera.position.copy(desired).addScaledVector(candidate,decay).addScaledVector(velocity,dt*decay);
+      velocity.multiplyScalar(1-omega*dt).addScaledVector(candidate,-omega).multiplyScalar(decay);
+    }
+    const dx = camera.position.x - walker.x, dz = camera.position.z - walker.z;
+    const fraction = walker.armFraction(dx,dz);
+    if (fraction < 1) {
+      camera.position.x = walker.x + dx * fraction; camera.position.z = walker.z + dz * fraction; velocity.set(0,0,0);
+    }
+    camera.lookAt(aim.x - s * 0.85, aim.y - Math.sin(walker.pitch) * 0.85, aim.z - c * 0.85);
+  }
+  function syncPlayer() {
+    player.position.set(walker.x,0,walker.z); player.rotation.y = walker.facing;
+    shadow.position.x = walker.x; shadow.position.z = walker.z;
+  }
+  let dirty = true, seconds = 0;
+  function titleView() {
+    arrival.hidden = false; hud.hidden = true; setPlaying(false);
+    walker.x = layout.spawn[0]; walker.z = layout.spawn[1];
+    walker.yaw = 0; walker.pitch = 0.18; walker.facing = 0; syncPlayer(); orientation();
+    camera.position.set(walker.x - 2.0,1.65,walker.z + 3.4);
+    camera.lookAt(walker.x - 0.8,1.6,walker.z - 3.2);
+    if (idle) idle.weight = 1; if (walking) walking.weight = 0;
+    mixer.update(0); dirty = true;
+  }
+  titleView();
+  element('rotate-return').onclick = () => { titleView(); enter.focus(); };
+  enter.disabled = false; enter.textContent = 'Enter the casino';
+  enter.onclick = () => {
+    arrival.hidden = true; hud.hidden = false; walker.facing = Math.PI; syncPlayer(); cameraPose(true,0);
+    captureCamera(); cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); playerFrom.copy(player.position); facingFrom = walker.facing;
+    if (matchMedia('(pointer:coarse)').matches && document.fullscreenEnabled && !document.fullscreenElement) {
+      void document.documentElement.requestFullscreen().then(() => {
+        const orientation = screen.orientation as ScreenOrientation & {lock?: (mode: string) => Promise<void>};
+        return orientation?.lock?.('landscape');
+      }).catch(() => {});
+    }
+    orientation(); canvas.focus(); dirty = true;
+  };
+  function openGuide() {
+    input.reset(); setPlaying(false); element('title-return').hidden = !arrival.hidden;
+    guide.showModal();
+  }
+  element('intro-guide').onclick = element('floor-menu').onclick = openGuide;
+  element('close-guide').onclick = () => guide.close();
+  element('title-return').onclick = () => { titleView(); guide.close(); enter.focus(); };
+  guide.onclose = () => { setPlaying(active()); if (active()) canvas.focus(); };
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && active()) { e.preventDefault(); openGuide(); } });
+  function resize() {
+    renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+    camera.aspect = canvas.clientWidth / Math.max(1,canvas.clientHeight); camera.updateProjectionMatrix(); dirty = true;
+  }
+  resize(); window.addEventListener('resize',resize);
+  const zone = element('current-zone');
+  function findZone() {
+    let name = '', distance = Infinity;
+    for (const item of layout.zones) {
+      const d = (item.x-walker.x)**2 + (item.z-walker.z)**2;
+      if (d < distance) { name = item.name; distance = d; }
+    }
+    if (name !== zone.textContent) zone.textContent = name;
+  }
+  findZone(); ranker.update(lights,player.position,0.25);
+  let previous = 0;
+  const samples: number[] = [];
+  const diagnostics = query.has('stats');
+  let characterDraws = 0, characterTriangles = 0, gpu = '';
+  if (diagnostics) {
+    const gl = renderer.getContext(), extension = gl.getExtension('WEBGL_debug_renderer_info');
+    gpu = String(gl.getParameter(extension ? extension.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    player.traverse(obj => {
+      if (obj instanceof Mesh) obj.onAfterRender = (_renderer,_scene,_camera,geometry,_material,group) => {
+        characterDraws++; characterTriangles += (group?.count ?? geometry.index?.count ?? geometry.getAttribute('position').count) / 3;
+      };
+    });
+  }
+  renderer.setAnimationLoop(time => {
+    const blend = advance(time);
+    const frameMs = time - previous; previous = time;
+    if (document.hidden || (!active() && !dirty)) return;
+    if (active()) {
+      player.position.lerpVectors(playerFrom, candidate.set(walker.x,0,walker.z),blend);
+      player.rotation.y = facingFrom + (walker.facing-facingFrom) * blend;
+      shadow.position.x = player.position.x; shadow.position.z = player.position.z;
+      camera.position.lerpVectors(cameraFrom,cameraAt,blend); camera.quaternion.slerpQuaternions(angleFrom,angleAt,blend);
+    }
+    camera.updateMatrixWorld(); materials.update(ranker,camera,seconds,reduce.checked);
+    characterDraws = characterTriangles = 0; renderer.render(scene,camera); dirty = false;
+    if (diagnostics) {
+      samples.push(frameMs); if (samples.length > 120) samples.shift();
+      document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
+        gpu,characterDraws,characterTriangles,camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        frameMs, meanFrameMs:samples.reduce((a,b)=>a+b,0)/samples.length });
+    }
+  });
+  return (dt: number) => {
+    if (!active()) return;
+    cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); camera.position.copy(cameraAt); camera.quaternion.copy(angleAt);
+    playerFrom.set(walker.x,0,walker.z); facingFrom = walker.facing;
+    input.step(dt); seconds += dt; syncPlayer();
+    if (walking) { walking.weight = Math.min(1,walker.speed / 0.5); walking.timeScale = walker.speed / 1.6; }
+    if (idle) idle.weight = 1 - (walking?.weight ?? 0);
+    mixer.update(dt);
+    cameraPose(reduce.checked,dt); captureCamera(); ranker.update(lights,player.position,dt); findZone();
+  };
+}

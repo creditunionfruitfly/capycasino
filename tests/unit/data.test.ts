@@ -15,7 +15,7 @@ it('gives each record a unique id within its registry', () => {
 
 it('sets valid game limits and edges and gates each game', () => {
   const disabled = new Set(flags.flags.filter(flag => !flag.enabled).map(flag => flag.id));
-  expect(disabled.size).toBe(flags.flags.length);
+  expect(flags.flags.filter(flag => flag.enabled && flag.id !== 'floor')).toEqual([]);
   for (const { limits, targetEdge, flag } of games.games) {
     expect(disabled.has(flag)).toBe(true);
     expect(limits.min).toBeGreaterThan(0);
