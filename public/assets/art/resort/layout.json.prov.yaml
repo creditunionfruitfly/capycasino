@@ -1,0 +1,6 @@
+source: original resort design derived from docs/floor-spec.md and art/STYLE.md
+tool: tools/art/resort/build-floor.mjs
+date: '2026-12-10'
+license: original
+author_role: artist
+notes: Generated from hand-authored metric architectural profiles, fixtures and circulation data.
