@@ -5,12 +5,17 @@ import { SaveStore } from './save/store.ts';
 import buildInfo from 'virtual:build-info';
 import { siteUrl } from './core/assets.ts';
 import { formatStamp, isNewerBuild, parseBuildInfo } from './core/build-info.ts';
+import { mountLightTest } from './floor/light-test.ts';
 import { mountPlaceholderFloor } from './floor/placeholder-floor.ts';
 
 const body = document.body;
+const query = new URLSearchParams(location.search);
+const flags = query.get('flags')?.split(',') ?? [];
+const lightTest = flags.includes('light-test') || (flags.includes('lookdev') && query.get('lookdev') === 'capy_player_lod2');
+let advanceFrame = (_time: number): void => { void _time; };
+let stepScene = (_dt: number): void => { void _dt; };
 async function startEngine(): Promise<void> {
-  const query = new URLSearchParams(location.search);
-  if (!query.get('flags')?.split(',').includes('engine-core')) return;
+  if (!flags.includes('engine-core') && !lightTest) return;
   const saves = new SaveStore(buildInfo.channel, await browserStorage(buildInfo.channel));
   const requestedSeed = query.get('seed');
   const seed = requestedSeed === 'daily' ? `daily:${new Date().toISOString().slice(0, 10)}`
@@ -37,12 +42,12 @@ async function startEngine(): Promise<void> {
   }
   function frame(timestamp: number): void {
     if (!document.hidden && previous !== undefined) {
-      clock.advance((timestamp - previous) / 1000, () => {});
+      clock.advance((timestamp - previous) / 1000, stepScene);
       body.dataset.playTicks = String(clock.ticks);
       if (clock.ticks - savedTicks >= 30 * 10) persist();
     }
     previous = document.hidden ? undefined : timestamp;
-    requestAnimationFrame(frame);
+
   }
   document.addEventListener('visibilitychange', () => {
     previous = undefined;
@@ -50,7 +55,7 @@ async function startEngine(): Promise<void> {
     if (document.hidden) persist();
   });
   window.addEventListener('pagehide', persist);
-  requestAnimationFrame(frame);
+  advanceFrame = frame;
 }
 void startEngine();
 
@@ -67,9 +72,11 @@ function supportsWebGL2(): boolean {
 
 const canvas = document.querySelector<HTMLCanvasElement>('#view');
 if (canvas && supportsWebGL2()) {
-  mountPlaceholderFloor(canvas, () => {
-    body.dataset.ready = 'true';
-  });
+  const ready = () => { body.dataset.ready = 'true'; };
+  if (lightTest) {
+    const room = mountLightTest(canvas, ready, time => advanceFrame(time));
+    stepScene = dt => room.step(dt);
+  } else mountPlaceholderFloor(canvas, ready, time => advanceFrame(time));
 } else {
   document.querySelector<HTMLElement>('#unsupported')?.removeAttribute('hidden');
   body.dataset.ready = 'unsupported';
@@ -87,3 +94,11 @@ async function checkLiveBuild(): Promise<void> {
   }
 }
 void checkLiveBuild();
+
+if (!lightTest) {
+  const entry = document.createElement('a');
+  entry.href = '?flags=light-test';
+  entry.textContent = 'Open light-test room';
+  entry.style.cssText = 'display:inline-flex;align-items:center;min-height:44px';
+  document.querySelector('#hud')?.append(entry);
+}
