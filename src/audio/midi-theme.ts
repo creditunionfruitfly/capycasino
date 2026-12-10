@@ -15,8 +15,6 @@ export async function openSynth(ctx: AudioContext, bus: GainNode, bank: string, 
   });
   const destroy = () => synth.destroy();
   signal.addEventListener('abort', destroy, { once: true });
-  // Some unavailable decoders leave the initialization handshake pending.
-  const timeout = window.setTimeout(onFailure, 12000);
   try {
     await synth.isReady;
     synth.setLogLevel(false, false, false);
@@ -29,7 +27,7 @@ export async function openSynth(ctx: AudioContext, bus: GainNode, bank: string, 
     signal.removeEventListener('abort', destroy);
     if (!signal.aborted) destroy();
     throw error;
-  } finally { window.clearTimeout(timeout); }
+  }
 
   return async function load(cue: Cue, request: AbortSignal): Promise<Theme> {
     const midi = MIDIData.fromArrayBuffer(await audioBytes(cue.midi, request));

@@ -43,11 +43,33 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     void select();
   }
 
+  async function startSynth(context: AudioContext, music: GainNode) {
+    const budget = 12_000, deadline = performance.now() + budget;
+    const timeout = new Error('Music synthesizer startup timed out');
+    let timer: number | undefined;
+    const opening = import('./midi-theme.ts').then(module => {
+      synthLife.signal.throwIfAborted();
+      if (performance.now() >= deadline) throw timeout;
+      return module.openSynth(context, music, manifest.bank.file,
+        manifest.voiceCaps[tier === 'low' ? 'lowPhone' : tier], synthLife.signal, useRenders);
+    });
+    try {
+      const load = await Promise.race([opening, new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => reject(timeout), budget);
+      })]);
+      // A blocked main thread can finish initialization before the overdue timer runs.
+      if (performance.now() >= deadline) throw timeout;
+      return load;
+    } catch (reason) {
+      synthLife.abort();
+      throw reason;
+    } finally { window.clearTimeout(timer); }
+  }
+
   async function prepare(cue: Cue, signal: AbortSignal) {
     const context = ctx!, music = mix!.music;
     if (!renderedOnly && context.audioWorklet) {
-      synth ??= import('./midi-theme.ts').then(module => module.openSynth(context, music, manifest.bank.file,
-        manifest.voiceCaps[tier === 'low' ? 'lowPhone' : tier], synthLife.signal, useRenders));
+      synth ??= startSynth(context, music);
       try {
         const load = await synth;
         signal.throwIfAborted();

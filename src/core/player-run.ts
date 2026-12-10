@@ -1,0 +1,95 @@
+import debt from '../../data/debt.json' with { type: 'json' };
+import economy from '../../data/economy.json' with { type: 'json' };
+import heat from '../../data/heat.json' with { type: 'json' };
+import { PlayClock } from './clock.ts';
+
+export interface SaveData {
+  schemaVersion: 2;
+  seed: string;
+  ticks: number;
+  name: string;
+  balance: number;
+  heat: number;
+  coolingTicks: number;
+  consecutiveLosses: number;
+}
+
+export const ticksPerMinute = PlayClock.hz * 60;
+export const lossLimit = debt.killScreen.straightLosses;
+export const maxHeat = heat.thresholds.surround;
+
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+export function limitName(raw: string): string {
+  let name = '';
+  let count = 0;
+  for (const { segment } of graphemes.segment(raw)) {
+    if (++count > 16) break;
+    name += segment;
+  }
+  return name;
+}
+
+export function normalizeName(raw: string): string {
+  return limitName(raw.trim()).trimEnd();
+}
+
+export function freshRun(seed: string): SaveData {
+  return { schemaVersion: 2, seed, ticks: 0, name: '', balance: economy.startingBalance,
+    heat: 0, coolingTicks: 0, consecutiveLosses: 0 };
+}
+
+export class PlayerRun {
+  #data: SaveData;
+  constructor(data: SaveData) { this.#data = { ...data }; }
+  get data(): Readonly<SaveData> { return this.#data; }
+  get lossesRemaining(): number { return lossLimit - this.#data.consecutiveLosses; }
+  get ended(): boolean { return this.lossesRemaining === 0; }
+
+  setName(raw: string): boolean {
+    const name = normalizeName(raw);
+    if (!name || this.ended) return false;
+    this.#data.name = name;
+    return true;
+  }
+
+  /** Advance only from the fixed play clock. A signal restarts the quiet interval. */
+  advanceTo(ticks: number, inOnsen: boolean): void {
+    if (this.ended) return;
+    const state = this.#data;
+    if (!Number.isSafeInteger(ticks) || ticks < state.ticks) throw new RangeError('Invalid play ticks');
+    if (state.heat > 0) {
+      const rate = heat.cooling.perMinute * (inOnsen ? heat.cooling.onsenMultiplier : 1);
+      const cooling = state.coolingTicks + (ticks - state.ticks) * rate;
+      state.heat = Math.max(0, state.heat - Math.floor(cooling / ticksPerMinute));
+      state.coolingTicks = state.heat === 0 ? 0 : cooling % ticksPerMinute;
+    }
+    state.ticks = ticks;
+  }
+
+  applyHeatSignal(signal: keyof typeof heat.signals): void {
+    if (this.ended) return;
+    const rule = heat.signals[signal];
+    const amount = 'heat' in rule ? rule.heat : rule.heatPerPass;
+    this.#data.heat = Math.min(maxHeat, this.#data.heat + amount);
+    this.#data.coolingTicks = 0;
+  }
+
+  changeBalance(delta: number): boolean {
+    const next = this.#data.balance + delta;
+    if (this.ended || !Number.isFinite(next) || next < 0 || next > Number.MAX_SAFE_INTEGER) return false;
+    this.#data.balance = next;
+    return true;
+  }
+
+  finishBattle(outcome: 'win' | 'loss'): void {
+    if (this.ended) return;
+    if (outcome === 'win') {
+      this.#data.consecutiveLosses = 0;
+      return;
+    }
+    const { balance } = this.#data;
+    const collection = Math.max(debt.battleLoss.minimum, balance * debt.battleLoss.share);
+    this.#data.balance = Math.max(0, balance - collection);
+    this.#data.consecutiveLosses++;
+  }
+}

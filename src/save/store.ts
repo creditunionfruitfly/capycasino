@@ -1,5 +1,12 @@
-export interface SaveData { schemaVersion: 1; seed: string; ticks: number }
-export interface StoragePort { getItem(key: string): string | null | Promise<string | null>; setItem(key: string, value: string): void | Promise<void> }
+import { freshRun, lossLimit, maxHeat, normalizeName, ticksPerMinute, type SaveData } from '../core/player-run.ts';
+import { PlayClock } from '../core/clock.ts';
+
+export type { SaveData };
+export interface StoragePort {
+  getItem(key: string): string | null | Promise<string | null>;
+  setItem(key: string, value: string): void | Promise<void>;
+  replaceItem?(key: string, previous: string | null, next: string): Promise<boolean>;
+}
 export type LoadStatus = 'loaded' | 'new' | 'recovered' | 'unavailable' | 'future';
 export function saveKey(channel: string): string {
   if (!/^[a-z0-9-]+$/.test(channel)) throw new RangeError('Invalid save channel');
@@ -8,33 +15,46 @@ export function saveKey(channel: string): string {
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
-/** Version zero used whole play seconds; migrate without granting offline time. */
+function whole(value: unknown, max = Number.MAX_SAFE_INTEGER): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max;
+}
+/** Version zero used play seconds. Version one introduced fixed ticks. */
 export function migrateSave(value: unknown): SaveData | null {
-  if (!record(value) || typeof value.seed !== 'string' || value.seed.length === 0) return null;
-  const ticks = value.schemaVersion === 0 && typeof value.playSeconds === 'number'
-    ? Math.floor(value.playSeconds * 30) : value.ticks;
-  if ((value.schemaVersion !== 0 && value.schemaVersion !== 1) || typeof ticks !== 'number'
-    || !Number.isSafeInteger(ticks) || ticks < 0) return null;
-  return { schemaVersion: 1, seed: value.seed, ticks };
+  if (!record(value) || typeof value.seed !== 'string' || !value.seed) return null;
+  if (value.schemaVersion === 0 || value.schemaVersion === 1) {
+    const ticks = value.schemaVersion === 0 && typeof value.playSeconds === 'number'
+      ? Math.floor(value.playSeconds * PlayClock.hz) : value.ticks;
+    return whole(ticks) ? { ...freshRun(value.seed), ticks } : null;
+  }
+  const { name, ticks, balance, heat, coolingTicks, consecutiveLosses } = value;
+  if (value.schemaVersion !== 2 || !whole(ticks) || typeof name !== 'string' || normalizeName(name) !== name
+    || typeof balance !== 'number' || !Number.isFinite(balance) || balance < 0 || balance > Number.MAX_SAFE_INTEGER
+    || !whole(heat, maxHeat) || !whole(coolingTicks, ticksPerMinute - 1) || (heat === 0 && coolingTicks !== 0)
+    || !whole(consecutiveLosses, lossLimit)) return null;
+  return { schemaVersion: 2, seed: value.seed, ticks, name, balance, heat, coolingTicks, consecutiveLosses };
 }
 export class SaveStore {
   readonly key: string;
   #storage: StoragePort | undefined;
   #writable = true;
+  #previous: string | null = null;
+  #pending = Promise.resolve(true);
   notice = '';
   constructor(channel: string, storage?: StoragePort) {
     this.key = saveKey(channel);
     this.#storage = storage;
   }
   async load(seed: string): Promise<{ data: SaveData; status: LoadStatus }> {
-    const fresh: SaveData = { schemaVersion: 1, seed, ticks: 0 };
+    const fresh = freshRun(seed);
     try {
       if (!this.#storage) return { data: fresh, status: 'unavailable' };
+      await this.#pending;
       const raw = await this.#storage.getItem(this.key);
+      this.#previous = raw;
       if (raw === null) return { data: fresh, status: 'new' };
       let value: unknown;
       try { value = JSON.parse(raw); } catch { value = null; }
-      if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > 1) {
+      if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > 2) {
         this.#writable = false;
         return { data: fresh, status: 'future' };
       }
@@ -53,9 +73,29 @@ export class SaveStore {
       return { data: fresh, status: 'unavailable' };
     }
   }
-  async write(data: SaveData): Promise<boolean> {
-    if (!this.#storage || !this.#writable || !migrateSave(data)) return false;
-    try { await this.#storage.setItem(this.key, JSON.stringify(data)); return true; }
-    catch { return false; }
+  write(data: SaveData): Promise<boolean> {
+    const storage = this.#storage;
+    if (!storage || !this.#writable || !migrateSave(data)) return Promise.resolve(false);
+    // Snapshot before queueing, so later ticks cannot change a pending confirmation.
+    const next = JSON.stringify(data);
+    this.#pending = this.#pending.then(async () => {
+      if (!this.#writable) return false;
+      try {
+        const previous = this.#previous;
+        let replaced: boolean;
+        if (storage.replaceItem) replaced = await storage.replaceItem(this.key, previous, next);
+        else {
+          replaced = await storage.getItem(this.key) === previous;
+          if (replaced) await storage.setItem(this.key, next);
+        }
+        if (replaced) this.#previous = next;
+        else {
+          this.#writable = false;
+          this.notice = 'Another tab saved this run. Reload to use that save.';
+        }
+        return replaced;
+      } catch { return false; }
+    });
+    return this.#pending;
   }
 }

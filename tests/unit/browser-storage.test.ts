@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { freshRun } from '../../src/core/player-run.ts';
 import { browserStorage } from '../../src/save/browser-storage.ts';
 import { SaveStore } from '../../src/save/store.ts';
 
@@ -10,7 +11,7 @@ it('retains a failed-IDB fallback across subsequent opens', async () => {
   vi.stubGlobal('window', { localStorage });
   vi.stubGlobal('indexedDB', { open() { throw new Error('denied'); } });
   const store = new SaveStore('dev', await browserStorage('dev'));
-  expect(await store.write({ schemaVersion: 1, seed: 'a', ticks: 30 })).toBe(true);
+  expect(await store.write({ ...freshRun('a'), ticks: 30 })).toBe(true);
   const open = vi.fn(() => { throw new Error('must use established fallback'); });
   vi.stubGlobal('indexedDB', { open });
   expect((await new SaveStore('dev', await browserStorage('dev')).load('b')).data.seed).toBe('a');
