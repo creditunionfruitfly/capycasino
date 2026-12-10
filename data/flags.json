@@ -119,7 +119,7 @@
     },
     {
       "id": "floor",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "heat",

@@ -13,3 +13,5 @@ Week A covers M0–M3, with 80% planned and 20% held in reserve. M0 has 5%.
 | 2026-12-10 | M0-7 | Master | GPT-6 Codex | 0.3% | Usage unavailable |
 
 M0 allocations total 5.0% of Week A. The session tools did not report a metered percentage of the weekly allowance. Actual spend and remaining quota are unknown.
+
+The M1 floor and exploration pass used GPT-6.2 Astra at high reasoning effort for floor design, art and Engine work (M1-1 through M1-3). It draws on M1's 25% Week A allocation. Metered weekly usage was unavailable for these sessions.
