@@ -21,6 +21,7 @@
     "math:nightly": "MATH_ROUNDS=20000000 vitest run tests/math --passWithNoTests"
   },
   "dependencies": {
+    "spessasynth_lib": "4.4.13",
     "three": "0.186.1"
   },
   "devDependencies": {
