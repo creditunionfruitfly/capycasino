@@ -1,0 +1,89 @@
+# id | title | key | tempo | beats/bar | groove | lead program | comp program
+# Harmony uses scale-degree roots and chord qualities (M maj7, m min7, d dom7,
+# s six-nine, h half-diminished, o diminished). Each space separates one bar.
+# Melody: one character per eighth; 1–9,a,b are scale degrees; - holds, . rests.
+# v is the leading tone below tonic; x is the chromatic lower neighbour of 5.
+
+menu | The Names in the Guestbook | C | 96 | 3 | waltz | 11 | 0
+1s 6m 2m 5d 3m 6d 2m 5d 4M 4m 3m 6d 2m 5d 1s 5d
+3-5-6- 9---86 4-6.5- 2---.v 3-57-- 9-6-3- 4--.64 2---.5 6-8-9- 8---.6 5-7-9- a--.96 4-6.8- 72--.v 1---3- 2---..
+
+main_pit | Brass Rail Bounce | F | 144 | 4 | swing | 59 | 0
+1s 4d 1s 1d 4s 4o 1s 6d 2m 5d 3m 6d 2m 5d 1s 5d
+..35-63- 4-2..45- 3---..53 6-5.3-2- ..46-86- 7-5..42- 3---2.13 6--.x56- 4-6..984 7---5.24 3-57-9-- a-6..3.- ..46-84- 2-75-2-v 1---..35 6-5..2..
+
+slot_floor | Citrine Cascade | C | 124 | 4 | bossa | 11 | 24
+1s 2m 5d 1M 6m 3m 2m 5d 4M 3m 6m 2d 2m 5d 1s 5d
+5.68-6.- 4--.26-8 7.52--.5 3---.123 6.8a-8.- 7--.59-7 6.42--.4 2---.v35 8.9a-6.- 7--.35-7 6.85--.3 4---.246 8.64-2.- 7--.52-v 1---3.56 5---..3.
+
+poker_room | A Jack in Shadow | Dm | 106 | 4 | cool | 66 | 0
+1m 4m 7M 3M 6M 2h 5d 5d 1m 4m 7M 3M 6M 2h 5d 1m
+..1---35 6---..4- .2-4-6-- 5---.3.. 6---8-7- 4--.21-- 2--v.2-- ....3-2- 1---.358 a---.86- 7-4--2.. 3---5--- .8--6-4- 2---43-- v-2---.v 1-----..
+
+vip_lounge | Velvet over Water | G | 88 | 4 | velvet | 56 | 4
+1M 3m 4M 2m 3m 6m 2m 5d 4M 4m 3m 6d 2m 5d 1s 5d
+3----.25 7---.9-- 8--6.... 4---.2-- 5--7-9-- a----.86 4---6-8- 7----.5- 6--89--- a-----6- 5---.397 6--3.... 4---.6-8 2---v--- 1-----3- 2---....
+
+onsen | Steam at the Lily Steps | C | 80 | 4 | garden | 73 | 24
+4M 1M 2m 5d 1s 6m 4M 5d 3m 6m 2m 5d 4M 4m 1s 1s
+..68-9-- 5-----.. 4--6.4-- 2---.... .35--6-- 8-----5- 6--4.3-- 2-----.. ..57-9-- a-----8- 6--4.2-- v---.2-- 4--6-8-- 6----.43 1------. ........
+
+sportsbook | Chalkboard Overtime | F | 160 | 4 | shout | 61 | 0
+1s 6d 2m 5d 1s 1d 4s 4o 3m 6d 2m 5d 4s 5d 1s 5d
+5-..3.56 8--.6-3- 4.4..6-8 7-.52--- 5-..3.59 a--.8-6- 8.8..6-4 7-.42--- 3-5-7.9- a---.6.3 4-6-8.9- 7---.5.2 6.8.9-a- 7-.52-.v 1---1.35 5---..35
+
+loan_booth | The Blue Carbon Copy | Am | 72 | 4 | noir | 67 | 0
+1m 1m 4m 4m 6M 2h 5d 5d 1m 3M 4m 4m 6M 2h 5d 1m
+1--.3-v- 1-----.. ..4-6-4- 1------- 6---3-1- 2----.4- 2-v----. ....v--- 1--.5-3- 2---3--- 4--.6-8- 6-----4- 3---1-6- 2---4-2- v-----.. 1---....
+
+timeout_room | Hold Music on Floor Three | C | 100 | 4 | box | 16 | 16
+1s 6m 2m 5d 3m 6d 2m 5d
+3.5---3. 1---.3.. 4.6---4. 2------- 5.7---5. 3---.1.. 2.4---.2 v---....
+
+grand_lobby | Under the Palm Clock | G | 112 | 4 | strut | 11 | 0
+1s 3m 4M 5d 6m 2d 2m 5d 4M 3m 2m 5d 1s 6d 2m 5d
+.35-8--- 7---.5-3 4-.68-6- 2---.... .68-a--- 9---.6-4 2-.46-4- 7---..5- 6-8-9--- 7-5--3-- 4-6-8--- 7--5-2-v 1---..35 6-3--1.. 4-.62--- v---....
+
+cashier_cage | Copper Counterfoil | C | 116 | 4 | strut | 4 | 24
+1s 6m 2m 5d 4M 3m 2m 5d
+3.3.5-6- 8---.6.3 4.4.6-8- 7---2--- 6.8.9-6- 5---3--- 4.6-2--- v---....
+
+staff_corridor | Lamplight Ledger | F | 108 | 4 | cool | 24 | 4
+1M 6m 2m 5d 4M 3m 2m 5d
+.3---5.6 8---.6-- 4-2---4- 2---.... .6---8.9 7---.5-- 4-2---4- v---....
+
+poker_battle | The Button Changes Hands | Dm | 180 | 4 | mambo | 61 | 0
+1m 4m 5d 1m 1m 6M 2h 5d 4m 7d 3M 6M 2h 5d 1m 5d
+1.5.8-65 4-.6-84- 2.v.2-45 3---.5.. 8.a.b-a8 6-.8-a6- 4.2.4-62 v---.2.. 4.6.8-a- 7-.4.2-- 3.5.7-9- 8-.6.3-- 4.2.6-42 v-2.5-2v 1---1.35 2---..v.
+
+job_chip_runner | Tray Relay | F | 132 | 4 | swing | 12 | 0
+1s 4s 1s 6d 2m 5d 1s 5d
+3.5-6.5- 4---6.8- 5.3-2.1- 3---6--- 4.6-8.6- 7---2.5- 3.1---.. 2---..v.
+
+job_card_shuffler | Strip, Riffle, Box | C | 120 | 4 | shuffle | 12 | 24
+1s 1s 4s 5d 1s 6m 2m 5d
+1.3.5... 3...1... 4.6.8... 2...v... 1.3.8... 6...3... 4.2.6... 2...v...
+
+job_cocktail_shift | Citrus Twist | G | 124 | 4 | bossa | 11 | 24
+1s 3m 4M 5d 6m 2d 2m 5d
+..5.6-8- 9---.75- ..6.8-9- 7---.52- ..8.a-8- 6---.42- ..4.6-4- 2---.v..
+
+job_valet_dash | Keys at the Curb | C | 140 | 4 | shout | 59 | 0
+1s 6d 2m 5d 4s 4o 1s 5d
+5-3.5.6- 8.6.3--- 6-4.6.8- 7.5.2--- 6-4.8.9- 7.5.4--- 3.1.3-5- 2---..v.
+
+job_onsen_attendant | Towels at Dawn | F | 110 | 4 | garden | 73 | 24
+4M 1s 2m 5d 3m 6m 2m 5d
+6---4.6- 5---.... 4--.26-- 2---.... 3---5.7- 8---6--- 4--.62-- v---....
+
+job_count_room | Column of Threes | Dm | 118 | 4 | cool | 4 | 0
+1m 4m 7d 3M 6M 2h 5d 1m
+1.3.5--- 4.6.8--- 7.4.2--- 3------- 6.3.1--- 4.2.4--- 2.v.2--- 1---....
+
+job_slot_tech | Three Test Lamps | C | 126 | 4 | box | 11 | 4
+1s 4s 1s 5d 6m 4s 2m 5d
+1.3.5-.. 8-6-4-.. 1.3.8-.. 5-2----- 6.8.a-.. 8-6-4-.. 4.2.6-.. 2---....
+
+job_housekeeping | The Carpet Sweep | G | 114 | 3 | waltz | 24 | 11
+1s 3m 4M 5d 6m 2m 5d 1s
+3-5.3- 7---5- 4-6.8- 2---.. 6-8.a- 6---4- 2-5.v- 1---..

@@ -1,46 +1,2302 @@
 {
   "schemaVersion": 1,
   "bank": {
-    "file": "public/assets/audio/banks/placeholder-piano.sf3",
-    "preset": 0,
+    "file": "public/assets/audio/banks/yuzu-house-band.sf3",
     "maxBytes": 12000000,
-    "status": "placeholder"
+    "status": "ready"
   },
   "quantization": "nextBar",
-  "voiceCaps": { "desktop": 64, "phone": 32, "lowPhone": 24 },
+  "voiceCaps": {
+    "desktop": 64,
+    "phone": 32,
+    "lowPhone": 24
+  },
+  "zoneCues": {
+    "Grand Lobby": "grand_lobby",
+    "Cashier Cage": "cashier_cage",
+    "Staff Corridor and Ledger Office": "staff_corridor",
+    "The Money Wheel": "main_pit",
+    "Main Pit": "main_pit",
+    "Blackjack": "main_pit",
+    "Roulette": "main_pit",
+    "Baccarat": "main_pit",
+    "Craps": "main_pit",
+    "Sic Bo": "main_pit",
+    "Carnival Tables": "main_pit",
+    "Poker Room": "poker_room",
+    "Sportsbook and Racebook": "sportsbook",
+    "Hot Spring VIP Lounge": "vip_lounge",
+    "Lounge Bar": "vip_lounge",
+    "Keno Lounge": "vip_lounge",
+    "Yuzu Onsen Spa": "onsen",
+    "Grazing Garden": "onsen",
+    "Loan Shark Booth": "loan_booth",
+    "Security and Time Out": "timeout_room",
+    "Yuzu Fever Steppers": "slot_floor",
+    "Video Slots": "slot_floor",
+    "Video Poker": "slot_floor",
+    "Lily Pad Link Progressives": "slot_floor",
+    "Grand Capybara Mega-Jackpot": "slot_floor",
+    "Electronic Table Games": "slot_floor"
+  },
   "cues": [
     {
       "id": "lounge_m0",
-      "zone": "menu",
+      "zone": "legacy",
+      "title": "Eight Bars at the Lounge",
       "status": "ready",
+      "trigger": "legacy",
+      "bank": "public/assets/audio/banks/placeholder-piano.sf3",
       "midi": "public/assets/audio/music/lounge-eight-bars.mid",
-      "fallback": { "opus": "audio/music/lounge-eight-bars.webm", "aac": "audio/music/lounge-eight-bars.m4a" },
-      "meter": [3, 4],
+      "fallback": {
+        "opus": "audio/music/lounge-eight-bars.webm",
+        "aac": "audio/music/lounge-eight-bars.m4a"
+      },
+      "meter": [
+        3,
+        4
+      ],
       "tempoBpm": 96,
       "bars": 8,
-      "loopMarkers": ["LOOP_START", "LOOP_END"],
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 15,
       "peakVoices": 4,
       "caption": "[soft lounge waltz]"
+    },
+    {
+      "id": "menu",
+      "title": "The Names in the Guestbook",
+      "status": "ready",
+      "trigger": "menu",
+      "midi": "public/assets/audio/music/menu.mid",
+      "fallback": {
+        "opus": "audio/music/menu.webm",
+        "aac": "audio/music/menu.m4a"
+      },
+      "meter": [
+        3,
+        4
+      ],
+      "tempoBpm": 96,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 30.0,
+      "peakVoices": 5,
+      "caption": "[a brushed lounge waltz]",
+      "zone": "menu"
+    },
+    {
+      "id": "main_pit",
+      "title": "Brass Rail Bounce",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/main_pit.mid",
+      "fallback": {
+        "opus": "audio/music/main_pit.webm",
+        "aac": "audio/music/main_pit.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 144,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 26.666688,
+      "peakVoices": 6,
+      "caption": "[muted brass and walking bass]",
+      "zone": "main_pit"
+    },
+    {
+      "id": "slot_floor",
+      "title": "Citrine Cascade",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/slot_floor.mid",
+      "fallback": {
+        "opus": "audio/music/slot_floor.webm",
+        "aac": "audio/music/slot_floor.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 124,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 30.967744,
+      "peakVoices": 7,
+      "caption": "[bright syncopated mallets and guitar]",
+      "zone": "slot_floor"
+    },
+    {
+      "id": "poker_room",
+      "title": "A Jack in Shadow",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/poker_room.mid",
+      "fallback": {
+        "opus": "audio/music/poker_room.webm",
+        "aac": "audio/music/poker_room.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 106,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 36.226432,
+      "peakVoices": 6,
+      "caption": "[a cool, unhurried jazz trio]",
+      "zone": "poker_room"
+    },
+    {
+      "id": "vip_lounge",
+      "title": "Velvet over Water",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/vip_lounge.mid",
+      "fallback": {
+        "opus": "audio/music/vip_lounge.webm",
+        "aac": "audio/music/vip_lounge.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 88,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 43.636352,
+      "peakVoices": 7,
+      "caption": "[flugelhorn over electric piano and strings]",
+      "zone": "vip_lounge"
+    },
+    {
+      "id": "onsen",
+      "title": "Steam at the Lily Steps",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/onsen.mid",
+      "fallback": {
+        "opus": "audio/music/onsen.webm",
+        "aac": "audio/music/onsen.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 80,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 48.0,
+      "peakVoices": 7,
+      "caption": "[flute and nylon guitar by the water]",
+      "zone": "onsen"
+    },
+    {
+      "id": "sportsbook",
+      "title": "Chalkboard Overtime",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/sportsbook.mid",
+      "fallback": {
+        "opus": "audio/music/sportsbook.webm",
+        "aac": "audio/music/sportsbook.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 160,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 24.0,
+      "peakVoices": 7,
+      "caption": "[brass shouts and handclaps]",
+      "zone": "sportsbook"
+    },
+    {
+      "id": "loan_booth",
+      "title": "The Blue Carbon Copy",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/loan_booth.mid",
+      "fallback": {
+        "opus": "audio/music/loan_booth.webm",
+        "aac": "audio/music/loan_booth.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 72,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 53.333312,
+      "peakVoices": 6,
+      "caption": "[a low saxophone and finger snaps]",
+      "zone": "loan_booth"
+    },
+    {
+      "id": "timeout_room",
+      "title": "Hold Music on Floor Three",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/timeout_room.mid",
+      "fallback": {
+        "opus": "audio/music/timeout_room.webm",
+        "aac": "audio/music/timeout_room.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 100,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 19.2,
+      "peakVoices": 6,
+      "caption": "[thin organ and a small rhythm box]",
+      "zone": "timeout_room"
+    },
+    {
+      "id": "grand_lobby",
+      "title": "Under the Palm Clock",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/grand_lobby.mid",
+      "fallback": {
+        "opus": "audio/music/grand_lobby.webm",
+        "aac": "audio/music/grand_lobby.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 112,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 34.285696,
+      "peakVoices": 5,
+      "caption": "[a light-stepping counter melody]",
+      "zone": "grand_lobby"
+    },
+    {
+      "id": "cashier_cage",
+      "title": "Copper Counterfoil",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/cashier_cage.mid",
+      "fallback": {
+        "opus": "audio/music/cashier_cage.webm",
+        "aac": "audio/music/cashier_cage.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 116,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 16.551712,
+      "peakVoices": 5,
+      "caption": "[a light-stepping counter melody]",
+      "zone": "cashier_cage"
+    },
+    {
+      "id": "staff_corridor",
+      "title": "Lamplight Ledger",
+      "status": "ready",
+      "trigger": "zone",
+      "midi": "public/assets/audio/music/staff_corridor.mid",
+      "fallback": {
+        "opus": "audio/music/staff_corridor.webm",
+        "aac": "audio/music/staff_corridor.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 108,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 17.777792,
+      "peakVoices": 6,
+      "caption": "[a cool, unhurried jazz trio]",
+      "zone": "staff_corridor"
+    },
+    {
+      "id": "poker_battle",
+      "title": "The Button Changes Hands",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/poker_battle.mid",
+      "fallback": {
+        "opus": "audio/music/poker_battle.webm",
+        "aac": "audio/music/poker_battle.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 180,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 21.333312,
+      "peakVoices": 7,
+      "caption": "[brass over piano montuno and timbales]",
+      "zone": "poker_battle"
+    },
+    {
+      "id": "job_chip_runner",
+      "title": "Tray Relay",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/job_chip_runner.mid",
+      "fallback": {
+        "opus": "audio/music/job_chip_runner.webm",
+        "aac": "audio/music/job_chip_runner.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 132,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 14.54544,
+      "peakVoices": 6,
+      "caption": "[muted brass and walking bass]",
+      "zone": "job_chip_runner"
+    },
+    {
+      "id": "job_card_shuffler",
+      "title": "Strip, Riffle, Box",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/job_card_shuffler.mid",
+      "fallback": {
+        "opus": "audio/music/job_card_shuffler.webm",
+        "aac": "audio/music/job_card_shuffler.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 120,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 16.0,
+      "peakVoices": 4,
+      "caption": "[woodblock cues mark each cut and riffle]",
+      "zone": "job_card_shuffler",
+      "rhythmMarkers": [
+        "RIFFLE",
+        "STRIP",
+        "CUT",
+        "BOX"
+      ]
+    },
+    {
+      "id": "job_cocktail_shift",
+      "title": "Citrus Twist",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/job_cocktail_shift.mid",
+      "fallback": {
+        "opus": "audio/music/job_cocktail_shift.webm",
+        "aac": "audio/music/job_cocktail_shift.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 124,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 15.483872,
+      "peakVoices": 6,
+      "caption": "[bright syncopated mallets and guitar]",
+      "zone": "job_cocktail_shift"
+    },
+    {
+      "id": "job_valet_dash",
+      "title": "Keys at the Curb",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/job_valet_dash.mid",
+      "fallback": {
+        "opus": "audio/music/job_valet_dash.webm",
+        "aac": "audio/music/job_valet_dash.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 140,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 13.714272,
+      "peakVoices": 7,
+      "caption": "[brass shouts and handclaps]",
+      "zone": "job_valet_dash"
+    },
+    {
+      "id": "job_onsen_attendant",
+      "title": "Towels at Dawn",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/job_onsen_attendant.mid",
+      "fallback": {
+        "opus": "audio/music/job_onsen_attendant.webm",
+        "aac": "audio/music/job_onsen_attendant.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 110,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 17.45456,
+      "peakVoices": 7,
+      "caption": "[flute and nylon guitar by the water]",
+      "zone": "job_onsen_attendant"
+    },
+    {
+      "id": "job_count_room",
+      "title": "Column of Threes",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/job_count_room.mid",
+      "fallback": {
+        "opus": "audio/music/job_count_room.webm",
+        "aac": "audio/music/job_count_room.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 118,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 16.2712,
+      "peakVoices": 6,
+      "caption": "[a cool, unhurried jazz trio]",
+      "zone": "job_count_room"
+    },
+    {
+      "id": "job_slot_tech",
+      "title": "Three Test Lamps",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/job_slot_tech.mid",
+      "fallback": {
+        "opus": "audio/music/job_slot_tech.webm",
+        "aac": "audio/music/job_slot_tech.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 126,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 15.23808,
+      "peakVoices": 6,
+      "caption": "[thin organ and a small rhythm box]",
+      "zone": "job_slot_tech"
+    },
+    {
+      "id": "job_housekeeping",
+      "title": "The Carpet Sweep",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/job_housekeeping.mid",
+      "fallback": {
+        "opus": "audio/music/job_housekeeping.webm",
+        "aac": "audio/music/job_housekeeping.m4a"
+      },
+      "meter": [
+        3,
+        4
+      ],
+      "tempoBpm": 114,
+      "bars": 8,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 12.631584,
+      "peakVoices": 5,
+      "caption": "[a brushed lounge waltz]",
+      "zone": "job_housekeeping"
+    },
+    {
+      "id": "kill_screen",
+      "title": "The House Pianist Goes Home",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/kill_screen.mid",
+      "fallback": {
+        "opus": "audio/music/kill_screen.webm",
+        "aac": "audio/music/kill_screen.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 59,
+      "bars": 4,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 21.543744,
+      "peakVoices": 4,
+      "caption": "[a solo piano trails off; one low trombone answers]",
+      "timing": "free",
+      "tempoMap": [
+        {
+          "beat": 0,
+          "bpm": 59
+        },
+        {
+          "beat": 2,
+          "bpm": 50
+        },
+        {
+          "beat": 4,
+          "bpm": 63
+        },
+        {
+          "beat": 6,
+          "bpm": 43
+        },
+        {
+          "beat": 8,
+          "bpm": 51
+        },
+        {
+          "beat": 10,
+          "bpm": 36
+        },
+        {
+          "beat": 12,
+          "bpm": 42
+        },
+        {
+          "beat": 14,
+          "bpm": 31
+        }
+      ]
+    },
+    {
+      "id": "cash_out",
+      "title": "A Button for the Doorman",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/cash_out.mid",
+      "fallback": {
+        "opus": "audio/music/cash_out.webm",
+        "aac": "audio/music/cash_out.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 140,
+      "bars": 2,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 3.428568,
+      "peakVoices": 8,
+      "caption": "[the band signs off with a short brass chord]"
+    },
+    {
+      "id": "surround_hum",
+      "title": "Under the Fluorescents",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/surround_hum.mid",
+      "fallback": {
+        "opus": "audio/music/surround_hum.webm",
+        "aac": "audio/music/surround_hum.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 90,
+      "bars": 2,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 5.333336,
+      "peakVoices": 2,
+      "caption": "[fluorescent lights hum]"
     }
   ],
   "layers": [
-    { "id": "heat_25", "when": { "heatAtLeast": 25 }, "status": "planned", "parts": ["muted trumpet stabs", "tight hi-hat"] },
-    { "id": "heat_50", "when": { "heatAtLeast": 50 }, "status": "planned", "harmony": "parallel minor" },
-    { "id": "heat_75", "when": { "heatAtLeast": 75 }, "status": "planned", "parts": ["walking bass tension"], "tempoMultiplier": 1.06 },
-    { "id": "surround", "when": { "event": "surround" }, "status": "planned", "downbeatSting": "brass", "after": "fluorescent hum" },
-    { "id": "debt_red", "when": { "debtInRed": true }, "status": "planned", "parts": ["baritone sax motif"], "gainFollows": "enforcer proximity" }
+    {
+      "when": {
+        "heatAtLeast": 25
+      },
+      "parts": [
+        "muted trumpet stabs",
+        "tight hi-hat"
+      ],
+      "id": "heat_25",
+      "title": "The rail tightens - Brass Rail Bounce",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/heat_25_main_pit.mid",
+      "fallback": {
+        "opus": "audio/music/heat_25_main_pit.webm",
+        "aac": "audio/music/heat_25_main_pit.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 144,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 26.666688,
+      "peakVoices": 3,
+      "caption": "[The rail tightens]",
+      "variants": {
+        "main_pit": {
+          "id": "heat_25_main_pit",
+          "title": "The rail tightens - Brass Rail Bounce",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_main_pit.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_main_pit.webm",
+            "aac": "audio/music/heat_25_main_pit.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 144,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 26.666688,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        },
+        "slot_floor": {
+          "id": "heat_25_slot_floor",
+          "title": "The rail tightens - Citrine Cascade",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_slot_floor.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_slot_floor.webm",
+            "aac": "audio/music/heat_25_slot_floor.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 124,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 30.967744,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        },
+        "poker_room": {
+          "id": "heat_25_poker_room",
+          "title": "The rail tightens - A Jack in Shadow",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_poker_room.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_poker_room.webm",
+            "aac": "audio/music/heat_25_poker_room.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 106,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 36.226432,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        },
+        "vip_lounge": {
+          "id": "heat_25_vip_lounge",
+          "title": "The rail tightens - Velvet over Water",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_vip_lounge.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_vip_lounge.webm",
+            "aac": "audio/music/heat_25_vip_lounge.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 88,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 43.636352,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        },
+        "onsen": {
+          "id": "heat_25_onsen",
+          "title": "The rail tightens - Steam at the Lily Steps",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_onsen.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_onsen.webm",
+            "aac": "audio/music/heat_25_onsen.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 80,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 48.0,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        },
+        "sportsbook": {
+          "id": "heat_25_sportsbook",
+          "title": "The rail tightens - Chalkboard Overtime",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_sportsbook.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_sportsbook.webm",
+            "aac": "audio/music/heat_25_sportsbook.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 160,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 24.0,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        },
+        "loan_booth": {
+          "id": "heat_25_loan_booth",
+          "title": "The rail tightens - The Blue Carbon Copy",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_loan_booth.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_loan_booth.webm",
+            "aac": "audio/music/heat_25_loan_booth.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 72,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 53.333312,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        },
+        "timeout_room": {
+          "id": "heat_25_timeout_room",
+          "title": "The rail tightens - Hold Music on Floor Three",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_timeout_room.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_timeout_room.webm",
+            "aac": "audio/music/heat_25_timeout_room.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 100,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 19.2,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        },
+        "grand_lobby": {
+          "id": "heat_25_grand_lobby",
+          "title": "The rail tightens - Under the Palm Clock",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_grand_lobby.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_grand_lobby.webm",
+            "aac": "audio/music/heat_25_grand_lobby.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 112,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 34.285696,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        },
+        "cashier_cage": {
+          "id": "heat_25_cashier_cage",
+          "title": "The rail tightens - Copper Counterfoil",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_cashier_cage.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_cashier_cage.webm",
+            "aac": "audio/music/heat_25_cashier_cage.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 116,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 16.551712,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        },
+        "staff_corridor": {
+          "id": "heat_25_staff_corridor",
+          "title": "The rail tightens - Lamplight Ledger",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_25_staff_corridor.mid",
+          "fallback": {
+            "opus": "audio/music/heat_25_staff_corridor.webm",
+            "aac": "audio/music/heat_25_staff_corridor.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 108,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 17.777792,
+          "peakVoices": 3,
+          "caption": "[The rail tightens]"
+        }
+      },
+      "quantization": "nextBar",
+      "mode": "overlay"
+    },
+    {
+      "when": {
+        "heatAtLeast": 50
+      },
+      "harmony": "parallel minor",
+      "id": "heat_50",
+      "title": "Minor lights - Brass Rail Bounce",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/heat_50_main_pit.mid",
+      "fallback": {
+        "opus": "audio/music/heat_50_main_pit.webm",
+        "aac": "audio/music/heat_50_main_pit.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 144,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 26.666688,
+      "peakVoices": 6,
+      "caption": "[Minor lights]",
+      "variants": {
+        "main_pit": {
+          "id": "heat_50_main_pit",
+          "title": "Minor lights - Brass Rail Bounce",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_main_pit.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_main_pit.webm",
+            "aac": "audio/music/heat_50_main_pit.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 144,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 26.666688,
+          "peakVoices": 6,
+          "caption": "[Minor lights]"
+        },
+        "slot_floor": {
+          "id": "heat_50_slot_floor",
+          "title": "Minor lights - Citrine Cascade",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_slot_floor.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_slot_floor.webm",
+            "aac": "audio/music/heat_50_slot_floor.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 124,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 30.967744,
+          "peakVoices": 7,
+          "caption": "[Minor lights]"
+        },
+        "poker_room": {
+          "id": "heat_50_poker_room",
+          "title": "Minor lights - A Jack in Shadow",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_poker_room.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_poker_room.webm",
+            "aac": "audio/music/heat_50_poker_room.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 106,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 36.226432,
+          "peakVoices": 6,
+          "caption": "[Minor lights]"
+        },
+        "vip_lounge": {
+          "id": "heat_50_vip_lounge",
+          "title": "Minor lights - Velvet over Water",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_vip_lounge.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_vip_lounge.webm",
+            "aac": "audio/music/heat_50_vip_lounge.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 88,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 43.636352,
+          "peakVoices": 7,
+          "caption": "[Minor lights]"
+        },
+        "onsen": {
+          "id": "heat_50_onsen",
+          "title": "Minor lights - Steam at the Lily Steps",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_onsen.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_onsen.webm",
+            "aac": "audio/music/heat_50_onsen.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 80,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 48.0,
+          "peakVoices": 7,
+          "caption": "[Minor lights]"
+        },
+        "sportsbook": {
+          "id": "heat_50_sportsbook",
+          "title": "Minor lights - Chalkboard Overtime",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_sportsbook.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_sportsbook.webm",
+            "aac": "audio/music/heat_50_sportsbook.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 160,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 24.0,
+          "peakVoices": 7,
+          "caption": "[Minor lights]"
+        },
+        "loan_booth": {
+          "id": "heat_50_loan_booth",
+          "title": "Minor lights - The Blue Carbon Copy",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_loan_booth.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_loan_booth.webm",
+            "aac": "audio/music/heat_50_loan_booth.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 72,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 53.333312,
+          "peakVoices": 6,
+          "caption": "[Minor lights]"
+        },
+        "timeout_room": {
+          "id": "heat_50_timeout_room",
+          "title": "Minor lights - Hold Music on Floor Three",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_timeout_room.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_timeout_room.webm",
+            "aac": "audio/music/heat_50_timeout_room.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 100,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 19.2,
+          "peakVoices": 6,
+          "caption": "[Minor lights]"
+        },
+        "grand_lobby": {
+          "id": "heat_50_grand_lobby",
+          "title": "Minor lights - Under the Palm Clock",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_grand_lobby.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_grand_lobby.webm",
+            "aac": "audio/music/heat_50_grand_lobby.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 112,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 34.285696,
+          "peakVoices": 5,
+          "caption": "[Minor lights]"
+        },
+        "cashier_cage": {
+          "id": "heat_50_cashier_cage",
+          "title": "Minor lights - Copper Counterfoil",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_cashier_cage.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_cashier_cage.webm",
+            "aac": "audio/music/heat_50_cashier_cage.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 116,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 16.551712,
+          "peakVoices": 5,
+          "caption": "[Minor lights]"
+        },
+        "staff_corridor": {
+          "id": "heat_50_staff_corridor",
+          "title": "Minor lights - Lamplight Ledger",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_50_staff_corridor.mid",
+          "fallback": {
+            "opus": "audio/music/heat_50_staff_corridor.webm",
+            "aac": "audio/music/heat_50_staff_corridor.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 108,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 17.777792,
+          "peakVoices": 6,
+          "caption": "[Minor lights]"
+        }
+      },
+      "quantization": "nextBar",
+      "mode": "replacement"
+    },
+    {
+      "when": {
+        "heatAtLeast": 75
+      },
+      "parts": [
+        "walking bass tension"
+      ],
+      "tempoMultiplier": 1.06,
+      "id": "heat_75",
+      "title": "Footsteps between changes - Brass Rail Bounce",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/heat_75_main_pit.mid",
+      "fallback": {
+        "opus": "audio/music/heat_75_main_pit.webm",
+        "aac": "audio/music/heat_75_main_pit.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 152.64,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 25.157248,
+      "peakVoices": 1,
+      "caption": "[Footsteps between changes]",
+      "variants": {
+        "main_pit": {
+          "id": "heat_75_main_pit",
+          "title": "Footsteps between changes - Brass Rail Bounce",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_main_pit.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_main_pit.webm",
+            "aac": "audio/music/heat_75_main_pit.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 152.64,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 25.157248,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        },
+        "slot_floor": {
+          "id": "heat_75_slot_floor",
+          "title": "Footsteps between changes - Citrine Cascade",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_slot_floor.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_slot_floor.webm",
+            "aac": "audio/music/heat_75_slot_floor.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 131.44,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 29.214848,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        },
+        "poker_room": {
+          "id": "heat_75_poker_room",
+          "title": "Footsteps between changes - A Jack in Shadow",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_poker_room.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_poker_room.webm",
+            "aac": "audio/music/heat_75_poker_room.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 112.36,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 34.175872,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        },
+        "vip_lounge": {
+          "id": "heat_75_vip_lounge",
+          "title": "Footsteps between changes - Velvet over Water",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_vip_lounge.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_vip_lounge.webm",
+            "aac": "audio/music/heat_75_vip_lounge.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 93.28,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 41.1664,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        },
+        "onsen": {
+          "id": "heat_75_onsen",
+          "title": "Footsteps between changes - Steam at the Lily Steps",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_onsen.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_onsen.webm",
+            "aac": "audio/music/heat_75_onsen.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 84.8,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 45.283008,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        },
+        "sportsbook": {
+          "id": "heat_75_sportsbook",
+          "title": "Footsteps between changes - Chalkboard Overtime",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_sportsbook.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_sportsbook.webm",
+            "aac": "audio/music/heat_75_sportsbook.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 169.6,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 22.641536,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        },
+        "loan_booth": {
+          "id": "heat_75_loan_booth",
+          "title": "Footsteps between changes - The Blue Carbon Copy",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_loan_booth.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_loan_booth.webm",
+            "aac": "audio/music/heat_75_loan_booth.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 76.32,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 50.314496,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        },
+        "timeout_room": {
+          "id": "heat_75_timeout_room",
+          "title": "Footsteps between changes - Hold Music on Floor Three",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_timeout_room.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_timeout_room.webm",
+            "aac": "audio/music/heat_75_timeout_room.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 106.0,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 18.113216,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        },
+        "grand_lobby": {
+          "id": "heat_75_grand_lobby",
+          "title": "Footsteps between changes - Under the Palm Clock",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_grand_lobby.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_grand_lobby.webm",
+            "aac": "audio/music/heat_75_grand_lobby.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 118.72,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 32.345024,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        },
+        "cashier_cage": {
+          "id": "heat_75_cashier_cage",
+          "title": "Footsteps between changes - Copper Counterfoil",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_cashier_cage.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_cashier_cage.webm",
+            "aac": "audio/music/heat_75_cashier_cage.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 122.96,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 15.614848,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        },
+        "staff_corridor": {
+          "id": "heat_75_staff_corridor",
+          "title": "Footsteps between changes - Lamplight Ledger",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/heat_75_staff_corridor.mid",
+          "fallback": {
+            "opus": "audio/music/heat_75_staff_corridor.webm",
+            "aac": "audio/music/heat_75_staff_corridor.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 114.48,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 16.771488,
+          "peakVoices": 1,
+          "caption": "[Footsteps between changes]"
+        }
+      },
+      "quantization": "nextBar",
+      "mode": "overlay"
+    },
+    {
+      "when": {
+        "event": "surround"
+      },
+      "downbeatSting": "brass",
+      "after": "fluorescent hum",
+      "id": "surround",
+      "title": "Brass at the Door",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/surround.mid",
+      "fallback": {
+        "opus": "audio/music/surround.webm",
+        "aac": "audio/music/surround.m4a"
+      },
+      "meter": [
+        2,
+        4
+      ],
+      "tempoBpm": 96,
+      "bars": 1,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 1.25,
+      "peakVoices": 4,
+      "caption": "[the band strikes once, then falls silent]",
+      "afterCue": "surround_hum",
+      "quantization": "downbeat"
+    },
+    {
+      "when": {
+        "debtInRed": true
+      },
+      "parts": [
+        "baritone sax motif"
+      ],
+      "gainFollows": "enforcer proximity",
+      "id": "debt_red",
+      "title": "Carbon-copy shadow - Brass Rail Bounce",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/debt_red_main_pit.mid",
+      "fallback": {
+        "opus": "audio/music/debt_red_main_pit.webm",
+        "aac": "audio/music/debt_red_main_pit.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 144,
+      "bars": 16,
+      "loop": true,
+      "loopMarkers": [
+        "LOOP_START",
+        "LOOP_END"
+      ],
+      "seconds": 26.666688,
+      "peakVoices": 1,
+      "caption": "[Carbon-copy shadow]",
+      "variants": {
+        "main_pit": {
+          "id": "debt_red_main_pit",
+          "title": "Carbon-copy shadow - Brass Rail Bounce",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_main_pit.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_main_pit.webm",
+            "aac": "audio/music/debt_red_main_pit.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 144,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 26.666688,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        },
+        "slot_floor": {
+          "id": "debt_red_slot_floor",
+          "title": "Carbon-copy shadow - Citrine Cascade",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_slot_floor.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_slot_floor.webm",
+            "aac": "audio/music/debt_red_slot_floor.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 124,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 30.967744,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        },
+        "poker_room": {
+          "id": "debt_red_poker_room",
+          "title": "Carbon-copy shadow - A Jack in Shadow",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_poker_room.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_poker_room.webm",
+            "aac": "audio/music/debt_red_poker_room.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 106,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 36.226432,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        },
+        "vip_lounge": {
+          "id": "debt_red_vip_lounge",
+          "title": "Carbon-copy shadow - Velvet over Water",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_vip_lounge.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_vip_lounge.webm",
+            "aac": "audio/music/debt_red_vip_lounge.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 88,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 43.636352,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        },
+        "onsen": {
+          "id": "debt_red_onsen",
+          "title": "Carbon-copy shadow - Steam at the Lily Steps",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_onsen.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_onsen.webm",
+            "aac": "audio/music/debt_red_onsen.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 80,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 48.0,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        },
+        "sportsbook": {
+          "id": "debt_red_sportsbook",
+          "title": "Carbon-copy shadow - Chalkboard Overtime",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_sportsbook.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_sportsbook.webm",
+            "aac": "audio/music/debt_red_sportsbook.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 160,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 24.0,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        },
+        "loan_booth": {
+          "id": "debt_red_loan_booth",
+          "title": "Carbon-copy shadow - The Blue Carbon Copy",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_loan_booth.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_loan_booth.webm",
+            "aac": "audio/music/debt_red_loan_booth.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 72,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 53.333312,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        },
+        "timeout_room": {
+          "id": "debt_red_timeout_room",
+          "title": "Carbon-copy shadow - Hold Music on Floor Three",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_timeout_room.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_timeout_room.webm",
+            "aac": "audio/music/debt_red_timeout_room.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 100,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 19.2,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        },
+        "grand_lobby": {
+          "id": "debt_red_grand_lobby",
+          "title": "Carbon-copy shadow - Under the Palm Clock",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_grand_lobby.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_grand_lobby.webm",
+            "aac": "audio/music/debt_red_grand_lobby.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 112,
+          "bars": 16,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 34.285696,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        },
+        "cashier_cage": {
+          "id": "debt_red_cashier_cage",
+          "title": "Carbon-copy shadow - Copper Counterfoil",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_cashier_cage.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_cashier_cage.webm",
+            "aac": "audio/music/debt_red_cashier_cage.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 116,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 16.551712,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        },
+        "staff_corridor": {
+          "id": "debt_red_staff_corridor",
+          "title": "Carbon-copy shadow - Lamplight Ledger",
+          "status": "ready",
+          "trigger": "deferred",
+          "midi": "public/assets/audio/music/debt_red_staff_corridor.mid",
+          "fallback": {
+            "opus": "audio/music/debt_red_staff_corridor.webm",
+            "aac": "audio/music/debt_red_staff_corridor.m4a"
+          },
+          "meter": [
+            4,
+            4
+          ],
+          "tempoBpm": 108,
+          "bars": 8,
+          "loop": true,
+          "loopMarkers": [
+            "LOOP_START",
+            "LOOP_END"
+          ],
+          "seconds": 17.777792,
+          "peakVoices": 1,
+          "caption": "[Carbon-copy shadow]"
+        }
+      },
+      "quantization": "nextBar",
+      "mode": "overlay"
+    }
   ],
   "stingers": [
-    { "id": "net_loss", "status": "planned", "sound": "soft tick", "when": "net result below zero" },
-    { "id": "break_even", "status": "planned", "sound": "one bell", "when": "net result equals zero" },
-    { "id": "win_small", "status": "planned", "sound": "short chime run", "when": "net result up to five times bet" },
-    { "id": "win_medium", "status": "planned", "sound": "bell tree, vibraphone and coin cascade", "when": "net result five to fifty times bet" },
-    { "id": "jackpot", "status": "planned", "sound": "band fanfare and crowd cheer", "when": "net result over fifty times bet" },
-    { "id": "blackjack", "status": "planned" },
-    { "id": "battle_start", "status": "planned" },
-    { "id": "battle_won", "status": "planned" },
-    { "id": "battle_lost", "status": "planned" },
-    { "id": "timeout_release", "status": "planned" },
-    { "id": "cash_out", "status": "planned" }
+    {
+      "id": "net_loss",
+      "title": "A Quiet Tick",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/net_loss.mid",
+      "fallback": {
+        "opus": "audio/music/net_loss.webm",
+        "aac": "audio/music/net_loss.m4a"
+      },
+      "meter": [
+        1,
+        4
+      ],
+      "tempoBpm": 120,
+      "bars": 1,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 0.5,
+      "peakVoices": 1,
+      "caption": "[a soft tick]",
+      "quantization": "beat",
+      "when": "net result below zero"
+    },
+    {
+      "id": "break_even",
+      "title": "One Bell",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/break_even.mid",
+      "fallback": {
+        "opus": "audio/music/break_even.webm",
+        "aac": "audio/music/break_even.m4a"
+      },
+      "meter": [
+        2,
+        4
+      ],
+      "tempoBpm": 112,
+      "bars": 1,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 1.071428,
+      "peakVoices": 1,
+      "caption": "[one bell]",
+      "quantization": "beat",
+      "when": "net result equals zero"
+    },
+    {
+      "id": "win_small",
+      "title": "Pocket Change",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/win_small.mid",
+      "fallback": {
+        "opus": "audio/music/win_small.webm",
+        "aac": "audio/music/win_small.m4a"
+      },
+      "meter": [
+        2,
+        4
+      ],
+      "tempoBpm": 144,
+      "bars": 1,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 0.833334,
+      "peakVoices": 1,
+      "caption": "[a short chime run]",
+      "quantization": "beat",
+      "when": "positive net result up to and including five times the bet"
+    },
+    {
+      "id": "win_medium",
+      "title": "Silver Rain",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/win_medium.mid",
+      "fallback": {
+        "opus": "audio/music/win_medium.webm",
+        "aac": "audio/music/win_medium.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 138,
+      "bars": 1,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 1.739132,
+      "peakVoices": 3,
+      "caption": "[bell tree, vibraphone and falling coins]",
+      "quantization": "beat",
+      "when": "net result over five and up to and including fifty times the bet"
+    },
+    {
+      "id": "jackpot",
+      "title": "Balcony Ovation",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/jackpot.mid",
+      "fallback": {
+        "opus": "audio/music/jackpot.webm",
+        "aac": "audio/music/jackpot.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 148,
+      "bars": 2,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 3.24324,
+      "peakVoices": 5,
+      "caption": "[a brass fanfare and a burst of applause]",
+      "quantization": "beat",
+      "when": "positive net result and either a jackpot or net result over fifty times the bet"
+    },
+    {
+      "id": "blackjack",
+      "title": "Twenty-One on Felt",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/blackjack.mid",
+      "fallback": {
+        "opus": "audio/music/blackjack.webm",
+        "aac": "audio/music/blackjack.m4a"
+      },
+      "meter": [
+        3,
+        4
+      ],
+      "tempoBpm": 142,
+      "bars": 1,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 1.267605,
+      "peakVoices": 4,
+      "caption": "[a muted-brass flourish]",
+      "quantization": "beat",
+      "when": "winning blackjack with positive net result"
+    },
+    {
+      "id": "battle_start",
+      "title": "Across the Felt",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/battle_start.mid",
+      "fallback": {
+        "opus": "audio/music/battle_start.webm",
+        "aac": "audio/music/battle_start.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 180,
+      "bars": 1,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 1.333332,
+      "peakVoices": 3,
+      "caption": "[timbales call the brass in]",
+      "quantization": "beat"
+    },
+    {
+      "id": "battle_won",
+      "title": "The Button Returns",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/battle_won.mid",
+      "fallback": {
+        "opus": "audio/music/battle_won.webm",
+        "aac": "audio/music/battle_won.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 168,
+      "bars": 1,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 1.428572,
+      "peakVoices": 4,
+      "caption": "[a bright brass answer]",
+      "quantization": "beat"
+    },
+    {
+      "id": "battle_lost",
+      "title": "A Chair Pushes Back",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/battle_lost.mid",
+      "fallback": {
+        "opus": "audio/music/battle_lost.webm",
+        "aac": "audio/music/battle_lost.m4a"
+      },
+      "meter": [
+        3,
+        4
+      ],
+      "tempoBpm": 96,
+      "bars": 1,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 1.875,
+      "peakVoices": 1,
+      "caption": "[a low reed falls quiet]",
+      "quantization": "beat"
+    },
+    {
+      "id": "timeout_release",
+      "title": "The Lift Opens",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/timeout_release.mid",
+      "fallback": {
+        "opus": "audio/music/timeout_release.webm",
+        "aac": "audio/music/timeout_release.m4a"
+      },
+      "meter": [
+        3,
+        4
+      ],
+      "tempoBpm": 112,
+      "bars": 1,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 1.607142,
+      "peakVoices": 1,
+      "caption": "[two soft electric piano notes]",
+      "quantization": "beat"
+    },
+    {
+      "id": "cash_out",
+      "title": "A Button for the Doorman",
+      "status": "ready",
+      "trigger": "deferred",
+      "midi": "public/assets/audio/music/cash_out.mid",
+      "fallback": {
+        "opus": "audio/music/cash_out.webm",
+        "aac": "audio/music/cash_out.m4a"
+      },
+      "meter": [
+        4,
+        4
+      ],
+      "tempoBpm": 140,
+      "bars": 2,
+      "loop": false,
+      "loopMarkers": [
+        "CUE_START",
+        "CUE_END"
+      ],
+      "seconds": 3.428568,
+      "peakVoices": 8,
+      "caption": "[the band signs off with a short brass chord]",
+      "quantization": "beat"
+    }
   ]
 }
