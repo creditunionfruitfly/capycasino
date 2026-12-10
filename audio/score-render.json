@@ -1,0 +1,1034 @@
+{
+  "bankSha256": "55c959916444361bae6ee51a648c274eb9b13c2b1a589f9fe869645a709eda46",
+  "sampleRate": 48000,
+  "channels": 1,
+  "renders": {
+    "public/assets/audio/music/menu.mid": {
+      "voices": 7,
+      "seconds": 30,
+      "rms": [
+        0.0951,
+        0.09513
+      ],
+      "sha256": [
+        "4fe9a2d87e39ed30cca97b21497bf9a12f3d209ca63161f61d2effd85bcacdab",
+        "21d7cf6318a75c23182352b429449aa37ab22b7b84583685bfc7018cee3b3487",
+        "4229ab7fae7111eed878422a0ed392fbf32116455696eaec0295ad42a0fffe48"
+      ]
+    },
+    "public/assets/audio/music/main_pit.mid": {
+      "voices": 8,
+      "seconds": 26.666688,
+      "rms": [
+        0.087444,
+        0.087661
+      ],
+      "sha256": [
+        "928083a4a5a496f38293a64f2404727a31f0b3d2c6613fa2f89635aa3e807dab",
+        "841a450f273966a05b999ab56adfdd171907ca5a9f9c5c93b8806388090ca276",
+        "52700b22a199f54fddf89a7d2a976fb372a2a6368c702786de83377f3836a800"
+      ]
+    },
+    "public/assets/audio/music/slot_floor.mid": {
+      "voices": 11,
+      "seconds": 30.967744,
+      "rms": [
+        0.096063,
+        0.095795
+      ],
+      "sha256": [
+        "b4824afe3d4b519d073564fed4314b155d944c19d27c9c5f5c4c41349b67598e",
+        "f8beac25c5e5c0392ac48a4f0a00f34140b9f775946620621bfed5da93f0870f",
+        "c30b4ece82b6892ea4ad816604362a5edcbffcaf17925f31b329f1affb1f1313"
+      ]
+    },
+    "public/assets/audio/music/poker_room.mid": {
+      "voices": 7,
+      "seconds": 36.226432,
+      "rms": [
+        0.095992,
+        0.096185
+      ],
+      "sha256": [
+        "3ebd940155f8f49cd66a8321412778a89218b8c38d50b0c107d73603fb1eaa17",
+        "deb86464a18b589e567e417c6daf476719ed8bf7d88fad7fd902e9d468f08aa0",
+        "0ad6e63b1f3331f2d2c4080bfcfc9059350e45961c332ff35136c5faf2ab5777"
+      ]
+    },
+    "public/assets/audio/music/vip_lounge.mid": {
+      "voices": 12,
+      "seconds": 43.636352,
+      "rms": [
+        0.092087,
+        0.092094
+      ],
+      "sha256": [
+        "0213f9bb773656836d98ef7c4f86cabf2b24680b42f434ff95a6bf518b4ac8c0",
+        "65ec460d1173ad558904b3cd3b70f00b46111896d390fe1926551d574b6ecd9b",
+        "b6f4bbd3527f7fa259c2fc0256829c3f99162e8f4cb30fa2af829e18a47780ad"
+      ]
+    },
+    "public/assets/audio/music/onsen.mid": {
+      "voices": 7,
+      "seconds": 48,
+      "rms": [
+        0.093293,
+        0.093132
+      ],
+      "sha256": [
+        "36b41f080910569d7108c110aeac2ca0fea2116f9f893c7aca3140771ca76dfb",
+        "2d9bcff6b90deda5c0a83a8d519411992c564357535c54fa3d0de57e55b68cc9",
+        "ae362302ffebbc4dafe93c77d52c13cefe075e7711b4b343e6462cc91831f499"
+      ]
+    },
+    "public/assets/audio/music/sportsbook.mid": {
+      "voices": 10,
+      "seconds": 24,
+      "rms": [
+        0.092229,
+        0.092563
+      ],
+      "sha256": [
+        "b15f44b5a6e49b8e0637dda9f65fa7790476ec9372a9457021e8d53283c57830",
+        "0098b9fe5b51cf5f5812ebcada8860237e3fc6888543fa716f5e4c434e8fdad9",
+        "9aa0ce2956054eeb875c2e711394a95e895dcccf3df9fa69d0b6d9c2ee71e233"
+      ]
+    },
+    "public/assets/audio/music/loan_booth.mid": {
+      "voices": 7,
+      "seconds": 53.333312,
+      "rms": [
+        0.096297,
+        0.096248
+      ],
+      "sha256": [
+        "1acdcfefdfb72f98aa63c695d3d18caa7279de268dc2df0da2e52aa58d915272",
+        "acadd35f0400a8976db06938736cf1ea6d271195f3d622cb5cd1e476235e76eb",
+        "04159628a308f498567e1e6db027a4cec786a021efe44b0416485a154d23814a"
+      ]
+    },
+    "public/assets/audio/music/timeout_room.mid": {
+      "voices": 6,
+      "seconds": 19.2,
+      "rms": [
+        0.092296,
+        0.092299
+      ],
+      "sha256": [
+        "d7f9e583def20d5c778c3d3cb8a376018aa583f887363616bc71681938a6e1d7",
+        "97dfa336995d33c9bb0012f644a804a0759ac8fb9fdbba4b43f68543f21acafa",
+        "e410608c8ede00ae5e4861746ea602b54cae32c3594f84808d6f86352da8673d"
+      ]
+    },
+    "public/assets/audio/music/grand_lobby.mid": {
+      "voices": 8,
+      "seconds": 34.285696,
+      "rms": [
+        0.095283,
+        0.095316
+      ],
+      "sha256": [
+        "05268db5ba7e0966591ada3c0debb08ee5da6dd58743a9d99274aeea8a7ae948",
+        "179ef94fc35b5a3c0fefeda3ff7ce67386dbc1b8c417939bab13aac1fcfe1770",
+        "f921afc8bcc1af409fdcc392422c8d6fe6a416dc7a759dfcb626c0e1b5b3af19"
+      ]
+    },
+    "public/assets/audio/music/cashier_cage.mid": {
+      "voices": 8,
+      "seconds": 16.551712,
+      "rms": [
+        0.097193,
+        0.096972
+      ],
+      "sha256": [
+        "970cb90d08dd4eec71a2031647ee310835ea7acfc9a8c49a33a8d1361940a431",
+        "838eb20354b53eb31b1acc619aed3d34f47585dc3bea5b1f23de9ead1a0b0dc0",
+        "5df38ab440f0185dc37da7427c0ae350d95ea3384a4573a37400f6641807d30c"
+      ]
+    },
+    "public/assets/audio/music/staff_corridor.mid": {
+      "voices": 7,
+      "seconds": 17.777792,
+      "rms": [
+        0.093514,
+        0.093635
+      ],
+      "sha256": [
+        "34b96d159b934bbd77638c6bb5f9e282869efbd10a1ea833be12f96f59641b06",
+        "b733b7790d4d7de4f07ca54724f88c46419df0ae460c5c9cfc7ebe0705ccd760",
+        "1d063d2747cbecd951a3beb47aefc4c3fefd8ea9f0bd15e7e249eb32a5da4b15"
+      ]
+    },
+    "public/assets/audio/music/poker_battle.mid": {
+      "voices": 10,
+      "seconds": 21.333312,
+      "rms": [
+        0.094049,
+        0.093527
+      ],
+      "sha256": [
+        "caedec0b9a6c4ff25e1e3454ec0e3947e64cab1ad7fb242ae1a2d3125c03d009",
+        "72fc4e68d0aea758136accc9fd71ba8e77bc70b088f463de71cfb23718d260eb",
+        "0e55411bf23d4e4dec4b9e04f1cb14498552ebee46282817cafcbcb8e862db5e"
+      ]
+    },
+    "public/assets/audio/music/job_chip_runner.mid": {
+      "voices": 8,
+      "seconds": 14.54544,
+      "rms": [
+        0.099152,
+        0.099114
+      ],
+      "sha256": [
+        "a62dcac99426e1d4bba1c9c47c245951f0617ac4de94c1e555c0a073a047b8ae",
+        "f3a9cacb2500ff6c28ef51b51f0b890a8c73d3d7115e29970b38263567913179",
+        "1092d8b95aad79dfa59ac1443cc9b947508c31fe497f6c38abbba8bfaea288be"
+      ]
+    },
+    "public/assets/audio/music/job_card_shuffler.mid": {
+      "voices": 6,
+      "seconds": 16,
+      "rms": [
+        0.091739,
+        0.091795
+      ],
+      "sha256": [
+        "f3468719c7a4e4e5f1e19cbdccd91b0a6ae95026feea05311b2c38cc274e4ba4",
+        "799dc909687715543d1aa5d6450db0634f08b71da48005e4386e2b297e142c81",
+        "8c004ec31371bf7f343dff9c616df28aef5a676898c4efac65da4b174be361be"
+      ]
+    },
+    "public/assets/audio/music/job_cocktail_shift.mid": {
+      "voices": 10,
+      "seconds": 15.483872,
+      "rms": [
+        0.094402,
+        0.094079
+      ],
+      "sha256": [
+        "7f27642047430c346bb4ff0fe443c5f1ba17cbf5c1d63230f92e3b49daad96a0",
+        "7807ca95b7334b2a61933593b46e5dbb481882ded80593b39fba4f77900efa6e",
+        "e08f56c06a36121b9009bd0264226a92a25eca2e4b858419c66016602a05d3de"
+      ]
+    },
+    "public/assets/audio/music/job_valet_dash.mid": {
+      "voices": 9,
+      "seconds": 13.714272,
+      "rms": [
+        0.093356,
+        0.093642
+      ],
+      "sha256": [
+        "fe4040e09011d62a6fbd10c2df54c8abb7546e2676515a4c869fec4a8c231a52",
+        "25302c39bbec2d7c5f9e67d5c937e06b17d46bb3d799fbdcaef9a8309e5f8c09",
+        "ef6044038c8def7019069619994432d8acb85e09ccc39ad1174d46acf964d351"
+      ]
+    },
+    "public/assets/audio/music/job_onsen_attendant.mid": {
+      "voices": 8,
+      "seconds": 17.45456,
+      "rms": [
+        0.092545,
+        0.092114
+      ],
+      "sha256": [
+        "9a70a5853746f99f06eeb5823c2925bf2ecdcd2100a96906e492129d37714335",
+        "5d46bf1379796e456e094e4026c422a5fd8bbdfc4085597847208981a2fde870",
+        "c46c67cb171690af6b26b73ba040aa5fcd683731a77928a5eda65b91cc9c0baa"
+      ]
+    },
+    "public/assets/audio/music/job_count_room.mid": {
+      "voices": 7,
+      "seconds": 16.2712,
+      "rms": [
+        0.094228,
+        0.09399
+      ],
+      "sha256": [
+        "fa84d8e634a18008f2a6ceb8eed043fa2dc92cb8f10dd2ff1ed2cca5bdba10c7",
+        "8457923fd8f467c07e25148690fb954c318f4eef4046460872af6d3c5e51567f",
+        "b142200c0fc04c9980c9ece0788c0912a052cd27b695366be067d4653e05beab"
+      ]
+    },
+    "public/assets/audio/music/job_slot_tech.mid": {
+      "voices": 8,
+      "seconds": 15.23808,
+      "rms": [
+        0.091936,
+        0.091791
+      ],
+      "sha256": [
+        "74370ec86723c5e3eb2917fdd62ccaaa1d79b7b5987641b7319155d98e98386d",
+        "dcee815033b4b79c419d6dfec7f8c8bc81536c44916e80a1e5fd2756bf32663f",
+        "8dfc87cdaf6f50332fff8ab2b061d6b2d62b49246abd2c5fe0589a5d13a49e13"
+      ]
+    },
+    "public/assets/audio/music/job_housekeeping.mid": {
+      "voices": 7,
+      "seconds": 12.631584,
+      "rms": [
+        0.093534,
+        0.093567
+      ],
+      "sha256": [
+        "e249b3cdcb663d4b8617b932a03f054d270605ea2969eca779e9db276719c0ba",
+        "a40fd5687e81f6799300e43dfbed901186d75d1c8407ad84427f67c48358c238",
+        "4af72ee7449f84ffed52c965f6db666ad06cdc8e2803dc293f7c8e663022c0b1"
+      ]
+    },
+    "public/assets/audio/music/kill_screen.mid": {
+      "voices": 4,
+      "seconds": 21.543744,
+      "rms": [
+        0.087769,
+        0.08767
+      ],
+      "sha256": [
+        "a46e2abb87e93e5e5043ffb3442f4d0b548d4772d89db6fc5554dbc7918adff1",
+        "e78bb6d8aad94e85a541c91224d786961998bd723afc737e415824f8743905a2",
+        "5b75585a8262f4c42f741974a0f5367eb22ff0139636d0bd7346df90f1e5e827"
+      ]
+    },
+    "public/assets/audio/music/cash_out.mid": {
+      "voices": 8,
+      "seconds": 3.428568,
+      "rms": [
+        0.079571,
+        0.079918
+      ],
+      "sha256": [
+        "a054a6b67eb0d59660f8d460be464e0d9f872fc44f1aecdd7c174004fee927f6",
+        "6f06da7c57d2e819bc543b8453a396ab6af987ef85d8ea34b9d5314afd9adc48",
+        "69a84d3331302680914dda9c4058eceb84d6f0c0808e9660d20ab0784899b128"
+      ]
+    },
+    "public/assets/audio/music/surround_hum.mid": {
+      "voices": 4,
+      "seconds": 5.333336,
+      "rms": [
+        0.024123,
+        0.02421
+      ],
+      "sha256": [
+        "46bae362a73cd22ff3821bc0fbc70e1df1c02b4b9669fc5a6eebecb1c563bec6",
+        "3a251eecdb38ce83b0f332b3366201644e58e328c372b2a96315fc7990abd6b3",
+        "9a7f046a10bee19bdbdaa091160799c16e8a42c42b9ea81be18990d9fb103e21"
+      ]
+    },
+    "public/assets/audio/music/net_loss.mid": {
+      "voices": 1,
+      "seconds": 0.5,
+      "rms": [
+        0.007966,
+        0.007716
+      ],
+      "sha256": [
+        "3e9f9d2697bf1536bbbc5ca66ac9ade4a0d84c04ffaf41bacca40d82ff262922",
+        "ed51ecf3878172bce7877ffbb78f0086b4ba2ef636cbd976558ec8b1548f6864",
+        "1b424fe780d69d6eef1a405d827a280e75a99c2fc8f7f55942c7785b149dacb7"
+      ]
+    },
+    "public/assets/audio/music/break_even.mid": {
+      "voices": 1,
+      "seconds": 1.071428,
+      "rms": [
+        0.062051,
+        0.064987
+      ],
+      "sha256": [
+        "dcfcd7710df0d9975eb1a7594f0af8767ece852388c94c6a13b119cf0a0c2998",
+        "ae24b0f7b2167286280d305cc391594433ccab185e69113b2206fcca5815985d",
+        "065e7b05eabd42f65136a1b48256df158acc93c938da2aec4b0ef759392cb4c9"
+      ]
+    },
+    "public/assets/audio/music/win_small.mid": {
+      "voices": 3,
+      "seconds": 0.833334,
+      "rms": [
+        0.079027,
+        0.078061
+      ],
+      "sha256": [
+        "e1dcb675bb152f1768eadecde86edbbb3e06567417484e519e0572fdc4e68fb2",
+        "80307c1967b28ee8b39dcdedbf4156ab0c6ee5ee0e5897009f9a150aaf3f0fd9",
+        "fb16ae1f01c5131e50cf1ea3663fc20ac3da6cbda85ab8c3be1999e0af4c2357"
+      ]
+    },
+    "public/assets/audio/music/win_medium.mid": {
+      "voices": 8,
+      "seconds": 1.739132,
+      "rms": [
+        0.073841,
+        0.074296
+      ],
+      "sha256": [
+        "3888907b5df24c588c5357b5d70fd56ed4c25d87f52a9392af5eca59c212d5ad",
+        "64f815417c2f29c6f4718c02d196f438b7ccecd990d32f117841f2bf278d51ba",
+        "63132db2c1142f8c90fb86dad05473f15ac841077e40cc047db6934fe17ebb97"
+      ]
+    },
+    "public/assets/audio/music/jackpot.mid": {
+      "voices": 10,
+      "seconds": 3.24324,
+      "rms": [
+        0.08132,
+        0.081679
+      ],
+      "sha256": [
+        "81ba4cfa1492a15ddab9e8e93633e8ae030639c921fc509af22063d93244e72f",
+        "c0abfb8d2e2af8de5ef9cbfc30803dcd354168060214082bbc475a2a58647c3a",
+        "ca34a35afd8a2bd2b7fb6dc253cf23d5da04f7894eb045a4d154490385e101fe"
+      ]
+    },
+    "public/assets/audio/music/blackjack.mid": {
+      "voices": 4,
+      "seconds": 1.267605,
+      "rms": [
+        0.081074,
+        0.082302
+      ],
+      "sha256": [
+        "c7912675270d83a661556739f771ffac459cffe1c71e2e06c9e717da379becbf",
+        "ec6d749ed02e0bdc3d6ce6824792dcdc5853b9af8b266a44dabeb6868ff7435c",
+        "e30415de875baf81525efd45274a88663c7d8bbcec53f2fc5b785fe91e4a31dd"
+      ]
+    },
+    "public/assets/audio/music/battle_start.mid": {
+      "voices": 6,
+      "seconds": 1.333332,
+      "rms": [
+        0.084469,
+        0.085299
+      ],
+      "sha256": [
+        "f63c3adc92a64a3bba1710611e9a7df27bdf38223ce1c0a707aff6caa86bb99b",
+        "6aecf84d59ea767b94a355c53900baab929fd41582785d953d9a587c064af667",
+        "b6a4450c9aaa2be51cbd6589b84b48ea384c477a4ff9cdbd393be12c4bec269b"
+      ]
+    },
+    "public/assets/audio/music/battle_won.mid": {
+      "voices": 6,
+      "seconds": 1.428572,
+      "rms": [
+        0.083927,
+        0.084967
+      ],
+      "sha256": [
+        "348b4eb2131c912be26e2f6c1c04b66072e205c9666685cbb621df464393d427",
+        "bb110f62520f53d30d3d46122e9a8fcc6e9edd7b3a97c0076964923f9cf10f8a",
+        "55d1a720374160eaca309cf5a853ec6a892b0f3a0bc13b6b614627b43c22aeb4"
+      ]
+    },
+    "public/assets/audio/music/battle_lost.mid": {
+      "voices": 2,
+      "seconds": 1.875,
+      "rms": [
+        0.098181,
+        0.098135
+      ],
+      "sha256": [
+        "d597d36a49211b4fa563bb1a13d5d03a3eb8a7207d93bcb96fdfb35f325415fa",
+        "8c422d981edcfc3d03bc8d3f46fe4eae525aee6d2613e2c858067a153d544c30",
+        "31e16f78913b981ccf7a2a5098b882c0607d614dc2d7128c44ab28ce0ed2c9a0"
+      ]
+    },
+    "public/assets/audio/music/timeout_release.mid": {
+      "voices": 2,
+      "seconds": 1.607142,
+      "rms": [
+        0.092771,
+        0.09204
+      ],
+      "sha256": [
+        "529b977dcb1962cb93a7db0cff2bcc3c468bbb1a0652136c4634f70beaa0aba8",
+        "ed3f25004faacccdefc507f3c3186c5120fc2c4ca3ebacc742b278d21e59b90f",
+        "e7a78843a8f5fdd3a89664c4d3d1564cae1877d685798ad2231dec2c96754635"
+      ]
+    },
+    "public/assets/audio/music/heat_25_main_pit.mid": {
+      "voices": 3,
+      "seconds": 26.666688,
+      "rms": [
+        0.018713,
+        0.018773
+      ],
+      "sha256": [
+        "779ff7c53d75e8ce23542279722ed2aacb4c2a825b92b3b5681b83ec1b6d752c",
+        "716cff2e78b52a1f68a1ea32a8f0046ca91e2cc2fae6d47aa516b2f018e0a693",
+        "4d627bf47d3250de56f9a7d6d8f59cdbc8457aef4cbcad69ac98fbd2b27ebe74"
+      ]
+    },
+    "public/assets/audio/music/heat_50_main_pit.mid": {
+      "voices": 8,
+      "seconds": 26.666688,
+      "rms": [
+        0.088548,
+        0.088677
+      ],
+      "sha256": [
+        "0aca346e5c3923c8ba060102c30009a20f518a993b4982140c01b7a51641baaf",
+        "e0b431f52e5106b25c329a1057567eb3565cff6621a437121657c5702013223c",
+        "65ff074162dd544bcd68459b5b98f71670f20ebfa1ab6746a20f2faeb094fa55"
+      ]
+    },
+    "public/assets/audio/music/heat_75_main_pit.mid": {
+      "voices": 1,
+      "seconds": 25.157248,
+      "rms": [
+        0.047041,
+        0.047012
+      ],
+      "sha256": [
+        "20f8b375b0189e6aed1cad88e004b6fd32d6f3fa6c059cbd1c408e14feaed5f8",
+        "bf02d67cff8e4597f8ce6af8cfafb92774d3fec1557f3ea92548c51a1cc8492e",
+        "f7bd61144f90dbb9cfc317d246e7825f4fa929c1f7080040e817384a55c67098"
+      ]
+    },
+    "public/assets/audio/music/surround.mid": {
+      "voices": 4,
+      "seconds": 1.25,
+      "rms": [
+        0.0622,
+        0.065374
+      ],
+      "sha256": [
+        "aa4d167dc4e68084c261901603307699581036b3bde68699ea79e2fede21f0cb",
+        "618384c3b226d9c12a3772e37ccf28875b761ebbca561ea9f564b6636fee8b98",
+        "beb9530200f52c5cdff878cb5328d16aba712d887723bba3b79e4e640f4f2a05"
+      ]
+    },
+    "public/assets/audio/music/debt_red_main_pit.mid": {
+      "voices": 2,
+      "seconds": 26.666688,
+      "rms": [
+        0.02484,
+        0.025277
+      ],
+      "sha256": [
+        "3d544f4449c13a4a65ebac6bc43c1fb84685ded181f6426a204a1728bec56383",
+        "8ec0f6effb3438cfe472afdf9d3305e9263cd99ab195847eeffebc7780c9c588",
+        "cb4522eb237ba7cb89f3fce316de32109565eaf08e08fcd510edf3a0f396493f"
+      ]
+    },
+    "public/assets/audio/music/heat_25_slot_floor.mid": {
+      "voices": 3,
+      "seconds": 30.967744,
+      "rms": [
+        0.019353,
+        0.019377
+      ],
+      "sha256": [
+        "c883c3b1b05c47277e5e850b7e70c3e7d19b896cb68117d3a9eee96bed0646dc",
+        "e0bab3a46a6f9bf1da880a774552d184729536e62181fdf10c7e8436d99a4210",
+        "46f75d86d7b54166ed732e92e4a55c980a083d54802b411bececbeb4e9517c97"
+      ]
+    },
+    "public/assets/audio/music/heat_25_poker_room.mid": {
+      "voices": 3,
+      "seconds": 36.226432,
+      "rms": [
+        0.018997,
+        0.019006
+      ],
+      "sha256": [
+        "841889eda0c3c4ed71d95af11b2d3e0f65a400b652d125b1ad776cf8c8e19f6c",
+        "6ea8fea08e0df6b119e5169a3cece8bde0de4d215ea205cbe23cfaf0e621c832",
+        "e752ac5972a5b8130bd5f4746ed043bebc34896c9accf8418fc1f1798b9ca7d6"
+      ]
+    },
+    "public/assets/audio/music/heat_25_vip_lounge.mid": {
+      "voices": 3,
+      "seconds": 43.636352,
+      "rms": [
+        0.018971,
+        0.018942
+      ],
+      "sha256": [
+        "239d16b69312785cbb26a58efed338b42ee39d671148aab35130e95593481c9f",
+        "8892b67300749154597deeca1035b1ac435cfe14cecff71f43e701d87430b814",
+        "33d39f38e43bb76a929c4baefddf0addeefa08cd242c0defa9e02deadfc06916"
+      ]
+    },
+    "public/assets/audio/music/heat_25_onsen.mid": {
+      "voices": 3,
+      "seconds": 48,
+      "rms": [
+        0.019189,
+        0.019144
+      ],
+      "sha256": [
+        "d4b3f9de60ebc24c6493156523cb2904b1681a5f9d791f03386437e9b4134825",
+        "95dc4e71e89a6bd8ede51f684e3a8ba14f4fc3cce7b3ef6e51acbbd059256485",
+        "54c485ee3bad58702a89276cbdaaeccf483384132c323354926d406e881ba1ca"
+      ]
+    },
+    "public/assets/audio/music/heat_25_sportsbook.mid": {
+      "voices": 3,
+      "seconds": 24,
+      "rms": [
+        0.018219,
+        0.018452
+      ],
+      "sha256": [
+        "13dac4ac6ed671169bfb30760c5f22a3efcf25e6855d66092d65388d44238555",
+        "da3a185f3b917f0e6b66eec6dd80dc5a79da6695a1e8663355a19b89f3d34e63",
+        "4c2b289b2fa5ad1df1bb3ff29390d89e329ed70836590ab59f1f9f8b7edd3917"
+      ]
+    },
+    "public/assets/audio/music/heat_25_loan_booth.mid": {
+      "voices": 3,
+      "seconds": 53.333312,
+      "rms": [
+        0.018887,
+        0.018841
+      ],
+      "sha256": [
+        "504221e6801bcf502e480d6e97888f260e00675d7d0221ff6230b45c7362fac7",
+        "ce67943b2511356eba200f89c8b3b0dda4b1e481f29f7ed108db6dcaf990a675",
+        "5ffeebd9a7f1cd0d88e7865d77c6dc09420a46aa5b20e48c2e97f05cca6a37a4"
+      ]
+    },
+    "public/assets/audio/music/heat_25_timeout_room.mid": {
+      "voices": 3,
+      "seconds": 19.2,
+      "rms": [
+        0.019142,
+        0.019181
+      ],
+      "sha256": [
+        "d27a522469851fd6c0efc3f16e27eca1c5cbd0aa26f000df63b1d189f11a022b",
+        "9cc8441a795f2617c9897b68658ed7cee16aba7c18892b2ecc618686ef40d25e",
+        "b492b6803657e32d18da2bdc85a905acd12b5d92bf6fecc91b64a366c8a087e5"
+      ]
+    },
+    "public/assets/audio/music/heat_25_grand_lobby.mid": {
+      "voices": 3,
+      "seconds": 34.285696,
+      "rms": [
+        0.019529,
+        0.019491
+      ],
+      "sha256": [
+        "1dd7a891ab72b529978d881bc77502aaae3980c6ebdf043e42b9cf232b9090ee",
+        "ec0abb86e6ae894c9f9fecfe473db8b7c834ae54c23f31213a42fde7f196c3bf",
+        "740fe344050b816dde28ee6ac150e69afab0efb3716df6f1266e6ae1e087408c"
+      ]
+    },
+    "public/assets/audio/music/heat_25_cashier_cage.mid": {
+      "voices": 3,
+      "seconds": 16.551712,
+      "rms": [
+        0.018432,
+        0.01851
+      ],
+      "sha256": [
+        "b78a024f8d40e7e3091022ef36a9afbcd1348b0c35acb058b87d7d25ecd32182",
+        "fd6bb48d54c1f06ada2c4a8d4d02011d75360b42b75bba17239b2f339a218950",
+        "6cd5262ca61ea316dd725da22f21ed1867253a30b4a469e7de3a6054be9b00bb"
+      ]
+    },
+    "public/assets/audio/music/heat_25_staff_corridor.mid": {
+      "voices": 3,
+      "seconds": 17.777792,
+      "rms": [
+        0.019299,
+        0.019309
+      ],
+      "sha256": [
+        "8d3c67112d9138ed66ebb789f5bc78b4f5a8b196fcd6d0a23ea393a253b8eea3",
+        "db8489b2228649f193e6f8688e8fd84152a54ea48e00c369d16f1a10b17ab727",
+        "29b5ce7bdbc3116b6376719a72d5523a0bbbc5916c55eefb0ce08b8da1616129"
+      ]
+    },
+    "public/assets/audio/music/heat_50_slot_floor.mid": {
+      "voices": 11,
+      "seconds": 30.967744,
+      "rms": [
+        0.096021,
+        0.095824
+      ],
+      "sha256": [
+        "5c3ba443f770165b4d2b71983433352b095ed8cd042894163d2e34c1b97412df",
+        "92d9d5d7503604d29fd559db8b0d4d6e8a4ca742c7d54b92fca868f123048a07",
+        "9cb533374ea8922d713180f1ce3702dc6878be196f9f45fdff31f09450288e70"
+      ]
+    },
+    "public/assets/audio/music/heat_50_poker_room.mid": {
+      "voices": 7,
+      "seconds": 36.226432,
+      "rms": [
+        0.096089,
+        0.096301
+      ],
+      "sha256": [
+        "a9bfab93f863ab900a5afda6951ce9d578ce3e9c9fab327eb5faaf5ab5eba9eb",
+        "88086545cfbc977f64d002d1e791dcd2cc4c0f8774a36c141e1234f7b8188394",
+        "3d40c880b5dee14ff774335047ce4ff7760cc53863c873a118e5df44970753ff"
+      ]
+    },
+    "public/assets/audio/music/heat_50_vip_lounge.mid": {
+      "voices": 12,
+      "seconds": 43.636352,
+      "rms": [
+        0.091899,
+        0.091923
+      ],
+      "sha256": [
+        "34d73354d315e4f67d2108cb1395671b971f0dd05683ad33406a76725aeaaf76",
+        "d4a4db0ebe0814bd518d49458571f9c9a6d2ac663d67e3035662ff3fc732b17e",
+        "691d4d7e02527e5ecf44d5233682404486078b82150a544e64ef912d3938d969"
+      ]
+    },
+    "public/assets/audio/music/heat_50_onsen.mid": {
+      "voices": 7,
+      "seconds": 48,
+      "rms": [
+        0.092428,
+        0.092273
+      ],
+      "sha256": [
+        "ddf2524826195281e7dfc732f4d122be8a15f61d96ea9d68b889655058e14c4d",
+        "64e2bcda76b29c0a4bf2926f4ae77f5a1dc720c87603fb1e414e32dd750a5853",
+        "c78c46c618f9f537ff47b1eba8878763dab2972a2e79e98da21b4b491744ffba"
+      ]
+    },
+    "public/assets/audio/music/heat_50_sportsbook.mid": {
+      "voices": 10,
+      "seconds": 24,
+      "rms": [
+        0.092486,
+        0.092707
+      ],
+      "sha256": [
+        "6d01615c9f854873c223fc4d974ca4ae3b8b00f5a451280dc1e906b8daebafcb",
+        "14057fcc6e368bac75c7c8955f44adf6d65547945337c734f7433682374fd577",
+        "62d6f2ff30092805afcb530bd8c36f7d32c83d93296a8ca8ed0e7ac027dbc0d2"
+      ]
+    },
+    "public/assets/audio/music/heat_50_loan_booth.mid": {
+      "voices": 7,
+      "seconds": 53.333312,
+      "rms": [
+        0.096276,
+        0.096287
+      ],
+      "sha256": [
+        "5aee3b252e56e88827f849baaf6a97347c7df2a8125265b3be76f02cde7fcd90",
+        "42ab60da20ef240a5a8e864d3ed575ca0fe315d439d2a258c02f2464b546b7be",
+        "11b73fc36f23f7f8c887ec1c567d762519b4bdb6929b12d3c078808b87e622e0"
+      ]
+    },
+    "public/assets/audio/music/heat_50_timeout_room.mid": {
+      "voices": 6,
+      "seconds": 19.2,
+      "rms": [
+        0.093161,
+        0.092923
+      ],
+      "sha256": [
+        "5cc10347e3edf330a270f3a4ca208b7e3982386660478e6770d5f5be3f255a34",
+        "25dbb25ad5b7481f7501cb3bfc51fcb4c13bb2b7bf5e45b7bdda7fcb60a91670",
+        "d9ac055638fcc412c3c121a97857e8de12f8d642325552439523327e695ba9a5"
+      ]
+    },
+    "public/assets/audio/music/heat_50_grand_lobby.mid": {
+      "voices": 8,
+      "seconds": 34.285696,
+      "rms": [
+        0.095807,
+        0.095655
+      ],
+      "sha256": [
+        "0098eda815656ee7b3f020679692dc46b31c3c52ac9e1e3046f9b35ece529bdd",
+        "38d1b7df85b12895d9ab9c120e9ef99632a1be12c02a1c68c6a608b1e0995162",
+        "7bfaa07fd57600504246a139533c9a8f51e9165946a8cfa4a9b7c73f0aca1653"
+      ]
+    },
+    "public/assets/audio/music/heat_50_cashier_cage.mid": {
+      "voices": 8,
+      "seconds": 16.551712,
+      "rms": [
+        0.097185,
+        0.096882
+      ],
+      "sha256": [
+        "70fbdb25f30c85b1969c1508a8cd82b7483d3acb0f0ad26c4860ccaf8d34000e",
+        "1a6388884c41873a51ebfa448f37b051d6fbe459235be15a666335a7a0a139a5",
+        "a71c41f6ab866449b8a6bbc6bc3cbe52261df3ce6d5e5b7209ad65d648a8915e"
+      ]
+    },
+    "public/assets/audio/music/heat_50_staff_corridor.mid": {
+      "voices": 7,
+      "seconds": 17.777792,
+      "rms": [
+        0.093608,
+        0.09363
+      ],
+      "sha256": [
+        "e586dd46f6cf412c884437f317c799c385810515cf7393dab8476ce19334dff1",
+        "dd5889fef882f2d415467bce1b6c1767136320ce88f3e090ab4ae967d1691c58",
+        "5046cf19e8b5702bfe8f004a1b0f15ccb075bde9bafabdbefe145c00685d2881"
+      ]
+    },
+    "public/assets/audio/music/heat_75_slot_floor.mid": {
+      "voices": 1,
+      "seconds": 29.214848,
+      "rms": [
+        0.047424,
+        0.047484
+      ],
+      "sha256": [
+        "aa420001cbaf438bb31e8cec81e6572bb4c217572ff6114b6a161b0c9bcb4ef6",
+        "ba27f9aad5dfade69f661feade644957422ea51e251e32f97c7da1fae0d745c2",
+        "17757f3a6576d43a9df5f9e6e16dfbc843cab48600b1be4367d0dcf390d698fc"
+      ]
+    },
+    "public/assets/audio/music/heat_75_poker_room.mid": {
+      "voices": 1,
+      "seconds": 34.175872,
+      "rms": [
+        0.046862,
+        0.04688
+      ],
+      "sha256": [
+        "5aebc9e7b5b454ff64bb8fec3904475238926c419a30f74e1d453d71ce0957e8",
+        "f5aae050c63f5cc9a213b8f345e75f9a04f65c4dbc3ae0e8f0a9ce3129f3dc3e",
+        "7bd502f495cf47d709b3c03bdd38e2d0d92851eca2a934de5c4b2389833eb5b9"
+      ]
+    },
+    "public/assets/audio/music/heat_75_vip_lounge.mid": {
+      "voices": 1,
+      "seconds": 41.1664,
+      "rms": [
+        0.047162,
+        0.047104
+      ],
+      "sha256": [
+        "7668baf03bdc4f0dceef79a817a1ab8f1773522e21c57daf2dc6e2f98bf9da01",
+        "aafc379db1cac200b5543d64abdd001ddafb16990b8dfae229e7d73c5487ca81",
+        "65e421b0026afba73d0ab33ad857be3e2de639cf62b4374b52b3f8194cafaf17"
+      ]
+    },
+    "public/assets/audio/music/heat_75_onsen.mid": {
+      "voices": 1,
+      "seconds": 45.283008,
+      "rms": [
+        0.047326,
+        0.047294
+      ],
+      "sha256": [
+        "80ddfe223eb8c891ab3cb3863a0c29ef61f54baaa7db46931b68863bd8d3602b",
+        "be1f2f9f678d7a5b48f9c6a2b5a6117d24d811c8d0200887630c66367b0b004e",
+        "e325128cc3d9f6aa83bb062c5d3d13b6d87a1fc2375117e96161bf82a87997d1"
+      ]
+    },
+    "public/assets/audio/music/heat_75_sportsbook.mid": {
+      "voices": 2,
+      "seconds": 22.641536,
+      "rms": [
+        0.046945,
+        0.04692
+      ],
+      "sha256": [
+        "ab03fb587d7947617a2323a2c9b7b0630b8009688b522860d9c34a1dbd80de8f",
+        "6c85ae5f406387634e9afa0b98e5de299138f07644a7cbb27f65f0190c904f56",
+        "28d185b41139bef50925c539b2514a95725fe2c7b9c273973953bde6fb45d230"
+      ]
+    },
+    "public/assets/audio/music/heat_75_loan_booth.mid": {
+      "voices": 1,
+      "seconds": 50.314496,
+      "rms": [
+        0.046762,
+        0.046708
+      ],
+      "sha256": [
+        "0f6369f4b9cb4f386e11556516105d1fa4cad21a513ff1e21886042aee64153c",
+        "0c99c563eeef282bf0912cb0bde44072a223a238e880d97c69e4c043f0f6dac6",
+        "15eac4a4064a66cd88e0a5792abb5b0cbacac7e1bce761dceaaff22dce0d0fe6"
+      ]
+    },
+    "public/assets/audio/music/heat_75_timeout_room.mid": {
+      "voices": 1,
+      "seconds": 18.113216,
+      "rms": [
+        0.046798,
+        0.046794
+      ],
+      "sha256": [
+        "a3ffc1610e34c4d5a6f5931de0d8f20e1a65d200d434793044e5179cf4041ee0",
+        "4e507b7296f06a04fde695dc32bcb54e470eb021b4cddb6de8ab30fc68cadc6e",
+        "e25d3fcc7379efa99c787a7a102312f3e0ac9539fb4132934d29e33e12dc0b80"
+      ]
+    },
+    "public/assets/audio/music/heat_75_grand_lobby.mid": {
+      "voices": 1,
+      "seconds": 32.345024,
+      "rms": [
+        0.046824,
+        0.046741
+      ],
+      "sha256": [
+        "295513a147055b44a99e7c4ba4334f4bb2df42a37c5dd6f9512f4ba76793fe28",
+        "dc03f5d8219fe5edb8e4b106c4abce4b903272947e4732c4539a240b87e42f36",
+        "1bb69a9d11e276a43df1f1453a46bfc9d403340ce2e4aba54212dec639ab4b40"
+      ]
+    },
+    "public/assets/audio/music/heat_75_cashier_cage.mid": {
+      "voices": 1,
+      "seconds": 15.614848,
+      "rms": [
+        0.047301,
+        0.047423
+      ],
+      "sha256": [
+        "4233a8dac1e43b9f2d3ca76fdac1d653f3e29d650df1bb357ecd3cf5464accb6",
+        "f66a9e5fd6b282e39c6e02aa700504a511f93856c4e300e00b639a9d01edcdfc",
+        "94660bb018b6e730536f1cd05b7bc01e918f4586856547ff9363586ecbb0e035"
+      ]
+    },
+    "public/assets/audio/music/heat_75_staff_corridor.mid": {
+      "voices": 1,
+      "seconds": 16.771488,
+      "rms": [
+        0.047154,
+        0.047125
+      ],
+      "sha256": [
+        "85500e340286d1cfc76ccfa8e9b10a35c6d328e06869014c6c97198d76739a38",
+        "614f4e5dc50e2cc333c68e2a695a256424105b35ca565e85892c39c8847903e4",
+        "e059945fea578986e1706d4359fd4bafbef09171bbdb771859b9ccf99eb5d89e"
+      ]
+    },
+    "public/assets/audio/music/debt_red_slot_floor.mid": {
+      "voices": 2,
+      "seconds": 30.967744,
+      "rms": [
+        0.024455,
+        0.024667
+      ],
+      "sha256": [
+        "62276633b74882bb71ec428141472fae46ad20cb8e9fc8dd5f9540b53db09d43",
+        "451f10313f183da4c71622aa8335b6923bc879a6cf16dccb3f7495b7517edf28",
+        "3e8eb9afe188a3856e07b986434f8c737a1853296e14751ee5643f8c60347817"
+      ]
+    },
+    "public/assets/audio/music/debt_red_poker_room.mid": {
+      "voices": 2,
+      "seconds": 36.226432,
+      "rms": [
+        0.023794,
+        0.024242
+      ],
+      "sha256": [
+        "1b559695110bd89720e70f69a443fca8c0151816b6bae97937b93b3f84bd91bd",
+        "30238f83410d8feb015da8b283d09c41585144809708b8da7212cb8b26f4731b",
+        "724ae1bfe0d327e28148b1d4037a38960338450a565869a14b3b3f796aab7658"
+      ]
+    },
+    "public/assets/audio/music/debt_red_vip_lounge.mid": {
+      "voices": 2,
+      "seconds": 43.636352,
+      "rms": [
+        0.023197,
+        0.023647
+      ],
+      "sha256": [
+        "804bae270ea6cb3dd5a0ec6a998c5e06dbad42735ae2dde60fdda55396bcb18b",
+        "7f3db7196b4b946b82b965c2729e917cced65387e88f0815a5982342a5b9d744",
+        "4269b9910067cd2bcc7a41144aa5887eb0816d7ed83384cda66ae2d9b3483b4a"
+      ]
+    },
+    "public/assets/audio/music/debt_red_onsen.mid": {
+      "voices": 2,
+      "seconds": 48,
+      "rms": [
+        0.023553,
+        0.023683
+      ],
+      "sha256": [
+        "9dd8da6932b7de8b568fd2dcc75fe044092070fee494503f3506a94a69041791",
+        "0a3b09080dfff00503b5a3c9d6ab4b448db38b5c792cdc92c37628b2bfb689e5",
+        "332c45813ffa8b0a71535dc69029927fb4a8e2e0fc5cb4fb73d615f9c62c0d5b"
+      ]
+    },
+    "public/assets/audio/music/debt_red_sportsbook.mid": {
+      "voices": 2,
+      "seconds": 24,
+      "rms": [
+        0.025383,
+        0.025795
+      ],
+      "sha256": [
+        "37a58e04cad657df64e2408219c0756b6b063652ba6be9ab1afa79035af1d27f",
+        "2a22ffa8ea762ce934f64158bc83a8902a3e4db7a8faba32c0760367013a015e",
+        "345d4878a257fdde75c66e55f7d8fbea99e9435eb60616564d0028e464cfd9ce"
+      ]
+    },
+    "public/assets/audio/music/debt_red_loan_booth.mid": {
+      "voices": 2,
+      "seconds": 53.333312,
+      "rms": [
+        0.022624,
+        0.023161
+      ],
+      "sha256": [
+        "abe6335314705b327e73861c51241b1cb05a37f5f5adae68a8ec2c78ec48abb0",
+        "69af3aabf9049058c9859c855d631d2a0cc99a03c4ca86817a1749144f13b02b",
+        "e0fe53675b30c8c7ba5e274a368a5cc600046198c7fd0cf1d82c151f5888bfbd"
+      ]
+    },
+    "public/assets/audio/music/debt_red_timeout_room.mid": {
+      "voices": 2,
+      "seconds": 19.2,
+      "rms": [
+        0.024165,
+        0.024196
+      ],
+      "sha256": [
+        "9009ea03fdae0e075597085325a2d2d9f1caf016ee75a8de3487c2d2ec214b03",
+        "586b8266363714d792cb5fba1dbad000dbd8fe0c507311961f948c154d1c3e69",
+        "423348fd79f2c7c813cb744250bb60d091cf5ffdcdb496b8edf076b1bfef6d2c"
+      ]
+    },
+    "public/assets/audio/music/debt_red_grand_lobby.mid": {
+      "voices": 2,
+      "seconds": 34.285696,
+      "rms": [
+        0.023944,
+        0.024281
+      ],
+      "sha256": [
+        "7989b6c6805362f1670331d517433589ccfc3f1361ef08492cc0f6ccbf63c7d8",
+        "75d5f15e67bc27be38a14abe4fb44153a69621ad65648f39195182701868b04b",
+        "c5e3b329a3e6337fb2d988faf84c214ff99aef26e1a28a6c46e55b18fd6e632b"
+      ]
+    },
+    "public/assets/audio/music/debt_red_cashier_cage.mid": {
+      "voices": 2,
+      "seconds": 16.551712,
+      "rms": [
+        0.024183,
+        0.024204
+      ],
+      "sha256": [
+        "dea7909ee16123911fc6d9d6434605c70350c068bd7ac0d23f5b23b98ec11026",
+        "207a2acdfe6b78080def1b9a87dd5889a486e0baa8afa6d6577db5b0a969e78c",
+        "98f974f5cbce00066aed09e86d623615cac2091e44985d368773683cace85a9a"
+      ]
+    },
+    "public/assets/audio/music/debt_red_staff_corridor.mid": {
+      "voices": 2,
+      "seconds": 17.777792,
+      "rms": [
+        0.023772,
+        0.024244
+      ],
+      "sha256": [
+        "145c59e6138225d63f02fe0a8918af4366978bf6bb27e4a6a547f89921b5948b",
+        "9459df6704d066cf10f9b82a2f7acd4f38efffa40b88f0121627ecc31f39d9e4",
+        "ef57e080b21d0cdf8a9844bd64bc9000d636ad2f108f11531115c201ae349b96"
+      ]
+    }
+  }
+}

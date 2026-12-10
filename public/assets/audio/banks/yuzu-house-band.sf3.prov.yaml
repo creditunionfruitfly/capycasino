@@ -1,0 +1,5 @@
+source: "Original models of 17 pitched colors and 20 percussion sounds; 86 individually synthesized recordings"
+tool: "tools/audio/make-bank.mjs; FFmpeg libvorbis and SpessaSynth SF3 writer"
+date: "2026-12-10"
+license: original
+author_role: composer
