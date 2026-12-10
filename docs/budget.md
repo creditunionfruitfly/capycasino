@@ -5,3 +5,11 @@ Week A covers M0–M3, with 80% planned and 20% held in reserve. M0 has 5%.
 | Date | Task | Role | Model | Allocated | Actual |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-10 | M0-1 | Master | GPT-6 Codex | 0.8% | Usage unavailable |
+| 2026-12-10 | M0-2 | Engine | GPT-6.1 Sol | 0.8% | Usage unavailable |
+| 2026-12-10 | M0-3 | Engine | GPT-6.1 Sol | 1.2% | Usage unavailable |
+| 2026-12-10 | M0-4 | Engine | GPT-6.1 Sol | 0.7% | Usage unavailable |
+| 2026-12-10 | M0-5 | Artist | GPT-6 Sol | 0.6% | Usage unavailable |
+| 2026-12-10 | M0-6 | Composer | GPT-6 Sol | 0.6% | Usage unavailable |
+| 2026-12-10 | M0-7 | Master | GPT-6 Codex | 0.3% | Usage unavailable |
+
+M0 allocations total 5.0% of Week A. The session tools did not report a metered percentage of the weekly allowance. Actual spend and remaining quota are unknown.
