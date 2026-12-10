@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { freshRun } from '../../src/core/player-run.ts';
 import { PlayClock } from '../../src/core/clock.ts';
 import { SaveStore, migrateSave, saveKey } from '../../src/save/store.ts';
 import { createRng } from '../../src/core/rng.ts';
@@ -47,7 +48,7 @@ describe('channel saves', () => {
     expect(() => saveKey('../main')).toThrow();
   });
   it('migrates whole play seconds and rejects invalid data', () => {
-    expect(migrateSave({ schemaVersion: 0, seed: 'a', playSeconds: 2 })).toEqual({ schemaVersion: 1, seed: 'a', ticks: 60 });
+    expect(migrateSave({ schemaVersion: 0, seed: 'a', playSeconds: 2 })).toEqual({ ...freshRun('a'), ticks: 60 });
     for (const ticks of [-1, 0.5, Infinity, '1']) {
       expect(migrateSave({ schemaVersion: 1, seed: 'a', ticks })).toBeNull();
     }
@@ -60,12 +61,12 @@ describe('channel saves', () => {
       getItem() { throw new Error('denied'); }, setItem() { throw new Error('quota'); },
     });
     expect((await denied.load('a')).data.ticks).toBe(0);
-    expect(await denied.write({ schemaVersion: 1, seed: 'a', ticks: 1 })).toBe(false);
+    expect(await denied.write({ ...freshRun('a'), ticks: 1 })).toBe(false);
     expect((await new SaveStore('main').load('a')).status).toBe('unavailable');
   });
   it('preserves future saves instead of overwriting them', async () => {
     const port = memory();
-    const raw = JSON.stringify({ schemaVersion: 2, seed: 'future', ticks: 30 });
+    const raw = JSON.stringify({ schemaVersion: 3, seed: 'future', ticks: 30 });
     port.data.set('capycasino:main:run', raw);
     const store = new SaveStore('main', port);
     const loaded = await store.load('a');
