@@ -1,0 +1,73 @@
+# Capy Casino — Master Game & Floor Specification
+
+The crapless pass line is 5.38% on the come-out, with no don't pass bet. [Las Vegas Advisor](https://www.lasvegasadvisor.com/question/crapless-craps/). Face-Up Pai Gow is 1.81% under the cited house way. [Wizard of Odds](https://wizardofodds.com/games/face-up-pai-gow-poker/). Keno is 25%–29% across pay tables and Ultimate Texas Hold'em is 2.19% of the ante. [Wizard of Odds](https://wizardofodds.com/gambling/house-edge/).
+
+A comprehensive overview of all traditional gaming offerings, floor zones, betting limits, and theoretical house edges for **Capy Casino**.
+
+---
+
+## 1. Main Table Games (Pit Floor)
+Operated by live dealers in burgundy vests across the central gaming pit.
+
+| Game | Variants | Table Minimums | House Edge (Approx.) | Capy Casino Details |
+| :--- | :--- | :--- | :--- | :--- |
+| **Blackjack** | 6-Deck Shoe (3:2), Single-Deck Pitch, Spanish 21, Free Bet | $5 – $100 | 0.40% – 1.05% | Includes optional *Yuzu Pair* side bet. |
+| **Baccarat** | Punto Banco (Mini/Midi), EZ Baccarat (No Commission) | $10 – $200 | 1.06% (Banker)<br>1.24% (Player) | Bamboo-styled roadmap scoreboards. |
+| **Roulette** | European (Single-Zero), American (Double-Zero), Rapid Auto | $5 – $50 | 2.70% (Euro)<br>5.26% (Amer) | Mahogany wheels with golden capybara turret. |
+| **Craps** | Standard Craps, Crapless Craps, Bubble Craps | $5 – $25 | 1.36% – 1.41% *(standard craps)*<br>5.38% *(crapless pass line)* | Translucent amber dice with capybara ace stamp. |
+| **Three Card Poker** | Ante/Play, Pair Plus, 6-Card Bonus | $5 – $25 | 3.37% (Ante/Play) | Fast-paced casual pit staple. |
+| **Ultimate Texas Hold'em** | Heads-Up vs. Dealer + Trips Bonus | $5 – $25 | 2.19% (of the ante) | High-engagement house-banked poker. |
+| **Pai Gow Poker** | Face-Up Pai Gow Poker | $10 – $50 | 1.46% (standard), 1.81% (face-up) | High-push, relaxed-pace gameplay. |
+| **Mississippi Stud / Let It Ride** | Standard Paytables + Progressive | $5 – $25 | 3.51% – 4.91% | Social community-card stud tables. |
+
+---
+
+## 2. Slots & Electronic Gaming Machines (EGMs)
+Accounting for ~70% of total floor footprint, categorized by denomination and volatility.
+
+| Machine Category | Denomination / Min Bet | House Edge (Hold %) | Floor Features & Themes |
+| :--- | :--- | :--- | :--- |
+| **Classic 3-Reel Steppers** | $1.00 – $25.00 | 3.00% – 5.00% | Physical spinning reels; *Golden Yuzu 7s* and classic bars. |
+| **Modern Video Slots** | $0.01 – $1.00 ($0.50 min bet) | 6.00% – 10.00% | 5/6-reel cabinets: *Hot Springs Jackpot*, *Hydrochoerus Gold*. |
+| **Linked Progressives** | $0.01 – $5.00 | 7.00% – 11.00% | Shared overhead meter (*Grand Capybara Mega-Jackpot*). |
+| **Video Poker** | $0.25 – $5.00 | 0.46% – 2.00% | *Jacks or Better* (9/6), *Deuces Wild*, *Bonus Poker*. |
+| **Electronic Table Games (ETGs)** | $1.00 – $5.00 | 1.06% – 5.26% | Stadium terminals linked to live dealer roulette/baccarat. |
+
+---
+
+## 3. Dedicated Poker Room
+Player-vs-player room operating on standard pot rake or time collections rather than house edge.
+
+* **Cash Games:**
+  * **No-Limit Texas Hold'em:** $1/$2, $2/$5, $5/$10 blinds (10% rake capped at $5).
+  * **Pot-Limit Omaha (PLO / PLO8):** $1/$2, $2/$5 blinds (10% rake capped at $5).
+  * **Mixed Games (H.O.R.S.E. / 8-Game):** $4/$8 to $20/$40 limit ($6/half-hour time drop).
+* **Tournaments:**
+  * Daily Noon & Evening Turbos ($60 – $120 buy-in).
+  * Weekly Deepstack Freezeout ($250 buy-in).
+  * Monthly *Capybara Classic* Main Event ($600 buy-in).
+* **Promotions:** Bad Beat Jackpot, Hourly High-Hand bonuses, complimentary citrus tea service.
+
+---
+
+## 4. High-Limit Salon (*The Hot Spring VIP Lounge*)
+Private velvet-rope gaming salon featuring elevated limits, favorable player rules, and dedicated hosts.
+
+| Game | Table Minimums | Table Maximums | House Edge (Approx.) | Salon Rules & Perks |
+| :--- | :--- | :--- | :--- | :--- |
+| **Midi-Baccarat** | $100 | $25,000 | 1.06% (Banker) | Card squeezing/peeling allowed; *Salon Privé* option. |
+| **High-Limit Blackjack** | $100 | $10,000 | 0.28% – 0.40% | 2-Deck & 6-Deck; Dealer stands on Soft 17 (S17); Surrender allowed. |
+| **Single-Zero Roulette** | $25 (Inside) | $5,000 | 1.35% – 2.70% | *La Partage* rule active on even-money bets. |
+| **High-Denom Slots** | $5.00 | $100.00 / spin | 2.50% – 4.50% | Private cashier cage and lounge seating. |
+
+---
+
+## 5. Specialty, Keno & Sportsbook
+Supporting resort amenities to round out the full casino ecosystem.
+
+| Offering | Minimum Bet | House Edge (Hold %) | Overview |
+| :--- | :--- | :--- | :--- |
+| **Capy Sportsbook & Racebook** | $5 (Kiosk)<br>$10 (Window) | 4.50% – 5.00% *(Standard -110)* | Wall-to-wall LED odds boards, live in-play wagering, and simulcast racing. |
+| **Keno Lounge** | $1.00 | 25.00% – 29.00% | Continuous 20-number draws broadcast floor-wide and in dining venues. |
+| **Big Six Money Wheel** | $1.00 | 11.11% – 24.07% | High-visibility entrance centerpiece; top payout 40:1 on *Capybara Crown*. |
+| **Sic Bo** | $5.00 | 2.78% *(Big/Small)* | Three-dice illuminated table adjacent to the Baccarat pit. |

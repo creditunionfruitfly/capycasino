@@ -1,4 +1,197 @@
 {
   "version": 1,
-  "flags": []
+  "flags": [
+    {
+      "id": "blackjack",
+      "enabled": false
+    },
+    {
+      "id": "roulette-single-zero",
+      "enabled": false
+    },
+    {
+      "id": "video-slots-and-steppers",
+      "enabled": false
+    },
+    {
+      "id": "must-hit-by-progressive",
+      "enabled": false
+    },
+    {
+      "id": "persistence-slot",
+      "enabled": false
+    },
+    {
+      "id": "video-poker",
+      "enabled": false
+    },
+    {
+      "id": "roulette-double-zero",
+      "enabled": false
+    },
+    {
+      "id": "roulette-la-partage",
+      "enabled": false
+    },
+    {
+      "id": "craps",
+      "enabled": false
+    },
+    {
+      "id": "crapless-craps",
+      "enabled": false
+    },
+    {
+      "id": "baccarat",
+      "enabled": false
+    },
+    {
+      "id": "ez-baccarat",
+      "enabled": false
+    },
+    {
+      "id": "spanish-21",
+      "enabled": false
+    },
+    {
+      "id": "free-bet-blackjack",
+      "enabled": false
+    },
+    {
+      "id": "three-card-poker",
+      "enabled": false
+    },
+    {
+      "id": "ultimate-texas-hold-em",
+      "enabled": false
+    },
+    {
+      "id": "let-it-ride",
+      "enabled": false
+    },
+    {
+      "id": "mississippi-stud",
+      "enabled": false
+    },
+    {
+      "id": "pai-gow-poker",
+      "enabled": false
+    },
+    {
+      "id": "face-up-pai-gow-poker",
+      "enabled": false
+    },
+    {
+      "id": "casino-war",
+      "enabled": false
+    },
+    {
+      "id": "big-six",
+      "enabled": false
+    },
+    {
+      "id": "sic-bo",
+      "enabled": false
+    },
+    {
+      "id": "keno",
+      "enabled": false
+    },
+    {
+      "id": "sportsbook-and-racebook",
+      "enabled": false
+    },
+    {
+      "id": "poker-room",
+      "enabled": false
+    },
+    {
+      "id": "engine-core",
+      "enabled": false
+    },
+    {
+      "id": "light-test",
+      "enabled": false
+    },
+    {
+      "id": "camera",
+      "enabled": false
+    },
+    {
+      "id": "floor",
+      "enabled": false
+    },
+    {
+      "id": "heat",
+      "enabled": false
+    },
+    {
+      "id": "debt",
+      "enabled": false
+    },
+    {
+      "id": "battle",
+      "enabled": false
+    },
+    {
+      "id": "labor",
+      "enabled": false
+    },
+    {
+      "id": "audio",
+      "enabled": false
+    },
+    {
+      "id": "lookdev",
+      "enabled": false
+    },
+    {
+      "id": "listen",
+      "enabled": false
+    },
+    {
+      "id": "vip",
+      "enabled": false
+    },
+    {
+      "id": "comps",
+      "enabled": false
+    },
+    {
+      "id": "yuzu-night",
+      "enabled": false
+    },
+    {
+      "id": "chip-runner",
+      "enabled": false
+    },
+    {
+      "id": "card-shuffler",
+      "enabled": false
+    },
+    {
+      "id": "cocktail-shift",
+      "enabled": false
+    },
+    {
+      "id": "valet-dash",
+      "enabled": false
+    },
+    {
+      "id": "onsen-attendant",
+      "enabled": false
+    },
+    {
+      "id": "count-room",
+      "enabled": false
+    },
+    {
+      "id": "slot-tech",
+      "enabled": false
+    },
+    {
+      "id": "housekeeping",
+      "enabled": false
+    }
+  ]
 }

@@ -1,0 +1,9 @@
+{
+  "spot": { "amount": 10000, "vig": 0.10, "everyMinutes": 60 },
+  "juice": { "rate": 0.05, "everyMinutes": 60 },
+  "inTheRed": { "owedAtLeast": 50000, "unpaidMinutes": 180 },
+  "enforcers": { "everyMinutes": [8, 15], "cooldownAfterWinMinutes": 15, "tiers": { "50000": ["mudslide", "pinstripe"], "100000": ["knuckles", "lefty"], "200000": ["accountant"] } },
+  "battle": { "ante": 2, "raises": [10, 20], "bluffBase": 0.35, "bluffRange": [0.05, 0.85], "tellAccuracy": 0.8 },
+  "battleLoss": { "share": 0.10, "minimum": 1000 },
+  "killScreen": { "straightLosses": 3 }
+}

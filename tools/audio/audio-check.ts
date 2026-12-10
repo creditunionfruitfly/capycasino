@@ -1,11 +1,11 @@
-// npm run audio:check: validates MIDI cues, the SoundFont and the cat-sound manifest,
-// and renders Opus and AAC fallbacks. Stub from task M0-1; the Composer replaces it in M0-4.
+// npm run audio:check: validates MIDI cues, the SoundFont and the capybara-sound manifest,
+// and renders Opus and AAC fallbacks. Stub from task M0-1; the Composer replaces it in M0-6.
 import { existsSync, readFileSync } from 'node:fs';
 
 const problems: string[] = [];
-for (const file of ['audio/cues.json', 'audio/sfx/cat/manifest.json']) {
+for (const file of ['audio/cues.json', 'audio/sfx/capy/manifest.json']) {
   if (!existsSync(file)) {
-    console.log(`${file}: not created yet (task M0-4).`);
+    console.log(`${file}: not created yet (task M0-6).`);
     continue;
   }
   try {

@@ -36,7 +36,7 @@ export function hashAssets(dir: string): AssetManifest {
  */
 export function assetManifest(options: { dir: string }): Plugin {
   return {
-    name: 'tuxedo:asset-manifest',
+    name: 'capy:asset-manifest',
     resolveId(id) {
       return id === VIRTUAL_ID ? RESOLVED_ID : undefined;
     },

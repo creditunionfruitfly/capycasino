@@ -1,7 +1,7 @@
 import buildInfo from 'virtual:build-info';
 import { siteUrl } from './core/assets.ts';
 import { formatStamp, isNewerBuild, parseBuildInfo } from './core/build-info.ts';
-import { mountPlaceholderCafe } from './scenes/placeholder-cafe.ts';
+import { mountPlaceholderFloor } from './floor/placeholder-floor.ts';
 
 // Baseline boot (task M0-1). Task M0-2 replaces this with the engine skeleton:
 // tier probe, fixed-step loop, event bus, flags, channel storage, landscape guard.
@@ -21,7 +21,7 @@ function supportsWebGL2(): boolean {
 
 const canvas = document.querySelector<HTMLCanvasElement>('#view');
 if (canvas && supportsWebGL2()) {
-  mountPlaceholderCafe(canvas, () => {
+  mountPlaceholderFloor(canvas, () => {
     body.dataset.ready = 'true';
   });
 } else {

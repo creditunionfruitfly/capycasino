@@ -6,8 +6,8 @@ export type AssetManifest = Readonly<Record<string, string>>;
  * Pages sets its own cache headers, so `?v=<hash>` keeps a fresh load from
  * mixing new code with stale cached files (README, Playtest builds and CI/CD).
  *
- *   makeAssetUrl('/tuxedocafe/', manifest, 'art/cats/cat_mochi_lod0.glb')
- *   // → '/tuxedocafe/assets/art/cats/cat_mochi_lod0.glb?v=3f9c1a2b7d0e'
+ *   makeAssetUrl('/capycasino/', manifest, 'art/capy/clover_lod0.glb')
+ *   // → '/capycasino/assets/art/capy/clover_lod0.glb?v=3f9c1a2b7d0e'
  */
 export function makeAssetUrl(base: string, manifest: AssetManifest, path: string): string {
   const clean = path.replace(/^(\.\/|\/)+/, '');

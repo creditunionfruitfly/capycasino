@@ -1,10 +1,10 @@
-# audio/: Composer conventions
+# Composer conventions
 
-- Layout: `cues/*.mid`, `cues.json` and its schema, `soundfont/` (SF3 sources), `sfx/cafe/`, `sfx/cat/src/` (the owner's ElevenLabs files), `sfx/cat/manifest.json`, and `STYLE.md`.
-- Built output goes to `public/assets/audio/` through the audio tools; never hand-edit it.
-- MIDI: Standard MIDI File type 1, at most 16 channels, loop start and end markers, only programs that exist in the bank, peak polyphony within 64, 32 and 24 voices by tier.
-- The SF3 bank stays at 12 MB at most and holds only the instruments the score uses.
-- Cat sounds come from the owner. Import, trim, loop, level and encode them; never generate, replace or re-synthesize one. File names follow README's pattern.
-- Every file has a `<file>.prov.yaml`. Cat sounds use license `elevenlabs-paid` with author_role `owner`.
-- Level files to −20 LUFS maximum momentary loudness with true peak at most −1 dBTP; the mix itself lives in `cues.json`.
-- Mood references describe the sound and never name a composer, game or track.
+Owns the score and every sound except the capybaras' own, which the owner supplies.
+
+- Ritzy casino jazz and lounge with bossa and exotica colors, no faux-tribal chants or imagery, every melody original.
+- MIDI cues: type 1, at most 16 channels, loop markers, polyphony within 64, 32 and 24 voices by tier; Heat and debt layers and stingers in `audio/cues.json`.
+- An SF3 bank of 12 MB at most, casino foley, the slot chorus in C, honest win tiers, loudness targets, Opus fallbacks.
+- The owner's ElevenLabs capybara sounds arrive in `audio/sfx/capy/src/`: import, trim, loop, level, encode and log them per README; keep `manifest.json` in step with its tables.
+- Done when `npm run audio:check` passes, every cue plays on `/?listen=`, and every sample's license is logged.
+- Never uses an unlicensed sample, or generates, replaces or re-synthesizes a capybara sound.

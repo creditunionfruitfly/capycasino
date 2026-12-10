@@ -1,5 +1,5 @@
 // npm run assets: art/ → public/assets/art/ (Blender export, gltf-transform, KTX2, glTF-Validator).
-// Stub from task M0-1. The Artist replaces it once the first .blend source lands (tasks M0-3, M1-5).
+// Stub from task M0-1. The Artist replaces it once the first .blend source lands (task M0-5).
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -17,6 +17,6 @@ const blends = sources('art');
 if (blends.length === 0) {
   console.log('No .blend sources under art/ yet, so there is nothing to build.');
 } else {
-  console.error(`Found ${blends.length} .blend source(s), but the art pipeline isn't built yet. See docs/tasks/M1-5-cafe-blockout.md.`);
+  console.error(`Found ${blends.length} .blend source(s), but the art pipeline isn't built yet. See docs/tasks/M0-5.md.`);
   process.exit(1);
 }

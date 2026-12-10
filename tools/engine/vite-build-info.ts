@@ -44,7 +44,7 @@ export function buildInfo(options: { base: string; channel: string }): Plugin {
   const info = readBuildInfo(options.channel);
   const json = `${JSON.stringify(info, null, 2)}\n`;
   return {
-    name: 'tuxedo:build-info',
+    name: 'capy:build-info',
     resolveId(id) {
       return id === VIRTUAL_ID ? RESOLVED_ID : undefined;
     },

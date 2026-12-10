@@ -20,7 +20,7 @@ test.beforeAll(async ({ request, baseURL }) => {
   throw new Error(`The live site still serves ${seen}, not ${expectCommit}, after 5 minutes.`);
 });
 
-test('boots the café with no console errors', async ({ page }, testInfo) => {
+test('boots the casino floor with no console errors', async ({ page }, testInfo) => {
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
@@ -32,7 +32,7 @@ test('boots the café with no console errors', async ({ page }, testInfo) => {
   await expect(page.locator('body')).toHaveAttribute('data-live-version', /^(ok|newer)$/);
   await expect(page.locator('#build-stamp')).toHaveText(/\S+ · \S+/);
 
-  await page.screenshot({ path: testInfo.outputPath('cafe.png') });
+  await page.screenshot({ path: testInfo.outputPath('floor.png') });
   expect(problems).toEqual([]);
 });
 

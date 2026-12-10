@@ -2,7 +2,7 @@
 # distribution, because the playtest site is public (README, Playtest builds and CI/CD).
 # Adding a license needs the Master's sign-off.
 licenses:
-  original: Made for Tuxedo Cafe by the owner or one of the four roles
+  original: Made for Capy Casino by the owner or one of the four roles
   CC0-1.0: Public-domain dedication, such as Poly Haven HDRIs and textures
   CC-BY-4.0: Allowed with a credit line in CREDITS.md
   MIT: Such as the MuseScore General SoundFont, for development only

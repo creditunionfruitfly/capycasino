@@ -1,14 +1,7 @@
-# Codex budget log
+# Week A budget
 
-One line per Codex session (AGENTS.md, Token budget). Shares come from `/status`; each milestone stops at its share of the week (README, Milestones and Codex budget).
+Week A covers M0–M3, with 80% planned and 20% held in reserve. M0 has 5%.
 
-| Date | Task | Role | Model | Week | Share of week used | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2026-10-16 | M0-1 | master | Claude (Cowork), not Codex | A | 0% | Baseline commit: scaffold, CI/CD, data seeds, task files |
-
-## Running totals
-
-| Week | Planned | Used | Reserve left |
-| --- | --- | --- | --- |
-| A (M0–M4) | 80% | 0% | 20% |
-| B (M5–M7) | 80% | 0% | 20% |
+| Date | Task | Role | Model | Allocated | Actual |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-10 | M0-1 | Master | GPT-6 Codex | 0.8% | Usage unavailable |

@@ -1,0 +1,225 @@
+{
+  "cast": [
+    {
+      "id": "you",
+      "displayName": "You",
+      "role": "player",
+      "voicePitch": 1
+    },
+    {
+      "id": "clover",
+      "displayName": "Clover",
+      "role": "dealer",
+      "voicePitch": 1
+    },
+    {
+      "id": "basil",
+      "displayName": "Basil",
+      "role": "dealer",
+      "voicePitch": 1
+    },
+    {
+      "id": "fennel",
+      "displayName": "Fennel",
+      "role": "dealer",
+      "voicePitch": 1
+    },
+    {
+      "id": "sorrel",
+      "displayName": "Sorrel",
+      "role": "dealer",
+      "voicePitch": 1
+    },
+    {
+      "id": "truffle",
+      "displayName": "Truffle",
+      "role": "dealer",
+      "voicePitch": 1
+    },
+    {
+      "id": "tansy",
+      "displayName": "Tansy",
+      "role": "dealer",
+      "voicePitch": 1
+    },
+    {
+      "id": "mrs-tusk",
+      "displayName": "Mrs. Tusk",
+      "role": "pit boss",
+      "voicePitch": 1
+    },
+    {
+      "id": "mr-marlowe",
+      "displayName": "Mr. Marlowe",
+      "role": "pit boss",
+      "voicePitch": 1
+    },
+    {
+      "id": "boulder",
+      "displayName": "Boulder",
+      "role": "security",
+      "voicePitch": 1
+    },
+    {
+      "id": "brick",
+      "displayName": "Brick",
+      "role": "security",
+      "voicePitch": 1
+    },
+    {
+      "id": "gravel",
+      "displayName": "Gravel",
+      "role": "security",
+      "voicePitch": 1
+    },
+    {
+      "id": "pebble",
+      "displayName": "Pebble",
+      "role": "security",
+      "voicePitch": 1
+    },
+    {
+      "id": "officer-doze",
+      "displayName": "Officer Doze",
+      "role": "time-out guard",
+      "voicePitch": 1
+    },
+    {
+      "id": "primrose",
+      "displayName": "Primrose",
+      "role": "host",
+      "voicePitch": 1
+    },
+    {
+      "id": "spritz",
+      "displayName": "Spritz",
+      "role": "cocktail server",
+      "voicePitch": 1
+    },
+    {
+      "id": "fizz",
+      "displayName": "Fizz",
+      "role": "cocktail server",
+      "voicePitch": 1
+    },
+    {
+      "id": "lime",
+      "displayName": "Lime",
+      "role": "cocktail server",
+      "voicePitch": 1
+    },
+    {
+      "id": "penny",
+      "displayName": "Penny",
+      "role": "cashier",
+      "voicePitch": 1
+    },
+    {
+      "id": "ms-ledger",
+      "displayName": "Ms. Ledger",
+      "role": "staff office",
+      "voicePitch": 1
+    },
+    {
+      "id": "the-baroness",
+      "displayName": "The Baroness",
+      "role": "VIP whale",
+      "voicePitch": 1
+    },
+    {
+      "id": "admiral-reed",
+      "displayName": "Admiral Reed",
+      "role": "VIP whale",
+      "voicePitch": 1
+    },
+    {
+      "id": "the-big-cheese",
+      "displayName": "The Big Cheese",
+      "role": "loan shark",
+      "voicePitch": 1
+    },
+    {
+      "id": "regulars",
+      "displayName": "Regulars",
+      "role": "guest",
+      "voicePitch": 1
+    },
+    {
+      "id": "tour-groups",
+      "displayName": "Tour groups",
+      "role": "guest",
+      "voicePitch": 1
+    },
+    {
+      "id": "onsen-guests",
+      "displayName": "Onsen guests",
+      "role": "guest",
+      "voicePitch": 1
+    },
+    {
+      "id": "mudslide",
+      "displayName": "Mudslide",
+      "role": "enforcer",
+      "voicePitch": 1,
+      "nerve": 60,
+      "style": "Patient; calls nearly everything",
+      "tell": "Sips his drink before a call",
+      "aggression": 0.2,
+      "bluffRate": 0.05,
+      "callThreshold": 0.15,
+      "read": 0
+    },
+    {
+      "id": "pinstripe",
+      "displayName": "Pinstripe",
+      "role": "enforcer",
+      "voicePitch": 1,
+      "nerve": 80,
+      "style": "Smooth and aggressive; bluffs often",
+      "tell": "Straightens his tie when bluffing",
+      "aggression": 0.8,
+      "bluffRate": 0.45,
+      "callThreshold": 0.35,
+      "read": 0.08
+    },
+    {
+      "id": "knuckles",
+      "displayName": "Knuckles",
+      "role": "enforcer",
+      "voicePitch": 1,
+      "nerve": 100,
+      "style": "Big raises, rarely bluffs",
+      "tell": "Cracks his knuckles on a strong hand",
+      "aggression": 0.9,
+      "bluffRate": 0.03,
+      "callThreshold": 0.5,
+      "read": 0.15
+    },
+    {
+      "id": "lefty",
+      "displayName": "Lefty",
+      "role": "enforcer",
+      "voicePitch": 1,
+      "nerve": 110,
+      "style": "Sleight of paw; may palm a card once per fight",
+      "tell": "A sleeve twitch just before he palms",
+      "aggression": 0.5,
+      "bluffRate": 0.2,
+      "callThreshold": 0.45,
+      "read": 0.22
+    },
+    {
+      "id": "accountant",
+      "displayName": "The Accountant",
+      "role": "enforcer",
+      "voicePitch": 1,
+      "nerve": 140,
+      "style": "Tight and mathematical; reads your bet sizes",
+      "tell": "Taps his calculator when he holds the best hand",
+      "aggression": 0.4,
+      "bluffRate": 0.12,
+      "callThreshold": 0.65,
+      "read": 0.3
+    }
+  ]
+}

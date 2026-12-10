@@ -17,7 +17,7 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
     ignore:
-      # three.js is pinned (README decision D1); the Engine Engineer upgrades it on purpose.
+      # three.js is pinned (README decision D2); the Engine Engineer upgrades it on purpose.
       - dependency-name: three
         update-types: [version-update:semver-minor, version-update:semver-major]
       - dependency-name: "@types/three"

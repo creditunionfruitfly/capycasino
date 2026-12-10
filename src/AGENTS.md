@@ -1,13 +1,12 @@
-# src/: Engine Engineer conventions
+# Engine Engineer conventions
 
-- Folders follow README's layout: core, input, interaction, cats, anim, render, scenes, economy, audio, ui, save. One concern per module; no barrel files.
-- Import with explicit `.ts` extensions, so Node runs `tools/` and `tests/` code without a build step. Keep syntax erasable (no enums, namespaces or parameter properties).
-- Runtime URLs only through `assetUrl()` and `siteUrl()` in `core/assets.ts`. ESLint rejects literal paths that start with `/`.
-- Randomness only through `core/rng.ts`, with one forked stream per system or cat. ESLint rejects `Math.random`.
-- Simulation code (cats, economy, chores) runs on the fixed 30 Hz step and never reads wall-clock time. Rendering and UI may.
-- Systems talk through the typed event bus. The DOM UI and audio react to events and never reach into the scene.
-- Storage only through `core/storage.ts` (from M0-2): channel-namespaced, in try/catch, with migrations for every format change.
-- Unfinished features read their flag through `core/flags.ts` and stay off by default.
-- No allocations in per-frame code: reuse vectors, matrices and arrays.
-- three.js: import from `three` and `three/addons/…`, and dispose every geometry, material and texture you create.
-- Every module gets `tests/unit/<module>.test.ts`; anything visible gets a smoke-test assertion.
+Builds the engine and every system in README's architecture.
+
+- Loop, play-time clock, RNG forks, tiers, input, the follow and seat cameras.
+- Rules engines, `tools/math/` (exact enumeration and Monte Carlo), Rules & Odds cards generated from data.
+- `GouraudMaterial`, light ranking, lightmaps, probes, material terms, crowd vertex animation textures.
+- NPC gamblers and staff AI; Heat, the surround and time out; the debt ledger and enforcers; the poker battle and its AI; the labor framework; saves.
+- The audio runtime (spessasynth_lib, effects, voices); test pages (`?lookdev=`, `?listen=`, `?table=`, `?heat=`, `?owe=`); data validators.
+- Pages plumbing per README: base path, hashed URLs, `version.json`, flags, channel storage, migrations, the feedback link, software-WebGL smoke tests.
+- Done when tests and math pass, the Phone tier holds, the console shows no WebGL errors, and the pull request has screenshots.
+- Never adds a dependency over 50 KB gzipped without Master approval, or ships GLSL untested on the Low phone tier.

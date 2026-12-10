@@ -14,6 +14,10 @@
 
 <!-- Phone tier: frame time (ms) and download or memory (MB). "None" if nothing at runtime changed. -->
 
+## Math
+
+<!-- Give the house edge before and after a rules change. -->
+
 ## Flags
 
 <!-- Flags added to or removed from data/flags.json, or "none". -->
@@ -27,18 +31,20 @@
 The role that owns each touched path ticks its box. Agents share one GitHub account, so GitHub reviews can't do this.
 
 - [ ] **master**: `/*`, `.github/**`, `data/**`, `docs/*.md`, `docs/tasks/**`, `tools/provenance/**`
-- [ ] **engine**: `index.html`, `src/**`, `tests/**`, `tools/engine/**`, `docs/decisions/**`
+- [ ] **engine**: `index.html`, `src/**`, `tests/**`, `tools/engine/**`, `tools/math/**`, `docs/decisions/**`
 - [ ] **artist**: `art/**`, `public/assets/art/**`, `tools/art/**`
 - [ ] **composer**: `audio/**`, `public/assets/audio/**`, `tools/audio/**`
+- [ ] **master + engine** (shared): `data/games.json`
 - [ ] **engine + artist** (shared): `src/render/shaders/**`
 - [ ] **engine + composer** (shared): `src/audio/**`
 - [ ] **composer + engine** (shared): `audio/cues.json`
 
 ## Definition of done
 
-- [ ] The task's acceptance command passes and CI is green
+- [ ] The acceptance command passes and CI is green
 - [ ] Owners of every touched path signed off
 - [ ] Phone tier budgets hold, with numbers in the pull request
-- [ ] Works under `/tuxedocafe/` in `npm run preview`; unfinished work sits behind a flag
-- [ ] Data, docs or an ADR updated wherever behavior or a decision changed
-- [ ] New assets have provenance; no secrets and no borrowed IP
+- [ ] A changed game's edge matches `data/games.json`, and its Rules & Odds card is regenerated
+- [ ] Works under `/capycasino/` in `npm run preview`; unfinished work is flagged
+- [ ] Data, docs or an ADR updated where behavior or a decision changed
+- [ ] New assets have provenance; no secrets, no borrowed IP, nothing that gives CB$ cash value

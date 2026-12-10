@@ -1,7 +1,7 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test';
 
 /** The live Pages build, unless LIVE_URL points elsewhere. */
-export const DEFAULT_LIVE_URL = 'https://creditunionfruitfly.github.io/tuxedocafe/';
+export const DEFAULT_LIVE_URL = 'https://creditunionfruitfly.github.io/capycasino/';
 
 const PREVIEW_PORT = 4173;
 
@@ -10,7 +10,7 @@ const PREVIEW_PORT = 4173;
  * `vite preview`) and the live one (`npm run test:live`).
  */
 export function makeConfig(options: { live: boolean }): PlaywrightTestConfig {
-  const base = process.env.VITE_BASE ?? '/tuxedocafe/';
+  const base = process.env.VITE_BASE ?? '/capycasino/';
   const baseURL = options.live
     ? (process.env.LIVE_URL ?? DEFAULT_LIVE_URL)
     : `http://127.0.0.1:${PREVIEW_PORT}${base}`;

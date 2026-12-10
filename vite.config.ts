@@ -4,7 +4,7 @@ import { buildInfo } from './tools/engine/vite-build-info.ts';
 
 // Dev, preview and Pages all serve under the same base path, so path bugs show
 // up locally. CI sets VITE_BASE for the whole job: `vite preview` reads it too.
-const base = process.env.VITE_BASE ?? '/tuxedocafe/';
+const base = process.env.VITE_BASE ?? '/capycasino/';
 const channel = process.env.VITE_CHANNEL ?? 'dev';
 
 export default defineConfig({

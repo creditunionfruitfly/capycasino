@@ -1,0 +1,461 @@
+{
+  "games": [
+    {
+      "id": "blackjack",
+      "displayName": "Blackjack",
+      "rules": "6 decks, dealer stands on soft 17, double any two, double after split, split to four hands, blackjack pays 3 to 2",
+      "targetEdge": 0.0043,
+      "edgeBasis": "0.43%",
+      "limits": {
+        "min": 5,
+        "max": 5000,
+        "tableMinimumRange": [
+          5,
+          100
+        ],
+        "vip": {
+          "min": 100,
+          "max": 10000
+        },
+        "readmeSeed": "25–5,000"
+      },
+      "milestone": "M1",
+      "flag": "blackjack"
+    },
+    {
+      "id": "roulette-single-zero",
+      "displayName": "Roulette",
+      "rules": "37 pockets",
+      "targetEdge": 0.027,
+      "edgeBasis": "2.70%",
+      "limits": {
+        "min": 5,
+        "max": 5000,
+        "tableMinimumRange": [
+          5,
+          50
+        ],
+        "readmeSeed": "10–5,000"
+      },
+      "milestone": "M1",
+      "flag": "roulette-single-zero"
+    },
+    {
+      "id": "video-slots-and-steppers",
+      "displayName": "Original themes",
+      "rules": "Virtual reel strips; return to player (RTP) of 88% to 96% per machine",
+      "targetEdge": 0.04,
+      "edgeBasis": "4% to 12%",
+      "limits": {
+        "min": 0.5,
+        "max": 500,
+        "machineMinimums": {
+          "video": 0.5,
+          "stepper": 1
+        },
+        "vip": {
+          "min": 5,
+          "max": 100
+        },
+        "readmeSeed": "1–500 a spin"
+      },
+      "milestone": "M2",
+      "flag": "video-slots-and-steppers"
+    },
+    {
+      "id": "must-hit-by-progressive",
+      "displayName": "Lily Pad Link",
+      "rules": "Meters that must hit by a posted ceiling",
+      "targetEdge": null,
+      "edgeBasis": "Set by RTP",
+      "limits": {
+        "min": 1,
+        "max": 100,
+        "readmeSeed": "1–100 a spin"
+      },
+      "milestone": "M2",
+      "flag": "must-hit-by-progressive"
+    },
+    {
+      "id": "persistence-slot",
+      "displayName": "Yuzu Collector",
+      "rules": "A yuzu meter that carries over between players",
+      "targetEdge": null,
+      "edgeBasis": "Set by RTP",
+      "limits": {
+        "min": 1,
+        "max": 100,
+        "readmeSeed": "1–100 a spin"
+      },
+      "milestone": "M2",
+      "flag": "persistence-slot"
+    },
+    {
+      "id": "video-poker",
+      "displayName": "Jacks or Better",
+      "rules": "Jacks or Better, full pay (9/6)",
+      "targetEdge": 0.0046,
+      "edgeBasis": "0.46%",
+      "limits": {
+        "min": 5,
+        "max": 500,
+        "readmeSeed": "5–500 a hand"
+      },
+      "milestone": "M2",
+      "flag": "video-poker"
+    },
+    {
+      "id": "roulette-double-zero",
+      "displayName": "Roulette",
+      "rules": "38 pockets; the 0-00-1-2-3 bet is 7.89%",
+      "targetEdge": 0.0526,
+      "edgeBasis": "5.26%",
+      "limits": {
+        "min": 5,
+        "max": 5000,
+        "tableMinimumRange": [
+          5,
+          50
+        ],
+        "readmeSeed": "10–5,000"
+      },
+      "milestone": "M5",
+      "flag": "roulette-double-zero"
+    },
+    {
+      "id": "roulette-la-partage",
+      "displayName": "Roulette",
+      "rules": "Single zero; half of an even-money bet comes back on zero",
+      "targetEdge": 0.0135,
+      "edgeBasis": "1.35% on even-money bets",
+      "limits": {
+        "min": 25,
+        "max": 5000,
+        "insideMinimum": 25,
+        "readmeSeed": "500–50,000 (VIP)"
+      },
+      "milestone": "M5",
+      "flag": "roulette-la-partage"
+    },
+    {
+      "id": "craps",
+      "displayName": "Craps",
+      "rules": "Pass, don't pass, come, odds, place bets",
+      "targetEdge": 0.0141,
+      "edgeBasis": "1.41% pass, 1.36% don't pass",
+      "limits": {
+        "min": 5,
+        "max": 5000,
+        "tableMinimumRange": [
+          5,
+          25
+        ],
+        "readmeSeed": "10–5,000"
+      },
+      "milestone": "M5",
+      "flag": "craps"
+    },
+    {
+      "id": "crapless-craps",
+      "displayName": "Crapless Craps",
+      "rules": "2, 3, 11 and 12 become points; no don't pass bet",
+      "targetEdge": 0.0538,
+      "edgeBasis": "5.38% on the come-out",
+      "limits": {
+        "min": 5,
+        "max": 5000,
+        "tableMinimumRange": [
+          5,
+          25
+        ],
+        "readmeSeed": "10–5,000"
+      },
+      "milestone": "M5",
+      "flag": "crapless-craps"
+    },
+    {
+      "id": "baccarat",
+      "displayName": "Baccarat",
+      "rules": "8 decks, 5% commission, tie pays 8 to 1",
+      "targetEdge": 0.0106,
+      "edgeBasis": "1.06% banker, 1.24% player, 14.36% tie",
+      "limits": {
+        "min": 10,
+        "max": 10000,
+        "tableMinimumRange": [
+          10,
+          200
+        ],
+        "vip": {
+          "min": 100,
+          "max": 25000
+        },
+        "readmeSeed": "25–10,000; 500–50,000 (VIP)"
+      },
+      "milestone": "M5",
+      "flag": "baccarat"
+    },
+    {
+      "id": "ez-baccarat",
+      "displayName": "Lily Pad Baccarat",
+      "rules": "No commission; a banker win with three cards totaling 7 pushes",
+      "targetEdge": null,
+      "edgeBasis": "To verify",
+      "limits": {
+        "min": 10,
+        "max": 10000,
+        "tableMinimumRange": [
+          10,
+          200
+        ],
+        "readmeSeed": "25–10,000"
+      },
+      "milestone": "M5",
+      "flag": "ez-baccarat"
+    },
+    {
+      "id": "spanish-21",
+      "displayName": "Yuzu 21",
+      "rules": "Dealer hits or stands on soft 17, by table",
+      "targetEdge": 0.0076,
+      "edgeBasis": "0.76% or 0.40%",
+      "limits": {
+        "min": 5,
+        "max": 5000,
+        "tableMinimumRange": [
+          5,
+          100
+        ],
+        "readmeSeed": "25–5,000"
+      },
+      "milestone": "M5",
+      "flag": "spanish-21"
+    },
+    {
+      "id": "free-bet-blackjack",
+      "displayName": "Free Soak Blackjack",
+      "rules": "Per the floor spec",
+      "targetEdge": null,
+      "edgeBasis": "To verify",
+      "limits": {
+        "min": 5,
+        "max": 5000,
+        "tableMinimumRange": [
+          5,
+          100
+        ],
+        "readmeSeed": "25–5,000"
+      },
+      "milestone": "M5",
+      "flag": "free-bet-blackjack"
+    },
+    {
+      "id": "three-card-poker",
+      "displayName": "Tri-Paw Poker",
+      "rules": "Ante and play, Pair Plus side bet",
+      "targetEdge": 0.0337,
+      "edgeBasis": "3.37%; Pair Plus 7.28%",
+      "limits": {
+        "min": 5,
+        "max": 1000,
+        "tableMinimumRange": [
+          5,
+          25
+        ],
+        "readmeSeed": "10–1,000 ante"
+      },
+      "milestone": "M5",
+      "flag": "three-card-poker"
+    },
+    {
+      "id": "ultimate-texas-hold-em",
+      "displayName": "Hot Spring Hold'em",
+      "rules": "Ante, blind and play",
+      "targetEdge": 0.0219,
+      "edgeBasis": "2.19% of the ante",
+      "limits": {
+        "min": 5,
+        "max": 1000,
+        "tableMinimumRange": [
+          5,
+          25
+        ],
+        "readmeSeed": "10–1,000 ante"
+      },
+      "milestone": "M5",
+      "flag": "ultimate-texas-hold-em"
+    },
+    {
+      "id": "let-it-ride",
+      "displayName": "Let It Soak",
+      "rules": "Three bets, two can be pulled back",
+      "targetEdge": 0.0351,
+      "edgeBasis": "3.51%",
+      "limits": {
+        "min": 5,
+        "max": 1000,
+        "tableMinimumRange": [
+          5,
+          25
+        ],
+        "readmeSeed": "10–1,000"
+      },
+      "milestone": "M5",
+      "flag": "let-it-ride"
+    },
+    {
+      "id": "mississippi-stud",
+      "displayName": "Pantanal Stud",
+      "rules": "Standard pay table",
+      "targetEdge": 0.0491,
+      "edgeBasis": "4.91%",
+      "limits": {
+        "min": 5,
+        "max": 1000,
+        "tableMinimumRange": [
+          5,
+          25
+        ],
+        "readmeSeed": "10–1,000 ante"
+      },
+      "milestone": "M5",
+      "flag": "mississippi-stud"
+    },
+    {
+      "id": "pai-gow-poker",
+      "displayName": "Pai Gow Poker",
+      "rules": "5% commission",
+      "targetEdge": 0.0146,
+      "edgeBasis": "1.46%",
+      "limits": {
+        "min": 10,
+        "max": 5000,
+        "tableMinimumRange": [
+          10,
+          50
+        ],
+        "readmeSeed": "25–5,000"
+      },
+      "milestone": "M5",
+      "flag": "pai-gow-poker"
+    },
+    {
+      "id": "face-up-pai-gow-poker",
+      "displayName": "Open Pai Gow",
+      "rules": "No commission; the dealer's hand is dealt face up",
+      "targetEdge": 0.0181,
+      "edgeBasis": "1.81%",
+      "limits": {
+        "min": 10,
+        "max": 5000,
+        "tableMinimumRange": [
+          10,
+          50
+        ],
+        "readmeSeed": "25–5,000"
+      },
+      "milestone": "M5",
+      "flag": "face-up-pai-gow-poker"
+    },
+    {
+      "id": "casino-war",
+      "displayName": "Capy War",
+      "rules": "Go to war on ties",
+      "targetEdge": 0.0288,
+      "edgeBasis": "2.88%",
+      "limits": {
+        "min": 10,
+        "max": 1000,
+        "readmeSeed": "10–1,000"
+      },
+      "milestone": "M5",
+      "flag": "casino-war"
+    },
+    {
+      "id": "big-six",
+      "displayName": "The Money Wheel",
+      "rules": "The 54-stop wheel below",
+      "targetEdge": 0.1111,
+      "edgeBasis": "11.11% to 24.07%",
+      "limits": {
+        "min": 1,
+        "max": 1000,
+        "readmeSeed": "1–1,000 a spot"
+      },
+      "milestone": "M6",
+      "flag": "big-six"
+    },
+    {
+      "id": "sic-bo",
+      "displayName": "Sic Bo",
+      "rules": "Big and small plus the full layout",
+      "targetEdge": 0.0278,
+      "edgeBasis": "2.78% on big and small",
+      "limits": {
+        "min": 5,
+        "max": 2000,
+        "readmeSeed": "10–2,000"
+      },
+      "milestone": "M6",
+      "flag": "sic-bo"
+    },
+    {
+      "id": "keno",
+      "displayName": "Keno",
+      "rules": "80 numbers, 20 drawn; pay tables for 1 to 10 spots",
+      "targetEdge": 0.25,
+      "edgeBasis": "25% to 29%",
+      "limits": {
+        "min": 1,
+        "max": 1000,
+        "readmeSeed": "1–1,000 a ticket"
+      },
+      "milestone": "M6",
+      "flag": "keno"
+    },
+    {
+      "id": "sportsbook-and-racebook",
+      "displayName": "The Lily Pond Book",
+      "rules": "Capybara swim racing and fictional leagues; both sides at −110",
+      "targetEdge": 0.0455,
+      "edgeBasis": "4.55% on a balanced book",
+      "limits": {
+        "min": 5,
+        "max": 10000,
+        "kioskMinimum": 5,
+        "windowMinimum": 10,
+        "readmeSeed": "10–10,000"
+      },
+      "milestone": "M6",
+      "flag": "sportsbook-and-racebook"
+    },
+    {
+      "id": "poker-room",
+      "displayName": "Poker Room",
+      "rules": "Hold'em against NPCs; the house takes a rake set in data",
+      "targetEdge": null,
+      "edgeBasis": "Rake only",
+      "limits": {
+        "min": 1,
+        "max": 10,
+        "cashBlinds": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            5,
+            10
+          ]
+        ],
+        "readmeSeed": "Blinds from 1/2 to 25/50"
+      },
+      "milestone": "M6",
+      "flag": "poker-room"
+    }
+  ]
+}

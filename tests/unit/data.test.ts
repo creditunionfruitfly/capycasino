@@ -1,84 +1,42 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
+import games from '../../data/games.json' with { type: 'json' };
+import cast from '../../data/cast.json' with { type: 'json' };
+import jobs from '../../data/jobs.json' with { type: 'json' };
+import heat from '../../data/heat.json' with { type: 'json' };
+import debt from '../../data/debt.json' with { type: 'json' };
+import flags from '../../data/flags.json' with { type: 'json' };
 
-const load = (file: string): unknown => JSON.parse(readFileSync(`data/${file}`, 'utf8'));
-
-interface Cat {
-  id: string;
-  name: string;
-  age: 'kitten' | 'adult' | 'senior';
-  catnipResponder: boolean;
-  harness: 'onceBonded' | 'never';
-  traits: Record<string, number>;
-  likedZones?: string[];
-  dislikedZones?: string[];
-  maxAffinityRange: [number, number];
-  voicePitch: number;
-}
-
-const cats = load('cats.json') as { zones: string[]; defaults: { likedZones: string[]; dislikedZones: string[] }; cats: Cat[] };
-
-describe('data/cats.json', () => {
-  it('holds the eight resident cats from the README roster', () => {
-    expect(cats.cats.map((cat) => cat.name)).toEqual([
-      'Mochi', 'Waffles', 'Pepper', 'Biscuit', 'Clementine', 'Juniper', 'Pixel', 'Duchess',
-    ]);
-    expect(new Set(cats.cats.map((cat) => cat.id)).size).toBe(cats.cats.length);
-  });
-
-  it('keeps every trait and affinity range inside 0..1', () => {
-    for (const cat of cats.cats) {
-      for (const [trait, value] of Object.entries(cat.traits)) {
-        expect(value, `${cat.id}.${trait}`).toBeGreaterThanOrEqual(0);
-        expect(value, `${cat.id}.${trait}`).toBeLessThanOrEqual(1);
-      }
-      const [low, high] = cat.maxAffinityRange;
-      expect(low, `${cat.id} range`).toBeGreaterThanOrEqual(0.2);
-      expect(high, `${cat.id} range`).toBeLessThanOrEqual(1);
-      expect(low, `${cat.id} range`).toBeLessThan(high);
-    }
-  });
-
-  it('names only known petting zones', () => {
-    const zones = new Set(cats.zones);
-    const used = [cats.defaults, ...cats.cats].flatMap((entry) => [...(entry.likedZones ?? []), ...(entry.dislikedZones ?? [])]);
-    for (const zone of used) expect(zones, zone).toContain(zone);
-  });
-
-  it('follows the catnip and harness rules', () => {
-    for (const cat of cats.cats.filter((c) => c.age === 'kitten')) {
-      expect(cat.catnipResponder, `${cat.id} is too young for catnip`).toBe(false);
-      expect(cat.harness, `${cat.id} is too young for walks`).toBe('never');
-    }
-    const adults = cats.cats.filter((c) => c.age !== 'kitten');
-    const responders = adults.filter((c) => c.catnipResponder).length / adults.length;
-    expect(responders).toBeGreaterThanOrEqual(0.6);
-    expect(responders).toBeLessThan(1);
-  });
+it('gives each record a unique id within its registry', () => {
+  for (const records of [games.games, cast.cast, jobs.jobs, flags.flags]) {
+    expect(new Set(records.map(record => record.id)).size).toBe(records.length);
+  }
 });
 
-describe('data/economy.json', () => {
-  const economy = load('economy.json') as {
-    chores: Record<string, { pays: number }>;
-    perks: Record<string, { cost: number }>;
-  };
-
-  it('pays C$1–3 per chore and charges C$5–20 per perk (decision D14)', () => {
-    for (const { pays } of Object.values(economy.chores)) expect(pays).toBeGreaterThanOrEqual(1);
-    for (const { pays } of Object.values(economy.chores)) expect(pays).toBeLessThanOrEqual(3);
-    for (const { cost } of Object.values(economy.perks)) expect(cost).toBeGreaterThanOrEqual(5);
-    for (const { cost } of Object.values(economy.perks)) expect(cost).toBeLessThanOrEqual(20);
-  });
+it('sets valid game limits and edges and gates each game', () => {
+  const disabled = new Set(flags.flags.filter(flag => !flag.enabled).map(flag => flag.id));
+  expect(disabled.size).toBe(flags.flags.length);
+  for (const { limits, targetEdge, flag } of games.games) {
+    expect(disabled.has(flag)).toBe(true);
+    expect(limits.min).toBeGreaterThan(0);
+    expect(limits.max).toBeGreaterThanOrEqual(limits.min);
+    if (targetEdge !== null) {
+      expect(targetEdge).toBeGreaterThanOrEqual(0);
+      expect(targetEdge).toBeLessThanOrEqual(0.3);
+    }
+  }
 });
 
-describe('data/flags.json', () => {
-  it('lists flags with unique ids and a milestone each', () => {
-    const { flags } = load('flags.json') as { flags: { id: string; milestone: string; description: string }[] };
-    expect(new Set(flags.map((flag) => flag.id)).size).toBe(flags.length);
-    for (const flag of flags) {
-      expect(flag.id).toMatch(/^[a-z][a-z0-9-]*$/);
-      expect(flag.milestone).toMatch(/^M\d+$/);
-      expect(flag.description.length).toBeGreaterThan(0);
-    }
-  });
+it('increases Heat thresholds and decreases wages from S to D', () => {
+  const { noticed, watched, backedOff, surround } = heat.thresholds;
+  expect(noticed < watched && watched < backedOff && backedOff < surround).toBe(true);
+  const { S, A, B, C, D } = jobs.wages;
+  expect(S > A && A > B && B > C && C > D && D > 0).toBe(true);
+});
+
+it('keeps the debt contract in sync with the specification', () => {
+  const section = readFileSync('README.md', 'utf8').split('\n## Debt spec\n')[1];
+  const reference = section?.match(/```json\n([\s\S]+?)\n```/)?.[1];
+  expect(reference).toBeDefined();
+  expect(debt).toEqual(JSON.parse(reference!));
 });

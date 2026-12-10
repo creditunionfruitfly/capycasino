@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # A decoy base: a hard-coded "/" or "/tuxedocafe/" fails here, before it can break a snapshot.
-      VITE_BASE: /tuxedocafe/base-check/
+      # A decoy base: a hard-coded "/" or "/capycasino/" fails here, before it can break a snapshot.
+      VITE_BASE: /capycasino/base-check/
       VITE_CHANNEL: pr
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

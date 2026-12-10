@@ -1,8 +1,8 @@
 {
-  "name": "tuxedocafe",
+  "name": "capycasino",
   "private": true,
   "version": "0.0.0",
-  "description": "Tuxedo Cafe: a cozy first-person cat café for the browser.",
+  "description": "A play-money capybara casino for the browser.",
   "type": "module",
   "engines": {
     "node": "^22.18.0 || >=24.0.0"
@@ -16,7 +16,9 @@
     "test:live": "playwright test --config playwright.live.config.ts",
     "assets": "node tools/art/build-assets.ts",
     "audio:check": "node tools/audio/audio-check.ts",
-    "sim:economy": "node tools/engine/sim-economy.ts"
+    "sim:economy": "node tools/engine/sim-economy.ts",
+    "math": "vitest run tests/math --passWithNoTests",
+    "math:nightly": "MATH_ROUNDS=20000000 vitest run tests/math --passWithNoTests"
   },
   "dependencies": {
     "three": "0.186.1"

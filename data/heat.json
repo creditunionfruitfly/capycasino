@@ -1,0 +1,17 @@
+{
+  "thresholds": { "noticed": 25, "watched": 50, "backedOff": 75, "surround": 100 },
+  "cooling": { "perMinute": 1, "onsenMultiplier": 3, "tip": 2, "tipEveryMinutes": 5, "plainGameMinutes": 5, "plainGame": 3 },
+  "signals": {
+    "betTracksCount": { "window": 40, "minCorrelation": 0.4, "minSpread": 4, "heat": 3 },
+    "indexPlay": { "heat": 4 },
+    "wonging": { "watchRounds": 2, "radiusM": 2, "sitAtTrueCount": 2, "leaveAtTrueCount": -1, "heat": 8 },
+    "tableHopping": { "tables": 3, "minutes": 10, "heat": 5 },
+    "slotScouting": { "passes": 3, "minutes": 10, "heatPerPass": 4 },
+    "swoop": { "ceilingWithin": 0.05, "persistenceFull": 0.8, "secondsAfterLeave": 60, "heat": 15 },
+    "edgeSortRequest": { "heat": 10 },
+    "holeCard": { "flashChance": 0.05, "heat": 10 },
+    "luck": { "minMultiple": 20, "chance": 0.02, "heat": 25 }
+  },
+  "countermeasures": { "noticedPenetration": 0.65, "basePenetration": 0.75 },
+  "timeOut": { "firstMinutes": 5, "stepMinutes": 5, "skipCost": 1000, "heatAfter": 25 }
+}

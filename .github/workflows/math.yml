@@ -1,0 +1,39 @@
+# .github/workflows/math.yml: the nightly house-edge and economy run.
+# Actions are pinned to commit SHAs; Dependabot (.github/dependabot.yml) updates them.
+name: math
+
+on:
+  schedule:
+    - cron: '17 9 * * *' # daily at 09:17 UTC; off the hour, since scheduled runs can be delayed at the top of each hour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: math
+  cancel-in-progress: true
+
+jobs:
+  math:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run math:nightly
+      - run: npm run sim:economy -- --runs 5000
+      - name: Open an issue when the math is off
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create \
+            --title "math: nightly run failed on $(date -u +%F)" \
+            --body "The nightly math run failed. Log: $RUN_URL"

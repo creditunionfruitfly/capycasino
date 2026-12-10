@@ -1,5 +1,5 @@
 name: Playtest report
-description: Something you noticed while playing a Tuxedo Cafe build.
+description: Something you noticed while playing a Capy Casino build.
 title: "[playtest] "
 labels: [playtest]
 body:
@@ -43,7 +43,7 @@ body:
       options:
         - Bug
         - Feels off
-        - Cat behavior
+        - Capybara behavior
         - Performance
         - Idea
     validations:

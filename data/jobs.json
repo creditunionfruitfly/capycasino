@@ -1,0 +1,58 @@
+{
+  "wages": {
+    "S": 1000,
+    "A": 750,
+    "B": 500,
+    "C": 300,
+    "D": 150
+  },
+  "rankThresholds": {
+    "S": 95,
+    "A": 85,
+    "B": 70,
+    "C": 50,
+    "D": 0
+  },
+  "jobs": [
+    {
+      "id": "chip-runner",
+      "displayName": "Chip Runner",
+      "unlockStars": 0
+    },
+    {
+      "id": "card-shuffler",
+      "displayName": "Card Shuffler",
+      "unlockStars": 3
+    },
+    {
+      "id": "cocktail-shift",
+      "displayName": "Cocktail Shift",
+      "unlockStars": 0
+    },
+    {
+      "id": "valet-dash",
+      "displayName": "Valet Dash",
+      "unlockStars": 6
+    },
+    {
+      "id": "onsen-attendant",
+      "displayName": "Onsen Attendant",
+      "unlockStars": 10
+    },
+    {
+      "id": "count-room",
+      "displayName": "Count Room",
+      "unlockStars": 15
+    },
+    {
+      "id": "slot-tech",
+      "displayName": "Slot Tech",
+      "unlockStars": 20
+    },
+    {
+      "id": "housekeeping",
+      "displayName": "Housekeeping",
+      "unlockStars": 0
+    }
+  ]
+}

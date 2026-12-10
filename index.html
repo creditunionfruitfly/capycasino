@@ -5,27 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Playtest builds are public but unlisted until launch (README, Playtest builds and CI/CD). -->
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#6EC6FF" />
-    <title>Tuxedo Cafe</title>
+    <meta name="theme-color" content="#4D1D1E" />
+    <title>Capy Casino</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%231E1E24' d='M10 58V22L18 8l8 12h12l8-12 8 14v36z'/%3E%3Cpath fill='%23FFF8EC' d='M24 58l8-18 8 18z'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle fill='%238F2932' cx='32' cy='32' r='30'/%3E%3Ccircle fill='none' stroke='%23C8A050' stroke-width='4' cx='32' cy='32' r='22'/%3E%3C/svg%3E"
     />
     <style>
       :root {
-        --sky: #6ec6ff;
-        --aqua: #3ddbd9;
-        --leaf: #8bd450;
-        --cream: #fff8ec;
-        --cocoa: #5b3a29;
-        --tuxedo: #1e1e24;
+        --sky: #4d1d1e;
+        --aqua: #c8a050;
+        --leaf: #496a46;
+        --cream: #f5ecda;
+        --cocoa: #5d3024;
+        --capy: #28221a;
       }
       html,
       body {
         margin: 0;
         height: 100%;
         background: var(--cream);
-        color: var(--tuxedo);
+        color: var(--capy);
         font: 15px/1.4 "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
         overflow: hidden;
       }
@@ -73,16 +73,16 @@
     </style>
   </head>
   <body>
-    <canvas id="view" aria-label="The café"></canvas>
+    <canvas id="view" aria-label="Casino floor"></canvas>
     <div class="glass" id="hud">
-      <strong>Tuxedo Cafe</strong>
-      <span>Baseline build: the café is still under construction.</span>
+      <strong>Capy Casino</strong>
+      <span>Felt table and brass rail · Floor preview</span>
       <span id="build-stamp"></span>
     </div>
     <div id="unsupported" hidden>
-      <p>Tuxedo Cafe needs WebGL 2, which this browser doesn't offer. Try a current Chrome, Edge, Firefox or Safari.</p>
+      <p>Capy Casino needs WebGL 2, which this browser doesn't offer. Try a current Chrome, Edge, Firefox or Safari.</p>
     </div>
-    <noscript>Tuxedo Cafe needs JavaScript.</noscript>
+    <noscript>Capy Casino needs JavaScript.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

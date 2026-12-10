@@ -1,4 +1,4 @@
-# .github/workflows/release.yml: freezes a milestone at /tuxedocafe/m<n>/.
+# .github/workflows/release.yml: freezes a milestone at /capycasino/m<n>/.
 # The Master tags the exit commit v0.<n>.0 (M0 is v0.0.0); a snapshot fix ships as v0.<n>.1.
 # Actions are pinned to commit SHAs; Dependabot (.github/dependabot.yml) updates them.
 name: release
@@ -33,7 +33,7 @@ jobs:
           fi
           echo "n=$n" >> "$GITHUB_OUTPUT"
           # Job-wide from here on: vite build, vite preview and the tests all read them.
-          echo "VITE_BASE=/tuxedocafe/m$n/" >> "$GITHUB_ENV"
+          echo "VITE_BASE=/capycasino/m$n/" >> "$GITHUB_ENV"
           echo "VITE_CHANNEL=m$n" >> "$GITHUB_ENV"
       - name: List runtime assets in Git LFS
         run: git lfs ls-files --long --include "public/assets/**" | cut -d ' ' -f1 | sort > .lfs-ids

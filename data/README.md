@@ -1,12 +1,5 @@
-# Game data (Master)
+# Casino data
 
-Tuning lives here, not in code (AGENTS rule 6). Every file has a `version`; bump it when a field's meaning changes and migrate saves that depend on it.
+Amounts are play-money CB$. Each games record has a working display name, rules, milestone and feature flag. The scalar targetEdge is the first quoted fraction for the reference bet or lower end of a range. The edgeBasis field preserves the complete quote and identifies variable RTP, rake or pending verification. Limits describe a wager or blind schedule. The readmeSeed field retains the original seed limits. Where the floor specification provides table minimum ranges, salon limits or cash blinds, the numeric fields use those values.
 
-| File | Holds | Read by |
-| --- | --- | --- |
-| `cats.json` | The resident cats: coat, age, personality, catnip and harness rules, hidden traits (0–1), petting-zone overrides, sleep hours, `voicePitch` for the shared cat sounds, and `maxAffinityRange` | Cat AI, audio |
-| `economy.json` | Chore payouts and timings, perk prices and durations, and the pacing `targets` that `npm run sim:economy` and `tests/sim/` check | Economy, the simulation |
-| `chores.json` | Station thresholds and gesture settings | Chores |
-| `flags.json` | Feature flags for unfinished work: `{ "id", "milestone", "description" }`, all off by default | Flags (`?flags=`) |
-
-**Hidden affinity caps.** The repository is public, so `cats.json` stores only a range per cat. Each save rolls the real cap, `Amax`, inside that range from the save's seed, so no player can look it up.
+Heat and debt follow the README JSON contracts. Economy contains cage, comp and Nerve values. Jobs define wages, provisional percentage-score thresholds and unlock stars. Cast voice pitches are playback multipliers. Enforcer decision parameters are provisional fractions. All unbuilt feature flags default off.

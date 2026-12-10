@@ -1,34 +1,41 @@
-# Tuxedo Cafe
+# Capy Casino
 
-**A cozy first-person cat café for the browser.** Pet, play with and slowly win over cats who live their own lives.
+**A low-poly capybara casino roguelike for the browser.** Name your capybara, carry 100,000 CB$ onto the floor of a luxury resort casino, and see how long you can stay calm.
 
-You are a patron you name yourself. You never see yourself: your hand is your cursor. The cats eat, nap, groom, squabble and wander on their own schedules, and some of them will never love you as much as you love them. Chores around the café earn **C$ ("cat bucks")** for perks: a cappuccino, catnip, a laser pointer, a feather wand, or a harness walk on the sidewalk outside.
+You play one capybara with one life. Every table and slot machine plays by real casino rules at real odds. Find an edge and the house notices: count cards, scout slot machines or play any angle, and security capybaras surround you and walk you to time out. Run low and you can work a shift, or borrow from the Big Cheese, the loan shark in the lounge bar. Owe him too much and his enforcers start dealing you in. Lose three hands to them in a row and the *Capy Gazette* prints your name.
 
 > **Status:** pre-production
 >
-> **Playtest build:** <https://creditunionfruitfly.github.io/tuxedocafe/> (latest `main`, live from M0 onward)
+> **Playtest build:** <https://creditunionfruitfly.github.io/capycasino/> (latest `main`, live from M0 onward)
 >
-> **Repository:** <https://github.com/creditunionfruitfly/tuxedocafe>
+> **Repository:** <https://github.com/creditunionfruitfly/capycasino>
 >
-> **Engine:** a small TypeScript engine on three.js `WebGLRenderer` (WebGL 2)
+> **Engine:** Tuxedo Cafe's TypeScript engine on three.js `WebGLRenderer` (WebGL 2), with a per-vertex lighting path
 >
 > **Platforms:** desktop browsers (mouse, WASD) and phones and tablets in landscape (touch)
 >
-> **Look:** Nintendogs-era techniques at modern fidelity; Frutiger Aero UI
+> **Look:** low-poly capybaras in a fully modeled resort casino, lit per vertex by point lights over baked shadows
 >
-> **Score:** soft jazz and Wii-Shop-era MIDI, played live from MIDI files
+> **Score:** ritzy casino jazz and lounge with tropical bossa, played live from MIDI
+>
+> **Currency:** CB$ (CapyBara Bucks), play money that is never sold, cashed out or traded
 >
 > **Built with:** OpenAI Codex on ChatGPT Pro, across two weekly usage allowances
+
+Capy Casino is the first game in a line of capybara games.
 
 ## Contents
 
 - [The game](#the-game)
+- [The cast](#the-cast)
 - [Platforms and tiers](#platforms-and-tiers)
 - [Technical decisions](#technical-decisions)
 - [Architecture](#architecture)
-- [Cats: behavior spec](#cats-behavior-spec)
-- [Hand and controls spec](#hand-and-controls-spec)
-- [Chores, C$ and perks](#chores-c-and-perks)
+- [Floor and games spec](#floor-and-games-spec)
+- [Heat spec](#heat-spec)
+- [Debt spec](#debt-spec)
+- [Labor spec](#labor-spec)
+- [Camera and controls spec](#camera-and-controls-spec)
 - [Rendering spec](#rendering-spec)
 - [Animation spec](#animation-spec)
 - [Audio and music spec](#audio-and-music-spec)
@@ -45,323 +52,593 @@ You are a patron you name yourself. You never see yourself: your hand is your cu
 
 ## The game
 
-**First visit.** Pick a name and pronouns (they appear only in café text; gender has no effect on gameplay), choose your hand's skin tone and sleeve, and walk in.
+**Starting a run.** Name your capybara (up to 16 characters, or roll a random name), pick a fur shade, a hat, an outfit and an accessory (sunglasses, a monocle, a yuzu balanced on your head, or a small bird riding along, all purely cosmetic), and walk in under the porte-cochère with 100,000 CB$. A run is one life. It ends when you cash out at the cage or on the kill screen, and it can be saved and resumed in between. Every run has a seed, shown on the name screen; `?seed=daily` gives everyone the same casino for the day.
 
-**Core loop.**
+**The run loop.**
 
-1. Watch the room: who is napping in the sunbeam, who is eyeing the food bowl, who just ran up the cat tree.
-2. Approach, hover over a cat and choose an action, or simply stroke it. Read its tail, ears and pupils as you go.
-3. Do chores as they come up (water, food, litter) to earn C$.
-4. Spend C$ on perks that open new ways to play and bond.
-5. Bonds grow toward each cat's hidden ceiling. Some cats end up on your lap; some never will.
-6. Leave whenever you like. The café, your C$ and every bond are saved.
+1. Walk the floor in third person. Watch the tables, the slot banks, the crowd and the staff.
+2. Sit at a table or a machine. The camera drops into first person and the betting rail appears.
+3. Play. Every game uses real rules and shows its true odds on its Rules & Odds card.
+4. Play an edge (count cards, scout must-hit-by slots, edge-sort, use a flashed hole card) and Heat rises. At 100, guards surround you and you serve a time out.
+5. Low on CB$? Work a labor shift for a fixed wage, or borrow 10,000 CB$ from the Big Cheese, once an hour.
+6. Owe too much and enforcers come looking. Beat them at heads-up poker to walk away.
+7. Cash out whenever you like. Your score is your CB$ minus what you owe.
 
-There is no failure state. Ignored chores are done by café staff, and the cats are always fed.
+**Endings.** Cashing out shows a run summary and records a local high score. Three straight losses to enforcers end the run on the kill screen.
 
 **Pillars.**
 
-- **Real cats first:** behavior, body language and touch preferences drawn from cat-welfare research, not cartoon logic.
-- **Touch that matters:** where, how fast and how long you stroke changes how a cat responds.
-- **Cozy and readable:** soft light, soft fur, soft jazz, and a UI that stays out of the way.
+- **A real casino with honest odds:** real rules and real house edges, and losses never dressed up as wins.
+- **The house watches back:** advantage play works, and the pit is good at spotting it.
+- **Capybara calm:** the most unflappable animal in the world, in the most stressful building.
+- **Low-poly luxury:** few triangles, rich light.
 - **Runs everywhere:** a laptop browser or a phone held sideways.
 
-**Resident cats** (seed roster; tune freely in `data/cats.json`).
+The research behind these choices (Gouraud shading, casino math, advantage play, capybara behavior, ratings) is in the [knowledge sheet](#references).
 
-| Cat | Coat | Age | Personality | Catnip | Harness walks |
-| --- | --- | --- | --- | --- | --- |
-| Mochi | Tuxedo | Adult | Cheeky, social, the café mascot | Yes | Yes, once bonded |
-| Waffles | Tuxedo, chunky | Adult | Gentle lap lover, slow mover | Yes | Yes, once bonded |
-| Pepper | Brown mackerel tabby | Adult | Shy, prefers high perches | Yes | No |
-| Biscuit | Orange | Adult | Food-driven, follows the kibble bag | Yes | Yes, once bonded |
-| Clementine | Calico | Kitten | Bossy for her size, climbs everything | No (too young) | No (too young) |
-| Juniper | Brown rosetted Bengal | Adult | Playful, athletic and chatty; paddles in the water bowl | No | Yes, once bonded |
-| Pixel | Glossy black Bombay | Adult | Affectionate shadow and homebody; follows you around the café | Yes | No |
-| Duchess | Cream long-hair | Senior | Dignified, naps 20 hours a day | Yes | No |
+## The cast
 
-Each cat also carries hidden values for sociability, playfulness, boldness, touch sensitivity, chattiness, liked and disliked petting zones, and a **maximum affinity** for the player, plus a `voicePitch` for the shared cat sounds.
+Seed roster; tune freely in `data/cast.json`. The dealer concept sheet in `art/concepts/` fixes the look: upright, faceted capybaras in crisp uniforms.
+
+| Character | Role | Look | Signature moves | Voice |
+| --- | --- | --- | --- | --- |
+| You | The player | Your fur shade, hat and outfit | Chip shuffle in the paw, fist pump, slump, cash-in at the cage | Chirps and purrs; a huff on a bad beat |
+| Clover, Basil, Fennel, Sorrel, Truffle and Tansy | Dealers: blackjack, roulette, craps, VIP baccarat, carnival games, and the wheel and keno | The concept sheet: red-and-white striped visor, burgundy vest with gold buttons and a *Capy Casino* badge, white shirt, sleeve garters, black bow tie | Shoe deal, pitch, chip cutting, roulette spin, stick work, baccarat squeeze, clearing hands at every rotation | Polite chirps |
+| Mrs. Tusk and Mr. Marlowe | Pit bosses, day and night | Charcoal suit, gold name bar, earpiece | Slow patrol with paws behind the back, the long stare, the beckon | One deep bark |
+| Boulder, Brick, Gravel and Pebble | Security guards | Black blazers, radios, heavy build | Heavy in-step walk, the surround, the escort with a paw on your shoulder | Loud alarm barks |
+| Officer Doze | The time-out room's guard | Uniform, newspaper | Reads, nods off, points at the door | Sleepy sighs |
+| Primrose | Casino host | Gold-trimmed jacket | Moves backed-off players along with a smile | Bright whistles |
+| Spritz, Fizz and Lime | Cocktail servers | Trays, bow ties, a yuzu garnish on everything | Tray glide, swerve, tray spin | Chirps |
+| Penny | Cashier | Green visor behind brass bars | Counting, stamping, sliding chip racks | Teeth clicks |
+| Ms. Ledger | Staff office; hands out labor shifts | Cardigan and clipboard | Clipboard tap, stamping a time card | Chirps |
+| The Baroness and Admiral Reed | VIP whales | A fur stole and a cigarillo; a blazer and a cigar | Cigar puff, smoke ring, ash tap, chip toss to the dealer | Deep purrs |
+| The Big Cheese | Loan shark, at a fixed booth in the lounge bar | Grey double-breasted suit, pinky ring, the biggest capybara in the building | Counting bills, coin flip, the slow beckon, the envelope slide | Gravelly huff-laughs |
+| Knuckles, Pinstripe, Mudslide, Lefty and The Accountant | Enforcers | Fedoras and two-tone shoes, each in a signature suit | Swagger, pillar lean, path block, and each one's tell | A voice set each |
+| Regulars, tour groups and onsen guests | NPC gamblers and guests | Loud shirts, sun hats, matching tour caps, bathrobes | Cheer, groan, high-five, lever pull, soak with a yuzu on the head | Group chirps, cheers and groans |
+
+Characters speak in text bubbles over capybara sounds, never in words. Names are nicknames; no character uses an ethnic accent or stereotype.
+
+**NPC gamblers.** Each one has a bankroll, a favorite game or machine family, a session length, a bet style and a superstition or two. They walk in small groups of three to eight, a nod to the social groups real capybaras live in, sit down, play by the same rules engines you do, tip, cheer, groan and leave. Because they really play, must-hit-by meters really climb while you watch, which is what makes slot scouting possible.
 
 ## Platforms and tiers
 
 | Setting | Desktop high | Desktop default | Phone | Low phone |
 | --- | --- | --- | --- | --- |
 | Render scale | 100% | Dynamic, 85–100% | Dynamic, 70–90% | 60–75% |
-| MSAA | 4× | 4× | Off | Off |
-| Fur shells on near cats | 24 | 16 | 8 | 4 |
-| Near-cat LOD | 30k triangles | 30k | 12k | 12k |
-| Shadows | Shadow-mapped key light plus contact decals | Same | Contact decals | Contact decals |
+| Anti-aliasing | MSAA 4× | MSAA 4× | FXAA | FXAA |
+| Point lights per vertex | 8 | 8 | 4 | 4 |
+| Shadow-mapped key light over your table | On | On | Off (contact decals) | Off (contact decals) |
+| Skinned capybaras near you | 24 | 16 | 10 | 6 |
+| Crowd capybaras (vertex animation textures) | 200 | 150 | 80 | 40 |
+| Neon glow | Bloom | Bloom | Glow cards | Glow cards |
+| Zone reflection cubemaps | 256² | 256² | 128² | Off (tinted) |
 | Frame target | 60 fps or higher | 60 fps | 60 fps | 30 fps |
 | MIDI polyphony | 64 voices | 64 | 32 | 24 |
-| UI glass blur | On | On | On | Off |
 
-- **Tier choice at boot:** probe WebGL 2, MSAA support, `deviceMemory` (Chromium only) and `hardwareConcurrency`, then run a 2-second benchmark scene and pick the highest tier that holds its frame target. Dynamic resolution keeps it there. Players can override the tier in Settings.
+- **Tier choice at boot:** probe WebGL 2, MSAA support, `deviceMemory` (Chromium only) and `hardwareConcurrency`, then run a 2-second benchmark of the light-test room and pick the highest tier that holds its frame target. Dynamic resolution keeps it there. Players can override the tier in Settings.
 - **Phones must be landscape.** After the first tap, request fullscreen and call `screen.orientation.lock('landscape')` where supported. Safari supports locking only on mobile, only in fullscreen, and not during iPad multitasking, so every platform also pauses and shows a "rotate your device" overlay in portrait.
 - WebGL 2 is required. Browsers without it get a friendly "unsupported" page.
 
 ## Technical decisions
 
-Each decision was selected from the research knowledge sheet (Nintendogs techniques translated to three.js). Changing one needs an ADR in `docs/decisions/`.
+Each decision comes from the research knowledge sheet. Changing one needs an ADR in `docs/decisions/`.
 
 | # | Area | Decision | Why |
 | --- | --- | --- | --- |
-| D1 | Renderer | three.js `WebGLRenderer` (WebGL 2), pinned to a current release (r186 or later) | The three.js manual still calls `WebGPURenderer` experimental and says it cannot run `ShaderMaterial` or `onBeforeCompile` GLSL, which fur shells, the toon ramp and outlines need |
-| D2 | Future renderer | New materials written in TSL where practical (TSL runs on `WebGLRenderer` through a compatibility layer since r184) | Keeps a later move to `WebGPURenderer` cheap |
+| D1 | Starting point | Clone the tuxedocafe M0 baseline (commit `bf99bd6`, history kept) into this repo and rename it; no fork link | The same toolchain, CI/CD and conventions from day one, and a shared ancestor so fixes can be cherry-picked between the games |
+| D2 | Renderer | three.js `WebGLRenderer` (WebGL 2), pinned at r186 | `GouraudMaterial` is hand-written GLSL, and the three.js manual says `WebGPURenderer` can't run `ShaderMaterial` or `onBeforeCompile` GLSL |
 | D3 | Language and build | TypeScript (strict), Vite, plain DOM for UI | Small, fast, few dependencies |
-| D4 | Loop | Simulation at a fixed 30 Hz with interpolation; rendering at the display rate | Reproducible cat AI and economy; smooth motion |
-| D5 | Cat rig | One shared skeleton of about 60–70 bones; three mesh LODs (30k, 12k, 4k triangles), dense at the face, ears, eyes and paws | Nintendogs' budgeting rule: detail where the eye goes |
-| D6 | Animation | `AnimationMixer` with additive layers, analytic two-bone leg IK, `CCDIKSolver` for spine and neck, spring-chain tails | Paws plant on any surface; heads track the hand; tails react |
-| D7 | Fur | Instanced shell fur (24, 16, 8 or 4 shells) plus alpha-card tufts; alpha test with `alphaToCoverage` under MSAA | Soft, volumetric fur, Nintendogs' fluff at modern fidelity |
-| D8 | Shading | Soft wrap-diffuse ramp, rim light, inverted-hull outlines that double as the hover highlight | Nintendogs' soft toon read without the low-poly look |
-| D9 | Lighting | Baked lightmaps in the café; one key light plus spherical-harmonic probes for cats, hand and props; contact-shadow decals | Gentle, cheap, stable on phones |
-| D10 | Outdoor scene | CC0 HDRI as background and PMREM environment; low-poly sidewalk; painted parallax backdrop | Skybox and envmap with a small download |
-| D11 | Cat AI | Needs plus a utility scorer that picks goals, small behavior trees that carry them out, a hidden affinity cap and an overstimulation meter | Independent cats who choose their own business |
-| D12 | Interaction | The hand rides the surface under the pointer; rays test bone-attached capsules per body region; DOM hover menus; hold-and-drag chores | Cheap, precise, and the region drives the cat's reaction |
-| D13 | Input | Pointer Events for mouse and touch, WASD on desktop, drag-to-move, walk-to-point, right-drag or two-finger look, long-press as hover on touch | One input model for every device |
-| D14 | Economy | Chores pay C$1–3; perks cost C$5–20 per use; all numbers in one data file | Balance without code changes |
-| D15 | Music | MIDI cues played live by spessasynth_lib through a custom SF3 SoundFont; Opus renders of each cue as a fallback | Tiny downloads, live arrangement changes, the Wii-era sound |
-| D16 | Assets | glTF (`.glb`) with KTX2 (Basis) textures and meshopt compression | Small downloads, GPU-native textures |
-| D17 | Saves | IndexedDB with a localStorage fallback, all calls in try/catch | Private browsing can block storage |
-| D18 | Physics | No general physics engine: ray–capsule tests and position-based ropes for the leash and wand | Small and predictable |
-| D19 | Hosting | GitHub Pages at `creditunionfruitfly.github.io/tuxedocafe`, deployed by GitHub Actions on every merge to `main`, with frozen milestone snapshots | Always-live playtest builds from M0 onward; Pages can't set custom headers, and the game needs none. See [Playtest builds and CI/CD](#playtest-builds-and-cicd) |
-| D20 | Build process | Codex on Pro, routed by task to the cheapest capable model, against a two-week allowance plan | See [Milestones and Codex budget](#milestones-and-codex-budget) |
+| D4 | Loop and clock | Simulation at a fixed 30 Hz with interpolation; one play-time clock, 1:1 with play and paused with the game, drives loans, juice, time outs and NPC schedules | Reproducible runs; time outs can't be dodged by closing the tab |
+| D5 | Randomness | Seeded sfc32 with a named fork per table, machine, NPC, battle and luck roll; `?seed=` and `?seed=daily` | A shuffle never depends on what else happened that frame; replays and daily runs |
+| D6 | Game rules | One pure TypeScript rules engine per game in `src/games/`, with no three.js or DOM; targets in `data/games.json` | Testable math; the 3D table only animates what the engine decided |
+| D7 | Math checks | Exact enumeration where the math is closed; seeded Monte Carlo elsewhere: 1 million rounds per game in `npm run check`, 20 million nightly in `math.yml`, failing outside four standard errors of the target | Honest odds stay honest through every change |
+| D8 | Shading | `GouraudMaterial`: diffuse light from the N nearest point lights, computed in the vertex shader (8 on desktop, 4 on phones); flat normals on characters | The PS2-era faceted glow the look calls for, cheap on phones |
+| D9 | Lighting | Lightmaps on the second UV set for large surfaces, baked vertex colors on props, a light-probe grid for anything that moves, contact-shadow decals, and one shadow-mapped key light over your table on desktop | Baked shadows carry the casino; dynamic light only where things move |
+| D10 | Materials | Per-pixel terms only where they pay: felt sheen, Fresnel cubemap metals, neon cores with bloom or glow cards, two-pass glass | Luxury without per-pixel lighting everywhere |
+| D11 | Characters | One upright capybara rig of about 50 bones; LODs of about 2,500, 1,200 and 400 triangles; vertex colors from a palette atlas instead of painted textures | A full floor of capybaras on a phone |
+| D12 | Crowds | Vertex animation textures beyond the near radius; animation updates at 15 Hz beyond 12 m | Hundreds of capybaras for the cost of a few draw calls |
+| D13 | Camera | A third-person follow camera with collision on the floor; first-person seat cameras at tables and machines, with a 0.6-second dolly between them | The brief: third person to roam, first person to play |
+| D14 | Input | Pointer Events for mouse and touch, WASD and a virtual stick, tap-to-walk, DOM betting rails over the 3D view | One input model for every device |
+| D15 | NPCs | Utility AI for gamblers (bankroll, favorite game, session length, bet style), patrol graphs for staff, navmesh steering | A living floor, and real slot traffic to scout |
+| D16 | Heat | A rule-based detector over rolling windows of the player's actions, with every number in `data/heat.json`; it can never change odds | Readable, tunable and fair |
+| D17 | Debt and battles | A debt ledger in the simulation; poker battles as a 2D scene on their own rules engine (heads-up hold'em, with Nerve as hit points) | Tension without real-world stakes |
+| D18 | Labor | 2D minigames on Canvas 2D with sprite atlases; no second game engine | Small download, one code path |
+| D19 | Economy | Every number in `data/*.json`; `npm run sim:economy` replays thousands of runs to tune wages, loans and time-out costs | Balance without code changes |
+| D20 | Music | MIDI cues played live by spessasynth_lib through a custom SF3 bank, with layers driven by Heat and debt; Opus renders as a fallback | Tiny downloads and an adaptive score |
+| D21 | Assets | glTF (`.glb`) with KTX2 (Basis) textures and meshopt compression | Small downloads, GPU-native textures |
+| D22 | Saves | IndexedDB `capycasino-<channel>` with a localStorage fallback, all calls in try/catch; a run save plus a meta save for high scores and settings | Private browsing can block storage |
+| D23 | Hosting | GitHub Pages at `creditunionfruitfly.github.io/capycasino`, deployed by GitHub Actions on every merge to `main`, with frozen milestone snapshots | Always-live playtest builds; see [Playtest builds and CI/CD](#playtest-builds-and-cicd) |
+| D24 | Build process | Codex on Pro, routed by task to the cheapest capable model, against a two-week allowance plan | See [Milestones and Codex budget](#milestones-and-codex-budget) |
+| D25 | Play money only | CB$ is never sold, granted for ads, cashed out or transferred; no gambling ads; no links to real casinos | See [Legal](#legal) |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  IN["Input<br/>pointer, touch, keys"] --> IA["Interaction<br/>gestures, proxy raycasts, hover menus"]
-  IA --> SIM["Simulation, fixed 30 Hz<br/>cat AI, needs, chores, perks, saves"]
-  SIM --> AN["Animation<br/>mixers, additive layers, IK, springs"]
-  AN --> RD["Renderer<br/>WebGLRenderer, fur shells, outlines, post"]
-  IA -->|"events"| UI["DOM UI<br/>HUD, hover menus, shop"]
-  SIM -->|"events"| UI
-  SIM -->|"events"| AU["Audio<br/>spessasynth MIDI, SFX buses"]
-  DATA[("Data and assets<br/>glb, KTX2, SF3, MIDI, JSON")] --> SIM
+  IN["Input<br/>pointer, touch, keys"] --> CAM["Camera and interaction<br/>follow camera, seats, prompts"]
+  CAM --> SIM["Simulation, fixed 30 Hz<br/>rules engines, NPCs, Heat, debt, clock, saves"]
+  SIM --> AN["Animation<br/>mixers, IK, crowds"]
+  AN --> RD["Renderer<br/>GouraudMaterial, lightmaps, materials, post"]
+  SIM -->|"events"| UI["DOM UI<br/>HUD, betting rails, Rules and Odds cards"]
+  SIM -->|"events"| TWO["2D layer<br/>labor shifts, poker battles"]
+  SIM -->|"events"| AU["Audio<br/>MIDI layers, effects, voices"]
+  DATA[("Data and assets<br/>JSON, glb, KTX2, SF3, MIDI")] --> SIM
   DATA --> RD
   DATA --> AU
 ```
 
-- The DOM UI and audio never touch the 3D scene; they react to events (`cat:purr`, `chore:done`, `perk:start` and so on).
+- **Engines decide, scenes perform.** A rules engine draws every card, spin and roll from its RNG fork before anything moves. The dealer then deals the card the engine chose, and the roulette ball and dice are steered by animation to land on the result already drawn. Physics never decides an outcome.
+- The DOM UI, the 2D layer and audio never touch the 3D scene; they react to events (`game:result`, `heat:change`, `debt:due`, `enforcer:approach`, `clock:hour`, `labor:rank` and so on).
 - Systems talk through a typed event bus and plain data components. There is no general-purpose ECS framework.
-- The café scene is always loaded. The sidewalk scene loads on demand and is prefetched once the player holds C$15.
+- The floor loads in zones. The main pit, cage and lobby load first; the slot floor, onsen and lounge bar stream in behind them; the VIP lounge loads when you approach the velvet rope.
 
-## Cats: behavior spec
+## Floor and games spec
 
-**Needs** (0–1, higher is more urgent): hunger, thirst, energy, play, social, litter and grooming. They rise over time and fall when met. Adult cats sleep about 15 hours a day and are most active at dusk and dawn, so energy dominates scoring and activity peaks at the café's "golden hour".
+The owner's *Master Game & Floor Specification* (`docs/floor-spec.md`) sets the games, variants and limits. This section holds what the code needs from it, with the house edges checked against the Wizard of Odds and the Las Vegas Advisor (sources in the knowledge sheet).
 
-**Affinity** grows toward a hidden cap:
+**Zones**
 
-```text
-dA/dt = k * q * (Amax - A)
+| Zone | What is there | Light and mood |
+| --- | --- | --- |
+| Main pit | Blackjack, baccarat, roulette, craps and the carnival games | Warm pools of light over each table, darker aisles |
+| Slot floor (about 70% of the footprint) | Steppers, video slots, linked progressives, video poker | Machine glow under the neon *Grand Capybara Mega-Jackpot* meter |
+| Poker room | Hold'em cash games and sit-and-gos against NPCs | Even, brighter light for reading cards |
+| The Hot Spring VIP Lounge | High-limit salon behind a velvet rope, cigar-smoking whales | Low amber light, brass, steam from a private onsen pool |
+| Sportsbook and racebook | LED odds walls, capybara swim racing on simulcast | Cool screen light |
+| Keno lounge, Big Six and Sic Bo | The money wheel at the entrance, keno boards everywhere | Bulb chasers, gas-neon signs |
+| Yuzu Onsen Spa and the Grazing Garden | Hot spring pools with floating yuzu, a grass-and-watermelon buffet, a lily-pond bar | Steam, lanterns, the calmest light in the building |
+| Cashier cage | Chips for CB$, cash-outs, loan repayments | Bright, behind brass bars |
+| Security and the time-out room | The eye in the sky; the bench where caught players wait | Fluorescent, deliberately unglamorous |
+| The loan shark's booth | A fixed corner booth in the lounge bar | Smoky, one hanging lamp |
+| Staff corridor | Ms. Ledger's office and the doors to every labor shift | Plain service lighting |
+
+**VIP access.** The velvet rope opens for any capybara holding 250,000 CB$ or more at the cage, or one Primrose invites after a single win of 50,000 CB$.
+
+**Games.** Targets for `data/games.json`. Limits are seed values in CB$; the floor spec's limits replace them where they differ. Several carnival games carry trademarked names, so the game shows a working display name until names are cleared (see [Legal](#legal)).
+
+| Game | Rules in the game | Target house edge | Seed limits | Display name (working) | Milestone |
+| --- | --- | --- | --- | --- | --- |
+| Blackjack | 6 decks, dealer stands on soft 17, double any two, double after split, split to four hands, blackjack pays 3 to 2 | 0.43% | 25–5,000 | Blackjack | M1 |
+| Roulette, single zero | 37 pockets | 2.70% | 10–5,000 | Roulette | M1 |
+| Video slots and steppers | Virtual reel strips; return to player (RTP) of 88% to 96% per machine | 4% to 12% | 1–500 a spin | Original themes | M2 |
+| Must-hit-by progressive | Meters that must hit by a posted ceiling | Set by RTP | 1–100 a spin | Lily Pad Link | M2 |
+| Persistence slot | A yuzu meter that carries over between players | Set by RTP | 1–100 a spin | Yuzu Collector | M2 |
+| Video poker | Jacks or Better, full pay (9/6) | 0.46% | 5–500 a hand | Jacks or Better | M2 |
+| Roulette, double zero | 38 pockets; the 0-00-1-2-3 bet is 7.89% | 5.26% | 10–5,000 | Roulette | M5 |
+| Roulette, la partage | Single zero; half of an even-money bet comes back on zero | 1.35% on even-money bets | 500–50,000 (VIP) | Roulette | M5 |
+| Craps | Pass, don't pass, come, odds, place bets | 1.41% pass, 1.36% don't pass | 10–5,000 | Craps | M5 |
+| Crapless craps | 2, 3, 11 and 12 become points; no don't pass bet | 5.38% on the come-out | 10–5,000 | Crapless Craps | M5 |
+| Baccarat | 8 decks, 5% commission, tie pays 8 to 1 | 1.06% banker, 1.24% player, 14.36% tie | 25–10,000; 500–50,000 (VIP) | Baccarat | M5 |
+| EZ Baccarat | No commission; a banker win with three cards totaling 7 pushes | To verify | 25–10,000 | Lily Pad Baccarat | M5 |
+| Spanish 21 | Dealer hits or stands on soft 17, by table | 0.76% or 0.40% | 25–5,000 | Yuzu 21 | M5 |
+| Free Bet Blackjack | Per the floor spec | To verify | 25–5,000 | Free Soak Blackjack | M5 |
+| Three Card Poker | Ante and play, Pair Plus side bet | 3.37%; Pair Plus 7.28% | 10–1,000 ante | Tri-Paw Poker | M5 |
+| Ultimate Texas Hold'em | Ante, blind and play | 2.19% of the ante | 10–1,000 ante | Hot Spring Hold'em | M5 |
+| Let It Ride | Three bets, two can be pulled back | 3.51% | 10–1,000 | Let It Soak | M5 |
+| Mississippi Stud | Standard pay table | 4.91% | 10–1,000 ante | Pantanal Stud | M5 |
+| Pai Gow Poker | 5% commission | 1.46% | 25–5,000 | Pai Gow Poker | M5 |
+| Face Up Pai Gow Poker | No commission; the dealer's hand is dealt face up | 1.81% | 25–5,000 | Open Pai Gow | M5 |
+| Casino War | Go to war on ties | 2.88% | 10–1,000 | Capy War | M5 |
+| Big Six | The 54-stop wheel below | 11.11% to 24.07% | 1–1,000 a spot | The Money Wheel | M6 |
+| Sic Bo | Big and small plus the full layout | 2.78% on big and small | 10–2,000 | Sic Bo | M6 |
+| Keno | 80 numbers, 20 drawn; pay tables for 1 to 10 spots | 25% to 29% | 1–1,000 a ticket | Keno | M6 |
+| Sportsbook and racebook | Capybara swim racing and fictional leagues; both sides at −110 | 4.55% on a balanced book | 10–10,000 | The Lily Pond Book | M6 |
+| Poker room | Hold'em against NPCs; the house takes a rake set in data | Rake only | Blinds from 1/2 to 25/50 | Poker Room | M6 |
+
+**Corrections to the floor spec.** Fix these four before `docs/floor-spec.md` is committed:
+
+1. **Crapless craps** is listed at 1.36% to 1.41%, the standard-craps figures. Its pass line is 5.38% on the come-out, and it has no don't pass bet.
+2. **Face Up Pai Gow Poker** is listed up to 2.84%. The Wizard gives 1.81% under one house way (another site lists 1.60%); no source supports 2.84%.
+3. **Keno** is listed at 20% to 25%. The Wizard's range is 25% to 29%.
+4. **Ultimate Texas Hold'em** is listed at 2.18%. The figure is 2.19% of the ante.
+
+Free Bet Blackjack, EZ Baccarat, full-pay Deuces Wild and 8/5 Bonus Poker had no verified figure. The Engine Engineer computes their edges from the rules with `tools/math/` before their data is locked.
+
+**Rules & Odds cards.** Every game has one, a tap away from its seat. It shows the rules, the full pay table, the house edge (and element of risk where it differs), and one plain sentence such as "With perfect basic strategy you lose about 43 CB$ for every 10,000 CB$ you bet here." Machines show their RTP and hit frequency. Card text is generated from `data/games.json`, so the card and the math can't drift apart.
+
+**Dealing and shuffles.** Blackjack deals from a 6-deck shoe with the cut card at 75% penetration. The pit's countermeasures change that per table as Heat rises (see [Heat spec](#heat-spec)). Every shuffle is a Fisher–Yates shuffle on the table's RNG fork; the shuffle animation is cosmetic.
+
+**Slots.**
+
+- **Families:** 3-reel steppers with one line, 5-reel video slots with 20 lines and a free-spin bonus, the *Lily Pad Link* must-hit-by bank (a minor meter that must hit by 2,500 CB$ and a major by 25,000), the *Yuzu Collector* persistence machines (15 yuzus trigger the bonus; the count stays with the machine, not the player), and the *Grand Capybara Mega-Jackpot*, a floor-wide progressive that resets at 100,000 CB$.
+- **Outcomes:** each reel stop is drawn on its own from a weighted virtual strip on the machine's RNG fork, so no near-miss is ever engineered. The reels then spin to the drawn stops.
+- **Honest celebration:** sound and light scale with the net result, never the gross payout. A payout below the bet plays a quiet tick (see [Audio and music spec](#audio-and-music-spec)).
+- **Original themes only:** *Yuzu Fever*, *Hot Spring Riches*, *Watermelon Sevens*, *Lily Pad Link*, *Yuzu Collector* and more, all in the casino's palette.
+
+**Big Six (The Money Wheel).** 54 stops: 24 marked 1 (pays 1 to 1), 15 marked 2, 7 marked 5, 4 marked 10, 2 marked 20, and two logo stops, the *Capybara Crown* and the *Golden Yuzu*, each paying 40 to 1. Those are the Las Vegas wheel's edges: 11.11%, 16.67%, 22.22%, 18.52%, 22.22% and 24.07% per logo.
+
+**Sportsbook and racebook.** No real sports and no real data. Capybara swim races run on the simulcast every five minutes of play time; the *Lily Pad Water Polo League* and the *Grass Bowl* run fictional seasons. Lines come from each swimmer's or team's simulated strength, both sides of a game are priced at −110, and results come from the sportsbook's RNG fork.
+
+**Keno.** A draw every three minutes of play time, shown on boards across the floor. Pay tables for 1 to 10 spots live in data, each between 25% and 29%.
+
+**Poker room.** Cash games and sit-and-gos against NPCs, who share the enforcers' hand evaluator but play for real chips. Winning at poker draws no Heat, since you beat other players, not the house.
+
+**Comps.** Servers bring free drinks while you play (each restores 5 Nerve). The host offers buffet plates and onsen passes worth 20% of your theoretical loss (house edge times total wagered). Comps stop at Heat 50.
+
+**Yuzu Night.** The yuzu bath is a Japanese winter-solstice custom, and Izu Shaboten Zoo has given its capybaras a hot bath since 1982, now with yuzu floating in it. So around the real winter solstice (read from the device's date), the resort decorates in yuzu, the onsen pools fill with floating fruit, and *Yuzu Fever* slots run a themed free-spin feature at the same RTP.
+
+## Heat spec
+
+Heat measures how much the house suspects you of advantage play. It runs from 0 to 100, and every rule and number lives in `data/heat.json`. It can never change a game's odds.
+
+**Signals**
+
+| Signal | How the game detects it | Heat |
+| --- | --- | --- |
+| Bet follows the count | The engine keeps a Hi-Lo true count for every shoe. Over your last 40 hands, the rank correlation between your bet and the true count is 0.4 or more, with a bet spread of 4 to 1 or more | +3 per hand while true |
+| Index plays | A departure from basic strategy that a count index justifies at the current true count (list in data), such as insurance at +3 or standing on 16 against a 10 above 0 | +4 each |
+| Wonging | Watching two or more rounds within 2 m of a table without betting, then sitting at a true count of +2 or more, or leaving within two rounds of it dropping to −1 | +8 |
+| Table hopping | Three tables in ten minutes | +5 |
+| Slot scouting | Three passes along the same bank in ten minutes, or inspecting a progressive or persistence meter | +4 per pass |
+| The swoop | Sitting at a must-hit-by machine within 5% of its ceiling, or a persistence machine at 80% full, within 60 seconds of its NPC player leaving | +15 |
+| Edge sorting | Asking the VIP baccarat dealer to turn a card, which exposes the deck's asymmetric back pattern | +10 per request |
+| Hole-carding | Acting on a card that a careless dealer flashed; careless dealers flash a hole card on about 5% of hands | +10 |
+| Luck | Any win of 20 times the bet or more has a 2% chance to draw the eye | +25 |
+
+You can count however you like, in your head or on paper. The detector only sees what the pit sees: your bets, your plays and where you walk. A player who varies bets at random shows no trend, which is exactly what real surveillance looks for.
+
+**The ladder**
+
+| Heat | What happens |
+| --- | --- |
+| 25, noticed | The pit boss drifts over, head turning to follow you; the dealer calls "checks play" when your bet jumps; penetration at your table drops from 75% to 65% |
+| 50, watched | The dealer shuffles whenever you raise; no mid-shoe entry for you; comps stop |
+| 75, backed off | The pit boss asks you to flat-bet or leave the game; at slots, Primrose moves you along |
+| 100, surrounded | A guard barks, two to four guards and the pit boss close in, and they escort you to time out |
+
+**Cooling off.** Heat falls one point per minute of play without signals, three times faster in the onsen. Tipping a dealer takes off 2 (at most once every five minutes), and five minutes at a game with no advantage path (plain slots, keno, Big Six) takes off 3.
+
+**The surround.** One guard barks. Two to four guards walk to a ring 1.2 m around you, the pit boss steps in front and beckons, and your controls lock. The camera cuts to a grainy security-camera angle for the escort, then to a wide shot of the time-out room.
+
+**Time out.** The first time out lasts 5 minutes; each later one in the same run adds 5 (5, 10, 15 and so on). Paying 1,000 CB$ skips it at any point, if you have it. The timer runs on the play-time clock, so it pauses with the game. The room holds the only clock in the building, a bench, CCTV monitors showing the floor live, and Officer Doze with his paper. On release, Heat drops to 25 and he points you to the door.
+
+```json
+{
+  "thresholds": { "noticed": 25, "watched": 50, "backedOff": 75, "surround": 100 },
+  "cooling": { "perMinute": 1, "onsenMultiplier": 3, "tip": 2, "tipEveryMinutes": 5, "plainGameMinutes": 5, "plainGame": 3 },
+  "signals": {
+    "betTracksCount": { "window": 40, "minCorrelation": 0.4, "minSpread": 4, "heat": 3 },
+    "indexPlay": { "heat": 4 },
+    "wonging": { "watchRounds": 2, "radiusM": 2, "sitAtTrueCount": 2, "leaveAtTrueCount": -1, "heat": 8 },
+    "tableHopping": { "tables": 3, "minutes": 10, "heat": 5 },
+    "slotScouting": { "passes": 3, "minutes": 10, "heatPerPass": 4 },
+    "swoop": { "ceilingWithin": 0.05, "persistenceFull": 0.8, "secondsAfterLeave": 60, "heat": 15 },
+    "edgeSortRequest": { "heat": 10 },
+    "holeCard": { "flashChance": 0.05, "heat": 10 },
+    "luck": { "minMultiple": 20, "chance": 0.02, "heat": 25 }
+  },
+  "countermeasures": { "noticedPenetration": 0.65, "basePenetration": 0.75 },
+  "timeOut": { "firstMinutes": 5, "stepMinutes": 5, "skipCost": 1000, "heatAfter": 25 }
+}
 ```
 
-`A` is the current bond, `Amax` the hidden cap (0.2–1.0, seeded per cat), `q` the interaction quality and `k` a tuning rate. Bonds climb fast, then plateau. Each cat starts at 10–30% of its cap. Losses are small and never push below zero. The UI never shows numbers: bond shows as approach distance, tail-up greetings, head bunts, lap visits and returned slow blinks, plus words in the journal ("curious", "fond", "devoted").
+## Debt spec
 
-**Overstimulation.** Each second of stroking raises a meter by base rate × touch sensitivity × zone factor (liked 0.5, neutral 1, disliked 3); it drains when the hand leaves.
+**The Big Cheese.** He keeps a fixed corner booth in the lounge bar, under one hanging lamp in a haze of cigar smoke. Once per hour of play he spots you 10,000 CB$, no questions asked, and writes it in a small black ledger.
 
-| Meter | The cat shows | Outcome |
-| --- | --- | --- |
-| Below 0.6 | Purring, leaning in, slow blinks | Bond grows |
-| 0.6 to 1.0 | Tail lashing, ears turning back, skin twitching, pupils widening | Stop now: no penalty, plus a small trust bonus |
-| 1.0 or more | Swat or walk away | Bond drops; the cat avoids the hand for a while |
+| Rule | Value in `data/debt.json` |
+| --- | --- |
+| A spot | You receive 10,000 CB$ and owe 11,000 (10% vig up front), at most once per hour of play |
+| Juice | 5% of the unpaid balance at every further hour |
+| In the red | Owing 50,000 CB$ or more, or any balance unpaid for three hours |
+| Repaying | At his booth or the cashier cage, any amount, any time |
+| Getting clear | Paying below the threshold stops new enforcers; paying in full restores his trust |
 
-By default cats like the cheeks, chin and the space between the ears, and dislike the base of the tail; the belly is a trap for most cats.
+**Enforcers.** While you are in the red, an enforcer finds you every 8 to 15 minutes of play, steps into your path and sits you down for a hand. There is no running. If you are mid-hand at a table, he waits behind your chair until it ends. Enforcers never enter the staff corridor or the time-out room. Which enforcers can come depends on how deep you are: at 50,000 CB$ owed, Mudslide and Pinstripe; at 100,000, Knuckles and Lefty too; at 200,000, The Accountant.
 
-**Goals.** Rest, eat, drink, use the litter box, groom, explore, watch the window, play alone, seek the player, avoid the player, socialize with another cat, knead, scratch, dusk zoomies, and respond to a perk. A utility scorer re-thinks every 0.5–2 s, staggered across cats, with inertia and seeded noise. Perk responses override everything except a full overstimulation meter.
-
-**Space.**
-
-- A navmesh covers the floor; jump links connect chairs, the cat tree, shelves and the window sill. Each perch has a slot count.
-- When the café is busy, cats prefer higher perches.
-- A cat-only room is a retreat the hand cannot enter.
-- A pair matrix marks each pair of cats friendly, neutral or tense: friends groom and nap together, tense pairs keep their distance and sometimes hiss.
-- Per-cat seeded randomness makes every bug report replayable.
-
-## Hand and controls spec
-
-```mermaid
-flowchart LR
-  H(["Hover<br/>the hand follows the surface"])
-  H -->|"dwell 250 ms or long-press"| M["Hover menu"]
-  H -->|"press a cat and move"| S["Stroke"]
-  H -->|"press an object and drag"| D["Hold and drag"]
-  H -->|"press the floor and drag"| V["Drag to move"]
-  H -->|"quick click or tap the floor"| W["Walk to point"]
-  H -->|"right-drag or two fingers"| L["Look"]
-```
-
-Every gesture starts from Hover, and releasing (or finishing the action) returns to it.
-
-| Gesture | Mouse and keyboard | Touch |
-| --- | --- | --- |
-| Hover menu | Rest the pointer on a cat or object for 250 ms; keys 1–4 pick actions | Long-press |
-| Stroke | Press on a cat and move | One finger on a cat |
-| Hold and drag | Press on an object and drag | Press, hold and drag |
-| Move | Drag on the floor, or WASD | Drag on the floor |
-| Walk to a spot | Quick click on the floor | Tap the floor |
-| Look | Right-drag | Two-finger drag |
-| Lean in or out | Scroll wheel | Pinch |
-
-- **The hand:** a rigged mesh in the chosen skin tone and sleeve, parented to the camera. IK places the palm on the hit point along the surface normal, with a small offset toward the camera so it never sinks into fur. Poses: open, stroke, grab, point (laser), cup (coffee), wand (feather), leash grip.
-- **Hit testing:** rays test capsules attached to bones for each body region (head, cheeks, chin, back, flank, belly, tail base, tail, paws) and boxes for bowls, the scoop, litter boxes and perch tops. A hit returns region, point and normal.
-- **Stroking:** with the grain scores higher than against it; stroke speed feeds the overstimulation meter.
-- **Hover menu actions:** pet, play, slow blink and call for cats; fill, clean, pick up and place for objects.
-- **Accessibility:** a toggle mode replaces holding, hold time is adjustable, a left-handed layout mirrors the HUD, sound captions describe purrs and meows, and a reduced-motion setting calms camera moves.
-- **Touch hygiene:** `touch-action: none` on the canvas, pointer capture for drags, safe-area insets respected, and the game pauses on `visibilitychange`.
-
-## Chores, C$ and perks
-
-With these numbers a diligent player earns about C$86 an hour and spends roughly a quarter of play time on chores (from a 2,000-run simulation of these rules).
-
-| Chore | Pays | Available about every | Gesture |
+| Enforcer | Nerve | Style | Tell |
 | --- | --- | --- | --- |
-| Fill water bowl | C$1 | 3 minutes | Hold the bowl under the tap for 3 s, carry it back |
-| Fill food bowl | C$2 | 4 minutes | Tilt the kibble bag and pour to the line |
-| Clean litter box | C$3 | 5 minutes | Drag the scoop through, tip clumps into the bin, rake level |
+| Mudslide | 60 | Patient; calls nearly everything | Sips his drink before a call |
+| Pinstripe | 80 | Smooth and aggressive; bluffs often | Straightens his tie when bluffing |
+| Knuckles | 100 | Big raises, rarely bluffs | Cracks his knuckles on a strong hand |
+| Lefty | 110 | Sleight of paw; may palm a card once per fight | A sleeve twitch just before he palms |
+| The Accountant | 140 | Tight and mathematical; reads your bet sizes | Taps his calculator when he holds the best hand |
 
-- A station glows when food or water drops below a quarter, or when a litter box crosses its dirt threshold. The player has 2 minutes; then café staff do it.
-- A cat that watches you fill its bowl gains a little bond and often comes to eat. Dirty litter raises every cat's stress, and cats avoid a dirty box.
+Tells are right about 80% of the time, so reading them pays without solving the fight.
 
-| Perk | Cost | What happens | Rules | Median time to afford from zero |
+**The poker battle.** A 2D turn-based duel in heads-up Texas Hold'em, dealt from a fresh deck each hand on the battle's RNG fork.
+
+- **Nerve** is hit points. Yours tops out at 100 and does not regenerate on its own: soaking in the onsen restores 10 a minute, a Grazing Garden plate restores 25 for 300 CB$, and a free drink restores 5. Nerve carries over between fights.
+- **Each hand** both sides ante 2 Nerve. Each street (preflop, flop, turn, river) is one turn.
+- **Actions:** Raise (stake 10 or 20 more Nerve), Call, Check when there is nothing to call, Bluff, or Fold.
+- **Bluff** is a raise of 20 with a chance to force a fold: 0.35 plus your Poker Face minus his Read, plus 0.25 with a cigar, kept between 0.05 and 0.85. If he doesn't fold, the raise stands.
+- **Fold** costs only what you staked this hand.
+- **Showdown:** the loser takes the whole pot as damage, plus a bonus for the winning hand: +5 for two pair, +10 for three of a kind, +15 for a straight, +20 for a flush, +30 for a full house, +50 for four of a kind and +80 for a straight flush. A tie splits the pot and nobody takes damage.
+- **Items,** each once per fight: a yuzu spritzer restores 20 Nerve, a cigar adds 0.25 to the next bluff, and a lucky yuzu cancels one hand bonus. They are bought at the lounge bar or earned as comps.
+- **Poker Face** starts at 0 and rises by 0.05 with each battle won, up to 0.25. Enforcer Read runs from 0 to 0.3 by tier.
+- **Lefty's palm:** the sleeve twitch shows first. Press *Call it* when he has palmed a card and he forfeits the hand and takes 20 damage; call it wrongly and you take 10.
+- **Enforcer AI:** each decision estimates hand strength from 200 random run-outs, then applies the enforcer's aggression, bluff rate and calling threshold from `data/cast.json`.
+
+**Winning and losing.** Win and you walk away; that enforcer stays off you for 15 minutes and your losing streak resets. Lose and he collects 10% of your CB$ (at least 1,000, or everything if you hold less) toward the vig; it doesn't reduce what you owe. An ashtray on the HUD holds one cigar stub per straight loss.
+
+**The kill screen.** The third straight loss ends the run. The frame freezes for half a second and fades to sepia. A calm lily pond fills the screen with a bowler hat floating on it, then the *Capy Gazette* spins in with the headline **"[NAME] SLEEPS WITH THE KOI"**. The run summary follows: hands played, biggest win, time outs served, debt owed, and the enforcer who dealt the last hand. The music is solo piano and one sad trombone. No weapons, injuries or bodies are ever shown.
+
+```json
+{
+  "spot": { "amount": 10000, "vig": 0.10, "everyMinutes": 60 },
+  "juice": { "rate": 0.05, "everyMinutes": 60 },
+  "inTheRed": { "owedAtLeast": 50000, "unpaidMinutes": 180 },
+  "enforcers": { "everyMinutes": [8, 15], "cooldownAfterWinMinutes": 15, "tiers": { "50000": ["mudslide", "pinstripe"], "100000": ["knuckles", "lefty"], "200000": ["accountant"] } },
+  "battle": { "ante": 2, "raises": [10, 20], "bluffBase": 0.35, "bluffRange": [0.05, 0.85], "tellAccuracy": 0.8 },
+  "battleLoss": { "share": 0.10, "minimum": 1000 },
+  "killScreen": { "straightLosses": 3 }
+}
+```
+
+## Labor spec
+
+Labor is the safe road back from broke. Each job is a 2D minigame shift of about two minutes that pays a fixed wage set by your rank on the shift: no luck, no house edge, no Heat. Ms. Ledger hands out shifts at the staff corridor. Enforcers can't follow you in, though one may be waiting by the staff door when you come out.
+
+| Rank | Wage per shift |
+| --- | --- |
+| S | 1,000 CB$ |
+| A | 750 CB$ |
+| B | 500 CB$ |
+| C | 300 CB$ |
+| D | 150 CB$ |
+
+A perfect shift buys exactly one time-out skip, and flawless work tops out near 30,000 CB$ an hour, well below what a hot table can swing. Labor rescues a run; it doesn't replace the casino. Rank thresholds live in `data/jobs.json`, and `npm run sim:economy` tunes them against loan and time-out costs.
+
+| Job | Where | The minigame | Controls | What sets the rank |
 | --- | --- | --- | --- | --- |
-| Coffee | C$5 | Sit at a table and drink a cappuccino in first person, with sips and latte art | About 3 minutes or until you stand; cats with a high bond may hop onto your lap | 3.8 min |
-| Catnip | C$8 | Place a bag; responders sniff, lick, roll, rub and zoom | Only catnip responders react; about 10 minutes of effect, then that cat ignores catnip for the rest of the visit | 5.9 min |
-| Laser pointer | C$10 | Aim a dot for 2 minutes while cats stalk, wiggle and pounce | The dot never lands on a cat's head, and the session ends on a toy mouse the cats can catch | 7.4 min |
-| Feather toy | C$15 | Steer a wand toy with rope physics; cats bat, leap and catch | About 3 minutes, ending with a catch | 10.7 min |
-| Harness | C$20 | Fit a harness and walk a cat on the sidewalk outside | Only cats with enough bond and boldness agree; on the walk a cat may freeze, flop, sniff or explore; head back in any time | 14.4 min |
+| Chip Runner | Cage to pit | A top-down dash carrying chip racks to tables, dodging tourists and servers | Stick or WASD | Deliveries made, racks spilled |
+| Card Shuffler | Main pit | A rhythm game: riffles, strips and cuts on the beat, then boxing the deck | Tap or Space on the beat | Timing accuracy |
+| Cocktail Shift | Slot floor | Remember orders, balance the tray, deliver to the right capybara | Drag to balance, tap to serve | Correct orders, spills, tips |
+| Valet Dash | Front drive | Park guests' golf carts in a tight lot, then fetch them by ticket | Stick or WASD | Time and scrapes |
+| Onsen Attendant | Yuzu Onsen Spa | Keep four pools at the right warmth, float yuzu, hand out towels | Tap valves and guests | Guest comfort over the shift |
+| Count Room | Back of house | Sort chips and bills by denomination under the cameras | Drag to trays | Speed and accuracy |
+| Slot Tech | Slot floor | Trace a jammed machine's fault, swap the part, realign the reels | Tap and drag | Repairs and time |
+| Housekeeping | Hotel tower | Make beds and tidy a suite against the clock, returning lost items | Tap and drag | Tidiness, items returned |
 
-Perks are bought per use from the counter. If a perk needs a willing cat and none qualifies, the menu says so before charging. All prices, payouts and timings live in `data/economy.json`; there are no real-money purchases.
+- **Unlocks:** Chip Runner, Cocktail Shift and Housekeeping are open from the start. Each shift ranked B or better earns a staff star, and the other five jobs unlock at 3, 6, 10, 15 and 20 stars.
+- **Look and feel:** the player changes into the job's uniform on the way in (the dealer's visor and vest for the shuffler, a bellhop cap for the valet). Sprites follow the 2D style in the [Animation spec](#animation-spec).
+- **Rhythm timing:** the Card Shuffler syncs to its MIDI track's tempo map, with an audio-latency calibration in Settings.
+- **Assists:** every job has an assist setting with wider timing windows and no penalty to the wage.
+
+## Camera and controls spec
+
+- **On the floor (third person):** a follow camera 3.2 m behind and 1.7 m above the player, looking over the shoulder, spring-damped. Collision with walls, pillars and slot banks pulls it in. Mouse drag or the right side of a touch screen orbits it; walking re-centers it behind you.
+- **Moving:** WASD or the arrow keys, Shift to trot. On touch, a virtual stick under the left thumb, tap-to-walk on the floor, and a double tap to trot.
+- **Interacting:** within 1.5 m of a seat, machine, character, booth or door, a prompt bubble appears. Press E or Enter, or tap the bubble.
+- **Sitting down (first person):** the capybara walks to the seat marker and sits, and the camera dollies into the seat camera over 0.6 seconds, eased. At a table you see the felt, the dealer and your neighbors, with gentle breathing sway and up to 60° of look to each side. At a machine the reels fill the view. The betting rail and action buttons slide in. Esc or Back stands you up and returns the follow camera.
+- **Shortcuts at tables:** number keys pick chip denominations; H, S, D, P and R are hit, stand, double, split and surrender at blackjack; Space spins or deals.
+- **Scripted moments:** the surround switches to the security-camera angle for the escort; the time-out room is a fixed wide shot; enforcer approaches frame the enforcer over your shoulder before the battle screen.
+- **Phones:** landscape only, with the orientation guard from [Platforms and tiers](#platforms-and-tiers). Every control has a touch target of at least 44 by 44 CSS pixels.
 
 ## Rendering spec
 
-- **Fur shells:** N instanced copies of the skinned mesh pushed out along normals by `length × i / N`, in one draw that includes three.js skinning chunks and reads the shell index from `gl_InstanceID`. A tiling strand-noise texture, an alpha threshold that rises with i, darker roots, lighter tips, a flow map for combing, and gravity and velocity shear in the vertex shader. Draw shells inside-out with depth writes on so early depth tests reject hidden fragments.
-- **Fur cards:** alpha-card tufts at the ears, cheek ruff, chest and tail tip.
-- **Coats:** one RGBA mask per cat (R white spotting, G tabby markings such as stripes or Juniper's rosettes, B orange/black split for calicos and torties, A fur length) plus palette uniforms. Paint stripes along the body's flow; avoid straight high-contrast lines. Juniper's Bengal coat adds a glitter sparkle to the sheen; Pixel's short Bombay coat uses short shells and a stronger sheen.
-- **Eyes:** a separate mesh with a cornea dome, iris parallax and a sharp highlight; pupil size driven by light level and emotion; eye shine outdoors at dusk.
-- **Shading:** soft wrap-diffuse ramp and rim light via `onBeforeCompile` on `MeshStandardMaterial`; ear thickness maps so backlit ears glow; a Kajiya–Kay-style sheen along the fur flow on desktop.
-- **Outlines:** inverted hull with a constant pixel width, tinted from the fur color; hover swaps it to the UI accent color.
-- **Café lighting:** Blender-baked lightmaps on the second UV set; one directional key light (shadowed on desktop) and spherical-harmonic probes for dynamic objects; animated sunbeam patches that cats seek for naps; a warm grading LUT, gentle bloom and a vignette.
-- **Contact shadows:** a soft decal under each cat driven by paw and body bones, on every tier.
-- **Sidewalk:** an HDR panorama as `scene.background`, prefiltered with `PMREMGenerator` into `scene.environment`; about 40 m of sidewalk, low-poly storefronts, alpha-card trees, parked cars and a painted parallax backdrop; a sun aligned with the HDRI.
+- **`GouraudMaterial`:** a `ShaderMaterial` that includes three.js's skinning, morph and fog chunks. The vertex shader loops over the N light uniforms (8 on desktop, 4 on phones) and sums Lambert diffuse with a smooth falloff to each light's range. The fragment shader multiplies albedo (a vertex color or the palette atlas) by baked light (a lightmap texel or the probe ambient) plus the interpolated vertex light, then adds the material's per-pixel term. There is no per-pixel specular: Gouraud smears highlights across low-poly faces, so shine comes from the material terms instead.
+- **Choosing lights:** each frame the CPU ranks the point lights near every moving object by intensity over distance squared and uploads the top N. A light that drops out of the top N fades over 0.25 seconds instead of popping. Static scenery never uses this path; its light is baked.
+- **Flat facets:** characters are non-indexed meshes with face normals, so the concept sheet's facets read under every light. The environment may use smooth normals on curved props such as columns and chip edges.
+- **Baked light:** Blender (Cycles) bakes every fixture. Floors, walls and felts get a lightmap on the second UV set (2048² per zone on desktop, 1024² on phones, KTX2 with RGBM encoding so highlights brighter than 1.0 survive). Props get baked vertex colors. A light-probe grid at 2 m spacing gives every mover its ambient light, so a capybara walking from a neon aisle into the onsen picks up the right color.
+- **Shadows:** contact-shadow decals under every character, driven by the foot bones, on every tier. Desktop tiers add one shadow-mapped key light (1024², PCF) over the table where you sit.
+- **Materials:**
+
+| Material | Look | Per-pixel term | Phone fallback |
+| --- | --- | --- | --- |
+| Table felt | Soft green nap, brighter at grazing angles, printed layout | Rim-weighted sheen, tiling fiber noise, layout decal, baked darkening under chip stacks | Sheen kept, noise at half resolution |
+| Brass, gold, chrome | Rails, chip trays, the roulette turret, slot trim | Reflection of the zone's baked cubemap, weighted by Fresnel; brushed brass adds a streak texture | 128² cubemaps |
+| Gas neon | Tubes on walls and signs | A white-hot core fading to the gas or phosphor color at the edges, plus bloom; power-on stutter and slight flicker | A camera-facing glow card instead of bloom |
+| Glass and crystal | Slot glass, chandelier drops, amber dice | Back faces first, tinted, then front faces with reflection; additive sparkle on crystal | No sparkle |
+| Marble | The lobby and the VIP lounge floor | A faint cubemap reflection | Reflection off |
+| Casino carpet | An original pattern of yuzu, lily pads and capybara silhouettes | None | Same |
+| Chips and cards | Clay chips with edge inserts and a capybara inlay; one card atlas | Instanced stacks; a four-color deck option | Same |
+| Water and steam | Onsen pools with floating yuzu | Vertex waves, cubemap reflection, steam billboards | Fewer steam cards |
+
+- **Neon, as real signs work:** pure neon glows reddish-orange; other colors come from argon and mercury lighting a phosphor coating inside the tube. Model the electrode caps and wall standoffs, give each sign a real gas or phosphor color, and keep flicker off under reduced motion.
+- **Smoke:** cigar smoke is soft flipbook billboards that rise and curl, with an occasional smoke ring; haze gathers slowly in the VIP lounge and the loan shark's booth.
+- **Post:** bloom on desktop tiers, a warm grading LUT per zone, a light vignette, FXAA on phones.
+- **Atmosphere:** warm distance haze, slow ceiling fans that flicker the light under them, bulb chasers on signs, and scripted jackpot moments that sweep colored light across the slot floor. Time outs drop the room to fluorescent white. Reduced motion turns off flicker, light sweeps and camera sway, and no effect ever flashes the whole screen.
 
 ## Animation spec
 
-- **Skeleton:** root, pelvis, 5 spine joints, 2 neck joints, head, jaw, 2 joints per ear, eyes, scapula-to-toe front legs, thigh-to-toe hind legs, and a 10–14-joint tail, about 60–70 bones in all. Face blendshapes cover mouth open, nose wrinkle, cheek puff, whiskers and flattened ears. Four weights per vertex.
-- **Stack, in order each frame:** locomotion blend (idle, walk, trot, gallop, plus turn, start and stop clips), full-body actions, additive emotional layers (tail, ears, purr breathing, blinks), look-at, leg IK, then secondary springs (tail, ears, fur lag).
-- **Gait thresholds:** walk below about 1.1 m/s, trot to about 2.2 m/s, gallop above, from measured cat gait speeds.
-- **First-playable clip list (about 40):** idle, walk, trot, gallop, turn left and right, start, stop, sit down, sit idle, loaf, lie on side, sprawl, curl-up sleep, wake and stretch, yawn, groom face, groom flank, eat crouch, drink lapping, paw at water, litter dig, litter squat, litter cover, knead, scratch post, jump up low and high, jump down low and high, land, pounce, bat left and right, head rub, tail-up greeting, slow blink, hiss, flinch and startle, swat, walk away offended, roll over.
-- **Perk clips (about 15):** catnip sniff, lick, roll and zoom; stalk crouch, butt wiggle, pounce on a dot, catch toy; feather bat, leap and catch; harness freeze, low walk, flop and sniff.
-- **IK:** analytic two-bone IK per leg plants paws and adjusts pelvis height, and front-paw reaches aim at predicted toy positions. `CCDIKSolver` handles the spine and neck with per-link limits. IK runs after the mixer and before rendering; distant cats update animation and IK at a reduced rate.
-- **Leash:** a position-based rope of about 20 segments from the hand to the harness ring. Above a tension threshold it nudges the cat's navigation goal; it never yanks.
-- **Authoring:** keyframed in Blender at 30 fps from filmed reference (with owners' permission). Locomotion is in place with `extras.authoredSpeed`; jumps keep root motion. All cats share the skeleton; kittens, adults and chunky cats differ by bone scales and blendshapes.
+- **Skeleton:** root, hips, three spine joints, neck, head, jaw, two joints per ear, eyes, a tail stub, arms ending in four-fingered hands, and legs ending in three-toed feet, about 50 bones in all. Real capybaras have four toes on the front feet and three on the back, slightly webbed, with eyes, ears and nostrils high on the head; the rig keeps that, standing upright. Four weights per vertex.
+- **Face blendshapes:** blink, smile, sneer, cheek puff, whisker twitch, ear flatten, eyes half-closed (onsen bliss) and cigar clench.
+- **Stack, in order each frame:** locomotion blend (idle, walk, trot, turns, starts and stops), full-body actions, additive layers (breathing, ears, blinks, cigar puffs), look-at, two-bone IK (feet on stairs and onsen steps; paws to chips, cards, levers and cigars), then springs (ears, cheeks, tie tails).
+- **Look-at with meaning:** from Heat 25 the pit boss's head tracks you; enforcers lock eyes when they approach; dealers glance up when you push out a big bet.
+- **Locomotion:** walk at about 0.8 m/s and trot at about 1.6 m/s, authored in place with `extras.authoredSpeed`. The default is a short-legged, hip-swinging waddle; each role changes stride, arm swing and posture.
+
+| Role | Walk | Signature idles and actions |
+| --- | --- | --- |
+| Player | Relaxed waddle; a trot when an enforcer is near | Chip shuffle in the paw, phone check, yawn, sit at a table or slot |
+| Dealers | Brisk and upright | Shoe deal, pitch, burn, chip cutting and color-up, sweep, roulette spin and ball launch, stick push, baccarat squeeze, clearing hands |
+| Pit bosses | Slow patrol, paws behind the back | Arms crossed, earpiece touch, the long stare, the beckon |
+| Guards | Heavy, in step | The surround, the shoulder escort, the door point |
+| Cocktail servers | Tray-balanced glide | Serve, swerve around players, tray spin |
+| VIP whales | Slow strut, cigar first | Cigar puff, smoke ring, ash tap, chip toss |
+| The Big Cheese and enforcers | Swagger | Pillar lean, coin flip, knuckle crack, path block, envelope hand-off |
+| Tourists and regulars | Amble, stop to gawk | Cheer, groan, slump, high-five, lever pull |
+| Onsen guests | Wade, float | Soak with eyes half-closed, a yuzu balanced on the head, a bird landing on the back |
+
+- **Clip list (about 100 for first playable):**
+  - **Shared (16):** idle, walk, trot, turn left and right, start, stop, sit on stool, stand from stool, seated idle, lean on rail, stairs up and down, wade in, float, climb out and shake off water.
+  - **Player (16):** chip shuffle, phone check, yawn, small win, big win, groan, slump, tip the dealer, cash in at the cage, eat watermelon, soak, paws up at the surround, escorted walk, bench sit, stretch on release, put on uniform.
+  - **Dealers (20):** shoe deal, single-deck pitch, burn card, peek for blackjack, flip hole card, chip cut and stack, color-up, pay out, sweep, riffle, strip, box the deck, roulette spin and ball launch, place the dolly, clear the layout, stick push and pull, baccarat squeeze, wheel spin, keno draw, clearing hands, tap out and step in.
+  - **Pit bosses (6):** patrol, arms crossed, earpiece touch, stare, beckon, clipboard note.
+  - **Guards (5):** in-step walk, step into the ring, bark, shoulder escort, door point.
+  - **Servers (5):** tray glide, take an order, serve, swerve, tray spin.
+  - **Whales (6):** strut, cigar puff, smoke ring, ash tap, chip toss, bored yawn.
+  - **The Big Cheese (6):** booth sit, count bills, coin flip, cigar puff, slow beckon, envelope slide.
+  - **Enforcers (10):** swagger, pillar lean, path block, knuckle crack, tie straighten, drink sip, sleeve twitch, calculator tap, gloat, sulk.
+  - **Crowd (10):** amble, gawk, cheer, groan, high-five, lever pull, button slap, ticket out, chat, soak with a yuzu on the head.
+- **Clearing hands:** dealers show both empty paws, fingers spread, turning them to show palms and backs, whenever they enter or leave a game, as casino regulations such as Ohio's require of real dealers.
+- **Capybara calm:** idles are slow: long blinks, ear flicks, nose twitches, chewing. Small birds land on calm NPCs in the garden and the onsen; the bird is a tiny separate rig with three clips (land, hop, fly off).
+- **Crowds:** beyond the near radius, capybaras switch to vertex animation textures: eight loops (walk, idle, cheer, groan, lever pull, seated idle, soak, chat) baked into textures from the 400-triangle LOD and drawn instanced. Animation and IK update at 15 Hz beyond 12 m.
+- **2D sprites:** the labor minigames and poker battles use sprite sheets in the 3D look: flat color blocks, three tones per surface, 12 frames a second. Battle sheets need idle, think, bet, bluff, fold, hit, knockout and victory for the player and each enforcer, plus each enforcer's tell; every job needs its uniform walk, work and celebrate frames.
+- **Authoring:** keyframed in Blender at 30 fps. Clips are named `capy.<role>.<category>.<name>` (for example `capy.dealer.deal.pitch`). Every role shares the skeleton; outfits and props are separate skinned meshes and attachments.
 
 ## Audio and music spec
 
-- **Direction:** soft lounge jazz (bossa nova and cool-jazz feels, about 80–110 BPM) with Frutiger Aero gloss: electric piano, vibraphone, nylon guitar, upright bass, brushed drums, flute or muted trumpet, marimba and glockenspiel, plus water and birdsong textures. The Wii Shop era is a reference for mood only: no borrowed melodies, no recognizable progressions, no names in prompts.
-- **Cues:** café day (3–4 variants), coffee break, laser and feather play, catnip, sidewalk walk, and short jingles for menus, purchases, chores and bond-ups. Each cue lists its live changes in `audio/cues.json` (channels that fade in, tempo nudges, program swaps).
-- **MIDI rules:** Standard MIDI File type 1, at most 16 channels, only programs that exist in the game's bank, loop start and end markers, peak polyphony within the tier caps (64 desktop, 32 phone, 24 low phone).
-- **Runtime:** spessasynth_lib (Apache-2.0) plays MIDI through the SF3 bank in the browser. The `AudioContext` starts on the first user gesture; music and SFX run on separate buses; music ducks a little under purrs.
-- **SoundFont:** a custom compact SF3 bank with only the instruments the score uses, at most 12 MB. MuseScore General (MIT) is the development fallback. Every sample's license goes in the provenance log.
-- **Fallback renders:** CI renders every cue with spessasynth_core in Node to an Opus loop (plus an AAC copy for older Safari), for devices where the live synth struggles.
-- **SFX:** every cat sound (purrs, meows, trills, hisses, eating, drinking, litter, paws) is supplied by the project owner, made with ElevenLabs; see [Cat sounds from ElevenLabs](#cat-sounds-from-elevenlabs). The Composer makes the rest: kibble pouring, the tap, the litter scoop, toy bells, the espresso machine, café murmur, rain on glass and distant street sound. On Android, `navigator.vibrate` can pulse with the purr while you stroke, as an optional extra.
+**The room.** The ear should know where you are with your eyes closed: chiming slots, clacking chips, a band down the hall, water and birdsong by the onsen, and a guard's bark when you've pushed too far.
 
-### Cat sounds from ElevenLabs
+**The slot chorus.** The legend that every slot machine plays in C is half true: IGT has said its original sounds "were centered in the key of C", and that this went away with themed content. Capy Casino keeps the legend on purpose. Idle slot chimes sit in C major pentatonic, each machine family has its own three-to-five-note motif in C, and the score favors keys that blend with it (C, F, G, A minor, D minor).
 
-The project owner makes every cat sound with [ElevenLabs Sound Effects](https://elevenlabs.io/docs/eleven-creative/playground/sound-effects) and drops the downloads into `audio/sfx/cat/src/` under the names below. The Composer prepares them for the game; agents never generate, replace or re-synthesize them.
+**Honest celebrations.** In a University of Waterloo study, 96 gamblers misremembered "losses disguised as wins" (payouts smaller than the bet, played with winning sounds) as wins, more so with the sound on. So celebration follows the net result, never the gross payout:
+
+| Net result of the spin or hand | Sound |
+| --- | --- |
+| A loss, including a payout below the bet | A soft tick; the credit meter rolls silently |
+| Break even | One bell |
+| Up to 5 times the bet | A short chime run |
+| 5 to 50 times | Bell tree, a vibraphone arpeggio, a coin cascade |
+| Over 50 times, or a jackpot | The band's fanfare, a sweep of colored light, a crowd cheer |
+
+**The score.** Ritzy, upbeat casino jazz and lounge, warmed with tropical and bossa colors. The tropical lounge sound descends from 1950s exotica: vibraphone instead of strings, bird calls, conga, bongos, gongs, boo bams and bell tree. Capy Casino borrows the instruments and the birdsong and leaves out the genre's faux-tribal chants and "savage" imagery. Every melody is original; prompts and briefs never name real composers, records or songs.
+
+| Cue | Style | Lead colors | Tempo |
+| --- | --- | --- | --- |
+| Name your capybara (menu) | Lounge waltz | Vibraphone, brushed snare, upright bass | 96 |
+| Main pit | Swinging small-band jazz | Muted trumpet, piano, upright bass, brushes | 132 to 150 |
+| Slot floor | Bright bossa with exotica color | Vibraphone, nylon guitar, bell tree, shaker | 120 to 128 |
+| Poker room | Cool jazz | Tenor sax, piano trio | 100 to 112 |
+| Hot Spring VIP Lounge | Late-night lounge | Electric piano, flugelhorn, soft strings | 84 to 96 |
+| Onsen and Grazing Garden | Slow bossa nova | Nylon guitar, flute, birdsong, water | 76 to 88 |
+| Sportsbook | Big-band shout | Full brass, hand claps | 160 |
+| The loan shark's booth | Smoky noir | Baritone sax, double bass, finger snaps | 72 |
+| Time-out room | Elevator bossa through one small speaker | Thin organ, a cheap rhythm box | 100 |
+| Poker battle | Mambo-jazz fight theme | Bongos, timbales, brass stabs, piano montuno | 180 |
+| Labor shifts | One short loop per job; the Card Shuffler's is its rhythm track | By job | 110 to 140 |
+| Kill screen | Solo piano and one sad trombone | | Free time |
+| Cash out | A short big-band button | Full band | 140 |
+
+**Adaptive layers** (in `audio/cues.json`). Zone themes cross-fade on the next bar. Heat and debt add layers on top:
+
+- **Heat 25:** muted-trumpet stabs and a tighter hi-hat.
+- **Heat 50:** the harmony slides to the parallel minor.
+- **Heat 75:** a walking-bass tension figure and 6% more tempo.
+- **The surround:** a brass sting on the downbeat, then the band cuts out to fluorescent hum.
+- **In the red:** the enforcers' baritone-sax motif creeps into every zone theme and grows louder as one draws near.
+- **Stingers:** win tiers, blackjack, jackpot, battle start, battle won, battle lost, time-out release and cash-out, each quantized to the beat.
+
+**Runtime.** spessasynth_lib (Apache-2.0) plays the MIDI through a custom SF3 bank of 12 MB at most (MuseScore General, MIT, is the development fallback). MIDI files are type 1, at most 16 channels, with loop markers and peak polyphony within the tier caps. CI renders every cue to an Opus loop plus an AAC copy for devices where the live synth struggles. The `AudioContext` starts on the first user gesture.
+
+**Foley (Composer).** Chips: clay clacks, stacking, cutting, a riffle in the paw. Cards: the shoe slide, a pitch across the felt, a flip, a baccarat squeeze. Roulette: the ball launch, its orbit, the rattle through the frets, the drop. Craps: dice off the back wall, the stick. Big Six: the leather clapper ticking past the pegs. Keno: the ball blower. Slots: reel spin, stop clunks, the bill acceptor's whir, the ticket printer. The cage: the bill counter and the stamp. The onsen: water, steam and a bamboo water fountain. The lounge: ice, shakers and glass clinks. Cigars: the lighter, the draw and the exhale. Plus room tone per zone, chairs, doors, an elevator chime and a wordless PA chime.
+
+**Mix.** Buses for music, effects, voices, ambience and UI, with sliders for each and a mono option. Music ducks a little under voices and stingers. Sounds follow their source through a `PannerNode` (HRTF on desktop, equal-power on phones). Every important sound has a caption, such as "[guard barks]" or "[enforcer approaching]".
+
+### Capybara sounds from ElevenLabs
+
+The project owner makes every capybara sound with [ElevenLabs Sound Effects](https://elevenlabs.io/docs/eleven-creative/playground/sound-effects) and drops the downloads into `audio/sfx/capy/src/` under the names below. The Composer prepares them for the game; agents never generate, replace or re-synthesize them.
+
+Capybaras bark, chirp, whistle, huff and purr. Adults bark when threatened, and pups whistle when separated, a call adults answer within seconds. The set below covers those calls, the cast's personal voices, and the sounds capybara bodies make: chewing, footsteps and water.
 
 **Making them (owner).** ElevenLabs settings as of October 2026:
 
-1. Use a paid plan. ElevenLabs says free-plan output has no commercial license and must credit ElevenLabs ([help page](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)).
+1. Use a paid plan. ElevenLabs says free-plan output has no commercial license and must credit ElevenLabs.
 2. Paste a prompt and set its duration from the table. Turn on **Looping** only for names ending in `_loop`.
-3. Start with **Prompt influence** at its 30% default. If takes drift (music, voices, the wrong animal), raise it toward 80%; if all four takes sound alike, lower it.
-4. Each generation returns four takes. Keep as many as the Takes column says, named `_01`, `_02` and `_03`. For a cat's own voice, keep takes that sound like the same animal.
+3. Start with **Prompt influence** at its 30% default. If takes drift (music, voices, a dog, a pig or a guinea pig), raise it toward 80%; if all four takes sound alike, lower it.
+4. Each generation returns four takes. Keep as many as the Takes column says, named `_01`, `_02` and `_03`. For a character's own voice, keep takes that sound like the same animal.
 5. Download one-shots as WAV (48 kHz). ElevenLabs offers looping effects as MP3 only, so loops arrive as `.mp3`. If a loop's seam is audible, generate the same prompt without Looping, download it as WAV under the same `_loop` name, and the Composer will cut the loop.
-6. Every prompt follows one pattern: the recording style, the source and its action, then what you should hear. If you write your own, describe sounds literally. Avoid "no music" or "no noise" (naming a sound can invite it) and comparisons such as "like a motor". Skip breed names the model could misread: "Bengal" can drift toward a tiger. Never name real cats, people, films or games.
+6. Every prompt follows one pattern: the recording style, the source and its action, then what you should hear. If you write your own, describe sounds literally. Avoid "no music" or "no noise" (naming a sound can invite it) and comparisons such as "like a dog". Never name real people, films or games.
 
-**Names:** `sfx_cat_[<cat>_]<sound>[_<detail>][_loop]_<nn>.<wav|mp3>`, lowercase with underscores. `<cat>` is the cat's id in `data/cats.json` and marks that cat's own voice; `<nn>` is the take number. The tables show take `_01`.
+**Names:** `sfx_capy_[<who>_]<sound>[_<detail>][_loop]_<nn>.<wav|mp3>`, lowercase with underscores. `<who>` is a character's id in `data/cast.json` and marks that character's own voice; `<nn>` is the take number. The tables show take `_01`.
 
-**Core set** (needed by M2)
-
-| File | Seconds | Takes | Prompt |
-| --- | --- | --- | --- |
-| `sfx_cat_purr_soft_loop_01.mp3` | 10 | 1 | Close-mic recording of a relaxed house cat purring softly: a slow, steady, low rumble that rises and falls with each breath, isolated. |
-| `sfx_cat_purr_deep_loop_01.mp3` | 10 | 1 | Close-mic recording of a very content house cat purring loudly on a lap: a deep, strong, even rumble with audible breathing, isolated. |
-| `sfx_cat_trill_greet_01.wav` | 1 | 3 | Close-mic recording of a friendly house cat greeting someone with one short, rising chirrup trill, isolated. |
-| `sfx_cat_meow_demand_01.wav` | 1.5 | 3 | Close-mic recording of an adult house cat giving one loud, insistent, drawn-out meow, asking for food, isolated. |
-| `sfx_cat_meow_reply_01.wav` | 1 | 3 | Close-mic recording of a house cat answering with a short, soft, questioning "mrrp", isolated. |
-| `sfx_cat_chatter_01.wav` | 2 | 2 | Close-mic recording of a house cat chattering: rapid, quiet teeth clicks and tiny stuttering chirps, isolated. |
-| `sfx_cat_hiss_01.wav` | 1 | 2 | Close-mic recording of a startled house cat giving one short, sharp, breathy hiss, isolated. |
-| `sfx_cat_growl_low_01.wav` | 2 | 2 | Close-mic recording of a house cat giving a low, quiet warning growl that slowly rises, isolated. |
-| `sfx_cat_yawn_01.wav` | 1.5 | 2 | Close-mic recording of a sleepy house cat yawning widely and ending with a tiny, high squeak, isolated. |
-| `sfx_cat_sleep_breath_loop_01.mp3` | 10 | 1 | Close-mic recording of a house cat fast asleep: slow, soft breathing with a faint snore on some breaths, isolated. |
-| `sfx_cat_eat_kibble_loop_01.mp3` | 6 | 1 | Close-mic recording of a cat eating dry kibble from a ceramic bowl: steady crunching and chewing with small bowl clinks, isolated. |
-| `sfx_cat_drink_lap_loop_01.mp3` | 6 | 1 | Close-mic recording of a cat drinking from a water bowl: quick, rhythmic tongue lapping, isolated. |
-| `sfx_cat_groom_lick_loop_01.mp3` | 6 | 1 | Close-mic recording of a cat grooming its fur: slow, rhythmic licks of a rough tongue, isolated. |
-| `sfx_cat_litter_dig_01.wav` | 3 | 2 | Close-mic recording of a cat digging in a plastic litter box of clumping clay litter: quick paw scratches and granular rustling, isolated. |
-| `sfx_cat_litter_cover_01.wav` | 3 | 2 | Close-mic recording of a cat covering in a litter box: slow, sweeping paw strokes pushing clay litter, isolated. |
-| `sfx_cat_scratch_post_01.wav` | 3 | 2 | Close-mic recording of a cat sharpening its claws on a sisal scratching post: long, tearing scratches, isolated. |
-| `sfx_cat_land_soft_01.wav` | 1 | 3 | Close-mic recording of a cat jumping down onto a wooden floor: one soft, padded thump, isolated. |
-| `sfx_cat_jump_scrabble_01.wav` | 1 | 2 | Close-mic recording of a cat leaping onto a carpeted cat-tree platform: a quick claw scrabble and a soft thud, isolated. |
-| `sfx_cat_rub_fur_01.wav` | 1 | 2 | Close-mic recording of a cat rubbing its cheek against a hand: a soft brushing of short fur on skin, isolated. |
-| `sfx_cat_swat_01.wav` | 0.5 | 2 | Close-mic recording of a cat's quick paw swipe: a soft, fast swish of fur through the air, isolated. |
-
-**Perks and personal voices** (needed by M5)
+**Core set** (needed by M1)
 
 | File | Seconds | Takes | Prompt |
 | --- | --- | --- | --- |
-| `sfx_cat_sneeze_01.wav` | 1 | 2 | Close-mic recording of a house cat sneezing once: a small, delicate sneeze, isolated. |
-| `sfx_cat_headshake_01.wav` | 1 | 2 | Close-mic recording of a cat shaking its head quickly, ears flapping softly, isolated. |
-| `sfx_cat_zoomies_01.wav` | 3 | 2 | Close-mic recording of a cat sprinting across a wooden floor: fast, padded footfalls and claws skidding on a turn, isolated. |
-| `sfx_cat_pounce_01.wav` | 1 | 3 | Close-mic recording of a cat pouncing on a small toy on a wooden floor: a quick scuffle and a soft thump, isolated. |
-| `sfx_cat_catnip_roll_01.wav` | 4 | 2 | Close-mic recording of a cat rolling on a fabric toy on a wooden floor: cloth rustling, soft body thumps and happy chirps, isolated. |
-| `sfx_cat_clementine_mew_01.wav` | 1 | 3 | Close-mic recording of a tiny eight-week-old kitten giving two thin, high, insistent mews, isolated. |
-| `sfx_cat_clementine_purr_loop_01.mp3` | 8 | 1 | Close-mic recording of a small kitten purring: a light, quick, fluttering purr, isolated. |
-| `sfx_cat_juniper_meow_chatty_01.wav` | 2.5 | 3 | Close-mic recording of a talkative house cat making a loud, raspy run of chatty meows and chirps, isolated. |
-| `sfx_cat_juniper_water_paddle_01.wav` | 2 | 2 | Close-mic recording of a cat patting the water in a ceramic bowl with its paw: small splashes and drips, isolated. |
-| `sfx_cat_pixel_meow_soft_01.wav` | 1 | 3 | Close-mic recording of an affectionate house cat giving a quiet, sweet, short meow, isolated. |
-| `sfx_cat_duchess_meow_old_01.wav` | 1.5 | 2 | Close-mic recording of an elderly house cat giving a slow, low, slightly hoarse meow, isolated. |
+| `sfx_capy_bark_alarm_01.wav` | 1 | 3 | Close-mic recording of an adult capybara giving one short, sharp, gruff alarm bark, isolated. |
+| `sfx_capy_bark_double_01.wav` | 1.5 | 2 | Close-mic recording of an adult capybara giving two quick, gruff barks in a row, alert and annoyed, isolated. |
+| `sfx_capy_whistle_call_01.wav` | 1 | 3 | Close-mic recording of a capybara giving a high, thin, nasal whistle that rises at the end, isolated. |
+| `sfx_capy_whistle_pup_01.wav` | 1.5 | 3 | Close-mic recording of a young capybara pup giving a series of short, high, plaintive whistles, isolated. |
+| `sfx_capy_chirp_contact_01.wav` | 1 | 3 | Close-mic recording of a capybara making soft, quick chirps and clicks while grazing calmly with others, isolated. |
+| `sfx_capy_chirp_happy_01.wav` | 1 | 3 | Close-mic recording of a capybara giving a bright little run of chirps, curious and friendly, isolated. |
+| `sfx_capy_huff_short_01.wav` | 0.5 | 3 | Close-mic recording of a capybara giving one short, breathy huff through its nose, isolated. |
+| `sfx_capy_huff_grumble_01.wav` | 1.5 | 3 | Close-mic recording of a capybara giving a low run of grumbling nasal huffs and grunts, irritated, isolated. |
+| `sfx_capy_purr_loop_01.mp3` | 8 | 1 | Close-mic recording of a relaxed capybara purring: a soft, low, rhythmic clicking purr from the throat, steady, isolated. |
+| `sfx_capy_purr_short_01.wav` | 1.5 | 2 | Close-mic recording of a content capybara giving a short burst of soft, clicking purrs, isolated. |
+| `sfx_capy_sniff_01.wav` | 1 | 2 | Close-mic recording of a capybara sniffing curiously: quick, short sniffs through a broad nose, isolated. |
+| `sfx_capy_yawn_01.wav` | 2 | 2 | Close-mic recording of a sleepy capybara yawning wide, ending with a soft squeak, isolated. |
+| `sfx_capy_sigh_01.wav` | 1.5 | 2 | Close-mic recording of a capybara letting out a long, slow, contented sigh through its nose, isolated. |
+| `sfx_capy_chew_grass_loop_01.mp3` | 6 | 1 | Close-mic recording of a capybara chewing fresh grass: steady, crisp munching and the soft tearing of blades, isolated. |
+| `sfx_capy_chew_watermelon_01.wav` | 3 | 2 | Close-mic recording of a capybara biting into a slice of watermelon: wet, juicy crunching and small slurps, isolated. |
+| `sfx_capy_steps_tile_loop_01.mp3` | 4 | 1 | Close-mic recording of a heavy, short-legged animal walking slowly across polished stone tiles: soft padded footfalls with faint claw taps, isolated. |
+| `sfx_capy_steps_carpet_loop_01.mp3` | 4 | 1 | Close-mic recording of a heavy, short-legged animal walking slowly across thick carpet: soft, muffled padded footfalls, isolated. |
+| `sfx_capy_water_enter_01.wav` | 2 | 2 | Close-mic recording of a capybara slipping slowly into a warm pool: a gentle splash and water lapping at the edge, isolated. |
+| `sfx_capy_water_paddle_loop_01.mp3` | 6 | 1 | Close-mic recording of a capybara swimming slowly: soft, steady paddling and small ripples, isolated. |
+| `sfx_capy_water_shake_01.wav` | 1.5 | 2 | Close-mic recording of a wet capybara shaking water from its coat: a quick spray of droplets, isolated. |
+| `sfx_capy_bubbles_01.wav` | 2 | 2 | Close-mic recording of a capybara breathing out underwater: a short stream of bubbles rising to the surface, isolated. |
 
-That is 31 prompts and 63 files, about 2.5 minutes of audio in all.
+**The cast and the crowd** (needed by M3)
+
+| File | Seconds | Takes | Prompt |
+| --- | --- | --- | --- |
+| `sfx_capy_bigcheese_huff_laugh_01.wav` | 2 | 3 | Close-mic recording of a large old capybara giving a slow, deep, gravelly run of huffs that rise and fall like a low chuckle, isolated. |
+| `sfx_capy_bigcheese_grunt_01.wav` | 1 | 2 | Close-mic recording of a large old capybara giving one deep, satisfied grunt, isolated. |
+| `sfx_capy_knuckles_grunt_01.wav` | 1.5 | 3 | Close-mic recording of a big, heavy capybara giving a low, rumbling grunt and a gruff huff, menacing, isolated. |
+| `sfx_capy_pinstripe_chirp_smug_01.wav` | 1 | 3 | Close-mic recording of a sleek capybara giving a smug, rising double chirp, isolated. |
+| `sfx_capy_mudslide_huff_slow_01.wav` | 1.5 | 2 | Close-mic recording of a sluggish capybara giving a slow, lazy huff and a sleepy grunt, isolated. |
+| `sfx_capy_lefty_chatter_01.wav` | 1.5 | 3 | Close-mic recording of a nervous capybara chattering its teeth with rapid, quiet clicks, isolated. |
+| `sfx_capy_accountant_click_01.wav` | 1 | 2 | Close-mic recording of a small capybara giving three precise, dry clicks of its teeth, evenly spaced, isolated. |
+| `sfx_capy_pitboss_bark_low_01.wav` | 1 | 3 | Close-mic recording of an older capybara giving one deep, stern, low bark, isolated. |
+| `sfx_capy_guard_bark_loud_01.wav` | 1 | 3 | Close-mic recording of a big capybara giving one loud, booming alarm bark, isolated. |
+| `sfx_capy_dealer_chirp_polite_01.wav` | 0.5 | 3 | Close-mic recording of a capybara giving one short, polite, bright chirp, isolated. |
+| `sfx_capy_whale_purr_deep_loop_01.mp3` | 8 | 1 | Close-mic recording of a very large, contented capybara purring deeply and slowly, isolated. |
+| `sfx_capy_crowd_rest_loop_01.mp3` | 10 | 1 | Field recording of a small group of capybaras resting together: scattered soft chirps, clicks, whistles and huffs, relaxed, isolated. |
+| `sfx_capy_crowd_cheer_01.wav` | 2 | 2 | Close recording of a small group of capybaras reacting excitedly: a burst of rapid chirps, whistles and squeaks, isolated. |
+| `sfx_capy_crowd_groan_01.wav` | 2 | 2 | Close recording of a small group of capybaras reacting with disappointment: falling huffs and low grunts together, isolated. |
+
+That is 35 prompts and 77 files, about 2.4 minutes of audio in all.
 
 **Preparing them (Composer, then Engine Engineer)**
 
-- **Import:** `tools/audio/import-sfx.ts` trims silence to a 10 ms pre-roll and removes only DC and rumble below 15 Hz (purrs live at 20–30 Hz). For MP3 loops it trims the padding MP3 adds and crossfades the seam over 20 ms if it clicks. It levels every file to the same loudness (−20 LUFS maximum momentary, true peak at most −1 dBTP) so the mix, not the files, sets levels, and it writes each `.prov.yaml` sidecar (prompt, settings, date, plan).
-- **Encode:** mono Opus at 48 kbps (`.webm`) plus an AAC copy (`.m4a`) in `public/assets/audio/sfx/cat/`. The loader decodes a tiny Opus probe at boot and switches to AAC if it fails, since WebM Opus support in older Safari is patchy. The full set is under 1 MB to download and about 30 MB once decoded.
-- **Manifest:** `audio/sfx/cat/manifest.json` maps each sound to its events, caption, loop points and takes. `npm run audio:check` fails on misnamed files and missing sidecars and lists files not yet delivered as pending (a warning until M7, then a failure), so it doubles as the owner's to-do list. Missing sounds play as silence, so the game runs before every file arrives.
-- **Playback:** sounds play from decoded `AudioBuffer`s, and loops use the manifest's `loopStart` and `loopEnd`, so codec padding never leaves a gap. Each trigger picks a take with the audio system's seeded RNG (never the same take twice in a row) and varies playback rate by ±4% and gain by ±1.5 dB. Cats without a voice of their own share the core set at their `voicePitch`. Sounds follow the cat's head through a `PannerNode` (HRTF on desktop, equal-power on phones). The purr follows stroke quality and fades out as the overstimulation meter passes 0.6.
+- **Import:** `tools/audio/import-sfx.ts` trims silence to a 10 ms pre-roll and removes DC and rumble below 20 Hz. For MP3 loops it trims MP3 padding and crossfades the seam over 20 ms if it clicks. It levels every file to the same loudness (−20 LUFS maximum momentary, true peak at most −1 dBTP) so the mix, not the files, sets levels, and it writes each `.prov.yaml` sidecar (prompt, settings, date, plan).
+- **Encode:** mono Opus at 48 kbps (`.webm`) plus an AAC copy (`.m4a`) in `public/assets/audio/sfx/capy/`. The loader decodes a tiny Opus probe at boot and switches to AAC if it fails, since WebM Opus support in older Safari is patchy.
+- **Manifest:** `audio/sfx/capy/manifest.json` maps each sound to its events, caption, loop points and takes. `npm run audio:check` fails on misnamed files and missing sidecars and lists files not yet delivered as pending (a warning until M7, then a failure), so it doubles as the owner's to-do list. Missing sounds play as silence, so the game runs before every file arrives.
+- **Playback:** sounds play from decoded `AudioBuffer`s; loops use the manifest's `loopStart` and `loopEnd`. Each trigger picks a take with the audio system's seeded RNG (never the same take twice in a row) and varies playback rate by ±4% and gain by ±1.5 dB. Characters without a voice of their own share the core set at their `voicePitch` from `data/cast.json`.
 
 ## UI spec
 
-- **Style:** Frutiger Aero. Glossy glass panels (translucent white with `backdrop-filter` blur, turned off on low phones), sky-blue to aqua gradients, fresh greens, rounded corners, a specular highlight strip on buttons, soft shadows, bubbles and droplets.
-- **Type:** an open-license humanist sans (for example Noto Sans, OFL). The commercial Frutiger typeface itself is not used.
-- **Palette seed:** Sky `#6EC6FF`, Aqua `#3DDBD9`, Leaf `#8BD450`, Cream `#FFF8EC`, Cocoa `#5B3A29`, Tuxedo `#1E1E24`, plus white.
-- **Layout:** on phones in landscape, the C$ counter and chore list sit in the left gutter and the perk counter and menu in the right, leaving the center to the 3D view. On desktop, the same panels sit in the corners.
-- **Elements:** a glossy C$ coin counter, chore markers above glowing stations, the radial hover menu at the projected hit point, the perk counter, a cat journal with portraits and bond words, Settings (tier, volumes, controls, accessibility, and About with the build stamp and a feedback link).
+- **Style: Deco lounge.** Art Deco geometry (sunbursts, stepped frames, fan motifs) in brass on burgundy and felt green, with cream type and mahogany panels. Neon is saved for alerts: the Heat eye, an enforcer's approach, a jackpot.
+- **Palette** (sampled from the dealer concept sheet, plus brass for the UI): Burgundy `#8F2932`, Deep burgundy `#4D1D1E`, Felt `#496A46`, Felt lit `#7C9561`, Mahogany `#5D3024`, Cream `#F5ECDA`, Fur `#CA9762`, Charcoal `#28221A`, Brass `#C8A050`.
+- **Type:** an open-license (OFL) geometric display face for headings and numbers, and Noto Sans (OFL) for body text.
+- **Layout:** on phones in landscape, the CB$ balance and debt tab sit in the left gutter and the Heat eye, Nerve and menu in the right, leaving the center to the 3D view. On desktop the same panels sit in the corners. At a seat, the betting rail runs along the bottom edge.
+- **Elements:**
+  - **Name your capybara:** name field (16 characters), random-name button, fur shade, hat, outfit and accessory pickers, the run seed and a daily-seed toggle.
+  - **CB$ balance:** a brass chip-stack counter that rolls down as readily as up.
+  - **The Heat eye:** closed below 25, half open at 25, open at 50, wide at 75, red at 100. Its shape changes at each step, not only its color. Settings can show Heat as a number.
+  - **The debt tab:** what you owe, the next juice and spot timers, and the ashtray of straight losses.
+  - **At a seat:** the betting rail (5, 25, 100, 500, 1,000, 5,000 and 25,000 CB$ chips), the game's action buttons, a result banner that always states the net result, a hand-history drawer, and the Rules & Odds card.
+  - **The cage:** buy chips, cash out, repay the Big Cheese.
+  - **The ledger:** the Big Cheese's black notebook, listing every spot, the vig and the juice.
+  - **Poker battle:** both Nerve bars, the community cards, action buttons, items, *Call it* during Lefty's fights, and an optional hand-strength helper.
+  - **Labor:** shift briefing, the minigame, a rank stamp from S to D, and the wage.
+  - **Run summary and the *Capy Gazette*:** at cash-out and on the kill screen.
+  - **Settings:** tier, volumes, controls, accessibility, reality check, and About with the build stamp and a feedback link.
+- **Reality check:** every 60 minutes of play (on by default, adjustable or off), a card shows time played and the session's net result, with Continue and Cash out.
+- **Accessibility:** captions for every important sound; reduced motion (no flicker, light sweeps or camera sway); a four-color deck; Heat as a number; hold-to-toggle options; a left-handed layout; text at 100% to 150%; labor assists; poker battles with no timers; labels on every DOM control for screen readers.
 
 ## Asset pipeline spec
 
-- **Format and axes:** glTF 2.0 binary, meters, +Y up, assets face +Z. Cats and the hand pivot at the floor or wrist; props pivot at their contact point.
-- **Naming:** `cat_<name>_lod<0-2>.glb`, `hand.glb`, `env_cafe.glb`, `env_sidewalk.glb`; clips named `cat.<category>.<name>` (for example `cat.loco.walk`, `cat.rest.loaf`).
-- **Budgets:** cats at 30k, 12k and 4k triangles; the hand at 8k; the café at 150k in total; the sidewalk at 100k.
-- **Textures:** cat body maps at 2048² on desktop and 1024² on phones; strand noise at 256², tiling; flow maps at 1024²; eyes at 512². KTX2 with ETC1S for color and UASTC for normals, masks and flow maps; full mipmaps; anisotropic filtering on floors.
+- **Format and axes:** glTF 2.0 binary, meters, +Y up, assets face +Z. Characters pivot at the floor between the feet; props pivot at their contact point.
+- **Naming:** `capy_<role>_lod<0-2>.glb` on the shared rig; outfits as separate skinned meshes, `outfit_<name>.glb`; props as `prop_<name>.glb`; zones as `env_<zone>.glb`; clips as `capy.<role>.<category>.<name>`.
+- **Budgets:** capybaras at about 2,500, 1,200 and 400 triangles; outfits at 800 or fewer; a table with its props at 6,000; a slot machine at 2,500; each zone at 120,000; at most 250,000 visible at once on phones.
+- **Color:** characters and most props take vertex colors from one shared 256² palette atlas (`art/palette.json`, seeded from the concept sheet); there are no painted body textures.
+- **Textures:** lightmaps at 2048² per zone on desktop and 1024² on phones (KTX2 UASTC, RGBM); felt fiber noise at 256², tiling; the card atlas at 2048² on desktop and 1024² on phones; zone cubemaps at 256². Neon signs are tube meshes, not textures.
 - **Optimization:** `gltf-transform` (weld, dedup, prune, quantize, meshopt, KTX2), then the Khronos glTF-Validator with zero errors allowed.
-- **Look-dev:** `/?lookdev=<asset>` renders any asset under the game's lights; `/?listen=<cue>` auditions any music cue.
-- **Provenance:** every asset carries a `<asset>.prov.yaml` sidecar (source, tool, date, license, author role). CI rejects missing sidecars and licenses outside `tools/provenance/allowlist.yaml`. HDRIs come from Poly Haven (CC0); cat sounds come from the owner's paid ElevenLabs plan (allowlist key `elevenlabs-paid`).
+- **Test pages (behind flags):** `/?lookdev=<asset>` renders any asset under the game's lights; `/?listen=<cue>` auditions any music cue; `/?table=<game>` seats you straight at a game; `/?heat=<n>` and `/?owe=<CB$>` start a run already hot or in debt.
+- **Provenance:** every asset carries a `<asset>.prov.yaml` sidecar (source, tool, date, license, author role). CI rejects missing sidecars and licenses outside `tools/provenance/allowlist.yaml` (for example `original`, `CC0-1.0`, `OFL-1.1` and `elevenlabs-paid`).
 
 ## Performance budgets
 
 | Budget | Desktop | Phone |
 | --- | --- | --- |
 | Frame time | 16.7 ms (60 fps) | 16.7 ms; 33.3 ms on low phones |
-| Draw calls | ≤ 150 | ≤ 80 |
+| Draw calls | ≤ 250 | ≤ 120 |
+| Point lights per vertex | 8 | 4 |
+| Visible triangles | ≤ 600,000 | ≤ 250,000 |
+| Rules engines, NPC AI and Heat per frame | ≤ 1 ms | ≤ 2 ms |
 | Tab memory | ≤ 1 GB | ≤ 500 MB |
-| First playable download | ≤ 20 MB | ≤ 20 MB |
-| Sidewalk pack | ≤ 15 MB | ≤ 15 MB |
+| First playable download (pit, cage, lobby) | ≤ 25 MB | ≤ 25 MB |
+| Each later zone pack | ≤ 10 MB | ≤ 10 MB |
 | SoundFont bank | ≤ 12 MB | ≤ 12 MB |
+
+Chips, cards, slot machines and crowd capybaras are instanced; a full table of chips is one draw call.
 
 ## Repository layout
 
 ```text
-tuxedocafe/
+capycasino/
 ├── README.md               # this spec
 ├── AGENTS.md               # agent roles and rules (loaded by Codex every run; keep it small)
 ├── index.html              # page shell: canvas, HUD, noindex (Engine Engineer)
@@ -369,231 +646,194 @@ tuxedocafe/
 ├── vite.config.ts          # base path, appType mpa, build-stamp and asset-hash plugins
 ├── tsconfig.json           # strict TypeScript; also eslint, vitest and playwright configs
 ├── docs/
-│   ├── knowledge-sheet.md  # research export: Nintendogs techniques, cat science, sources
+│   ├── knowledge-sheet.md  # research export: lighting, casino math, heat, capybaras, sources
+│   ├── floor-spec.md       # the owner's Master Game & Floor Specification, corrected
 │   ├── budget.md           # Codex spend per task
-│   ├── decisions/          # ADRs
+│   ├── decisions/          # ADRs (0001 records the copy from tuxedocafe)
 │   └── tasks/              # one file per milestone task, written by the Master
 ├── src/                    # TypeScript engine and game (Engine Engineer)
-│   ├── core/               # loop, event bus, time, seeded RNG, tiers
+│   ├── core/               # loop, play-time clock, event bus, seeded RNG and forks, tiers
 │   ├── input/              # pointer, touch, keys, orientation guard
-│   ├── interaction/        # gestures, proxy raycasts, hover menus, hold-and-drag
-│   ├── cats/               # needs, affinity, overstimulation, utility AI, behavior trees
-│   ├── anim/               # mixers, additive layers, IK, springs, leash rope
-│   ├── render/             # renderer setup, fur shells, outlines, lighting, post
-│   ├── scenes/             # café, sidewalk
-│   ├── economy/            # chores, C$, perks
-│   ├── audio/              # spessasynth integration, cue player, SFX buses
-│   ├── ui/                 # DOM HUD, menus, journal, settings
+│   ├── camera/             # follow camera, seat cameras, security-camera view
+│   ├── render/             # GouraudMaterial, light ranking, lightmaps, probes, materials, post
+│   ├── anim/               # mixers, IK, springs, crowd vertex animation textures
+│   ├── games/              # one rules engine per game: no three.js, no DOM
+│   ├── floor/              # zones, seats, machines, NPC gamblers and staff AI
+│   ├── heat/               # detector, ladder, surround, time out
+│   ├── debt/               # ledger, loan shark, enforcer schedule
+│   ├── battle/             # poker battle rules, enforcer AI and the 2D scene
+│   ├── labor/              # job minigames on Canvas 2D
+│   ├── audio/              # spessasynth integration, cue layers, effects and voices
+│   ├── ui/                 # DOM HUD, rails, Rules & Odds, cage, settings
 │   └── save/               # IndexedDB and fallback
-├── data/                   # cats.json, economy.json, chores.json, flags.json (Master)
-├── art/                    # Blender sources, textures, rigs, clips (Artist; Git LFS)
-├── audio/                  # MIDI cues, SF3 bank sources, SFX, cues.json (Composer)
-│   └── sfx/cat/            # owner's ElevenLabs cat sounds (src/) and manifest.json
+├── data/                   # games.json, heat.json, debt.json, jobs.json, cast.json, economy.json, flags.json (Master)
+├── art/                    # Blender sources, concepts, palette, rig, clips, bakes, sprites (Artist; Git LFS)
+├── audio/                  # MIDI cues, SF3 bank sources, foley, cues.json (Composer)
+│   └── sfx/capy/           # owner's ElevenLabs capybara sounds (src/) and manifest.json
 ├── public/assets/          # built, engine-ready output of the pipelines (Git LFS)
 ├── tools/
 │   ├── engine/             # Vite plugins, economy simulation
+│   ├── math/               # house-edge enumeration and Monte Carlo runners
 │   ├── art/                # asset build (npm run assets)
 │   ├── audio/              # audio checks and renders (npm run audio:check)
 │   └── provenance/         # sidecar checker and license allowlist
-├── tests/                  # unit/, sim/ and e2e/ (Playwright, local and live)
+├── tests/                  # unit/, math/, sim/ and e2e/ (Playwright, local and live)
 ├── .nvmrc                  # Node LTS version, shared by local machines and CI
 └── .github/                # workflows, site-assembly and template scripts, PR and playtest templates
 ```
 
 ## Getting started
 
-These commands are created in milestone M0. Install Git LFS first: `art/` and `public/assets/` live in it, and every LFS download counts against the owner's monthly LFS bandwidth, so clone without LFS content and fetch only the paths you work on.
+These commands exist from milestone M0. Install Git LFS first: `art/` and `public/assets/` live in it, and every LFS download counts against the owner's monthly LFS bandwidth, so clone without LFS content and fetch only the paths you work on.
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/creditunionfruitfly/tuxedocafe.git && cd tuxedocafe
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/creditunionfruitfly/capycasino.git && cd capycasino
 git config lfs.fetchinclude "public/assets/**"   # artists add the art/ paths they edit
 git lfs pull
 npm ci
-npm run dev          # Vite dev server at http://localhost:5173/tuxedocafe/
-npm run build        # production bundle
-npm run preview      # serve the build at http://localhost:4173/tuxedocafe/, as Pages does
-npm run check        # typecheck, lint, unit and simulation tests, asset and provenance checks
-npm run test:e2e     # Playwright smoke test with screenshots
-npm run test:live    # the same smoke test against the live Pages build
-npm run assets       # art/ -> public/assets/ (needs Blender, KTX-Software)
-npm run audio:check  # validate MIDI cues and the SoundFont, render Opus fallbacks
-npm run sim:economy  # replay economy pacing against data/economy.json
+npm run dev           # Vite dev server at http://localhost:5173/capycasino/
+npm run build         # production bundle
+npm run preview       # serve the build at http://localhost:4173/capycasino/, as Pages does
+npm run check         # typecheck, lint, unit, simulation and math tests, asset and provenance checks
+npm run math          # house-edge tests alone (MATH_ROUNDS, default 1,000,000 per game)
+npm run math:nightly  # the nightly run: 20,000,000 rounds per game
+npm run test:e2e      # Playwright smoke test with screenshots
+npm run test:live     # the same smoke test against the live Pages build
+npm run assets        # art/ -> public/assets/ (needs Blender, KTX-Software)
+npm run audio:check   # validate MIDI cues, the SoundFont and the capybara sounds; render Opus fallbacks
+npm run sim:economy   # replay runs against data/*.json: loans, labor, time outs, comps
 ```
+
+Agents may set `MATH_ROUNDS=100000` locally to keep `npm run check` quick; CI never lowers it.
 
 ## Playtest builds and CI/CD
 
-From M0 to launch, <https://creditunionfruitfly.github.io/tuxedocafe/> always serves a playable build of `main`, so playtesting never pauses. Each finished milestone stays frozen beside it.
+From M0 to launch, <https://creditunionfruitfly.github.io/capycasino/> always serves a playable build of `main`, so playtesting never pauses. Each finished milestone stays frozen beside it.
 
 | Path | Serves | Updated by |
 | --- | --- | --- |
-| `/tuxedocafe/` | The latest `main` | Every merge (`pages.yml`) |
-| `/tuxedocafe/m<n>/` | That milestone's exit build, frozen | Its newest `v0.<n>.x` tag (`release.yml`) |
-| `/tuxedocafe/builds.json` | Every live build with its version, commit and date | Every deploy |
+| `/capycasino/` | The latest `main` | Every merge (`pages.yml`) |
+| `/capycasino/m<n>/` | That milestone's exit build, frozen | Its newest `v0.<n>.x` tag (`release.yml`) |
+| `/capycasino/builds.json` | Every live build with its version, commit and date | Every deploy |
+
+The workflows come from the tuxedocafe baseline with `tuxedocafe` replaced by `capycasino`; only `math.yml` is new. Actions are pinned to commit SHAs, and Dependabot updates them.
 
 **Pipeline**
 
-1. **Pull request** (`ci.yml`): `npm run check` and `npm run audio:check`, then a production build under a decoy base, `/tuxedocafe/base-check/`, the Git LFS pointer guard and the Playwright smoke test against `npm run preview`. The decoy catches a hard-coded `/` or `/tuxedocafe/` before it can break a snapshot. Merging requires this check.
-2. **Merge to `main`** (`pages.yml`, below): the same checks and smoke test under `/tuxedocafe/`, then the milestone snapshots are added, `actions/deploy-pages` deploys, and `npm run test:live` runs on the live URL. The live test first waits, for up to 5 minutes, until `version.json` reports the new commit, because the CDN can lag.
-3. **Milestone exit:** the Master tags `v0.<n>.0`. `release.yml` (with `contents: write` and `actions: write`) sets `VITE_BASE=/tuxedocafe/m<n>/` and `VITE_CHANNEL=m<n>` for the whole job, builds and smoke-tests that commit, and attaches `site-m<n>.zip` to the GitHub Release. It then runs `gh workflow run pages.yml --ref main`, since a dispatch is one of the few runs `GITHUB_TOKEN` can start. A fix to a snapshot ships as `v0.<n>.1`. The next milestone starts once the snapshot is live.
-4. **Rollback:** start `pages.yml` with `ref` set to the last good commit, from the Actions tab or with `gh workflow run pages.yml --ref main -f ref=<sha>`, then fix forward. A failed live smoke test counts as a red `main`.
+1. **Pull request** (`ci.yml`): `npm run check` (including 1 million rounds of math per game) and `npm run audio:check`, then a production build under a decoy base, `/capycasino/base-check/`, the Git LFS pointer guard and the Playwright smoke test against `npm run preview`. The decoy catches a hard-coded `/` or `/capycasino/` before it can break a snapshot. Merging requires this check.
+2. **Merge to `main`** (`pages.yml`): the same checks and smoke test under `/capycasino/`, then the milestone snapshots are added, `actions/deploy-pages` deploys, and `npm run test:live` runs on the live URL. The live test first waits, for up to 5 minutes, until `version.json` reports the new commit, because the CDN can lag.
+3. **Milestone exit:** the Master tags `v0.<n>.0`. `release.yml` (with `contents: write` and `actions: write`) sets `VITE_BASE=/capycasino/m<n>/` and `VITE_CHANNEL=m<n>` for the whole job, builds and smoke-tests that commit, and attaches `site-m<n>.zip` to the GitHub Release. It then runs `gh workflow run pages.yml --ref main`, since a dispatch is one of the few runs `GITHUB_TOKEN` can start. A fix to a snapshot ships as `v0.<n>.1`. The next milestone starts once the snapshot is live.
+4. **Nightly math** (`math.yml`, below): 20 million rounds per game and 5,000 economy runs. A failure opens an issue; it never blocks the playtest build, but the Master turns it into a task before the next milestone tag.
+5. **Rollback:** start `pages.yml` with `ref` set to the last good commit, from the Actions tab or with `gh workflow run pages.yml --ref main -f ref=<sha>`, then fix forward. A failed live smoke test counts as a red `main`.
 
 `.github/scripts/assemble-site.mjs` copies `dist/` into `_site/`, unzips the newest snapshot of each milestone into `_site/m<n>/` with `gh release download`, and writes `builds.json`. If any snapshot fails to download, the deploy fails rather than ship without it.
 
 **Rules that keep every build playable**
 
-- **Flags, not long-lived branches.** Unfinished features merge behind a flag in `data/flags.json`, off by default. `?flags=laser,harness` turns flags on for playtesters, and Settings → About lists them. Missing art uses placeholders and missing sounds play as silence. A milestone removes its flags when it exits.
-- **Base path.** `vite.config.ts` reads `base` from `VITE_BASE` (default `/tuxedocafe/`), so dev, preview and Pages all serve under the same path and path bugs show up locally. Builds and tests set `VITE_BASE` for the whole job, because `vite preview` reads it too, and the tests open that path. Every runtime URL comes from `import.meta.env.BASE_URL`: loaders, the KTX2 transcoder, audio worklets, the SoundFont, sounds and `version.json`. A hard-coded leading `/` fails review.
-- **No client-side routes.** Pages has no rewrites, so a deep path would 404. State lives in query parameters (`?lookdev=`, `?listen=`, `?tier=`, `?flags=`). `vite.config.ts` sets `appType: 'mpa'`, so dev and preview also 404 on unknown paths instead of quietly serving `index.html`.
-- **Storage by channel.** Every Pages site on the account shares the origin `https://creditunionfruitfly.github.io`, snapshots included. Saves therefore live in IndexedDB `tuxedocafe-<channel>` and under localStorage keys `tuxedocafe:<channel>:…`, where the channel is `main`, `m<n>` or `dev`. Saves carry a `schemaVersion` with forward migrations, tested against a saved fixture from each milestone. A save that can't be read is kept as a backup and replaced with a fresh one, with a notice, never a crash.
-- **Cache safety.** Pages sets its own cache headers, and a project can't change them. Vite fingerprints the code it bundles, but files in `public/` keep their names, so the build bakes a content hash for every file in `public/assets/` into the bundle and loaders request `<file>?v=<hash>`. A fresh load therefore never pairs new code with stale cached assets. Each deploy replaces the whole site, so an open tab running older code can hit missing files: on `vite:preloadError` or a failed asset load, the game saves and reloads, at most once per build. It also fetches `version.json` with `cache: 'no-store'` every 5 minutes and offers a reload when a newer build is live.
-- **Build stamp and feedback.** Each build writes `version.json`: `git describe --tags --always` (which also works before the first tag), the commit from `git rev-parse HEAD` (not `GITHUB_SHA`, which stays at the tip of `main` during a rollback), channel, build time and flags. Settings → About shows it. "Send feedback" opens the `playtest` issue form (`.github/ISSUE_TEMPLATE/playtest.yml`) prefilled through URL parameters with build, channel, tier, browser and device. Playtesters need a GitHub account, plus repository access while the repository is private.
-- **Public by default.** A Pages site is public even when its repository is private, and Pages on a private repository needs a paid GitHub plan. Until launch, `index.html` carries `<meta name="robots" content="noindex">`, since a project site can't serve its own `robots.txt`. The client holds no secrets, tokens or debug keys, and only assets whose licenses allow public distribution ship.
-- **Git LFS bandwidth.** Every LFS download from the repository counts against the owner's LFS bandwidth (10 GiB a month on GitHub Free), Actions included. CI checkouts therefore skip LFS and pull only `public/assets/**`, cached by `actions/cache` and keyed on the LFS object list; `art/` sources never download in CI. Local and Codex clones skip LFS too: clone with `GIT_LFS_SKIP_SMUDGE=1` (also set in Codex cloud environments), then set `lfs.fetchinclude` to the paths a task needs, as in [Getting started](#getting-started). The build fails if any file in `dist/` is still an LFS pointer.
-- **Smoke tests without a GPU.** GitHub's runners have no GPU, and Chrome is dropping its automatic software-WebGL fallback, so Playwright launches Chromium with `--enable-unsafe-swiftshader` and `--use-angle=swiftshader`. The test boots the café, fails on any console error, opens a hover menu and saves screenshots. Those flags live only in the Playwright config.
-- **Limits.** Pages caps a site at 1 GB and a deploy at 10 minutes, with a soft 100 GB of bandwidth a month; its soft limit of 10 builds an hour doesn't apply to custom Actions workflows. `main` plus every snapshot is budgeted at 500 MB. Pages hosts the free playtest builds only: GitHub's terms rule out running an online business on it, so the commercial release moves to its own host.
+- **Flags, not long-lived branches.** Unfinished features merge behind a flag in `data/flags.json`, off by default. `?flags=craps,battle` turns flags on for playtesters, and Settings → About lists them. Missing art uses placeholders and missing sounds play as silence. A milestone removes its flags when it exits.
+- **Base path.** `vite.config.ts` reads `base` from `VITE_BASE` (default `/capycasino/`), so dev, preview and Pages all serve under the same path and path bugs show up locally. Builds and tests set `VITE_BASE` for the whole job, because `vite preview` reads it too. Every runtime URL comes from `import.meta.env.BASE_URL`: loaders, the KTX2 transcoder, audio worklets, the SoundFont, sounds and `version.json`. A hard-coded leading `/` fails review.
+- **No client-side routes.** Pages has no rewrites, so a deep path would 404. State lives in query parameters (`?seed=`, `?table=`, `?lookdev=`, `?listen=`, `?tier=`, `?flags=`). `vite.config.ts` sets `appType: 'mpa'`, so dev and preview also 404 on unknown paths instead of quietly serving `index.html`.
+- **Storage by channel.** Every Pages site on the account shares the origin `https://creditunionfruitfly.github.io`, including Tuxedo Cafe and every snapshot. Saves therefore live in IndexedDB `capycasino-<channel>` and under localStorage keys `capycasino:<channel>:…`, where the channel is `main`, `m<n>` or `dev`. Saves carry a `schemaVersion` with forward migrations, tested against a saved fixture from each milestone. A save that can't be read is kept as a backup and replaced with a fresh one, with a notice, never a crash.
+- **Cache safety.** Pages sets its own cache headers. Vite fingerprints the code it bundles, but files in `public/` keep their names, so the build bakes a content hash for every file in `public/assets/` into the bundle and loaders request `<file>?v=<hash>`. On `vite:preloadError` or a failed asset load, the game saves and reloads, at most once per build. It also fetches `version.json` with `cache: 'no-store'` every 5 minutes and offers a reload when a newer build is live.
+- **Build stamp and feedback.** Each build writes `version.json`: `git describe --tags --always`, the commit from `git rev-parse HEAD`, channel, build time and flags. Settings → About shows it. "Send feedback" opens the `playtest` issue form prefilled with build, channel, tier, browser, device and the run seed. Playtesters need a GitHub account, plus repository access while the repository is private.
+- **Public by default.** A Pages site is public even when its repository is private, and Pages on a private repository needs a paid GitHub plan. Until launch, `index.html` carries `<meta name="robots" content="noindex">`. The client holds no secrets, tokens or debug keys, and only assets whose licenses allow public distribution ship.
+- **Git LFS bandwidth.** Every LFS download counts against the owner's LFS bandwidth (10 GiB a month on GitHub Free), Actions included. CI checkouts skip LFS and pull only `public/assets/**`, cached by `actions/cache` and keyed on the LFS object list; `art/` never downloads in CI, and `math.yml` needs no LFS at all. Local and Codex clones skip LFS too. The build fails if any file in `dist/` is still an LFS pointer.
+- **Smoke tests without a GPU.** GitHub's runners have no GPU, so Playwright launches Chromium with `--enable-unsafe-swiftshader` and `--use-angle=swiftshader`. The test boots the floor, fails on any console error, sits at a blackjack seat, deals one hand and saves screenshots. Those flags live only in the Playwright config.
+- **Limits.** Pages caps a site at 1 GB and a deploy at 10 minutes, with a soft 100 GB of bandwidth a month. `main` plus every snapshot is budgeted at 500 MB. Pages hosts the free playtest builds only: GitHub's terms rule out running an online business on it, so the commercial release moves to its own host.
 
-**Owner setup (once):** create `creditunionfruitfly/tuxedocafe`; in Settings → Pages → Build and deployment, set Source to **GitHub Actions**; restrict the `github-pages` environment to `main` (GitHub creates it if it's missing); protect `main` by requiring the `ci` check and up-to-date branches. Don't require GitHub reviews: every agent pushes as the same account, which can't approve its own pull requests, so role sign-offs go in the pull request template instead.
+**Owner setup (once):** create `creditunionfruitfly/capycasino`; in Settings → Pages → Build and deployment, set Source to **GitHub Actions**; restrict the `github-pages` environment to `main`; protect `main` by requiring the `ci` check and up-to-date branches; and give Codex (and any other agent) access to the new repository. Don't require GitHub reviews: every agent pushes as the same account, which can't approve its own pull requests, so role sign-offs go in the pull request template instead.
 
-**Reference `pages.yml`.** The action versions are current as of October 2026; the Master pins each one to a commit SHA and lets Dependabot update them.
+**Reference `math.yml`**
 
 ```yaml
-# .github/workflows/pages.yml: deploys main, plus every milestone snapshot, to GitHub Pages
-name: pages
+# .github/workflows/math.yml: the nightly house-edge and economy run.
+# Actions are pinned to commit SHAs; Dependabot (.github/dependabot.yml) updates them.
+name: math
 
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: '17 9 * * *' # daily at 09:17 UTC; off the hour, since scheduled runs can be delayed at the top of each hour
   workflow_dispatch:
-    inputs:
-      ref:
-        description: Commit to deploy as main (the last good one, to roll back)
-        required: false
-        default: main
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  issues: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: math
+  cancel-in-progress: true
 
 jobs:
-  build:
+  math:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      VITE_BASE: /tuxedocafe/ # job-wide: vite preview and the tests read it too
-      VITE_CHANNEL: main
-    outputs:
-      commit: ${{ steps.commit.outputs.sha }}
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-          fetch-depth: 0 # tags, for git describe in version.json
-      - id: commit
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: List runtime assets in Git LFS
-        run: git lfs ls-files --long --include "public/assets/**" | cut -d ' ' -f1 | sort > .lfs-ids
-      - uses: actions/cache@v6
-        with:
-          path: .git/lfs
-          key: lfs-${{ hashFiles('.lfs-ids') }}
-          restore-keys: lfs-
-      - run: git lfs pull --include "public/assets/**"
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run check
-      - run: npm run audio:check
-      - run: npm run build
-      - name: Fail on Git LFS pointers in the build
-        run: if grep -rlI 'git-lfs.github.com/spec' dist; then exit 1; fi
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - name: Add milestone snapshots from GitHub Releases
-        run: node .github/scripts/assemble-site.mjs dist _site
+      - run: npm run math:nightly
+      - run: npm run sim:economy -- --runs 5000
+      - name: Open an issue when the math is off
+        if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
-
-  live-smoke:
-    needs: [build, deploy]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.build.outputs.commit }}
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:live
-        env:
-          LIVE_URL: https://creditunionfruitfly.github.io/tuxedocafe/
-          EXPECT_COMMIT: ${{ needs.build.outputs.commit }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create \
+            --title "math: nightly run failed on $(date -u +%F)" \
+            --body "The nightly math run failed. Log: $RUN_URL"
 ```
 
 ## Milestones and Codex budget
 
-The build spends two banked weekly Codex allowances (A and B), each split by milestone with a 20% reserve. OpenAI currently lists no five-hour limit for Pro plans, but weekly limits may apply, so check `/status` daily.
-
-Every milestone exits on the live Pages build: its criteria are checked there, then the Master tags `v0.<n>.0`, which freezes it at `/tuxedocafe/m<n>/` as the baseline the next milestone starts from.
+The build spends two banked weekly Codex allowances (A and B), each split by milestone with a 20% reserve. Check `/status` daily. Every milestone exits on the live Pages build: its criteria are checked there, then the Master tags `v0.<n>.0`, which freezes it at `/capycasino/m<n>/` as the baseline the next milestone starts from.
 
 | Milestone | Week | Share of week | Exit criteria |
 | --- | --- | --- | --- |
-| M0 Bootstrap | A | 7% | Repo, CI/CD and tier probe; the empty café scene at 60 fps on desktop and phone, live on Pages with `/m0/` frozen |
-| M1 Café, hand and input | A | 13% | Walk, look, hover, hold-and-drag on placeholder objects; landscape guard works |
-| M2 Cat v1 | A | 30% | One rigged cat walks, sits, sleeps, eats and reacts to strokes by zone, with IK on steps and look-at on the hand; needs and utility AI running |
-| M3 Fur, shading and MIDI | A | 20% | Shell fur on every tier, outlines, baked café light, a MIDI cue looping live with a fallback render |
-| M4 Chores, C$ and coffee | A | 10% | All three chores pay out; the coffee perk with lap visits works; saves persist and survive new deploys |
+| M0 Bootstrap | A | 5% | Repo seeded from the tuxedocafe baseline and renamed; CI/CD and `math.yml` live; the light-test room (a felt table, a brass rail, a neon sign, 12 point lights and a walking capsule) runs at 60 fps on desktop and phone with `GouraudMaterial`, live on Pages with `/m0/` frozen |
+| M1 Opening night | A | 25% | Name entry and run seeds; the main pit, cage and lobby blocked out; third-person walk and seat transitions; blackjack and single-zero roulette on tested rules engines with Rules & Odds cards; CB$, cash-out and saves; placeholder capybaras on the shared rig |
+| M2 Slot floor | A | 25% | Video slots, steppers, *Lily Pad Link*, *Yuzu Collector* and Jacks or Better; NPC gamblers playing real sessions; Heat with every blackjack and slot signal; the surround and the time-out room |
+| M3 The Big Cheese | A | 25% | The booth, spots, vig and juice; enforcers on schedule; the 2D poker battle with tells, items and Lefty's palm; the kill screen; capybara voices in |
 | Reserve | A | 20% | Fixes and spill-over |
-| M5 Catnip, laser, feather | B | 25% | All three perks with full cat reactions, ending rules and audio cues |
-| M6 Harness and sidewalk | B | 25% | Outdoor scene with HDRI and envmap, leash physics, harness reactions |
-| M7 Phones, accessibility, polish | B | 30% | Every tier meets its budgets; accessibility settings; release candidate |
+| M4 Shift work | B | 15% | All eight labor minigames with ranks, wages, staff stars and assists |
+| M5 Full pit | B | 25% | Craps and crapless craps; baccarat and EZ Baccarat with the edge-sort deck; Spanish 21 and Free Bet; the carnival games; both Pai Gows; Casino War; double-zero and la partage roulette; the VIP lounge; every edge green nightly |
+| M6 Wheels and windows | B | 20% | Big Six, Sic Bo, keno, the sportsbook and racebook with swim racing, the poker room and comps |
+| M7 Last call | B | 20% | Every tier meets its budgets; accessibility settings; the final mix; ratings paperwork; release candidate |
 | Reserve | B | 20% | Fixes and spill-over |
 
 Modeling, animation and composing happen in Blender and a DAW. Codex builds and wires the pipelines that import and validate that work.
 
 ## Working with agents
 
-[AGENTS.md](AGENTS.md) defines four roles (**Master**, **Engine Engineer**, **Artist** and **Composer**), the task flow, the token-budget rules and the M0 bootstrap. Codex joins every `AGENTS.md` from the repo root down to the working folder and stops at 32 KiB, so the root file stays small and the details live here and in `docs/`.
+[AGENTS.md](AGENTS.md) defines the four roles (**Master**, **Engine Engineer**, **Artist** and **Composer**, the same as Tuxedo Cafe), the task flow, the token-budget rules and the M0 bootstrap. Codex joins every `AGENTS.md` from the repo root down to the working folder and stops at 32 KiB, so the root file stays small and the details live here and in `docs/`.
 
 ## References
 
-- Research knowledge sheet (private Claude doc; export it to `docs/knowledge-sheet.md`): <https://claude.ai/code/artifact/d84d6388-b3c7-4a29-8f65-6d8044cf29dc>
-- [three.js WebGPURenderer manual](https://threejs.org/manual/en/webgpurenderer), [CCDIKSolver](https://threejs.org/docs/pages/CCDIKSolver.html), [Material: alphaToCoverage](https://threejs.org/docs/pages/Material.html)
-- [Lengyel et al., Real-Time Fur over Arbitrary Surfaces (2001)](https://hhoppe.com/proj/fur/)
-- [Hirsch et al., Cats in a Cat Café (2025)](https://www.mdpi.com/2076-2615/15/22/3233/htm); [Cornell Feline Health Center on aggression](https://vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feline-behavior-problems-aggression); [Humphrey et al. on slow blinks (2020)](https://researchportal.port.ac.uk/en/publications/the-role-of-cat-eye-narrowing-movements-in-cat-human-communicatio/)
-- [spessasynth_core](https://cdn.jsdelivr.net/npm/spessasynth_core@4.3.5/README.md); [MuseScore General SoundFont](https://musescore.org/en/handbook/soundfonts)
-- [ElevenLabs Sound Effects guide](https://elevenlabs.io/docs/eleven-creative/playground/sound-effects), [capabilities](https://elevenlabs.io/docs/overview/capabilities/sound-effects) and [commercial-use FAQ](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform); [WebKit bug 238546: WebM Opus in Safari](https://bugs.webkit.org/show_bug.cgi?id=238546)
-- [WebKit bug 257695: orientation lock](https://bugs.webkit.org/show_bug.cgi?id=257695); [Poly Haven license](https://docs.polyhaven.com/en/faq)
-- [Codex pricing and usage](https://learn.chatgpt.com/docs/pricing.md); [Codex AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md.md)
-- GitHub Pages: [limits and terms](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [plans and site URLs](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), [public-site warning](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site), [publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages); [Vite static deploy](https://vite.dev/guide/static-deploy)
-- GitHub Actions and issues: [GITHUB_TOKEN and dispatch](https://docs.github.com/en/actions/concepts/security/github_token), [Git LFS billing](https://docs.github.com/billing/managing-billing-for-git-large-file-storage/about-billing-for-git-large-file-storage), [issues from URL queries](https://docs.github.com/articles/creating-an-issue), [issue form field ids](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema); [Chromium SwiftShader notes](https://chromium.googlesource.com/chromium/src/+/798e59c5275d4131797e8ea2e96e6c6000256b58/docs/gpu/swiftshader.md)
+- Research knowledge sheet (private Claude doc; export it to `docs/knowledge-sheet.md`): <https://claude.ai/artifact/QFchdXiE9sAGLYWg7NuKZj>
+- The owner's *Master Game & Floor Specification* (commit it as `docs/floor-spec.md`) and the dealer concept sheet (`art/concepts/`)
+- Rendering: [Gouraud shading](https://en.wikipedia.org/wiki/Gouraud_shading); [three.js MeshLambertMaterial](https://threejs.org/docs/pages/MeshLambertMaterial.html); [three.js WebGPURenderer manual](https://threejs.org/manual/en/webgpurenderer); [Neon sign](https://en.wikipedia.org/wiki/Neon_sign)
+- Casino math: Wizard of Odds [house edge table](https://wizardofodds.com/gambling/house-edge/), [blackjack](https://wizardofodds.com/games/blackjack/), [baccarat](https://wizardofodds.com/games/baccarat/), [roulette](https://wizardofodds.com/games/roulette/), [Mississippi Stud](https://wizardofodds.com/games/mississippi-stud/), [Face Up Pai Gow Poker](https://wizardofodds.com/games/face-up-pai-gow-poker/), [Sic Bo](https://wizardofodds.com/games/sic-bo/), [Big Six](https://wizardofodds.com/games/big-six/); Las Vegas Advisor on [crapless craps](https://www.lasvegasadvisor.com/question/crapless-craps/)
+- Dealers and heat: [Ohio Adm. Code 3772-11-05, hand clearing](https://codes.ohio.gov/ohio-administrative-code/rule-3772-11-05); [Casino.org on spotting counters](https://www.casino.org/blog/how-do-casinos-spot-and-catch-card-counters/); [Card counting](https://en.wikipedia.org/wiki/Card_counting); [CDC Gaming on persistence and slot vultures](https://cdcgaming.com/commentary/frank-floor-talk-persistence-and-slot-vultures/); [Vital Vegas on vultures](https://www.casino.org/vitalvegas/?p=41698); [Loan shark](https://en.wikipedia.org/wiki/Loan_shark)
+- Capybaras: [Capybara](https://en.wikipedia.org/wiki/Capybara); [Izu Shaboten Zoo](https://en.wikipedia.org/wiki/Izu_Shaboten_Zoo); [Yuzu bath](https://en.wikipedia.org/wiki/Yuzu_bath); [Spoon & Tamago on the capybara bath](https://spoon-tamago.com/capybara-hot-bath-40-year-anniversary/); [capybara whistle calls (Brazilian Journal of Biology)](https://scielo.br/j/bjb/a/BQDG6LSCb7GtZ8XsybVpZjv/abstract/?lang=en)
+- Sound: [slot machines and the key of C](https://kiwix.lema.org/skeptics.stackexchange.com_en_all_2023-11/questions/6041/do-slot-machines-play-in-the-key-of-c); [University of Waterloo on winning sounds](https://uwaterloo.ca/news/what-does-winning-sound-you); [Exotica](https://en.wikipedia.org/wiki/Exotica); [spessasynth_core](https://cdn.jsdelivr.net/npm/spessasynth_core@4.3.5/README.md); [MuseScore General SoundFont](https://musescore.org/en/handbook/soundfonts); ElevenLabs [Sound Effects guide](https://elevenlabs.io/docs/eleven-creative/playground/sound-effects), [capabilities](https://elevenlabs.io/docs/overview/capabilities/sound-effects) and [commercial-use FAQ](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform); [WebKit bug 238546: WebM Opus in Safari](https://bugs.webkit.org/show_bug.cgi?id=238546)
+- Ratings and law: [ESRB ratings guide](https://www.esrb.org/ratings-guide/); [Game Developer on Balatro's PEGI rating](https://www.gamedeveloper.com/business/balatro-s-contentious-pegi-18-rating-has-been-amended-thanks-to-mitigating-fantastical-elements-); [PC Gamer on the same](https://pcgamer.com/games/card-games/balatro-finally-escapes-its-silly-18-age-rating-pegi-promises-a-more-granular-set-of-classification-criteria-for-gambling-themed-games-in-the-future); [Google Play real-money gambling policy](https://support.google.com/googleplay/android-developer/answer/9877032); [Kater v. Churchill Downs (Justia)](https://law.justia.com/cases/federal/appellate-courts/ca9/16-35010/16-35010-2018-03-28.html)
+- Platform and pipeline: [WebKit bug 257695: orientation lock](https://bugs.webkit.org/show_bug.cgi?id=257695); [Codex pricing and usage](https://learn.chatgpt.com/docs/pricing.md); [Codex AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md.md); GitHub Pages [limits and terms](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) and [public-site warning](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site); [GITHUB_TOKEN and dispatch](https://docs.github.com/en/actions/concepts/security/github_token); [Git LFS billing](https://docs.github.com/billing/managing-billing-for-git-large-file-storage/about-billing-for-git-large-file-storage); [Vite static deploy](https://vite.dev/guide/static-deploy)
 
 ## Legal
 
-Tuxedo Cafe, its cats, art, music and writing are original. Its techniques are inspired by Nintendogs and the Wii-era Nintendo sound, but the project is not affiliated with or endorsed by Nintendo and uses no Nintendo assets, names, melodies or code. No real cafés, brands or people are depicted. The cat sound effects are made by the project owner with ElevenLabs on a paid plan, which ElevenLabs says includes a commercial license. Cat-care details follow the welfare sources above; the game is not veterinary advice.
+**Simulated gambling only.** Capy Casino is a game. No real money is wagered or won. CB$ has no cash value: it is never sold for real money, granted for watching ads, cashed out, traded, gifted, or moved between players or saves, and a store price buys the game, never chips. The game shows no gambling ads and links to no real casino or sportsbook. In *Kater v. Churchill Downs* (9th Cir. 2018), virtual chips that could be bought and moved between players were held to be a "thing of value" under Washington gambling law; these rules keep CB$ well away from that line.
+
+**Ratings.** Expect ESRB Teen, with Simulated Gambling and Use of Tobacco, and possibly Mild Fantasy Violence and Use of Alcohol (name the lounge drinks as spritzers to avoid the last). Plan for PEGI 18 in Europe, which PEGI keeps for games that simulate casino gambling; check PEGI's current criteria before submitting.
+
+**Game names.** Several carnival games on the floor spec (for example Three Card Poker, Ultimate Texas Hold'em, Let It Ride, Mississippi Stud, Spanish 21, Free Bet Blackjack and EZ Baccarat) are trademarked names held by casino-game companies, and some of their rules may still be patented. The game uses its own working display names, and the owner should check names and rules with counsel before commercial release. This README is not legal advice.
+
+**Originality.** Capy Casino, its characters, art, music and writing are original. No real casinos, resorts, zoos, brands or people are depicted; the onsen and the yuzu bath are a tribute to a real capybara tradition, not a depiction of any real place. House-edge figures come from the published sources above. The capybara sounds are made by the project owner with ElevenLabs on a paid plan, which ElevenLabs says includes a commercial license.
+
+**Tone.** Enforcers loom and the kill screen is a newspaper joke; no weapons, injuries or bodies are shown. Characters speak through capybara sounds and text, with no ethnic accents or stereotypes.
+
+If gambling stops being fun for you or someone you know, a local problem-gambling helpline can help.
 
 Licenses: code TBD, assets TBD.
