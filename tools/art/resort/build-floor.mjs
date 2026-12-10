@@ -18,12 +18,12 @@ function surface(x1,z1,x2,z2,y,finish,step=1.35){
     m.face([[x,y,b],[r,y,b],[r,y,z],[x,y,z]],finish);
   }
 }
-function wall(x,z,width,height,yaw=0,style=F.wall){
+function wall(x,z,width,height,yaw=0,leftEndBack){
   m.at(x,0,z,yaw,()=>{
     m.layeredBoxes(width,[
-      [height/2,0,height,.26,style], [.48,0,.96,.30,F.dark], [.95,0,.075,.36,F.gold],
+      [height/2,0,height,.26,F.wall], [.48,0,.96,.30,F.dark], [.95,0,.075,.36,F.gold],
       [.115,0,.23,.39,F.black], [height-.12,0,.24,.38,F.cream], [height-.21,0,.05,.43,F.trim]
-    ]);
+    ],leftEndBack);
     // Hotel wainscoting, terraced mirror recesses and paired alabaster sconces on both wall faces.
     const panels=Math.max(1,Math.round(width/3.5)), spacing=width/panels;
     for(let i=0;i<panels;i++){
@@ -142,7 +142,10 @@ display(11.8,2.3,13.76,5.8,1.35,'book');plaque(m,'LILY POND BOOK',11.8,3.42,13.6
 booth(12.8,18.8,4.9,Math.PI);zone('Sportsbook and Racebook',10,17.5);
 display(12,2.3,20.55,4.8,1.6,'keno');plaque(m,'KENO',12,3.52,20.40,3.7);
 booth(13,24.65,4.8,Math.PI);zone('Keno Lounge',10,22.7);
-for(const [z,w] of [[10.9,3.9],[1.1,7.4],[-7.45,1.34]])wall(-8.2,z,w,3.65,Math.PI/2);
+// At the Poker Room corner, the return wall at z=12.7 already owns the
+// back half of this wood end. Its front and the end are flush at z=12.85.
+wall(-8.2,10.9,3.9,3.65,Math.PI/2,{[F.dark]:0});
+for(const [z,w] of [[1.1,7.4],[-7.45,1.34]])wall(-8.2,z,w,3.65,Math.PI/2);
 wall(-12.1,-1.9,7.8,3.65);wall(-12.1,12.7,7.8,3.65);
 gaming(-12,3,'poker');gaming(-12,8.6,'poker',1);
 plaque(m,'POKER ROOM',-8.0,3.30,6.9,3.78,Math.PI/2);zone('Poker Room',-9.2,6.45);

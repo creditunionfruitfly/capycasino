@@ -59,7 +59,7 @@ export class Model {
   }
   // A row of equal-width boxes can be one stepped extrusion. Keep the original
   // long side faces (and their lighting samples), and tile each end exactly once.
-  layeredBoxes(width,layers) {
+  layeredBoxes(width,layers,leftEndBack={}) {
     const left=-width/2, right=width/2;
     const boxes=layers.map(([y,z,h,d,finish])=>({lo:y-h/2,hi:y+h/2,back:z-d/2,front:z+d/2,finish}));
     // Decimal dimensions can put two touching layers a few ulps apart.
@@ -91,7 +91,8 @@ export class Model {
       this.face(up?face:face.reverse(),finish);
     };
     for(const [i,{lo,hi,back,front,finish}] of bands.entries()){
-      this.face([[left,lo,back],[left,lo,front],[left,hi,front],[left,hi,back]],finish);
+      const exposedBack=leftEndBack[finish]??back;
+      this.face([[left,lo,exposedBack],[left,lo,front],[left,hi,front],[left,hi,exposedBack]],finish);
       this.face([[right,lo,front],[right,lo,back],[right,hi,back],[right,hi,front]],finish);
       for(const [y,up,neighbor] of [[lo,false,bands[i-1]],[hi,true,bands[i+1]]]){
         if(!neighbor || y!==(up?neighbor.lo:neighbor.hi))ledge(y,back,front,up,finish);
