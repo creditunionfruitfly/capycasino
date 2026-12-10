@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "atlasSize": 256,
+  "source": "Owner dealer concept sheet, art/concepts/capy-dealer-concept.jpg",
+  "sampling": "nearest; center of 16x16 swatches",
+  "swatches": {
+    "furHoney": "#a66d3d",
+    "furLight": "#c18a4e",
+    "furShadow": "#774a31",
+    "muzzle": "#9b785b",
+    "nose": "#55423b",
+    "paw": "#4d3b32",
+    "eye": "#211b1a",
+    "vest": "#81253b",
+    "vestShadow": "#571c30",
+    "cream": "#f1e9d5",
+    "charcoal": "#292b2a",
+    "brass": "#c99c4b",
+    "felt": "#176449",
+    "plum": "#261c2b",
+    "mint": "#9bcdb3",
+    "highlight": "#f5cf84"
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capy blockout lookdev</title>
+<style>
+  html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#261c2b; color:#f1e9d5; font:14px system-ui }
+  #label { position:absolute; top:16px; left:18px; padding:10px 14px; background:#261c2bce; border:1px solid #c99c4b; border-radius:3px }
+  #label strong { color:#f5cf84 }
+  canvas { display:block }
+</style>
+<div id="label"><strong>CAPY CASINO</strong><br>M0 capsule · <span id="tier"></span><br>392 triangles · &lt;40 KiB GLB</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const low = new URLSearchParams(location.search).get('tier') === 'low';
+document.querySelector('#tier').textContent = low ? 'Low phone (4 lights, 70% scale)' : 'Desktop default (8 lights)';
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#261c2b');
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, .1, 50);
+camera.position.set(2.3, 1.7, 3.8);
+camera.lookAt(0, .87, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: !low });
+renderer.setPixelRatio(low ? .7 : 1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight('#e6c89b', 1.1));
+for (let i = 0; i < (low ? 4 : 8); i++) {
+  const angle = i * Math.PI * 2 / (low ? 4 : 8);
+  const light = new THREE.PointLight(i % 2 ? '#e5aa68' : '#c4c5bc', 9, 5);
+  light.position.set(Math.cos(angle) * 2.4, 2.5, Math.sin(angle) * 2.4);
+  scene.add(light);
+}
+const floor = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, .08, 16), new THREE.MeshStandardMaterial({color:'#176449', roughness:1}));
+floor.position.y = -.08;
+scene.add(floor);
+const asset = import.meta.env.BASE_URL + 'assets/art/capy_player_lod2.glb';
+new GLTFLoader().load(asset, ({scene: capy}) => { scene.add(capy); renderer.render(scene,camera); document.body.dataset.ready = 'true'; });
+</script>
+</html>
