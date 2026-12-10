@@ -73,7 +73,42 @@
     </style>
   </head>
   <body>
-    <canvas id="view" aria-label="Casino floor"></canvas>
+    <canvas id="view" aria-label="Casino floor" tabindex="-1"></canvas>
+    <main id="resort" hidden>
+      <section id="arrival" aria-labelledby="resort-title">
+        <div class="invitation">
+          <div class="seal" aria-hidden="true">
+            <svg viewBox="0 0 110 64" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M8 54h94M16 59h78M28 63h54M14 50a41 41 0 0 1 82 0M22 50a33 33 0 0 1 66 0M55 50V3m0 47L37 8m18 42L20 17m35 33L8 30m47 20L4 41m51 9L73 8M55 50l35-33M55 50l47-20M55 50l51-9"/>
+              <path d="M40 51a15 15 0 0 1 30 0Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <p class="overline">A play-money resort</p>
+          <h1 id="resort-title">Capy<br><em>Casino</em></h1>
+          <div class="rule" aria-hidden="true"></div>
+          <button type="button" class="gold-button" id="enter" disabled>Opening the doors…</button>
+          <button type="button" class="link-button" id="intro-guide">Controls &amp; access</button>
+          <p id="floor-error" role="alert" hidden></p>
+        </div>
+        <div class="room-credit" aria-hidden="true"><span>The resort</span><b>Grand Promenade</b></div>
+      </section>
+      <div id="floor-hud" hidden>
+        <div class="place"><span>Capy Casino</span><strong id="current-zone" aria-live="polite"></strong></div>
+        <button type="button" class="menu-button" id="floor-menu">Menu</button>
+        <button type="button" id="stick" aria-label="Movement joystick"><i></i></button>
+      </div>
+      <div id="rotate" hidden role="status"><h2>Turn to landscape</h2><p>Rotate your phone to walk the casino floor.</p><button class="gold-button" id="rotate-return">Return to title</button></div>
+      <dialog id="guide" aria-labelledby="guide-title">
+        <p class="overline">Capy Casino</p><h2 id="guide-title">Floor guide</h2>
+        <dl><dt>Walk</dt><dd>W A S D · Shift to trot</dd>
+        <dt>Look</dt><dd>Arrow keys or drag the view</dd>
+        <dt>Touch</dt><dd>Move with the stick or tap the floor. Double tap to trot. Drag to look.</dd></dl>
+        <label><input id="reduce-motion" type="checkbox"> Reduce motion</label>
+        <button type="button" class="gold-button" id="close-guide">Return</button>
+        <button type="button" class="link-button" id="title-return" hidden>Return to title</button>
+        <footer><a href="?flags=light-test">Light-test room</a> <span id="resort-version"></span></footer>
+      </dialog>
+    </main>
     <div class="glass" id="hud">
       <strong>Capy Casino</strong>
       <span>Felt table and brass rail · Floor preview</span>

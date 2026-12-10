@@ -7,6 +7,7 @@ export class PlayClock {
     if (!Number.isSafeInteger(ticks) || ticks < 0) throw new RangeError('Invalid play ticks');
     this.#ticks = ticks;
   }
+  get interpolation(): number { return this.#remainder; }
   get ticks(): number { return this.#ticks; }
   get seconds(): number { return this.#ticks / PlayClock.hz; }
   resetFrame(): void { this.#remainder = 0; }
