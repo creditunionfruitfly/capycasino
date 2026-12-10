@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { enterResort, seedSave } from './guest.ts';
+
 test.describe.configure({ timeout: 120_000 });
 
 // SwiftShader can take several seconds to draw a handful of frames. The game
@@ -10,7 +12,7 @@ async function advanceTicks(page: Page, count: number) {
   await page.waitForFunction(end => Number(document.body.dataset.playTicks) >= end, start + count, { timeout: 45_000 });
 }
 
-test('shows the splash before JavaScript, enters automatically, walks and returns to title', async ({ page,isMobile }, info) => {
+test('shows the splash before JavaScript, registers a new guest, walks and returns to title', async ({ page,isMobile }, info) => {
   const errors: string[] = [];
   page.on('pageerror', e=>errors.push(e.message));
   page.on('console', m=>{ if(m.type()==='error') errors.push(m.text()); });
@@ -26,6 +28,7 @@ test('shows the splash before JavaScript, enters automatically, walks and return
     await expect(page.getByText('Felt table and brass rail', {exact:false})).toHaveCount(0);
     await page.screenshot({path:info.outputPath('first-paint-splash.png')});
   } finally { resume(); }
+  await enterResort(page);
   await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
   await expect(page.getByRole('button',{name:'Menu',exact:true})).toBeVisible();
   await expect(page.locator('#arrival')).toBeHidden();
@@ -78,6 +81,7 @@ test('shows the splash before JavaScript, enters automatically, walks and return
 
 test('low-tier shoulder camera pulls inside the entrance wall as the player backs up', async ({page}) => {
   await page.goto('?flags=floor&tier=low&stats=1');
+  await enterResort(page);
   await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
   await expect(page.getByRole('button',{name:'Menu',exact:true})).toBeVisible();
   const state = () => page.evaluate(() => JSON.parse(document.body.dataset.floorStats!));
@@ -116,6 +120,7 @@ test('legacy room URLs enter the playable public resort', async ({page,isMobile}
   for (const route of routes) {
     await page.goto(route);
     await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:45_000});
+    await enterResort(page);
     await expect(page.getByRole('button',{name:'Menu',exact:true})).toBeVisible();
     await expect(page.locator('#arrival')).toBeHidden();
     await expect(page.locator('#light-controls, audio, #hud')).toHaveCount(0);
@@ -134,6 +139,7 @@ test('first phone tap requests landscape fullscreen even on the rotation overlay
     };
     Object.defineProperty(screen.orientation,'lock',{value:async (mode:string) => { document.body.dataset.lockMode=mode; }});
   });
+  await seedSave(page,{schemaVersion:2,seed:'portrait',name:'Maple',ticks:0,balance:100000,heat:0,coolingTicks:0,consecutiveLosses:0});
   await page.goto('./');
   const message = page.getByRole('heading',{name:'Turn to landscape'});
   await expect(message).toBeVisible({timeout:45_000});
@@ -142,4 +148,74 @@ test('first phone tap requests landscape fullscreen even on the rotation overlay
   await message.tap();
   await expect(page.locator('body')).toHaveAttribute('data-fullscreen-requests','1');
   await expect(page.locator('body')).toHaveAttribute('data-lock-mode','landscape');
+});
+
+test('migrates the guest register, resumes a named run and stages a replacement', async ({page,isMobile},info) => {
+  const key = await seedSave(page,{schemaVersion:1,seed:'old-guest-book',ticks:137});
+  const stored = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)!),key);
+  await page.goto('?stats=1');
+  const name = page.getByLabel('Name your capybara'), welcome = page.locator('#welcome');
+  await expect(name).toBeFocused({timeout:45_000});
+  await expect(page.locator('#run-seed')).toHaveText('old-guest-book');
+  await name.fill('   ');
+  await name.press('Enter');
+  await expect(welcome).toBeVisible();
+  expect(await name.evaluate(el => (el as HTMLInputElement).checkValidity())).toBe(false);
+  const random = page.getByRole('button',{name:'Random name'});
+  if (isMobile) await random.tap(); else { await name.press('Tab'); await expect(random).toBeFocused(); await random.press('Enter'); }
+  await expect(name).toBeFocused(); await expect(name).not.toHaveValue('');
+  await page.screenshot({path:info.outputPath('welcome.png')});
+  const longName = '👩🏾‍🚀'.repeat(16);
+  await name.fill(longName + 'W');
+  await expect(name).toHaveValue(longName);
+  await name.press('ArrowLeft');
+  expect((await stored()).ticks).toBe(137);
+  expect(await page.locator('body').getAttribute('data-play-ticks')).toBeNull();
+  await name.press('Enter');
+  await expect(page.locator('#player-name')).toHaveText(longName);
+  await expect(page.locator('#player-balance')).toHaveText('CB$ 100,000');
+  await expect(page.getByRole('meter',{name:'Heat'})).toHaveJSProperty('value',0);
+  await expect(page.locator('#loss-count')).toHaveText('3 of 3 poker losses left');
+  expect(await stored()).toMatchObject({schemaVersion:2,name:longName,seed:'old-guest-book',ticks:137});
+  const place = (await page.locator('.place').boundingBox())!, menu = (await page.locator('#floor-menu').boundingBox())!;
+  expect(place.x + place.width).toBeLessThan(menu.x);
+  if (isMobile) expect(place.y + place.height).toBeLessThan((await page.locator('#stick').boundingBox())!.y);
+  await page.reload(); await expect(page.locator('#floor-menu')).toBeVisible({timeout:45_000});
+  await expect(welcome).toBeHidden(); await expect(page.locator('#player-name')).toHaveText(longName);
+  await page.locator('#floor-menu').click(); await page.locator('#title-return').click();
+  const newGame = page.getByRole('button',{name:'New game'});
+  await newGame.click(); await name.fill('Replacement'); await name.press('Escape');
+  await expect(newGame).toBeFocused(); expect((await stored()).name).toBe(longName);
+  await page.locator('#enter').click(); await expect(page.locator('#player-name')).toHaveText(longName);
+  await page.locator('#floor-menu').click(); await page.locator('#title-return').click(); await newGame.click();
+  await enterResort(page,'  Fig  ');
+  expect(await stored()).toMatchObject({name:'Fig',ticks:0,balance:100000,consecutiveLosses:0});
+  expect((await stored()).seed).not.toBe('old-guest-book');
+});
+
+test('reflects the saved balance, enforcer streak and cooling Heat on the floor', async ({page},info) => {
+  await seedSave(page,{schemaVersion:2,name:'Juniper',seed:'warm',ticks:40,balance:81234,heat:51,coolingTicks:1798,consecutiveLosses:2});
+  await page.goto('./');
+  await expect(page.locator('#floor-menu')).toBeVisible({timeout:45_000});
+  await expect(page.locator('#welcome')).toBeHidden();
+  await expect(page.locator('#player-balance')).toHaveText('CB$ 81,234');
+  await expect(page.locator('#heat-value')).toHaveText('Heat 50');
+  await expect(page.locator('#heat-meter')).toHaveJSProperty('value',50);
+  await expect(page.locator('#ashtray .spent')).toHaveCount(2);
+  await expect(page.getByRole('group',{name:'Poker strikes'})).toHaveAccessibleDescription(/win clears the streak/i);
+  await expect(page.locator('#loss-count')).toHaveText('1 of 3 poker losses left');
+  await page.screenshot({path:info.outputPath('player-hud.png')});
+});
+
+test('a completed run is preserved until a new name is submitted', async ({page,isMobile}) => {
+  test.skip(isMobile,'The terminal save uses the same entry flow.');
+  const key = await seedSave(page,{schemaVersion:2,name:'Basil',seed:'complete',ticks:400,balance:400,heat:0,coolingTicks:0,consecutiveLosses:3});
+  await page.goto('./');
+  const start = page.getByRole('button',{name:'Start a new game'});
+  await expect(page.locator('#replace-note')).toHaveText('Your previous run ended after three straight enforcer losses.',{timeout:45_000});
+  await expect(page.locator('#floor-menu')).toBeHidden();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).consecutiveLosses,key)).toBe(3);
+  await start.click(); await enterResort(page,'Pepper');
+  await expect(page.locator('#loss-count')).toHaveText('3 of 3 poker losses left');
 });

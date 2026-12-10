@@ -17,3 +17,5 @@ M0 allocations total 5.0% of Week A. The session tools did not report a metered 
 The M1 floor and exploration pass used GPT-6.2 Astra at high reasoning effort for floor design, art and Engine work (M1-1 through M1-3). It draws on M1's 25% Week A allocation. Metered weekly usage was unavailable for these sessions.
 
 M1-5 through M1-8 cover the original score, MIDI runtime, settings and CI verification within the same M1 share. Composer used GPT-6.2 Astra at xhigh, and Engine used GPT-6.2 Astra at high. Metered weekly usage was unavailable.
+
+M1-9 and M1-10 cover run-state migration, the welcome dialog and the player HUD within the existing M1 share. Both Engine sessions use GPT-6.2 Astra at high. Metered weekly usage is unavailable.

@@ -1,6 +1,8 @@
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
+import { enterResort } from './guest.ts';
+
 test.describe.configure({ timeout: 150_000 });
 
 interface Meter { rms: number; state?: AudioContextState }
@@ -87,18 +89,23 @@ test('the first trusted gesture starts the actual resort score and a walk change
   await observeOutput(page);
   await page.goto('?stats=1');
   const menu = page.getByRole('button', {name:'Menu',exact:true});
-  await expect(menu).toBeVisible({timeout:45_000});
+  const field = page.getByLabel('Name your capybara');
+  await expect(field).toBeVisible({timeout:45_000});
   await page.dispatchEvent('#view','keydown',{key:'w',code:'KeyW'});
   await page.dispatchEvent('#view','pointerup',{button:0,isPrimary:true,pointerType:'touch'});
   expect(await page.evaluate(() => window.readResortMeter())).toEqual({rms:0});
   expect(requests).toEqual([]);
-  if (isMobile) await menu.tap();
-  else { await menu.focus(); await page.keyboard.press('Enter'); }
+  if (isMobile) await field.tap();
+  else await field.press('w');
+  await expectCue(page,'menu',60_000);
+  await audible(page);
+  await enterResort(page);
   await expectCue(page,'grand_lobby');
   await audible(page);
   const lobby = await cueState(page);
   expect(lobby.mode).toBe('midi');
   const lobbyRms = await rms(page);
+  await menu.click();
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
   await expect.poll(() => page.evaluate(() => window.readResortMeter().state)).toBe('suspended');
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
@@ -147,6 +154,7 @@ test('mix controls change speaker output, persist across reload and synchronize 
   }
   await observeOutput(page);
   await page.goto('?stats=1');
+  await enterResort(page);
   const menu = page.getByRole('button',{name:'Menu',exact:true});
   await menu.click({timeout:45_000});
   const master = page.getByRole('slider',{name:'Master',exact:true});
@@ -159,6 +167,7 @@ test('mix controls change speaker output, persist across reload and synchronize 
   await expect.poll(() => rms(page)).toBe(0);
   await master.press('End');
   await page.reload();
+  await enterResort(page);
   await menu.click({timeout:45_000});
   await expect(master).toHaveValue('100');
   await expectCue(page, 'grand_lobby', 60_000);
@@ -189,6 +198,7 @@ test('mix controls change speaker output, persist across reload and synchronize 
   for (const name of ['Voices','Ambience','Interface']) await expect(page.getByRole('slider',{name,exact:true})).toBeVisible();
   await page.locator('#guide').screenshot({path:info.outputPath('mix-controls.png')});
   await page.reload();
+  await enterResort(page);
   await menu.click({timeout:45_000});
   await expect(mute).toBeChecked();
   await expect(sfx).toHaveValue('0');
@@ -200,6 +210,7 @@ test('mix controls change speaker output, persist across reload and synchronize 
   const other = await context.newPage();
   try {
     await other.goto('./');
+    await enterResort(other);
     await other.getByRole('button',{name:'Menu',exact:true}).click({timeout:45_000});
     await expect(other.getByLabel('Mute all audio')).toBeChecked();
     await other.getByLabel('Mute all audio').uncheck();
@@ -219,6 +230,7 @@ test('a stalled synth startup plays the authored lobby render', async ({page, is
   await page.addInitScript(() => { Worklet.prototype.addModule = () => new Promise<void>(() => {}); });
   await observeOutput(page);
   await page.goto('?stats=1');
+  await enterResort(page);
   await page.getByRole('button',{name:'Menu',exact:true}).click({timeout:45_000});
   await expectCue(page, 'grand_lobby', 45_000);
   expect(['opus', 'aac']).toContain((await cueState(page)).mode);
@@ -235,7 +247,9 @@ test('the resort remains playable with audio and storage unavailable', async ({p
     }
   });
   await page.goto('./');
+  await enterResort(page);
   await page.getByRole('button',{name:'Menu',exact:true}).click({timeout:45_000});
+  await expect(page.locator('#save-notice')).toBeVisible();
   await page.getByRole('slider',{name:'BGM',exact:true}).press('Home');
   await expect(page.getByRole('slider',{name:'BGM',exact:true})).toHaveValue('0');
   await page.getByRole('button',{name:'Return',exact:true}).click();

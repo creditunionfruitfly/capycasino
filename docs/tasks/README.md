@@ -26,3 +26,8 @@ Total allocation is 5% of Week A.
 - [MIDI and SoundFont playback](M1-6.md)
 - [Resort audio and volume settings](M1-7.md)
 - [Score verification and activation](M1-8.md)
+
+## M1 player entry and status
+
+- [Persistent player state, Heat and consecutive losses](M1-9.md)
+- [Welcome dialog and player HUD](M1-10.md)

@@ -53,6 +53,10 @@ try {
       await page.getByRole('heading',{name:'Capy Casino'}).waitFor();
       await page.screenshot({path:output+'/'+tier+'-opening.png'});
     } finally { release(); }
+    await page.getByLabel('Name your capybara').fill('Clementine');
+    await page.screenshot({path:output+'/'+tier+'-welcome.png'});
+    await page.getByRole('button',{name:'Enter the resort'}).click();
+    await page.locator('#floor-menu').waitFor();
     await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
     for(const station of ['entrance','pit','slots']){
       if(station!=='entrance') {

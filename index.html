@@ -89,17 +89,43 @@
           <div class="rule" aria-hidden="true"></div>
           <p id="loading" role="status">Opening the doors…</p>
           <noscript><style>#loading { display:none }</style>Enable JavaScript to enter the resort.</noscript>
+          <p id="ended-note" hidden>Your run ended after three straight enforcer losses.</p>
           <button type="button" class="gold-button" id="enter" hidden>Enter the casino</button>
+          <button type="button" class="link-button" id="new-game" hidden>New game</button>
           <button type="button" class="link-button" id="intro-guide" hidden>Controls &amp; access</button>
           <p id="floor-error" role="alert" hidden></p>
         </div>
         <div class="room-credit" aria-hidden="true"><span>The resort</span><b>Grand Promenade</b></div>
       </section>
+      <dialog id="welcome" aria-labelledby="welcome-title">
+        <form id="guest-form">
+          <p class="overline">Capy Casino · Guest register</p>
+          <h2 id="welcome-title">Welcome to the resort</h2>
+          <p id="replace-note" hidden></p>
+          <label for="guest-name">Name your capybara</label>
+          <div class="name-entry"><input id="guest-name" type="text" required autofocus autocomplete="off" dir="auto" aria-describedby="name-limit">
+            <button type="button" id="roll-name">Random name</button></div>
+          <small id="name-limit">Up to 16 characters</small>
+          <p class="run-seed">Run seed <code id="run-seed"></code></p>
+          <button type="submit" class="gold-button">Enter the resort</button>
+          <button type="button" class="link-button" id="cancel-name">Back</button>
+        </form>
+      </dialog>
       <div id="floor-hud" hidden>
-        <div class="place"><span>Capy Casino</span><strong id="current-zone" aria-live="polite"></strong></div>
+        <section class="place" aria-label="Location and player status">
+          <span>Capy Casino</span><strong id="current-zone" aria-live="polite"></strong>
+          <div class="player-card">
+            <b id="player-name" dir="auto"></b><b id="player-balance"></b>
+            <div class="heat-line"><i id="heat-eye" aria-hidden="true"></i><span id="heat-value"></span>
+              <meter id="heat-meter" aria-label="Heat" min="0" max="100" value="0"></meter></div>
+            <div class="loss-line" role="group" aria-label="Poker strikes" aria-describedby="strike-rule"><i id="ashtray" aria-hidden="true"><i></i><i></i><i></i></i><span id="loss-count"></span></div>
+            <p id="strike-rule" hidden>Three consecutive enforcer poker battle losses end your run. An enforcer battle win clears the streak.</p>
+          </div>
+        </section>
         <button type="button" class="menu-button" id="floor-menu">Menu</button>
         <button type="button" id="stick" aria-label="Movement joystick"><i></i></button>
       </div>
+      <p id="save-notice" role="status" hidden></p>
       <div id="rotate" hidden role="status"><h2>Turn to landscape</h2><p>Rotate your phone to walk the casino floor.</p><button class="gold-button" id="rotate-return">Return to title</button></div>
       <dialog id="guide" aria-labelledby="guide-title">
         <p class="overline">Capy Casino</p><h2 id="guide-title">Settings &amp; controls</h2>

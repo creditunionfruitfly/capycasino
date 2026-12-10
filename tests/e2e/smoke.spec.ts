@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { enterResort } from './guest.ts';
+
 const expectCommit = process.env.EXPECT_COMMIT;
 
 // Live runs wait until the CDN serves the deployed commit, for up to 5 minutes.
@@ -32,6 +34,7 @@ test('boots the casino floor with no console errors', async ({ page }, testInfo)
   await expect(page.locator('body')).toHaveAttribute('data-live-version', /^(ok|newer)$/);
   await expect(page.locator('#build-stamp')).toHaveText(/\S+ · \S+/);
 
+  await enterResort(page);
   await page.screenshot({ path: testInfo.outputPath('floor.png') });
   expect(problems).toEqual([]);
 });

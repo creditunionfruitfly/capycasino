@@ -1,4 +1,5 @@
 import features from '../data/flags.json' with { type: 'json' };
+import { PlayerRun, freshRun } from './core/player-run.ts';
 import { PlayClock } from './core/clock.ts';
 import { createResortAudio } from './audio/resort-audio.ts';
 import { bindResortAudio } from './floor/resort-audio-controls.ts';
@@ -22,43 +23,54 @@ const resort = document.querySelector<HTMLElement>('#resort')!;
 let playing = false;
 let interpolation = 1;
 let advanceFrame = (_time: number): void => { void _time; };
-let stepScene = (_dt: number): void => { void _dt; };
+let stepScene: (dt: number) => string | void = () => {};
 const storage = listenTest ? undefined : browserStorage(buildInfo.channel);
-async function startEngine(): Promise<void> {
-  if (listenTest) return;
+function runSeed(): string {
+  const requested = query.get('seed');
+  return requested === 'daily' ? `daily:${new Date().toISOString().slice(0, 10)}`
+    : requested || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+}
+async function startEngine() {
   const saves = new SaveStore(buildInfo.channel, await storage);
-  const requestedSeed = query.get('seed');
-  const seed = requestedSeed === 'daily' ? `daily:${new Date().toISOString().slice(0, 10)}`
-    : requestedSeed || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-  const loaded = await saves.load(seed);
-  const clock = new PlayClock(loaded.data.ticks);
-  const rng = createRng(loaded.data.seed);
-  // Forks are created once per system; rendering must never consume this stream.
-  body.dataset.simulationSeed = String(rng.seed);
-  body.dataset.saveStatus = loaded.status;
-  if (saves.notice || loaded.status === 'future') {
-    const notice = document.createElement('p');
-    notice.setAttribute('role', 'status');
-    notice.textContent = saves.notice || 'This save is from a newer build and has been preserved.';
-    body.append(notice);
-  }
-  let previous: number | undefined;
+  const loaded = await saves.load(runSeed());
+  let run = new PlayerRun(loaded.data);
+  let clock = new PlayClock(run.data.ticks);
   let savedTicks = clock.ticks;
-  let pending = Promise.resolve();
+  let committing = false;
+  let previous: number | undefined;
+  body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
+  body.dataset.saveStatus = loaded.status;
+  const notice = document.getElementById('save-notice')!;
+  function showNotice(message: string) {
+    notice.textContent = message;
+    notice.hidden = !message;
+  }
+  showNotice(saves.notice || (loaded.status === 'future' ? 'Your newer save is preserved. This visit is session only.'
+    : loaded.status === 'unavailable' ? 'Storage is unavailable. This visit is session only.' : ''));
+  async function write(candidate: PlayerRun) {
+    const stored = await saves.write(candidate.data);
+    body.dataset.saveWritable = String(stored);
+    if (!stored) {
+      const reason = saves.notice || (loaded.status === 'future' ? 'Your newer save is preserved.' : 'Progress could not be saved.');
+      showNotice(`${reason} This visit is session only.`);
+    }
+  }
   function persist(): void {
-    const data = { ...loaded.data, ticks: clock.ticks };
-    pending = pending.then(async () => { body.dataset.saveWritable = String(await saves.write(data)); });
+    if (committing || (!lightTest && !run.data.name) || savedTicks === clock.ticks) return;
     savedTicks = clock.ticks;
+    void write(run);
   }
   function frame(timestamp: number): void {
     if (!document.hidden && (lightTest || playing) && previous !== undefined) {
-      clock.advance((timestamp - previous) / 1000, stepScene);
+      clock.advance((timestamp - previous) / 1000, dt => {
+        const zone = stepScene(dt);
+        run.advanceTo(clock.ticks, zone === 'Yuzu Onsen Spa');
+      });
       interpolation = clock.interpolation;
       body.dataset.playTicks = String(clock.ticks);
       if (clock.ticks - savedTicks >= 30 * 10) persist();
     }
-    previous = document.hidden ? undefined : timestamp;
-
+    previous = !document.hidden && (lightTest || playing) ? timestamp : undefined;
   }
   document.addEventListener('visibilitychange', () => {
     previous = undefined;
@@ -67,8 +79,24 @@ async function startEngine(): Promise<void> {
   });
   window.addEventListener('pagehide', persist);
   advanceFrame = frame;
+  return {
+    get current() { return run; },
+    fresh: () => new PlayerRun(freshRun(runSeed())),
+    async commit(candidate: PlayerRun) {
+      committing = true;
+      try {
+        await write(candidate);
+        run = candidate; clock = new PlayClock(run.data.ticks); savedTicks = clock.ticks;
+        body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
+        body.dataset.playTicks = String(clock.ticks);
+        previous = undefined;
+        interpolation = 1;
+      } finally { committing = false; }
+    },
+  };
 }
-const clockReady = startEngine();
+export type RunSession = Awaited<ReturnType<typeof startEngine>>;
+const clockReady = listenTest ? undefined : startEngine();
 
 const stamp = document.querySelector<HTMLElement>('#build-stamp');
 if (stamp) stamp.textContent = formatStamp(buildInfo);
@@ -115,8 +143,8 @@ if (listenTest) {
         }
       }, true);
     }
-    void Promise.all([import('./floor/resort.ts'), clockReady]).then(async ([{ mountResort }]) => {
-      stepScene = await mountResort(canvas, tier, audio, time => { advanceFrame(time); return interpolation; }, state => { playing = state; }, ready);
+    void Promise.all([import('./floor/resort.ts'), clockReady]).then(async ([{ mountResort }, session]) => {
+      stepScene = await mountResort(canvas, tier, audio, session!, time => { advanceFrame(time); return interpolation; }, state => { playing = state; }, ready);
     }).catch(() => {
       const error = document.querySelector<HTMLElement>('#floor-error')!;
       error.textContent = 'The resort could not load. Reload to try again.';

@@ -6,10 +6,12 @@ import { LightRanker, tiers } from '../render/lights.ts';
 import { createResortMaterials } from '../render/shaders/resort-material.ts';
 import { bindFloorInput } from './resort-input.ts';
 import { Walker, type Layout } from './navigation.ts';
+import type { RunSession } from '../main.ts';
+import { bindPlayerHud, bindWelcome } from './player-interface.ts';
 import type { ResortAudio } from './resort-audio-controls.ts';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof tiers, audio: ResortAudio | undefined, advance: (time: number) => number, setPlaying: (playing: boolean) => void, ready: () => void) {
+export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof tiers, audio: ResortAudio | undefined, session: RunSession, advance: (time: number) => number, setPlaying: (playing: boolean) => void, ready: () => void) {
   const query = new URLSearchParams(location.search);
   const renderer = new WebGLRenderer({ canvas, antialias: tier === 'desktop', powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5) * tiers[tier].scale);
@@ -47,9 +49,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   clockPreference.onchange = e => { reduce.checked = e.matches; };
   const guide = element<HTMLDialogElement>('guide');
   const arrival = element('arrival'), hud = element('floor-hud'), enter = element<HTMLButtonElement>('enter');
-  const rotate = element('rotate');
+  const rotate = element('rotate'), welcome = element<HTMLDialogElement>('welcome');
+  const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
-  function active() { return arrival.hidden === true && !guide.open && rotate.hidden === true; }
+  function active() { return arrival.hidden === true && !welcome.open && !guide.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     input.reset(); setPlaying(active());
@@ -95,6 +98,9 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   let dirty = true, seconds = 0;
   function titleView() {
     audio?.setTitle(true);
+    element('new-game').hidden = !session.current.data.name || session.current.ended;
+    element('ended-note').hidden = !session.current.ended;
+    enter.textContent = session.current.ended ? 'Start a new game' : 'Enter the casino';
     canvas.setAttribute('aria-hidden','true');
     arrival.hidden = false; hud.hidden = true; setPlaying(false);
     walker.x = layout.spawn[0]; walker.z = layout.spawn[1];
@@ -107,7 +113,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   syncPlayer();
   element('rotate-return').onclick = () => { titleView(); enter.focus(); };
   function enterFloor() {
-    findZone(); audio?.setTitle(false);
+    findZone(); updateHud(session.current); audio?.setTitle(false);
     canvas.removeAttribute('aria-hidden');
     arrival.hidden = true; hud.hidden = false; walker.facing = Math.PI; syncPlayer(); cameraPose(true,0);
     captureCamera(); cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); playerFrom.copy(player.position); facingFrom = walker.facing;
@@ -115,7 +121,21 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (rotate.hidden) canvas.focus(); else element('rotate-return').focus();
     dirty = true;
   }
-  enter.onclick = enterFloor;
+  function register(fresh: boolean) {
+    const candidate = fresh ? session.fresh() : session.current;
+    input.reset(); setPlaying(false); audio?.setTitle(true);
+    const note = session.current.ended ? 'Your previous run ended after three straight enforcer losses.'
+      : fresh ? 'Entering with a new name replaces your current run.' : '';
+    showWelcome(candidate, note, () => session.commit(candidate), enterFloor, () => {
+      titleView(); (fresh && !session.current.ended ? element('new-game') : enter).focus();
+    });
+  }
+  function enterRun() {
+    if (session.current.data.name && !session.current.ended) enterFloor();
+    else register(session.current.ended);
+  }
+  enter.onclick = enterRun;
+  element('new-game').onclick = () => register(true);
   function openGuide() {
     input.reset(); setPlaying(false); element('title-return').hidden = !arrival.hidden;
     guide.showModal();
@@ -159,12 +179,18 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   let firstFrame = true;
   renderer.setAnimationLoop(time => {
     if (document.hidden) return;
-    if (firstFrame) enterFloor();
+    if (firstFrame) {
+      titleView();
+      enterRun();
+    } else if (active() && session.current.ended) {
+      titleView(); enter.focus();
+    }
     if (diagnostics && audio) document.body.dataset.audioStats = JSON.stringify(audio.getPlaybackState());
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
     if (!active() && !dirty) return;
     if (active()) {
+      updateHud(session.current);
       player.position.lerpVectors(playerFrom, candidate.set(walker.x,0,walker.z),blend);
       player.rotation.y = facingFrom + (walker.facing-facingFrom) * blend;
       shadow.position.x = player.position.x; shadow.position.z = player.position.z;
@@ -196,5 +222,6 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (idle) idle.weight = 1 - (walking?.weight ?? 0);
     mixer.update(dt);
     cameraPose(reduce.checked,dt); captureCamera(); ranker.update(lights,player.position,dt); findZone();
+    return zone.textContent ?? undefined;
   };
 }
