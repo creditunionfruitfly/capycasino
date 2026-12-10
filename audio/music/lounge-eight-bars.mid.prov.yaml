@@ -1,0 +1,6 @@
+source: original eight-bar composition for Capy Casino M0-6
+tool: tools/audio/make-lounge.py
+date: '2026-12-10'
+license: original
+author_role: composer
+notes: Eight bars of 3/4 at 96 BPM, type 1 MIDI with LOOP_START and LOOP_END markers.
