@@ -36,6 +36,9 @@ export function bindResortAudio(audio: ResortAudio, channel: string, storage: Pr
     } catch { /* Playback may be unavailable on this device. */ }
   };
 
+  function localValue(key: string) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
   const prefix = `capycasino:${channel}:audio:`;
   let changes: BroadcastChannel | undefined;
   try { changes = new BroadcastChannel(prefix); } catch { /* Restricted storage. */ }
@@ -82,7 +85,7 @@ export function bindResortAudio(audio: ResortAudio, channel: string, storage: Pr
     reload.set(key, async () => {
       const start = ++revision;
       try {
-        const raw = await (await storage)?.getItem(prefix + key);
+        const raw = localValue(prefix + key) ?? await (await storage)?.getItem(prefix + key);
         if (start !== revision || raw == null) return;
         if (toggle) {
           if (raw !== 'true' && raw !== 'false') return;
@@ -104,9 +107,14 @@ export function bindResortAudio(audio: ResortAudio, channel: string, storage: Pr
     input.onchange = async () => {
       const value = String(mix[key]);
       try {
-        await (await storage)?.setItem(prefix + key, value);
-        changes?.postMessage(key);
-      } catch { /* Controls continue to work if persistence is denied. */ }
+        // A committed slider edit must survive an immediate reload. The storage event syncs other tabs.
+        localStorage.setItem(prefix + key, value);
+      } catch {
+        try {
+          await (await storage)?.setItem(prefix + key, value);
+          changes?.postMessage(key);
+        } catch { /* Controls continue to work if persistence is denied. */ }
+      }
     };
   }
   void Promise.all(Array.from(reload.values(), read => read())).then(() => {

@@ -100,7 +100,8 @@ test('the first trusted gesture starts the actual resort score and a walk change
   await page.getByRole('button',{name:'Return to title'}).click();
   await expectCue(page,'menu');
   await audible(page);
-  expect(requests.join('\n')).not.toMatch(/cash[_-]out|battle|labor|kill[_-]screen|jackpot|heat[_-]\d|debt[_-]red|surround|stinger/i);
+  const music = requests.map(url => new URL(url).pathname).filter(path => path.includes('/music/'));
+  for (const path of music) expect(path).toMatch(/\/(grand_lobby|sportsbook|menu)\.(mid|webm|m4a)$/);
   await writeFile(info.outputPath('playback.json'), JSON.stringify({lobbyRms,lobby,sports,title:await cueState(page),requests},null,2));
 });
 
@@ -126,6 +127,9 @@ test('mix controls change speaker output, persist across reload and synchronize 
   await master.press('Home');
   await expect.poll(() => rms(page)).toBe(0);
   await master.press('End');
+  await page.reload();
+  await menu.click({timeout:45_000});
+  await expect(master).toHaveValue('100');
   await audible(page);
   await bgm.press('Home');
   await expect.poll(() => rms(page)).toBe(0);
@@ -172,4 +176,24 @@ test('mix controls change speaker output, persist across reload and synchronize 
     expect(await page.evaluate(key => localStorage.getItem(key),runKey)).toBe(futureSave);
   }
   await writeFile(info.outputPath('mix-levels.json'),JSON.stringify({previewPeak,silentPeak},null,2));
+});
+
+test('the resort remains playable with audio and storage unavailable', async ({page,isMobile}) => {
+  test.skip(isMobile, 'The denial paths use the same browser APIs on both profiles.');
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    for (const key of ['AudioContext','indexedDB','localStorage']) {
+      Object.defineProperty(window,key,{get() { throw new DOMException('Unavailable','SecurityError'); }});
+    }
+  });
+  await page.goto('./');
+  await page.getByRole('button',{name:'Menu',exact:true}).click({timeout:45_000});
+  await page.getByRole('slider',{name:'BGM',exact:true}).press('Home');
+  await expect(page.getByRole('slider',{name:'BGM',exact:true})).toHaveValue('0');
+  await page.getByRole('button',{name:'Return',exact:true}).click();
+  await expect(page.locator('#view')).toBeFocused();
+  const start = await page.evaluate(() => Number(document.body.dataset.playTicks ?? 0));
+  await page.waitForFunction(ticks => Number(document.body.dataset.playTicks) > ticks + 2,start);
+  expect(errors).toEqual([]);
 });
