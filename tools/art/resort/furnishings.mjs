@@ -89,7 +89,8 @@ export function chandelier(m,x,z,height,large=false) {
   m.rod([x,height,z],[x,height+1.7,z],.035,F.gold,6);
   for(let i=0;i<3;i++){
     m.drum(x,height-i*depth,z,r*(1-i*.22),r*(1-i*.22),.09,r*(1-i*.22),r*(1-i*.22),16,F.gold);
-    m.drum(x,height-i*depth-depth*.78,z,r*(.8-i*.22),r*(.8-i*.22),depth*.78,r*(.96-i*.22),r*(.96-i*.22),16,i===2?F.bright:'glass/ffe2a9');
+    // The double-sided glass meets the solid brass underside at this rim.
+    m.drum(x,height-i*depth-depth*.78,z,r*(.8-i*.22),r*(.8-i*.22),depth*.78,r*(.96-i*.22),r*(.96-i*.22),16,i===2?F.bright:'glass/ffe2a9',{top:i===2});
   }
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6, dx=r*Math.cos(a),dz=r*Math.sin(a);
