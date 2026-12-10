@@ -139,7 +139,7 @@
     },
     {
       "id": "audio",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "lookdev",

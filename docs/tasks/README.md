@@ -19,3 +19,10 @@ Total allocation is 5% of Week A.
 - [Resort floor and gaming furniture](M1-1.md) — Artist and floor designer
 - [Mapped materials and player rig](M1-2.md) — Artist
 - [Opening screen and playable floor](M1-3.md) — Engine Engineer
+
+## M1 audio pass
+
+- [Original casino score](M1-5.md)
+- [MIDI and SoundFont playback](M1-6.md)
+- [Resort audio and volume settings](M1-7.md)
+- [Score verification and activation](M1-8.md)

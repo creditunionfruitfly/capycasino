@@ -40,6 +40,13 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run audio:check
+      - name: Render and decode the score in Opus and AAC
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          node tools/audio/render-score.mjs "$PWD/node_modules/spessasynth_core/dist/index.js" ffmpeg --verify
       - run: npm run build
       - name: Fail on Git LFS pointers in the build
         run: if grep -rlI 'git-lfs.github.com/spec' dist; then exit 1; fi
