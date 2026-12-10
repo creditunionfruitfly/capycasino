@@ -1,12 +1,16 @@
-// Validate the M0 cue, bank, audition renders and owner recording inventory.
+// Validate the score catalogue, authored MIDI, rendered performances and owner recordings.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 
-type Cue = { id: string; status: string; midi?: string; bars?: number; meter?: number[]; peakVoices?: number; fallback?: { opus: string; aac: string } };
+type Cue = {
+  id: string; status: string; trigger: string; midi: string; bars: number; meter: number[]; loop: boolean;
+  tempoBpm: number; seconds: number; peakVoices: number; fallback: { opus: string; aac: string };
+};
+type Layer = Cue & { variants?: Record<string, Cue> };
 type Sound = { id: string; files: string[]; expectedTakes: number; loop: boolean; loopStart: number | null; loopEnd: number | null; status: string; prompt: string; caption: string; events: string[] };
 const problems: string[] = [];
 const cues = JSON.parse(readFileSync('audio/cues.json', 'utf8')) as {
-  schemaVersion: number; bank: { file: string; maxBytes: number }; voiceCaps: Record<string, number>; cues: Cue[]; layers: { id: string; status: string }[]; stingers: { id: string; status: string }[];
+  schemaVersion: number; bank: { file: string; maxBytes: number }; voiceCaps: Record<string, number>; cues: Cue[]; layers: Layer[]; stingers: Cue[]; zoneCues: Record<string, string>;
 };
 const manifest = JSON.parse(readFileSync('audio/sfx/capy/manifest.json', 'utf8')) as { schemaVersion: number; sounds: Sound[] };
 function check(ok: boolean, message: string): void { if (!ok) problems.push(message); }
@@ -19,7 +23,26 @@ check(cues.schemaVersion === 1 && manifest.schemaVersion === 1, 'unknown audio s
 check(cues.voiceCaps.desktop === 64 && cues.voiceCaps.phone === 32 && cues.voiceCaps.lowPhone === 24, 'tier voice caps differ from README');
 check(cues.layers.map((layer) => layer.id).join(',') === 'heat_25,heat_50,heat_75,surround,debt_red', 'Heat/debt layers missing');
 check(cues.stingers.some((s) => s.id === 'net_loss') && cues.stingers.some((s) => s.id === 'jackpot'), 'net-result stingers missing');
-for (const item of [...cues.layers, ...cues.stingers]) check(item.status === 'planned', `${item.id}: unfinished part must be marked planned`);
+const jobs = JSON.parse(readFileSync('data/jobs.json','utf8')) as { jobs: { id: string }[] };
+for (const { id } of jobs.jobs) {
+  check(cues.cues.some(cue => cue.id === 'job_'+id.replaceAll('-','_') && cue.trigger === 'deferred'), id+' missing labor score');
+}
+const layout = JSON.parse(readFileSync('public/assets/art/resort/layout.json','utf8')) as {zones: {name: string}[]};
+const zoneIds = new Set(Object.values(cues.zoneCues));
+for (const {name} of layout.zones) check(cues.cues.some(c => c.id === cues.zoneCues[name] && c.trigger === 'zone'), name+' missing location score');
+const score = JSON.parse(readFileSync('audio/score-render.json','utf8')) as {
+  bankSha256: string; renders: Record<string,{voices: number; seconds: number; rms: number[]; sha256: string[]}>;
+};
+function hash(path: string) { return createHash('sha256').update(readFileSync(path)).digest('hex'); }
+check(hash(cues.bank.file) === score.bankSha256, 'custom SF3 hash differs from the rendered bank');
+for (const layer of cues.layers.filter(layer=>layer.id !== 'surround')) {
+  for (const zone of zoneIds) check(Boolean(layer.variants?.[zone]), layer.id+' missing arrangement for '+zone);
+}
+const all = [...cues.cues,...cues.stingers,...cues.layers,...cues.layers.flatMap(layer=>Object.values(layer.variants??{}))];
+for (const cue of all) check(cue.status === 'ready', cue.id+' missing authored performance');
+for (const cue of [...cues.layers,...cues.stingers]) check(cue.trigger === 'deferred', cue.id+' must retain its deferred trigger');
+const chip = readFileSync('public/assets/audio/sfx/chip-clack.wav');
+check(chip.toString('ascii',0,4)==='RIFF' && chip.toString('ascii',8,12)==='WAVE' && chip.length<32000 && chip.length>1000,'chip clack preview is missing or exceeds its budget');
 
 const bank = readFileSync(cues.bank.file);
 check(cues.bank.file.startsWith('public/assets/'), 'bank must be covered by CI runtime LFS pull');
@@ -38,13 +61,15 @@ function vlq(bytes: Buffer, cursor: { at: number }): number {
   throw new Error('MIDI variable length quantity too long');
 }
 
-function inspectMidi(path: string): { tracks: number; markers: Map<string, number>; endTick: number; peak: number; ppq: number } {
+function inspectMidi(path: string): { tracks: number; markers: Map<string, number>; endTick: number; peak: number; ppq: number; seconds: number; bpm: number; meter: number[] } {
   const bytes = readFileSync(path);
   if (bytes.toString('ascii', 0, 4) !== 'MThd' || bytes.readUInt32BE(4) !== 6 || bytes.readUInt16BE(8) !== 1) throw new Error('expected type 1 MIDI');
   const tracks = bytes.readUInt16BE(10);
   const ppq = bytes.readUInt16BE(12);
   const markers = new Map<string, number>();
   const noteChanges: { tick: number; delta: number }[] = [];
+  const tempos: {tick: number; micros: number}[] = [];
+  let meter: number[] = [];
   let endTick = 0;
   let offset = 14;
   const channels = new Set<number>();
@@ -63,6 +88,8 @@ function inspectMidi(path: string): { tracks: number; markers: Map<string, numbe
       if (first === 0xff) {
         const kind = bytes[cursor.at++];
         const size = vlq(bytes, cursor);
+        if (kind === 0x51) tempos.push({tick,micros:bytes.readUIntBE(cursor.at,3)});
+        if (kind === 0x58) meter = [bytes.readUInt8(cursor.at),2**bytes.readUInt8(cursor.at+1)];
         if (kind === 0x06) markers.set(bytes.toString('ascii', cursor.at, cursor.at + size), tick);
         cursor.at += size;
       } else if (first === 0xf0 || first === 0xf7) cursor.at += vlq(bytes, cursor);
@@ -89,11 +116,13 @@ function inspectMidi(path: string): { tracks: number; markers: Map<string, numbe
   let peak = 0;
   for (const change of noteChanges) { active += change.delta; peak = Math.max(peak, active); if (active < 0) throw new Error('unpaired note off'); }
   if (active !== 0) throw new Error('unpaired note on');
-  return { tracks, markers, endTick, peak, ppq };
+  const seconds = tempos.reduce((sum,tempo,i)=>sum+((tempos[i+1]?.tick??endTick)-tempo.tick)*tempo.micros/ppq/1e6,0);
+  return { tracks, markers, endTick, peak, ppq, seconds, meter, bpm:60e6/(tempos[0]?.micros??0) };
 }
 
-for (const cue of cues.cues) {
-  if (cue.status !== 'ready') continue;
+const unique = new Map(all.map(cue => [cue.midi,cue]));
+check(Object.keys(score.renders).length === unique.size-1, 'render ledger and playable score differ');
+for (const cue of unique.values()) {
   try {
     if (!cue.midi) throw new Error('ready cue has no MIDI');
     check(cue.midi.startsWith('public/assets/'), `${cue.id}: MIDI must be covered by CI runtime LFS pull`);
@@ -106,14 +135,31 @@ for (const cue of cues.cues) {
       check(existsSync(`${path}.prov.yaml`), `${path}: provenance missing`);
     }
     const midi = inspectMidi(cue.midi);
-    const length = (cue.bars ?? 0) * (cue.meter?.[0] ?? 0) * midi.ppq;
-    check(midi.tracks >= 2 && midi.markers.get('LOOP_START') === 0 && midi.markers.get('LOOP_END') === length && midi.endTick === length, `${cue.id}: loop must span exact bars`);
+    const length = cue.bars * cue.meter[0]! * 4 / cue.meter[1]! * midi.ppq;
+    const start = cue.loop ? 'LOOP_START' : 'CUE_START';
+    const end = cue.loop ? 'LOOP_END' : 'CUE_END';
+    check(midi.tracks >= 2 && midi.markers.get(start) === 0 && midi.markers.get(end) === length && midi.endTick === length, cue.id+': MIDI boundaries differ from the score');
+    check(Math.abs(midi.seconds-cue.seconds)<.001 && Math.abs(midi.bpm-cue.tempoBpm)<.002 && midi.meter.join()===cue.meter.join(),cue.id+': tempo, duration or meter mismatch');
+    if (cue.id==='job_card_shuffler') check(['RIFFLE','STRIP','CUT','BOX'].every(marker=>midi.markers.has(marker)),'missing rhythm actions');
+    if (cue.id!=='lounge_m0') {
+      const entry=score.renders[cue.midi];
+      if (!entry) throw Error('missing render measurements');
+      const files=[cue.midi,'public/assets/'+cue.fallback.opus,'public/assets/'+cue.fallback.aac];
+      check(files.every((file,i)=>hash(file)===entry.sha256[i]),cue.id+': MIDI or render hash mismatch');
+      check(entry.voices>0 && entry.voices<=24 && entry.seconds===cue.seconds && entry.rms.length===2 && entry.rms.every(x=>x>.0002 && x<1),cue.id+': synth or decoding measurement out of bounds');
+    }
     check(midi.peak === cue.peakVoices && midi.peak <= Math.min(...Object.values(cues.voiceCaps)), `${cue.id}: peak polyphony ${midi.peak} exceeds declared/low phone cap`);
     check(existsSync(`${cue.midi}.prov.yaml`), `${cue.id}: MIDI provenance missing`);
     console.log(`${cue.id}: type 1, ${midi.tracks} tracks, ${cue.bars} bars, peak ${midi.peak} voices`);
   } catch (error) { problems.push(`${cue.id}: ${(error as Error).message}`); }
 }
 
+// Heat 50 replaces the base. Budget the worst-case release tails of all simultaneous overlays.
+for (const zone of zoneIds) {
+  const tracks = cues.layers.filter(l=>l.variants).map(l=>score.renders[l.variants![zone]!.midi]!.voices);
+  const combined = tracks.reduce((a,b)=>a+b,0);
+  check(combined<=24,zone+': adaptive arrangement could require '+combined+' voices');
+}
 const expected = new Set<string>();
 for (const sound of manifest.sounds) {
   check(sound.files.length === sound.expectedTakes && sound.expectedTakes >= 1, `${sound.id}: take count mismatch`);

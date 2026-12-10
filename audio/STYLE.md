@@ -1,21 +1,23 @@
-# Audio style, M0
+# The Yuzu House Band
 
-The score is an original small casino band: warm piano, upright bass, brushes, vibraphone and restrained brass. Bossa rhythm and tropical percussion add color without borrowed melodies, chants or caricature. Slot motifs stay in C major pentatonic; zone harmony favors C, F, G, A minor and D minor so the room stays coherent.
+The band's main pit tune, *Brass Rail Bounce*, starts with a pickup from the muted trumpet. Its pianist leaves beats free around the horn while the upright walks toward each change. Two doors away, *A Jack in Shadow* puts a breath between low tenor phrases. In the VIP room, the flugelhorn stretches across the beat over sustained strings. The loan booth pares the band down to a baritone, bass, dark guide tones and dry finger snaps.
 
-## M0 listening sketch
+The slot floor's *Citrine Cascade* is in C. The motor vibraphone, dry nylon-guitar offbeats and bell-tree turnarounds leave space for C-pentatonic machine chimes. The garden bossa slows down, with light water texture and a small bird answering the flute. The kit's bird and water colors are original instrumental effects. Owner capybara voices and body sounds have their own inventory in `sfx/capy/manifest.json`.
 
-`public/assets/audio/music/lounge-eight-bars.mid` is an eight-bar 3/4 lounge waltz at 96 BPM. The upper line rises through a short, original two-bar question, answers by falling, then varies the shape over Cmaj7, Am7, Dm7 and G7. Bass roots land on beat one; spare offbeat chords leave room for future brushes. Loop markers span exactly eight bars. Two MIDI tracks share the temporary CC0 piano bank, so the timbre is a sketch rather than the intended final instrumentation.
+`lead-sheets.txt` holds the original changes and melodies. A row of chord symbols and a row of eighth-note phrases correspond bar for bar. The compiler voices each chord close to the last one and phrases swing eighths behind the beat. Most location choruses run sixteen bars. The eight labor pieces have individual melodies, keys, tempos and orchestration. *Strip, Riffle, Box* places a named MIDI marker and distinct percussion stroke on every beat. *The House Pianist Goes Home* has eight written tempo changes and a final trombone answer.
 
-The temporary `public/assets/audio/banks/placeholder-piano.sf3` has one piano preset and is 3.14 MB. Its CC0 source and conversion are recorded beside it. The final custom bank must remain at most 12 MB and supply the named instruments before other zone cues are authored.
+## Adaptive arrangements
 
-## Adaptive score and mix
+Every scored location has four aligned performances. Heat 25 interjects a sparse muted-trumpet dyad and closed hats. Heat 50 replaces the theme with its parallel minor arrangement. Cues already in minor gain harmonic-minor leading tones, minor-major sevenths and minor-sixth voicings. Heat 75 adds a walking semitone approach to each downbeat, rendered at 106 percent of the base tempo. At that threshold the other playing parts must also run at 106 percent. The debt part states a three-note baritone figure and leaves space between answers. The surround begins with one clipped brass chord followed by a separate looping fluorescent hum.
 
-Zone themes crossfade on the next bar. Heat 25 adds muted trumpet and tighter hi-hat; Heat 50 changes harmony to parallel minor; Heat 75 adds a tense walking bass and raises tempo by 6%. A surround hits with brass on a downbeat, then yields to fluorescent hum. Debt in the red adds a baritone sax motif, louder as an enforcer approaches. `cues.json` records these as planned layers; the M0 MIDI contains only the base lounge loop.
+The catalogue separates authored readiness from trigger availability. Each event, labor loop, adaptive performance and stinger has a playable file and a deferred trigger. The active game can use the menu and location themes. `zoneCues` names every floor destination.
 
-Stingers are beat-quantized. A net loss, including a payout below the stake, gets only a soft tick; break-even gets one bell. Higher net-win tiers receive progressively fuller music. Never use a win sound for a loss.
+A loss gets one subdued wooden tick. A push gets one bell. Positive results build from a brief mallet line to coins, vibes and bell tree, then a full brass tag with crowd applause. The jackpot crowd uses handclaps. Event integrations quantize stingers to the beat and choose wins by net result. The cash-out score is a two-bar closing button.
 
-Music, effects, voices, ambience and UI use separate buses with sliders and mono support. Duck music under voices and stingers. Target imported owner sounds at no more than -20 LUFS maximum momentary and -1 dBTP true peak; the mix controls their final level. Caption important events. M0 fallback renders are mono at 48 kHz and 48 kbps, Opus plus AAC for older Safari. The final 20 ms fades to avoid a loop-seam click. See `RENDER.md` for reproducible commands and verified artifact hashes.
+## Assets and mix
 
-## Owner recordings
+The custom SF3 contains 86 original, procedurally recorded samples across 17 pitched presets and one 20-sound percussion kit. Each melodic preset uses multiple root notes. Pianos use detuned partials, mallets use inharmonic bending modes, and horns and reeds use separate spectra, attacks and vibrato. The sample designs and key maps live in `tools/audio/make-bank.mjs`. The neutral effects-slider preview is a separate 190 ms mono PCM recording of modeled clay-chip contact.
 
-`sfx/capy/manifest.json` is the recording inventory from the README tables. All 77 expected files are pending until the owner supplies them in `sfx/capy/src/`. Only owner recordings may become capybara audio. Import preserves prompt, settings, date, paid-plan license and chosen take in a provenance sidecar. Missing sounds remain silent.
+Fallbacks are mono, 48 kHz Opus/WebM and AAC/M4A. Base music targets −21 LUFS integrated with true-peak headroom. Overlays sit below the theme, with additional attenuation for the tick and fluorescent hum. Master, music, effects, ambience, voices and UI retain independent gain control. Music ducks under voices and stingers. Owner imports retain the README's separate maximum-momentary loudness target.
+
+The M0 waltz, CC0 placeholder piano and original renders remain the `lounge_m0` audition. Its provenance and expected hashes are recorded separately from the production bank.

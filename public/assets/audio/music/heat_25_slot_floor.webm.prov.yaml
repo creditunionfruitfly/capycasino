@@ -1,0 +1,5 @@
+source: "Original performance of heat_25_slot_floor.mid through yuzu-house-band.sf3"
+tool: "tools/audio/render-score.mjs, SpessaSynth core and FFmpeg"
+date: "2026-12-10"
+license: original
+author_role: composer
