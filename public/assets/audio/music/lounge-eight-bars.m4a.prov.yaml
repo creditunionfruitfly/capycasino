@@ -1,0 +1,6 @@
+source: original Capy Casino M0-6 MIDI rendered through the CC0 FreePats placeholder piano bank
+tool: tools/audio/render-lounge.mjs; spessasynth_core 4.4.16; ffmpeg 6.0 via ffmpeg-static 5.3.0
+date: '2026-12-10'
+license: original
+author_role: composer
+notes: '15-second eight-bar loop; derived from lounge-eight-bars.mid and placeholder-piano.sf3; no capybara recordings. Normalized to -20 LUFS with -1 dBTP limit.'

@@ -1,7 +1,7 @@
-// Validate the M0 cue, bank and owner recording inventory. Rendering waits for the audio runtime.
+// Validate the M0 cue, bank, audition renders and owner recording inventory.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 
-type Cue = { id: string; status: string; midi?: string; bars?: number; meter?: number[]; peakVoices?: number };
+type Cue = { id: string; status: string; midi?: string; bars?: number; meter?: number[]; peakVoices?: number; fallback?: { opus: string; aac: string } };
 type Sound = { id: string; files: string[]; expectedTakes: number; loop: boolean; loopStart: number | null; loopEnd: number | null; status: string; prompt: string; caption: string; events: string[] };
 const problems: string[] = [];
 const cues = JSON.parse(readFileSync('audio/cues.json', 'utf8')) as {
@@ -17,6 +17,7 @@ check(cues.stingers.some((s) => s.id === 'net_loss') && cues.stingers.some((s) =
 for (const item of [...cues.layers, ...cues.stingers]) check(item.status === 'planned', `${item.id}: unfinished part must be marked planned`);
 
 const bank = readFileSync(cues.bank.file);
+check(cues.bank.file.startsWith('public/assets/'), 'bank must be covered by CI runtime LFS pull');
 check(bank.length <= 12_000_000 && bank.length <= cues.bank.maxBytes, 'SF3 exceeds 12 MB');
 check(bank.toString('ascii', 0, 4) === 'RIFF' && bank.toString('ascii', 8, 12) === 'sfbk' && bank.includes(Buffer.from('OggS')), 'bank is not an Ogg-compressed SF3');
 check(existsSync(`${cues.bank.file}.prov.yaml`), 'SF3 provenance missing');
@@ -90,6 +91,15 @@ for (const cue of cues.cues) {
   if (cue.status !== 'ready') continue;
   try {
     if (!cue.midi) throw new Error('ready cue has no MIDI');
+    check(cue.midi.startsWith('public/assets/'), `${cue.id}: MIDI must be covered by CI runtime LFS pull`);
+    if (!cue.fallback) throw new Error('ready cue has no fallback renders');
+    for (const [format, file] of Object.entries(cue.fallback)) {
+      const path = `public/assets/${file}`;
+      const bytes = readFileSync(path);
+      check(!bytes.toString('ascii', 0, 80).includes('git-lfs.github.com/spec'), `${path}: unresolved LFS pointer`);
+      check(format === 'opus' ? bytes.readUInt32BE(0) === 0x1a45dfa3 : bytes.toString('ascii', 4, 8) === 'ftyp', `${path}: invalid ${format} render`);
+      check(existsSync(`${path}.prov.yaml`), `${path}: provenance missing`);
+    }
     const midi = inspectMidi(cue.midi);
     const length = (cue.bars ?? 0) * (cue.meter?.[0] ?? 0) * midi.ppq;
     check(midi.tracks >= 2 && midi.markers.get('LOOP_START') === 0 && midi.markers.get('LOOP_END') === length && midi.endTick === length, `${cue.id}: loop must span exact bars`);
@@ -121,4 +131,4 @@ for (const file of delivered) {
 const missing = [...expected].filter((file) => !delivered.includes(file));
 console.log(`Owner recordings: ${delivered.length}/77 delivered; ${missing.length} pending (warning until M7).`);
 if (problems.length) { console.error(problems.map((item) => `- ${item}`).join('\n')); process.exitCode = 1; }
-else console.log(`Audio check passed. SF3 ${bank.length} bytes; fallback rendering and listen runtime pending Engine work.`);
+else console.log(`Audio check passed. SF3 ${bank.length} bytes; authored fallback renders ready for flag-gated listen audition.`);

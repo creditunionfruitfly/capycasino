@@ -72,4 +72,4 @@ for bar, root in enumerate(roots):
 
 tracks = [track(conductor), track(lead), track(rhythm)]
 header = b'MThd' + (6).to_bytes(4, 'big') + (1).to_bytes(2, 'big') + len(tracks).to_bytes(2, 'big') + TPQ.to_bytes(2, 'big')
-Path('audio/music/lounge-eight-bars.mid').write_bytes(header + b''.join(tracks))
+Path('public/assets/audio/music/lounge-eight-bars.mid').write_bytes(header + b''.join(tracks))

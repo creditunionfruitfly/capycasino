@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bank": {
-    "file": "audio/banks/placeholder-piano.sf3",
+    "file": "public/assets/audio/banks/placeholder-piano.sf3",
     "preset": 0,
     "maxBytes": 12000000,
     "status": "placeholder"
@@ -13,7 +13,8 @@
       "id": "lounge_m0",
       "zone": "menu",
       "status": "ready",
-      "midi": "audio/music/lounge-eight-bars.mid",
+      "midi": "public/assets/audio/music/lounge-eight-bars.mid",
+      "fallback": { "opus": "audio/music/lounge-eight-bars.webm", "aac": "audio/music/lounge-eight-bars.m4a" },
       "meter": [3, 4],
       "tempoBpm": 96,
       "bars": 8,

@@ -41,3 +41,7 @@ async function checkLiveBuild(): Promise<void> {
   }
 }
 void checkLiveBuild();
+
+if (new URLSearchParams(location.search).has('listen')) {
+  void import('./audio/listen.ts').then(({ mountListen }) => mountListen());
+}
