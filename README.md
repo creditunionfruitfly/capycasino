@@ -398,7 +398,7 @@ A perfect shift buys exactly one time-out skip, and flawless work tops out near 
 ## Camera and controls spec
 
 - **On the floor (third person):** a follow camera 3.2 m behind and 1.7 m above the player, looking over the shoulder, spring-damped. Collision with walls, pillars and slot banks pulls it in. Mouse drag or the right side of a touch screen orbits it; walking re-centers it behind you.
-- **Moving:** WASD or the arrow keys, Shift to trot. On touch, a virtual stick under the left thumb, tap-to-walk on the floor, and a double tap to trot.
+- **Moving:** WASD moves relative to the camera. The left and right arrow keys turn the view, and up and down tilt it. Hold Shift to trot. On touch, a virtual stick under the left thumb, tap-to-walk on the floor, and a double tap to trot.
 - **Interacting:** within 1.5 m of a seat, machine, character, booth or door, a prompt bubble appears. Press E or Enter, or tap the bubble.
 - **Sitting down (first person):** the capybara walks to the seat marker and sits, and the camera dollies into the seat camera over 0.6 seconds, eased. At a table you see the felt, the dealer and your neighbors, with gentle breathing sway and up to 60° of look to each side. At a machine the reels fill the view. The betting rail and action buttons slide in. Esc or Back stands you up and returns the follow camera.
 - **Shortcuts at tables:** number keys pick chip denominations; H, S, D, P and R are hit, stand, double, split and surrender at blackjack; Space spins or deals.
@@ -633,7 +633,14 @@ That is 35 prompts and 77 files, about 2.4 minutes of audio in all.
 | Each later zone pack | ≤ 10 MB | ≤ 10 MB |
 | SoundFont bank | ≤ 12 MB | ≤ 12 MB |
 
-Chips, cards, slot machines and crowd capybaras are instanced; a full table of chips is one draw call.
+The full-polygon resort and low-poly characters share the visible-scene budgets above. Allowances are per rendered frame across all visible zones.
+
+| Allocation | Desktop draws | Phone draws | Desktop triangles | Phone triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Architecture, fixtures and gaming furniture | 160 | 80 | 440,000 | 200,000 |
+| Characters and effects | 90 | 40 | 160,000 | 50,000 |
+
+See [ADR 0002](docs/decisions/0002-full-poly-floor.md) for the measured route and rendering conditions. Chips, cards, slot machines and crowd capybaras are instanced; a full table of chips is one draw call.
 
 ## Repository layout
 

@@ -1,4 +1,6 @@
-# M0 tasks
+# Milestone tasks
+
+## M0 bootstrap
 
 | Task | Role | Status | Week A share | Dependencies |
 | --- | --- | --- | --- | --- |
@@ -11,3 +13,9 @@
 | [M0-7 M0 exit](M0-7.md) | Master | Accepted on release of v0.0.0 | 0.3% | M0-2 through M0-6 |
 
 Total allocation is 5% of Week A.
+
+## M1 floor and exploration pass
+
+- [Resort floor and gaming furniture](M1-1.md) — Artist and floor designer
+- [Mapped materials and player rig](M1-2.md) — Artist
+- [Opening screen and playable floor](M1-3.md) — Engine Engineer
