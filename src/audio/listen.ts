@@ -16,15 +16,17 @@ export function mountListen(params = new URLSearchParams(location.search)): void
   const title = document.createElement('strong');
   title.textContent = 'Music audition';
   panel.append(title);
-  const cue = cues.cues.find(cue => cue.id === requested && cue.status === 'ready');
-  if (!cue) {
+  type Audition = { id: string; status: string; caption?: string; loop?: boolean; fallback?: { opus: string; aac: string } };
+  const catalogue: Audition[] = [...cues.cues, ...cues.layers, ...cues.stingers];
+  const cue = catalogue.find(item => item.id === requested && item.status === 'ready');
+  if (!cue?.fallback) {
     panel.append(document.createTextNode('Unknown music cue.'));
   } else {
     const caption = document.createElement('p');
-    caption.textContent = cue.caption;
+    caption.textContent = cue.caption ?? cue.id;
     const audio = document.createElement('audio');
     audio.controls = true;
-    audio.loop = true;
+    audio.loop = cue.loop ?? cue.id === 'lounge_m0';
     audio.preload = 'none';
     audio.setAttribute('aria-label', `${cue.id} playback`);
     for (const [path, type] of [
@@ -39,7 +41,7 @@ export function mountListen(params = new URLSearchParams(location.search)): void
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
     status.textContent = 'Ready. Press play to listen.';
-    audio.addEventListener('playing', () => { status.textContent = `Playing ${cue.id}. ${cue.caption}`; });
+    audio.addEventListener('playing', () => { status.textContent = `Playing ${cue.id}. ${cue.caption ?? ''}`; });
     audio.addEventListener('pause', () => { status.textContent = 'Paused.'; });
     audio.addEventListener('error', () => { status.textContent = 'Music could not load. Try reloading.'; });
     panel.append(caption, audio, status);
