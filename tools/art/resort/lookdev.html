@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Resort material and deformation study</title>
+<link rel="icon" href="data:,">
 <style>body{margin:0;background:#302a28}canvas{display:block}</style>
 <script type="module">
 import * as T from 'three';
@@ -75,7 +76,8 @@ window.testFloor=async(url)=>{
   draw();
   return {finishes:[...finishes].sort(),invalid:[...invalid],calls:renderer.info.render.calls};
 };
-window.testInfo={delta,joints:skinned.skeleton.bones.length,triangles:rest.length/3,clips:player.animations.map(a=>a.name),gl:renderer.getContext().getParameter(renderer.getContext().VERSION)};
+const gl=renderer.getContext(),debugInfo=gl.getExtension('WEBGL_debug_renderer_info');
+window.testInfo={driver:debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL): 'unknown',delta,joints:skinned.skeleton.bones.length,triangles:rest.length/3,clips:player.animations.map(a=>a.name),gl:renderer.getContext().getParameter(renderer.getContext().VERSION)};
 draw();
 document.body.dataset.ready='true';
 </script>

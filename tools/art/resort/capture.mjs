@@ -1,6 +1,9 @@
 import { chromium } from '@playwright/test';
 import { mkdirSync,writeFileSync } from 'node:fs';
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const hardware = process.env.HARDWARE_GL === '1';
+const browser=await chromium.launch(hardware
+  ? {executablePath:chromium.executablePath(),args:['--use-gl=angle','--use-angle=metal']}
+  : {args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 mkdirSync('art/review/resort',{recursive:true});
 for (const tier of ['desktop','phone','low']) {
   const errors=[];
@@ -15,7 +18,7 @@ for (const tier of ['desktop','phone','low']) {
   for(const view of ['player','surfaces']){
     if(view==='surfaces') await page.evaluate(()=>globalThis.sampler());
     console.log(view, await page.evaluate(()=>globalThis.benchmark()));
-    if(tier==='phone')continue;
+    if(hardware || tier==='phone')continue;
     const out='art/review/resort/'+view+'-'+tier+'.png';
     await page.screenshot({path:out});
     writeFileSync(out+'.prov.yaml',`source: Original resort lookdev render\ntool: tools/art/resort/lookdev.html with Chromium SwiftShader\ndate: '2026-12-10'\nlicense: original\nauthor_role: artist\n`);
