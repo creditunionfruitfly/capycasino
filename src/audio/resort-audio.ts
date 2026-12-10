@@ -29,7 +29,10 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     mix.master.channelCount = value.mono ? 1 : 2;
     for (const bus of ['master', ...buses] as const) {
       const gain = value.muted && bus === 'master' ? 0 : Math.max(0, Math.min(1, value[bus]));
-      mix[bus].gain.setTargetAtTime(gain, ctx.currentTime, 0.01);
+      const parameter = mix[bus].gain, now = ctx.currentTime;
+      parameter.cancelScheduledValues(now);
+      if (gain === 0) parameter.setValueAtTime(0, now);
+      else parameter.setTargetAtTime(gain, now, 0.01);
     }
   }
   function useRenders() {

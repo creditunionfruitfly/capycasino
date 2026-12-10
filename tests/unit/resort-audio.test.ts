@@ -59,3 +59,29 @@ describe('the resort score', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
+
+it('silences the mixer immediately at zero and restores gain on unmute', async () => {
+  vi.stubGlobal('document', Object.assign(new EventTarget(), { hidden: false }));
+  vi.stubGlobal('window', Object.assign(new EventTarget(), { setInterval: vi.fn(), clearInterval: vi.fn() }));
+  const gains: { setValueAtTime: ReturnType<typeof vi.fn>; setTargetAtTime: ReturnType<typeof vi.fn> }[] = [];
+  vi.stubGlobal('AudioContext', class {
+    currentTime = 4;
+    state = 'running';
+    createGain() {
+      const gain = { setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), cancelScheduledValues: vi.fn() };
+      gains.push(gain);
+      return { gain, connect: vi.fn() };
+    }
+    resume() { return new Promise(() => {}); }
+    close() { return Promise.resolve(); }
+  });
+  const audio = createResortAudio('phone');
+  void audio.unlock();
+  const values = { master: 0.9, music: 0.5, effects: 0, voices: 1, ambience: 1, ui: 1, muted: true, mono: true };
+  audio.setVolumes(values);
+  expect(gains[0]!.setValueAtTime).toHaveBeenCalledWith(0, 4);
+  expect(gains[2]!.setValueAtTime).toHaveBeenCalledWith(0, 4);
+  audio.setVolumes({ ...values, muted: false });
+  expect(gains[0]!.setTargetAtTime).toHaveBeenLastCalledWith(0.9, 4, 0.01);
+  audio.dispose();
+});
