@@ -124,6 +124,7 @@ test('mix controls change speaker output, persist across reload and synchronize 
   const bgm = page.getByRole('slider',{name:'BGM',exact:true});
   const sfx = page.getByRole('slider',{name:'SFX',exact:true});
   await audible(page);
+  await page.locator('#guide').screenshot({path:info.outputPath('audio-settings.png')});
   await master.press('Home');
   await expect.poll(() => rms(page)).toBe(0);
   await master.press('End');
