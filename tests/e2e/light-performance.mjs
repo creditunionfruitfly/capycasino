@@ -1,5 +1,5 @@
 /* global document, requestAnimationFrame, innerWidth, innerHeight, devicePixelRatio, scrollY, visualViewport */
-// LIVE_URL=https://creditunionfruitfly.github.io/capycasino/ node tests/e2e/light-performance.mjs
+// Run npm run dev, then DEV_URL=http://127.0.0.1:5173/capycasino/ node tests/e2e/light-performance.mjs
 // Set HARDWARE_GL=1 for Chromium's default GPU path; omit it for reproducible SwiftShader.
 import { chromium } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ for (const tier of ['desktop', 'phone', 'low']) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  const url = new URL(process.env.LIVE_URL ?? 'http://127.0.0.1:4193/capycasino/');
+  const url = new URL(process.env.DEV_URL ?? 'http://127.0.0.1:5173/capycasino/');
   url.search = new URLSearchParams({ flags: 'light-test,lookdev', tier, lookdev: 'capy_player_lod2' }).toString();
   await page.goto(url.href);
   await page.waitForFunction(() => document.body.dataset.lookdev === 'loaded');

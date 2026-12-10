@@ -1,4 +1,3 @@
-import './floor/resort.css';
 import { PlayClock } from './core/clock.ts';
 import { browserStorage } from './save/browser-storage.ts';
 import { createRng } from './core/rng.ts';
@@ -6,19 +5,23 @@ import { SaveStore } from './save/store.ts';
 import buildInfo from 'virtual:build-info';
 import { siteUrl } from './core/assets.ts';
 import { formatStamp, isNewerBuild, parseBuildInfo } from './core/build-info.ts';
-import featureFlags from '../data/flags.json' with { type: 'json' };
 
 const body = document.body;
 const query = new URLSearchParams(location.search);
 const flags = query.get('flags')?.split(',') ?? [];
-const lightTest = flags.includes('light-test') || (flags.includes('lookdev') && query.get('lookdev') === 'capy_player_lod2');
-const resort = !lightTest && !query.has('listen') && (flags.includes('floor') || featureFlags.flags.some(f => f.id === 'floor' && f.enabled));
+// Production and preview always enter the resort. Only Vite's development
+// server exposes the explicitly requested artist and composer rooms.
+const lightTest = import.meta.env.DEV && (flags.includes('light-test') ||
+  (flags.includes('lookdev') && query.get('lookdev') === 'capy_player_lod2'));
+const listenTest = import.meta.env.DEV && !lightTest && query.has('listen') &&
+  flags.includes('listen') && flags.includes('audio');
+const resort = document.querySelector<HTMLElement>('#resort')!;
 let playing = false;
 let interpolation = 1;
 let advanceFrame = (_time: number): void => { void _time; };
 let stepScene = (_dt: number): void => { void _dt; };
 async function startEngine(): Promise<void> {
-  if (!flags.includes('engine-core') && !lightTest && !resort) return;
+  if (listenTest) return;
   const saves = new SaveStore(buildInfo.channel, await browserStorage(buildInfo.channel));
   const requestedSeed = query.get('seed');
   const seed = requestedSeed === 'daily' ? `daily:${new Date().toISOString().slice(0, 10)}`
@@ -44,7 +47,7 @@ async function startEngine(): Promise<void> {
     savedTicks = clock.ticks;
   }
   function frame(timestamp: number): void {
-    if (!document.hidden && (!resort || playing) && previous !== undefined) {
+    if (!document.hidden && (lightTest || playing) && previous !== undefined) {
       clock.advance((timestamp - previous) / 1000, stepScene);
       interpolation = clock.interpolation;
       body.dataset.playTicks = String(clock.ticks);
@@ -75,32 +78,45 @@ function supportsWebGL2(): boolean {
 }
 
 const canvas = document.querySelector<HTMLCanvasElement>('#view');
-if (canvas && supportsWebGL2()) {
-  const ready = () => { body.dataset.ready = 'true'; };
+const ready = () => { body.dataset.ready = 'true'; };
+if (listenTest) {
+  resort.hidden = true;
+  void import('./audio/listen.ts').then(({ mountListen }) => { mountListen(); ready(); });
+} else if (canvas && supportsWebGL2()) {
   if (lightTest) {
+    resort.hidden = true;
+    canvas.removeAttribute('aria-hidden');
     void import('./floor/light-test.ts').then(({ mountLightTest }) => {
       const room = mountLightTest(canvas, ready, time => advanceFrame(time));
       stepScene = dt => room.step(dt);
     });
-  } else if (resort) {
-    document.querySelector<HTMLElement>('#hud')!.hidden = true;
-    document.querySelector<HTMLElement>('#resort')!.hidden = false;
+  } else {
+    // Fullscreen requires transient user activation. A tap on the splash,
+    // movement surface, or portrait overlay can all supply it.
+    if (matchMedia('(pointer:coarse)').matches) {
+      document.addEventListener('pointerup', function firstTap(event) {
+        if (!event.isTrusted || !event.isPrimary || event.pointerType !== 'touch') return;
+        document.removeEventListener('pointerup', firstTap, true);
+        if (document.fullscreenEnabled && !document.fullscreenElement) {
+          void document.documentElement.requestFullscreen().then(() => {
+            const orientation = screen.orientation as ScreenOrientation & {lock?: (mode: string) => Promise<void>};
+            return orientation?.lock?.('landscape');
+          }).catch(() => {});
+        }
+      }, true);
+    }
     void Promise.all([import('./floor/resort.ts'), clockReady]).then(async ([{ mountResort }]) => {
-      stepScene = await mountResort(canvas, time => { advanceFrame(time); return interpolation; }, state => { playing = state; });
-      ready();
+      stepScene = await mountResort(canvas, time => { advanceFrame(time); return interpolation; }, state => { playing = state; }, ready);
     }).catch(() => {
       const error = document.querySelector<HTMLElement>('#floor-error')!;
       error.textContent = 'The resort could not load. Reload to try again.';
       error.hidden = false;
-      document.querySelector('#enter')?.setAttribute('hidden', '');
+      document.querySelector<HTMLElement>('#loading')!.hidden = true;
       body.dataset.ready = 'error';
-    });
-  } else {
-    void import('./floor/placeholder-floor.ts').then(({ mountPlaceholderFloor }) => {
-      mountPlaceholderFloor(canvas, ready, time => advanceFrame(time));
     });
   }
 } else {
+  resort.hidden = true;
   document.querySelector<HTMLElement>('#unsupported')?.removeAttribute('hidden');
   body.dataset.ready = 'unsupported';
 }
@@ -117,20 +133,3 @@ async function checkLiveBuild(): Promise<void> {
   }
 }
 void checkLiveBuild();
-
-if (!lightTest && !resort) {
-  const entry = document.createElement('a');
-  entry.href = '?flags=light-test';
-  entry.textContent = 'Open light-test room';
-  entry.style.cssText = 'display:inline-flex;align-items:center;min-height:44px';
-  document.querySelector('#hud')?.append(entry);
-  if (!query.has('listen')) {
-    const resortEntry = entry.cloneNode() as HTMLAnchorElement;
-    resortEntry.href = '?flags=floor'; resortEntry.textContent = 'Enter the resort';
-    document.querySelector('#hud')?.append(resortEntry);
-  }
-}
-
-if (new URLSearchParams(location.search).has('listen')) {
-  void import('./audio/listen.ts').then(({ mountListen }) => mountListen());
-}

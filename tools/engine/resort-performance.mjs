@@ -45,9 +45,15 @@ try {
     page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
     const url=new URL(base);url.search=new URLSearchParams({tier,stats:'1'});
     if (!process.env.DEFAULT_ENTRY) url.searchParams.set('flags','floor');
-    await page.goto(url.href);await page.getByRole('button',{name:'Enter the casino'}).waitFor();
-    await page.screenshot({path:output+'/'+tier+'-opening.png'});
-    await page.getByRole('button',{name:'Enter the casino'}).click();
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route(/\/bundle\/[^/?]+\.js(?:\?|$)/, async route => { await gate; await route.continue(); });
+    try {
+      await page.goto(url.href,{waitUntil:'commit'});
+      await page.getByRole('heading',{name:'Capy Casino'}).waitFor();
+      await page.screenshot({path:output+'/'+tier+'-opening.png'});
+    } finally { release(); }
+    await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
     for(const station of ['entrance','pit','slots']){
       if(station!=='entrance') {
         await page.evaluate(async path=>{

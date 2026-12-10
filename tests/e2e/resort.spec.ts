@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import features from '../../data/flags.json' with { type: 'json' };
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -11,20 +10,26 @@ async function advanceTicks(page: Page, count: number) {
   await page.waitForFunction(end => Number(document.body.dataset.playTicks) >= end, start + count, { timeout: 45_000 });
 }
 
-test('enter from the title, walk the promenade, orbit, and return to the title', async ({ page,isMobile }, info) => {
+test('shows the splash before JavaScript, enters automatically, walks and returns to title', async ({ page,isMobile }, info) => {
   const errors: string[] = [];
   page.on('pageerror', e=>errors.push(e.message));
   page.on('console', m=>{ if(m.type()==='error') errors.push(m.text()); });
-  const released = features.flags.some(flag => flag.id === 'floor' && flag.enabled);
-  await page.goto(released ? '?stats=1' : '?flags=floor&stats=1');
+  let resume!: () => void;
+  const boot = new Promise<void>(resolve => { resume = resolve; });
+  await page.route(/\/bundle\/[^/?]+\.js(?:\?|$)/, async route => { await boot; await route.continue(); });
+  try {
+    await page.goto('?stats=1', {waitUntil:'commit'});
+    await expect(page.getByRole('heading',{name:'Capy Casino'})).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('Opening the doors…');
+    await expect(page.locator('#enter')).toBeHidden();
+    await expect(page.locator('#floor-hud')).toBeHidden();
+    await expect(page.getByText('Felt table and brass rail', {exact:false})).toHaveCount(0);
+    await page.screenshot({path:info.outputPath('first-paint-splash.png')});
+  } finally { resume(); }
   await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
-  await expect(page.getByRole('button',{name:'Enter the casino'})).toBeEnabled({timeout:30_000});
-  await expect(page.getByRole('heading',{name:'Capy Casino'})).toBeVisible();
-  await page.screenshot({path:info.outputPath('resort-title.png')});
-  await page.getByRole('button',{name:'Controls & access'}).click();
-  await page.getByLabel('Reduce motion').check();
-  await page.getByRole('button',{name:'Return',exact:true}).click();
-  await page.getByRole('button',{name:'Enter the casino'}).click();
+  await expect(page.getByRole('button',{name:'Menu',exact:true})).toBeVisible();
+  await expect(page.locator('#arrival')).toBeHidden();
+  await expect(page.locator('#view')).toBeFocused();
   const read = () => page.evaluate(()=>JSON.parse(document.body.dataset.floorStats!));
   const at = await read();
   const stick = page.getByRole('button',{name:'Movement joystick'});
@@ -59,14 +64,22 @@ test('enter from the title, walk the promenade, orbit, and return to the title',
   await page.screenshot({path:info.outputPath('resort-floor.png')});
   await page.getByRole('button',{name:'Menu',exact:true}).click();
   await page.getByRole('button',{name:'Return to title'}).click();
-  await expect(page.getByRole('button',{name:'Enter the casino'})).toBeFocused();
+  const enter = page.getByRole('button',{name:'Enter the casino'});
+  await expect(enter).toBeFocused();
+  await page.getByRole('button',{name:'Controls & access'}).click();
+  await page.getByLabel('Reduce motion').check();
+  await page.getByRole('button',{name:'Return',exact:true}).click();
+  await expect(enter).toBeVisible();
+  await page.screenshot({path:info.outputPath('resort-title.png')});
+  await enter.click();
+  await expect(page.getByRole('button',{name:'Menu',exact:true})).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 test('low-tier shoulder camera pulls inside the entrance wall as the player backs up', async ({page}) => {
   await page.goto('?flags=floor&tier=low&stats=1');
   await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
-  await page.getByRole('button',{name:'Enter the casino'}).click();
+  await expect(page.getByRole('button',{name:'Menu',exact:true})).toBeVisible();
   const state = () => page.evaluate(() => JSON.parse(document.body.dataset.floorStats!));
   const entranceWallZ = 25.68;
   const playerRadius = 0.32;
@@ -93,4 +106,40 @@ test('low-tier shoulder camera pulls inside the entrance wall as the player back
   const released = await state();
   expect(released.z).toBeLessThan(blocked.z - 3);
   expect(released.camera[2] - released.z).toBeGreaterThan(2.6);
+});
+
+
+test('legacy room URLs enter the playable public resort', async ({page,isMobile}) => {
+  const routes = isMobile
+    ? ['?listen=lounge_m0', '?listen=lounge_m0&flags=listen,audio']
+    : ['?flags=light-test', '?flags=lookdev&lookdev=capy_player_lod2'];
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:45_000});
+    await expect(page.getByRole('button',{name:'Menu',exact:true})).toBeVisible();
+    await expect(page.locator('#arrival')).toBeHidden();
+    await expect(page.locator('#light-controls, audio, #hud')).toHaveCount(0);
+    await expect(page.locator('a[href*="light-test"]')).toHaveCount(0);
+    await advanceTicks(page, 2);
+  }
+});
+
+test('first phone tap requests landscape fullscreen even on the rotation overlay', async ({page,isMobile}) => {
+  test.skip(!isMobile, 'Landscape locking is a touch control.');
+  await page.setViewportSize({width:393,height:852});
+  await page.addInitScript(() => {
+    Object.defineProperty(document,'fullscreenEnabled',{get:()=>true});
+    Element.prototype.requestFullscreen = async () => {
+      document.body.dataset.fullscreenRequests = String(Number(document.body.dataset.fullscreenRequests ?? 0) + 1);
+    };
+    Object.defineProperty(screen.orientation,'lock',{value:async (mode:string) => { document.body.dataset.lockMode=mode; }});
+  });
+  await page.goto('./');
+  const message = page.getByRole('heading',{name:'Turn to landscape'});
+  await expect(message).toBeVisible({timeout:45_000});
+  await expect(page.locator('body')).not.toHaveAttribute('data-fullscreen-requests',/.+/);
+  await message.tap();
+  await message.tap();
+  await expect(page.locator('body')).toHaveAttribute('data-fullscreen-requests','1');
+  await expect(page.locator('body')).toHaveAttribute('data-lock-mode','landscape');
 });

@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 
+import { diagnosticsURL } from './config.ts';
+test.use({ baseURL: diagnosticsURL });
+
 test('auditions authored lounge render behind listen and audio flags', async ({ page }) => {
   await page.goto('?listen=lounge_m0');
   await expect(page.getByRole('region', { name: 'Music audition' })).toHaveCount(0);

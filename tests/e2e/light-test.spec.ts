@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 import { Color, Vector3 } from 'three';
 import { LightRanker, tiers } from '../../src/render/lights.ts';
 
+import { diagnosticsURL } from './config.ts';
+test.use({ baseURL: diagnosticsURL });
+
 test('ranks intensity over distance squared with a bounded 0.25 second fade', () => {
   const lights = Array.from({ length: 12 }, (_, id) => ({ id, position: new Vector3(id + 1, 0, 0), color: new Color(1, 1, 1), intensity: 1, range: 20 }));
   const ranker = new LightRanker(4);

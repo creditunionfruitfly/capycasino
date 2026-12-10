@@ -4,6 +4,8 @@ import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/te
 export const DEFAULT_LIVE_URL = 'https://creditunionfruitfly.github.io/capycasino/';
 
 const PREVIEW_PORT = 4173;
+const DEV_PORT = 4174;
+export const diagnosticsURL = `http://127.0.0.1:${DEV_PORT}${process.env.VITE_BASE ?? '/capycasino/'}`;
 
 /**
  * Shared Playwright setup for the local smoke test (`npm run test:e2e`, against
@@ -19,6 +21,7 @@ export function makeConfig(options: { live: boolean }): PlaywrightTestConfig {
   return defineConfig({
     testDir: 'tests/e2e',
     testMatch: '*.spec.ts',
+    ...(options.live ? { testIgnore: ['**/light-test.spec.ts', '**/listen.spec.ts'] } : {}),
     outputDir: 'test-results',
     timeout: 60_000,
     retries: process.env.CI ? 1 : 0,
@@ -42,12 +45,17 @@ export function makeConfig(options: { live: boolean }): PlaywrightTestConfig {
     ...(options.live
       ? {}
       : {
-          webServer: {
+          webServer: [{
             command: `npm run preview -- --host 127.0.0.1 --port ${PREVIEW_PORT}`,
             url: baseURL,
             reuseExistingServer: !process.env.CI,
             timeout: 60_000,
-          },
+          }, {
+            command: `npm run dev -- --host 127.0.0.1 --port ${DEV_PORT} --strictPort`,
+            url: diagnosticsURL,
+            reuseExistingServer: !process.env.CI,
+            timeout: 60_000,
+          }],
         }),
   });
 }

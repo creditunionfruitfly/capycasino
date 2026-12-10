@@ -1,5 +1,5 @@
 #resort { --ink:#092e29; --paper:#f8edd5; --gold:#e5bb76; color:var(--paper); font: 500 15px/1.4 system-ui,sans-serif }
-#resort [hidden], #resort[hidden] { display:none }
+#resort [hidden], #resort[hidden] { display:none !important }
 #resort button, #resort input { font:inherit }
 #resort button { cursor:pointer; touch-action:manipulation }
 #resort :focus-visible, #view:focus-visible { outline:3px solid #ffdd88; outline-offset:3px }
@@ -31,8 +31,15 @@
 #guide { background:#102c26; color:var(--paper); border:1px solid var(--gold); box-shadow:inset 0 0 0 5px #102c26,inset 0 0 0 6px #9a8052; width:min(370px,calc(100vw - 54px)); padding:20px 26px; max-height:calc(100dvh - 24px); overflow:auto; box-sizing:border-box }
 #guide::backdrop { background:#081b17b8 }#guide .overline { margin:0; color:var(--gold) }#guide h2 { font-size:35px; line-height:1.1; margin:4px 0 14px }
 #guide dl { display:grid; grid-template-columns:auto 1fr; gap:6px 13px; margin:0 }#guide dt { color:var(--gold) }#guide dd { margin:0 }
-#guide label,#guide footer a { min-height:44px; display:inline-flex; align-items:center; gap:7px }#guide .gold-button { display:block;width:100% }
-#guide footer { display:flex; align-items:center; gap:9px; font-size:11px; justify-content:space-between; color:#e3d8be }#guide footer a { color:inherit }
+#guide label { min-height:44px; display:inline-flex; align-items:center; gap:7px }#guide .gold-button { display:block;width:100% }
+#guide footer { display:flex; align-items:center; gap:9px; font-size:11px; justify-content:space-between; color:#e3d8be }
 @media (max-height:520px) and (orientation:landscape) { #arrival { padding:20px 6vw }.invitation { width:28vw; min-width:195px }.seal { width:50px }.invitation .overline { font-size:9px; margin:8px 0 12px }#resort h1 { font-size:clamp(48px,14vh,75px) }.rule { margin:15px auto }.room-credit b { font-size:24px }#guide { padding:14px 22px } }
 @media (orientation:portrait) { #arrival { align-items:flex-end; justify-content:center; padding:25px; background:linear-gradient(0deg,#08241ffb 0%,#0c2923f2 28%,#0b2921b8 48%,transparent 72%) }.invitation { margin:0; width:min(320px,82vw) }.seal { width:64px }.room-credit { top:28px; bottom:auto }.invitation .overline { margin:.6em 0 1.1em }#resort h1 { font-size:73px }.rule { margin:15px auto } }
 #rotate { position:fixed; inset:0; background:#0d2925f5; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px }#rotate[hidden] { display:none }#rotate h2 { font-size:36px; margin:0 }
+
+#arrival.loading {
+  background-color:#0c2824;
+  background-image:linear-gradient(90deg,#0a211dfc 0%,#102e28e8 37%,#0d292492 66%),
+    repeating-conic-gradient(from 245deg at 76% 84%,#214239 0deg 7deg,#2c483a 7deg 7.35deg,#14352d 7.35deg 14deg);
+}
+#loading { color:var(--gold); margin:0; letter-spacing:.055em }
