@@ -15,6 +15,7 @@ export default defineConfig({
   build: {
     // Bundled code goes to bundle/; assets/ belongs to public/assets/ (assetUrl).
     assetsDir: 'bundle',
+    license: { fileName: 'third-party-licenses.md' },
     // No sourcemaps: the playtest site is public even if the repository isn't.
     sourcemap: false,
     // three.js alone is about 530 kB minified (130 kB gzipped).
