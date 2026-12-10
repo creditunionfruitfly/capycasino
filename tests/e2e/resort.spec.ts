@@ -1,5 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import features from '../../data/flags.json' with { type: 'json' };
+
+test.describe.configure({ timeout: 120_000 });
+
+// SwiftShader can take several seconds to draw a handful of frames. The game
+// deliberately caps catch-up at five fixed ticks per frame, even on a slow tab.
+async function advanceTicks(page: Page, count: number) {
+  await page.waitForFunction(() => document.body.dataset.playTicks !== undefined, undefined, { timeout: 45_000 });
+  const start = await page.evaluate(() => Number(document.body.dataset.playTicks));
+  await page.waitForFunction(end => Number(document.body.dataset.playTicks) >= end, start + count, { timeout: 45_000 });
+}
 
 test('enter from the title, walk the promenade, orbit, and return to the title', async ({ page,isMobile }, info) => {
   const errors: string[] = [];
@@ -23,7 +33,8 @@ test('enter from the title, walk the promenade, orbit, and return to the title',
     const x=rect.x+rect.width/2, y=rect.y+rect.height/2;
     await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-30}]});
-    await expect.poll(async()=> (await read()).z).toBeLessThan(at.z-0.45);
+    await advanceTicks(page, 12);
+    expect((await read()).z).toBeLessThan(at.z-0.45);
     await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     const view = page.viewportSize()!;
     const origin = {x:view.width * .67,y:view.height *.55};
@@ -32,13 +43,15 @@ test('enter from the title, walk the promenade, orbit, and return to the title',
     await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   } else {
     await page.keyboard.down('w'); await page.keyboard.down('Shift');
-    await expect.poll(async()=> (await read()).z).toBeLessThan(at.z-1);
+    await advanceTicks(page, 12);
+    expect((await read()).z).toBeLessThan(at.z-1);
     await page.keyboard.up('Shift'); await page.keyboard.up('w');
     await page.keyboard.down('ArrowLeft');
-    await expect.poll(async()=> (await read()).yaw).toBeGreaterThan(.18);
+    await advanceTicks(page, 5);
     await page.keyboard.up('ArrowLeft');
   }
-  await expect.poll(async()=> (await read()).yaw).toBeGreaterThan(.18);
+  await advanceTicks(page, 2);
+  expect((await read()).yaw).toBeGreaterThan(.18);
   const end = await read();
   expect(end.calls).toBeGreaterThan(1); expect(end.calls).toBeLessThanOrEqual(isMobile?120:250);
   expect(end.triangles).toBeLessThanOrEqual(isMobile?250000:600000);
@@ -52,20 +65,30 @@ test('enter from the title, walk the promenade, orbit, and return to the title',
 test('low-tier shoulder camera pulls inside the entrance wall as the player backs up', async ({page}) => {
   await page.goto('?flags=floor&tier=low&stats=1');
   await page.getByRole('button',{name:'Enter the casino'}).click();
-  const state=()=>page.evaluate(()=>JSON.parse(document.body.dataset.floorStats!));
-  await page.keyboard.down('Shift'); await page.keyboard.down('s');
-  await expect.poll(async()=>{const s=await state(); return s.camera[2]-s.z;}).toBeLessThan(.9);
-  await expect.poll(async()=> {
-    const before=await state();
-    const ticks=Number(await page.locator('body').getAttribute('data-play-ticks'));
-    await page.waitForFunction(t => Number(document.body.dataset.playTicks) >= t+5,ticks);
-    return (await state()).z-before.z;
-  }).toBe(0);
-  await page.keyboard.up('s'); await page.keyboard.up('Shift');
-  const stopped=await state();
-  expect(stopped.z).toBeLessThanOrEqual(25.68);
-  expect(stopped.camera[2]).toBeLessThan(26);
+  const state = () => page.evaluate(() => JSON.parse(document.body.dataset.floorStats!));
+  const entranceWallZ = 25.68;
+  const playerRadius = 0.32;
+  const trotStride = 3.6 / 30;
+  const start = await state();
+
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('s');
+  await advanceTicks(page, 40); // 4.8 m of unobstructed travel would cross this wall.
+  const blocked = await state();
+  expect(blocked.z).toBeGreaterThan(start.z + 3);
+  expect(blocked.z).toBeGreaterThan(entranceWallZ - playerRadius - trotStride - 0.001);
+  expect(blocked.z).toBeLessThanOrEqual(entranceWallZ - playerRadius + 0.001);
+  expect(blocked.camera[2]).toBeLessThan(entranceWallZ);
+  expect(blocked.camera[2] - blocked.z).toBeLessThan(0.9);
+
+  await advanceTicks(page, 8);
+  expect((await state()).z).toBe(blocked.z);
+  await page.keyboard.up('s');
   await page.keyboard.down('w');
-  await expect.poll(async()=>{const s=await state(); return s.camera[2]-s.z;}).toBeGreaterThan(2.6);
+  await advanceTicks(page, 35);
   await page.keyboard.up('w');
+  await page.keyboard.up('Shift');
+  const released = await state();
+  expect(released.z).toBeLessThan(blocked.z - 3);
+  expect(released.camera[2] - released.z).toBeGreaterThan(2.6);
 });
