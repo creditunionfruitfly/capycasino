@@ -1,0 +1,6 @@
+source: public/assets/art/capy_player_lod2.glb
+tool: tools/art/capture-lookdev.mjs and Chromium
+date: '2026-12-10'
+license: original
+author_role: artist
+notes: 1280x800 desktop lookdev render.
