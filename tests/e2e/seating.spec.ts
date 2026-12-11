@@ -84,6 +84,8 @@ async function atSeat(page: Page, station: Station, mobile: boolean) {
 test('approaches a blackjack chair, frames the felt, and restores floor controls', async ({page,isMobile},info) => {
   const {key,stations} = await boot(page,isMobile?'phone':'desktop',[-3.5,14]);
   const table = nearestStation(stations,-4.5,9.4);
+  const preview = page.getByRole('region',{name:'Table preview'});
+  await expect(preview).toBeHidden();
   const {position:chair,yaw} = table.seats[0]!;
   const pose = await stats(page);
   expect(Math.hypot(pose.x-chair[0],pose.z-chair[1])).toBeGreaterThan(1.5);
@@ -101,6 +103,9 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
     do {
       await new Promise(requestAnimationFrame);
       samples.push(JSON.parse(document.body.dataset.floorStats!));
+      if (samples.at(-1)!.seatPhase !== 'seated' && !document.getElementById('table-preview')!.hidden) {
+        throw Error('Table preview shown before seating completed');
+      }
       if (Number(document.body.dataset.playTicks)-firstTick > 180) throw Error('Seat transition exceeded six simulation seconds');
     } while (samples.at(-1)!.seatPhase !== 'seated');
     return samples;
@@ -111,7 +116,32 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   expect(new Set(sitting.map(s=>s.camera.join(','))).size).toBeGreaterThan(1);
   const {leave,seat} = await atSeat(page,table,isMobile);
   expect(seat.position).toEqual(chair);
+  await expect(preview.getByRole('heading')).toHaveText('Blackjack');
+  await expect(preview.getByRole('img',{name:'Face-down card'})).toBeVisible();
+  const chip = preview.getByRole('combobox'), add = preview.getByRole('button',{name:'Add chip'});
+  const hit = preview.getByRole('button',{name:'Hit'}), stand = preview.getByRole('button',{name:'Stand'});
+  const wager = preview.getByRole('status',{name:'Preview wager'});
+  expect(await chip.locator('option').allTextContents()).toEqual(['5','25','100','500','1,000','5,000','25,000']);
+  const before = await stats(page);
+  await page.keyboard.press('h');
+  await expect(hit).toHaveAttribute('aria-pressed','true');
+  if (isMobile) { await stand.tap(); await chip.selectOption('25'); await add.tap(); }
+  else { await page.keyboard.press('s'); await page.keyboard.press('2'); await add.click(); }
+  await expect(stand).toHaveAttribute('aria-pressed','true');
+  await expect(hit).toHaveAttribute('aria-pressed','false');
+  await expect(wager).toHaveText('CB$ 25');
+  await expect(preview.getByRole('img')).toHaveCount(4);
+  const after = await stats(page);
+  expect([after.x,after.z,after.yaw,after.calls,after.triangles]).toEqual([before.x,before.z,before.yaw,before.calls,before.triangles]);
+  const controls = preview.locator('button,select');
+  for (const box of await controls.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()))) {
+    expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
+    expect(box.right).toBeLessThan((await leave.boundingBox())!.x);
+  }
   await page.screenshot({path:info.outputPath('blackjack-seat.png')});
+  await preview.getByRole('button',{name:'Clear preview wager'}).click();
+  await expect(wager).toHaveText('CB$ 0');
+  await add.click();
   await page.keyboard.press('Space');
   await page.keyboard.press('Digit5');
   await expect(page.locator('#player-balance')).toHaveText('CB$ 81,234');
@@ -120,10 +150,14 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   await expect.poll(async () => (await stats(page)).seatPhase).toBe('roaming');
   const back = await stats(page);
   expect(Math.hypot(back.x-seat.exit[0],back.z-seat.exit[1])).toBeLessThan(.2);
+  await expect(preview).toBeHidden();
   await expect(page.locator('#view')).toBeFocused();
   await expect(page.getByRole('button',{name:/sit at/i})).toBeVisible();
   await page.keyboard.press('e');
   await atSeat(page,table,isMobile);
+  await expect(chip).toHaveValue('5');
+  await expect(wager).toHaveText('CB$ 0');
+  await expect(stand).toHaveAttribute('aria-pressed','false');
   await page.keyboard.press('Escape');
   await expect(leave).toBeHidden();
   await expect.poll(async () => (await stats(page)).seatPhase).toBe('roaming');
@@ -132,8 +166,14 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   await select(page,[cx+1,cy,cz],isMobile);
   await atSeat(page,table,isMobile);
   await page.getByRole('button',{name:'Menu',exact:true}).click();
+  await expect(preview).toBeHidden();
   await page.getByRole('button',{name:'Return to title'}).click();
   await expect(leave).toBeHidden();
+  await expect(preview).toBeHidden();
+  await page.getByRole('button',{name:'New game',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Welcome to the resort'})).toBeVisible();
+  await expect(preview).toBeHidden();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.getByRole('button',{name:'Enter the casino'}).click();
   await expect.poll(async () => (await stats(page)).seatPhase).toBe('roaming');
   expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key)).toMatchObject({balance:81234,heat:0,consecutiveLosses:1});
@@ -158,6 +198,7 @@ test('aims at an individual cabinet, honors reduced motion, and ignores a drag',
   expect((await stats(page)).seatPhase).toBe('roaming');
   await select(page,machine.target,isMobile);
   const {leave} = await atSeat(page,machine,isMobile);
+  await expect(page.getByRole('region',{name:'Table preview'})).toBeHidden();
   const fixed = (await stats(page)).camera;
   await page.screenshot({path:info.outputPath('cabinet-seat.png')});
   expect((await stats(page)).camera).toEqual(fixed);
@@ -175,4 +216,36 @@ test('keeps the physical craps table standing',async ({page,isMobile},info) => {
   await expect(page.getByRole('button',{name:/sit at/i})).toBeHidden();
   expect((await stats(page)).station).toBeNull();
   await page.screenshot({path:info.outputPath('standing-craps.png')});
+});
+
+test('leaves the VIP blackjack table and takes the adjacent slot stool',async ({page,isMobile}) => {
+  test.skip(isMobile,'The cabinet touch interaction is covered in its own test.');
+  const {stations} = await boot(page,'desktop',[-7.15,-16.11]);
+  const table = nearestStation(stations,-7.15,-18.4), slot = nearestStation(stations,-6.75,-13.41);
+  await page.getByRole('button',{name:'Sit at Blackjack'}).click();
+  const {leave} = await atSeat(page,table,false);
+  await page.getByRole('button',{name:'Add chip'}).click();
+  await leave.click();
+  // Turn in place in the aisle between the table and the cabinet.
+  await page.mouse.move(700,185); await page.mouse.down(); await page.mouse.move(72,185); await page.mouse.up();
+  await page.keyboard.down('w');
+  try { await expect(page.getByRole('button',{name:'Sit at VIP Video Slot'})).toBeVisible({timeout:15000}); }
+  finally { await page.keyboard.up('w'); }
+  await page.keyboard.press('e');
+  await atSeat(page,slot,false);
+  await expect(page.getByRole('region',{name:'Table preview'})).toBeHidden();
+});
+
+test('previews the public electronic baccarat hand from the selected terminal',async ({page,isMobile},info) => {
+  test.skip(!isMobile,'Desktop table keyboard input is covered at blackjack.');
+  const {stations} = await boot(page,'low',[46.53,21.03]);
+  const terminal = nearestStation(stations,46.53,19.145);
+  await page.getByRole('button',{name:'Sit at Electronic Tables'}).tap();
+  await atSeat(page,terminal,true);
+  const preview = page.getByRole('region',{name:'Table preview'});
+  await expect(preview.getByRole('heading')).toHaveText('Electronic Baccarat');
+  await expect(preview).toContainText('Last banker · 7');
+  await preview.getByRole('button',{name:'Banker'}).tap();
+  await expect(preview.getByRole('button',{name:'Banker'})).toHaveAttribute('aria-pressed','true');
+  await page.screenshot({path:info.outputPath('electronic-baccarat.png')});
 });

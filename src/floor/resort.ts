@@ -160,6 +160,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   element('sit-prompt').onclick = () => { if (active() && seating.usePrompt()) canvas.focus(); };
   window.addEventListener('keydown', e => {
     if (!active() || e.repeat) return;
+    if (seating.previewShortcut(e)) { e.preventDefault(); return; }
     if (e.key === 'Escape' || (e.key==='Backspace' && seating.mounted)) {
       e.preventDefault();
       if (seating.mounted) leaveSeat(); else openGuide();

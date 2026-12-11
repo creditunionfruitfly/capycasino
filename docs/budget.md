@@ -23,3 +23,5 @@ M1-9 and M1-10 cover run-state migration, the welcome dialog and the player HUD 
 M1-11 covers the resort surface fix and its rendering and mesh review. Artist and Engine used GPT-6.2 Astra at high within the M1 share. Metered weekly usage is unavailable.
 
 M1-12 through M1-14 cover the player sit clip, seat locations, floor interaction, camera tests and design documentation within the existing M1 share. Artist, Engine and Engine QA use GPT-6.2 Astra at high. Metered weekly usage is unavailable.
+
+M1-15 covers the two-bar table-game preview, design documentation and desktop and phone review within the existing M1 share. Engine and Artist use GPT-6.2 Astra at high. Metered weekly usage is unavailable.
