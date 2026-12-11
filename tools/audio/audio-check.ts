@@ -46,7 +46,10 @@ for (const layer of cues.layers.filter(layer=>layer.id !== 'surround')) {
 }
 const all = [...cues.cues,...cues.stingers,...cues.layers,...cues.layers.flatMap(layer=>Object.values(layer.variants??{}))];
 for (const cue of all) check(cue.status === 'ready', cue.id+' missing authored performance');
-for (const cue of [...cues.layers,...cues.stingers]) check(cue.trigger === 'deferred', cue.id+' must retain its deferred trigger');
+const settles = new Set(['net_loss','break_even','win_small','win_medium','jackpot']);
+for (const cue of [...cues.layers,...cues.stingers]) {
+  check(cue.trigger === (settles.has(cue.id) ? 'settlement' : 'deferred'), cue.id+' has the wrong event trigger');
+}
 const chip = readFileSync('public/assets/audio/sfx/chip-clack.wav');
 check(chip.toString('ascii',0,4)==='RIFF' && chip.toString('ascii',8,12)==='WAVE' && chip.length<32000 && chip.length>1000,'chip clack preview is missing or exceeds its budget');
 
