@@ -249,8 +249,14 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     },
     title(s:Station){const p=selected(s);return p&&open(p)?p.title:s.label;},get visible(){return !panel.hidden;}};
 }
+function directoryPriority(occupied:boolean,resume:boolean,receipt:boolean,now:boolean) {
+  if(occupied)return 0;
+  if(resume)return 4;
+  if(now && receipt)return 3;
+  return now?2:1;
+}
 export function programEntries(stations:Station[],wagers:RunSession['current']['data']['wagers'],ticks:number,open:(p:ResolvedProfile)=>boolean,from?:[number,number]){
-  const entries=new Map<string,{profile:ResolvedProfile;station:Station;now:boolean;occupied:boolean;queued:boolean;wait:number;distance:number}>();
+  const entries=new Map<string,{profile:ResolvedProfile;station:Station;now:boolean;occupied:boolean;queued:boolean;resume:boolean;receipt:boolean;priority:number;wait:number;distance:number}>();
   for(const station of stations){
     const distance=from?Math.min(...station.seats.map(seat=>Math.hypot(seat.exit[0]-from[0],seat.exit[1]-from[1]))):0;
     const choices=stationPrograms(station),live=profileForStation(station,ticks,wagers);
@@ -258,14 +264,17 @@ export function programEntries(stations:Station[],wagers:RunSession['current']['
     for(const [index,id] of choices.entries()){
       const p=resolveProfile(id);if(!p||!open(p))continue;
       const occupied=!!round&&round.grossCents===undefined&&round.profileId!==id;
+      const resume=round?.profileId===id && round.grossCents===undefined;
+      const receipt=round?.profileId===id && round.grossCents!==undefined && (p.gameId==='keno'||p.gameId==='sportsbook-and-racebook');
       const shared=wagers['floor-meters']?.memory['live-table/'+station.id];
       const lockedUntil=shared && typeof shared==='object'&&!Array.isArray(shared) && typeof shared.dueTick==='number' && shared.profileId!==id?shared.dueTick:0;
       const queued=!occupied && lockedUntil>ticks;
       const now=live?.id===id;
       const until=((index-Math.floor(ticks/catalog.rotationTicks)%choices.length+choices.length)%choices.length)*catalog.rotationTicks-ticks%catalog.rotationTicks;
-      const next={profile:p,station,now,occupied,queued,distance,wait:Math.ceil(Math.max(0,queued?lockedUntil-ticks:until)/30)};
+      const priority=directoryPriority(occupied,resume,receipt,now);
+      const next={profile:p,station,now,occupied,queued,resume,receipt,priority,distance,wait:Math.ceil(Math.max(0,queued?lockedUntil-ticks:until)/30)};
       const existing=entries.get(id);
-      if(!existing || (existing.occupied && !occupied) || (existing.occupied===occupied && (now && !existing.now || now===existing.now && distance<existing.distance)))entries.set(id,next);
+      if(!existing || priority>existing.priority || (priority===existing.priority && distance<existing.distance))entries.set(id,next);
     }
   }
   return Array.from(entries.values()).sort((a,b)=>a.profile.title.localeCompare(b.profile.title));

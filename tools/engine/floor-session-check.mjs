@@ -102,7 +102,7 @@ async function run(id){
     if(ticket){
       await page.locator('#leave-seat').click();await page.reload();await page.waitForFunction(()=>document.body.dataset.ready==='true');
       if(await page.locator('#enter').isVisible())await page.locator('#enter').click();
-      await go();
+      assert.equal(await go(),station,'A returning ticket must lead to its original station');
       const stored=(await save()).wagers[station].round;assert.equal(stored.id,r.id);
       const due=r.privateState.dueTick;
       await page.waitForFunction(d=>Number(document.body.dataset.playTicks)>=d+30,due,{timeout:680000});

@@ -6,6 +6,24 @@ import {adapterFor,resolveProfile,stadiumRules} from '../../src/games/floor-cata
 import {wagerTransition} from '../../src/games/station-ledger.ts';
 import {freshRun} from '../../src/core/player-run.ts';
 import {migrateSave} from '../../src/save/store.ts';
+import {programEntries} from '../../src/floor/station-play.ts';
+import type {Station} from '../../src/floor/resort-seating.ts';
+import type {StationLedger} from '../../src/games/station-ledger.ts';
+
+it('finds the original kiosk after reload and keeps its paid ticket visible',()=>{
+  const kiosk=(column:number,x:number):Station=>({id:'bank-test-'+column,label:'Electronic Tables',kind:'terminal',
+    bounds:[0,0,0,1,1,1],target:[x,1,0],seats:[{position:[x,0],exit:[x,1],yaw:0}]});
+  const near=kiosk(4,1),far=kiosk(12,20),id='swim-kiosk';
+  const entry=(saved:StationLedger)=>programEntries([near,far],saved,30,p=>p.id===id,[0,0])[0]!;
+  expect(entry({}).station.id).toBe(near.id);
+  const wager={id:1,profileId:id,bet:'Runner',stakeCents:500,step:0,pieces:[],actions:['Redeem'],privateState:{}};
+  const ledger:StationLedger={[far.id]:{sequence:1,memory:{},round:wager}};
+  expect(entry(structuredClone(ledger))).toMatchObject({station:{id:far.id},resume:true});
+  ledger[far.id]!.round={...wager,grossCents:0,actions:[]};
+  expect(entry(ledger)).toMatchObject({station:{id:far.id},receipt:true});
+  ledger[near.id]={sequence:1,memory:{},round:wager};
+  expect(entry(ledger)).toMatchObject({station:{id:near.id},resume:true});
+});
 
 it('resumes every posted program from a serialized wager and conserves the final bankroll against the saved receipt',()=>{
   const games=new Set<string>();
