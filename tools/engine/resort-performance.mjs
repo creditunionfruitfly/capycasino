@@ -43,8 +43,8 @@ try {
       deviceScaleFactor:tier==='desktop'?1:2,hasTouch:tier!=='desktop',isMobile:tier!=='desktop'});
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-    const url=new URL(base);url.search=new URLSearchParams({tier,stats:'1'});
-    if (!process.env.DEFAULT_ENTRY) url.searchParams.set('flags','floor');
+    const url=new URL(base);url.searchParams.set('tier',tier);url.searchParams.set('stats','1');
+    if (!process.env.DEFAULT_ENTRY && !url.searchParams.has('flags')) url.searchParams.set('flags','floor');
     let release;
     const gate = new Promise(resolve => { release = resolve; });
     await page.route(/\/bundle\/[^/?]+\.js(?:\?|$)/, async route => { await gate; await route.continue(); });
@@ -85,7 +85,7 @@ try {
       }
       await page.screenshot({path:output+'/'+tier+'-'+station+'.png'});
       const sample=await page.evaluate(async()=>{
-        const frames=[],calls=[],triangles=[];
+        const frames=[],calls=[],triangles=[],characterDraws=[],characterTriangles=[],staffMs=[];
         const state=()=>JSON.parse(document.body.dataset.floorStats);
         const yaw=state().yaw;
         window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowLeft'}));
@@ -93,7 +93,9 @@ try {
         while(state().yaw-yaw<Math.PI*2){
           const t=await new Promise(requestAnimationFrame);
           if(last!==undefined)frames.push(t-last);
-          last=t;calls.push(state().calls);triangles.push(state().triangles);
+          last=t;const frame=state();calls.push(frame.calls);triangles.push(frame.triangles);
+          characterDraws.push(frame.characterDraws);characterTriangles.push(frame.characterTriangles);
+          if(document.body.dataset.castStats)staffMs.push(JSON.parse(document.body.dataset.castStats).workMs??0);
         }
         window.dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowLeft'}));
         const correction=(state().yaw-yaw)%(Math.PI*2);
@@ -102,6 +104,8 @@ try {
         return {...state(), correction, rect:rect.toJSON(), frameCount:frames.length,
           mean:frames.reduce((a,b)=>a+b,0)/frames.length,p95:frames.sort((a,b)=>a-b)[Math.floor(frames.length*.95)],
           maxDraws:Math.max(...calls),maxTriangles:Math.max(...triangles),
+          maxCharacterDraws:Math.max(...characterDraws),maxCharacterTriangles:Math.max(...characterTriangles),
+          p95StaffMs:staffMs.sort((a,b)=>a-b)[Math.floor(staffMs.length*.95)],
           jsHeapMB:performance.memory?.usedJSHeapSize/1e6,
           transferMB:performance.getEntriesByType('resource').reduce((sum,r)=>sum+r.transferSize,0)/1e6};
       });
