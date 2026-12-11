@@ -3,10 +3,10 @@ import catalog from '../../data/floor-programs.json' with {type:'json'};
 import {createRng,type Rng} from '../core/rng.ts';
 import {nextPokerEvent,pokerEventKey,pokerStartLabel} from './poker-schedule.ts';
 import type {GameAdapter,GameStep,JsonObject,Piece,StationState,TableProfile} from './station-types.ts';
-import {cardGlyph,categoryOf,showdown,type Discipline} from './poker-hands.ts';
+import {cardGlyph,categoryOf,showdown,studBringIn,type Discipline} from './poker-hands.ts';
 import {splitPots} from './poker-pots.ts';
 
-type Seat={stack:number,paid:number,street:number,hole:number[],folded:boolean};
+type Seat={stack:number,paid:number,street:number,hole:number[],folded:boolean,reopenAt?:number};
 interface Room {
   seats:Seat[]; board:number[]; deck:number[]; muck:number[]; button:number; actor:number; todo:number[];
   hand:number; street:number; blind:number; small:number; highBet:number; lastRaise:number; raises:number;
@@ -51,15 +51,14 @@ function beginHand(r:Room,p:PokerProfile,rng:Rng) {
   r.game=(rotation?.[Math.floor((r.hand-1)/config.mixedOrbitHands)%rotation.length]??(r.tournament?'holdem':p.id)) as Discipline;
   r.blind=r.baseBlind*(r.tournament?2**Math.min(12,Math.floor((r.hand-1)/r.levelHands)):1);
   r.small=Math.max(1,Math.floor(r.blind/2));r.lastRaise=r.blind;r.highBet=0;
-  for(const seat of r.seats){seat.folded=seat.stack===0;seat.hole=[];seat.street=0;seat.paid=0;}
+  for(const seat of r.seats){seat.folded=seat.stack===0;seat.hole=[];seat.street=0;seat.paid=0;delete seat.reopenAt;}
   r.button=clockwise(r.button).find(i=>!r.seats[i]!.folded)!;
   const active=clockwise(r.button).filter(i=>!r.seats[i]!.folded);
   const cards=stud(r.game)?3:r.game==='triple-draw'?5:r.game.startsWith('omaha')?4:2;
   for(let j=0;j<cards;j++)for(const i of active)r.seats[i]!.hole.push(draw(r));
   if(stud(r.game)){
     for(const i of active){pay(r.seats[i]!,Math.max(1,Math.floor(r.blind/8)));r.seats[i]!.street=0;}
-    const door=(i:number)=>{const card=r.seats[i]!.hole[2]!;return (card%13)*4+Math.floor(card/13);};
-    const bring=active.slice().sort((a,b)=>(r.game==='razz'?-1:1)*(door(a)-door(b)))[0]!;
+    const bring=studBringIn(r.game,active.map(i=>({seat:i,door:r.seats[i]!.hole[2]!})));
     pay(r.seats[bring]!,r.small);r.highBet=r.seats[bring]!.street;r.todo=clockwise(bring);
   }else{
     const sb=active.length===2?r.button:active[0]!,bb=clockwise(sb).find(i=>active.includes(i))!;
@@ -74,22 +73,27 @@ function legal(r:Room,i:number) {
   const min=r.highBet+(fixed(r)?unit:r.lastRaise);
   const max= Math.min(seat.stack+seat.street,(r.game==='omaha'||r.game==='omaha-eight'&&!fixed(r))?r.highBet+pot(r)+due:fixed(r)?min:Infinity);
   const amounts:number[]=[];
-  if(max>r.highBet && able(r).length>1 && (!fixed(r)||r.raises<config.limitRaiseCap)){
+  if(r.highBet>=(seat.reopenAt??0) && max>r.highBet && able(r).length>1 && (!fixed(r)||r.raises<config.limitRaiseCap)){
     amounts.push(Math.min(min,max));
     if(!fixed(r))amounts.push(Math.min(max,Math.max(min,r.highBet+pot(r)+due)),max);
   }
-  return {due,amounts:[...new Set(amounts)],actions:[due?'Call':'Check',...(due?['Fold']:[]),...[...new Set(amounts)].map(v=>'Raise to '+v)]};
+  return {due,unit,amounts:[...new Set(amounts)],actions:[due?'Call':'Check',...(due?['Fold']:[]),...[...new Set(amounts)].map(v=>'Raise to '+v)]};
 }
 function takeAction(r:Room,i:number,action:string) {
-  const seat=r.seats[i]!,{due,actions}=legal(r,i);
+  const seat=r.seats[i]!,{due,unit,actions}=legal(r,i);
   if(!actions.includes(action))throw Error('Illegal poker action');
   if(action==='Fold')seat.folded=true;
   else if(action==='Call')pay(seat,due);
   else if(action.startsWith('Raise to ')){
     const target=Number(action.slice(9));pay(seat,target-seat.street);
-    const delta=target-r.highBet;r.lastRaise=Math.max(r.lastRaise,delta);r.highBet=target;r.raises++;
+    const delta=target-r.highBet;
+    if(delta>=(fixed(r)?Math.ceil(unit/2):r.lastRaise))r.raises++;
+    r.lastRaise=Math.max(r.lastRaise,delta);r.highBet=target;
     r.todo=clockwise(i).filter(n=>n!==i&&!r.seats[n]!.folded && r.seats[n]!.stack>0);
   }
+  // A caller or raiser owes chips after a short all-in, but can only raise when the
+  // cumulative new action reaches a full raise (half a bet in fixed-limit play).
+  if(r.highBet>0)seat.reopenAt=r.highBet+(fixed(r)?Math.ceil(unit/2):r.lastRaise);
 }
 function tableView(r:Room):Piece[] {
   const cards=(label:string,hand:number[])=>hand.map((card,i):Piece=>({kind:'card',label:label+' '+(i+1),value:cardGlyph(card)}));
@@ -118,7 +122,7 @@ function npcDraw(r:Room,p:Seat,rng:Rng){
 }
 function street(r:Room,rng:Rng){
   r.street++;r.highBet=0;r.raises=0;r.lastRaise=r.blind;
-  for(const seat of r.seats)seat.street=0;
+  for(const seat of r.seats){seat.street=0;delete seat.reopenAt;}
   if(stud(r.game))for(const i of live(r))r.seats[i]!.hole.push(draw(r));
   else if(r.game==='triple-draw'){
     for(const i of live(r))if(i!==0)npcDraw(r,r.seats[i]!,rng);
