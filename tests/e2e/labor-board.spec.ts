@@ -65,7 +65,7 @@ test('browses all eight Labor previews and resumes the same run', async ({ page,
   expect(await pose()).toEqual(frozen);
   await page.keyboard.up('w');
   await launcher.click();
-  await expect(detail).toHaveText('Choose a gig to preview its shift.');
+  await expect(detail).toHaveText('All eight gigs are coming soon. Choose one to preview.');
   await board.getByRole('button', { name: 'Close' }).click();
   await expect(launcher).toBeFocused();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
