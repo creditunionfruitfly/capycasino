@@ -1,4 +1,5 @@
 // M0 procedural blockout. Later Blender exports use this palette and bone map.
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -99,10 +100,10 @@ for (const name of [asset, 'palette.png']) {
   writeFileSync(join(output, `${name}.prov.yaml`), [
     'source: art/palette.json and art/concepts/capy-dealer-concept.jpg',
     'tool: tools/art/build-assets.ts',
-    "date: '2026-12-10'",
+    name === asset ? "date: '2026-12-10'" : "date: '2026-12-11'",
     'license: original',
     'author_role: artist',
-    `notes: Procedural M0 blockout; ${triangles} triangles in capy placeholder.`,
+    name === asset ? `notes: Procedural M0 blockout; ${triangles} triangles in capy placeholder.` : 'notes: Shared nearest-sampled character and resort swatches, including slate suit cloth.',
     '',
   ].join('\n'));
 }
@@ -110,3 +111,5 @@ console.log(`Built ${asset} (${triangles} triangles, ${(glb.byteLength / 1024).t
 
 await import('./resort/build-floor.mjs' as string);
 await import('./build-resort-materials.mjs' as string);
+
+execFileSync('python3', ['-B', 'tools/art/cast/build.py', ...(process.env.CAST_REPERTOIRE ? [process.env.CAST_REPERTOIRE] : [])], { stdio: 'inherit' });
