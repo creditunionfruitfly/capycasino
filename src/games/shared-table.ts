@@ -36,7 +36,7 @@ export function linkedTableAdapter(source:string,resolve:(ticks:number,lockedPro
         shared[key(source)]=next as unknown as JsonObject;
       }
       const slip={kind:'ticket' as const,label:sourceGame.profile.title+' · draw '+event,value:bet};
-      return {pieces:[slip],actions:['Reveal'],shared,privateState:{event,dueTick,source,receipt:result.pieces as unknown as JsonObject[],gross:result.grossCents}};
+      return {pieces:[slip],actions:['Reveal'],shared,privateState:{event,dueTick,source,sourceProfileId:sourceGame.profile.id!,receipt:result.pieces as unknown as JsonObject[],gross:result.grossCents}};
     },
     act(_profile,round:StationRound,action,_rng,station:ClockState){
       if(action!=='Reveal'||station.tick===undefined||station.tick<Number(round.privateState.dueTick))throw Error('Waiting for the shared draw.');

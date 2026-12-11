@@ -1,4 +1,5 @@
 import catalog from '../../data/floor-programs.json' with {type:'json'};
+import sessions from '../../data/floor-sessions.json' with {type:'json'};
 import {dealerGames} from './dealer-games.ts';
 import {linkedTableAdapter} from './shared-table.ts';
 import {machineAdapter} from './machines.ts';
@@ -35,15 +36,38 @@ const sharedSources:Record<string,string>={
 };
 const linked=new Map<string,GameAdapter>();
 export function sourceFor(profile:TableProfile){return sharedSources[profile.id??''];}
+function sourceProfile(id:string,source:string,tick:number,locked?:string) {
+  const choices=stationPrograms({id:source,label:''});
+  const scheduled=choices[Math.floor(tick/catalog.rotationTicks)%choices.length]!;
+  return resolveProfile(locked??(id.startsWith('stadium-')?scheduled:id))!;
+}
+
+/** The posted terminal limits stay local. Payouts and wheel/deck rules come from the shared draw. */
+export function stadiumRules(p:ResolvedProfile,ticks:number,wagers:StationLedger,station:string) {
+  const source=sourceFor(p);
+  if(!source||!p.id.startsWith('stadium-'))return p;
+  const round=wagers[station]?.round;
+  const pending=round?.profileId===p.id && round.grossCents===undefined?round:undefined;
+  const tick=pending?Number(pending.privateState.dueTick)-sessions.linkedDrawTicks:ticks-ticks%sessions.linkedDrawTicks;
+  const active=wagers['floor-meters']?.memory['live-table/'+source];
+  let locked:string|undefined;
+  if(pending){
+    const recorded=pending.privateState.sourceProfileId;
+    // Earlier tickets carry the source title on the saved public slip.
+    locked=typeof recorded==='string'?recorded:stationPrograms({id:source,label:''}).find(id=>
+      pending.pieces.some(piece=>piece.kind==='ticket'&&piece.label.startsWith(resolveProfile(id)!.title+' · draw ')));
+  }
+  if(!locked && active && typeof active==='object' && !Array.isArray(active) &&
+    active.dueTick===tick+sessions.linkedDrawTicks && typeof active.profileId==='string')locked=active.profileId;
+  return sourceProfile(p.id,source,tick,locked);
+}
 export function adapterFor(p:TableProfile) {
   const id=p.id??'',source=sourceFor(p);
   if(!source)return rawAdapterFor(p);
   let adapter=linked.get(id);
   if(!adapter){
     adapter=linkedTableAdapter(source,(tick,locked)=>{
-      const options=stationPrograms({id:source,label:''});
-      const defaultId=options[Math.floor(tick/catalog.rotationTicks)%options.length]!;
-      const profile=resolveProfile(locked??(id.startsWith('stadium-')?defaultId:id))!;
+      const profile=sourceProfile(id,source,tick,locked);
       return {profile,adapter:rawAdapterFor(profile)!};
     });
     linked.set(id,adapter);

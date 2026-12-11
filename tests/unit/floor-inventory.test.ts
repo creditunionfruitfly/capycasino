@@ -2,7 +2,7 @@ import {expect,it} from 'vitest';
 import catalog from '../../data/floor-programs.json' with {type:'json'};
 import inventory from '../../data/games.json' with {type:'json'};
 import {bookBoard,marketFor} from '../../src/games/ticket-board.ts';
-import {adapterFor,resolveProfile} from '../../src/games/floor-catalog.ts';
+import {adapterFor,resolveProfile,stadiumRules} from '../../src/games/floor-catalog.ts';
 import {wagerTransition} from '../../src/games/station-ledger.ts';
 import {freshRun} from '../../src/core/player-run.ts';
 import {migrateSave} from '../../src/save/store.ts';
@@ -58,4 +58,21 @@ it('shares one real source draw across a physical subscription and two terminals
     expect(t.round.grossCents).toBe(pocket.label.endsWith(bet!)?1000:0);
     wagers=t.wagers;balanceCents=t.balanceCents;
   }
+});
+
+it.each([
+  ['stadium-roulette','american-roulette','table-2.3_6.1','Red'],
+  ['stadium-baccarat','ez-baccarat','table-9.6_3.55','Banker'],
+])('posts the actual locked source rules on %s across reload and past the draw close',(id,locked,source,bet)=>{
+  const stadium=resolveProfile(id!)!,physical=resolveProfile(locked!)!,seed='terminal rules';
+  const initial=freshRun(seed),terminal='kiosk-terminal';
+  const start=(station:string,profile:typeof stadium,wagers:typeof initial.wagers)=>wagerTransition(seed,initial.balanceCents,wagers,
+    {station,profileId:profile.id,bet:bet!,stakeCents:profile.minCents,sequence:0,step:0},profile,adapterFor(profile)!,1);
+  const live=start(source!,physical,{}),slip=start(terminal,stadium,live.wagers);
+  expect(stadiumRules(stadium,2,live.wagers,terminal).id).toBe(locked);
+  const saved=JSON.parse(JSON.stringify(slip.wagers));
+  expect(stadiumRules(stadium,301,saved,terminal)).toBe(physical);
+  delete saved[terminal].round.privateState.sourceProfileId;
+  expect(stadiumRules(stadium,301,saved,terminal)).toBe(physical);
+  expect(stadiumRules(stadium,301,{},terminal)).not.toBe(physical);
 });

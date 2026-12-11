@@ -4,7 +4,7 @@ import machines from '../../data/machine-rules.json' with {type:'json'};
 import sessions from '../../data/floor-sessions.json' with {type:'json'};
 import catalog from '../../data/floor-programs.json' with {type:'json'};
 import {drawPokerProfiles} from '../games/draw-poker.ts';
-import {adapterFor,profileForStation,resolveProfile,stationPrograms,type ResolvedProfile} from '../games/floor-catalog.ts';
+import {adapterFor,profileForStation,rawAdapterFor,resolveProfile,stadiumRules,stationPrograms,type ResolvedProfile} from '../games/floor-catalog.ts';
 import {visibleRound,type Piece,type PublicRound} from '../games/station-types.ts';
 import type {RunSession} from '../main.ts';
 import type {Station} from './resort-seating.ts';
@@ -27,10 +27,10 @@ function button(name:string,fn:()=>void) {
 function line(tag:'p'|'h2'|'h3',content:string) {
   const node=document.createElement(tag);node.textContent=content;return node;
 }
-function rulesContent(p:ResolvedProfile) {
+function rulesContent(p:ResolvedProfile,posted:ResolvedProfile) {
   const result: {basis:string;rtp:number|null;lower95?:number;upper95?:number;notes?:string}=returns.profiles[p.id as keyof typeof returns.profiles];
-  const nodes:HTMLElement[]=[line('h2',p.title+' · Rules & Odds'),line('p',p.rules),
-    line('p','Wagers '+money(p.minCents)+'–'+money(p.maxCents)+' in increments of '+money(p.stepCents)+'.')];
+  const nodes:HTMLElement[]=[line('h2',posted.title+' · Rules & Odds'),...(p.id===posted.id?[]:[line('h3','Live source · '+p.title)]),line('p',p.rules),
+    line('p','Wagers '+money(posted.minCents)+'–'+money(posted.maxCents)+' in increments of '+money(posted.stepCents)+'.')];
   const source=catalog.profiles[p.id as keyof typeof catalog.profiles];
   const title=machines.titles[p.id as keyof typeof machines.titles];
   if(title){
@@ -101,7 +101,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   const data=()=>session.current.data;
   const open=(p:ResolvedProfile)=>isGameOpen(p,overrides);
   const selected=(s:Station)=>profileForStation(s,data().ticks,data().wagers,requested);
-  function rules(){if(!profile)return;rulebook.replaceChildren(...rulesContent(profile),button('Close',()=>rulebook.close()));rulebook.showModal();}
+  function rules(){if(!profile||!station)return;rulebook.replaceChildren(...rulesContent(stadiumRules(profile,data().ticks,data().wagers,station.id),profile),button('Close',()=>rulebook.close()));rulebook.showModal();}
   el('station-rules-button').onclick=rules;
   function syncActions(){
     const remaining=Math.max(0,Math.ceil((dueTick-data().ticks)/30));
@@ -174,7 +174,10 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     busy=true;notice.textContent='';actions.querySelectorAll('button').forEach(b=>b.disabled=true);
     try{
       const round=await session.wager({station:station.id,profileId:p.id,bet:ticket?.bet??bet.value,selection:ticket?.selection,
-        sideBets:action?undefined:sideBets,stakeCents:Math.round(stake.valueAsNumber*100),sequence,step,action},p,adapter);
+        sideBets:action?undefined:sideBets,stakeCents:Math.round(stake.valueAsNumber*100),sequence,step,action},p,adapter,(_station,_ticks,pinned)=>{
+        const source=pinned&&resolveProfile(pinned),dealer=source&&rawAdapterFor(source);
+        return source&&dealer?{profile:source,adapter:dealer}:undefined;
+      });
       busy=false;el<HTMLDetailsElement>('station-side-options').open=false;
       const count=round.pieces.filter(v=>v.kind==='reel').length,width=machines.titles[p.id as keyof typeof machines.titles]?.strips.length??0;
       const delay=el<HTMLInputElement>('reduce-motion').checked?4:width&&count?54*(count/width-1)+26+width*3:
