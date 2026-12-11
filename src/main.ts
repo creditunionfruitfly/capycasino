@@ -5,6 +5,7 @@ import { createResortAudio } from './audio/resort-audio.ts';
 import { bindResortAudio } from './floor/resort-audio-controls.ts';
 import { browserStorage } from './save/browser-storage.ts';
 import { createRng } from './core/rng.ts';
+import {npcRound,npcTurnDue,type NpcResolver} from './games/npc-rounds.ts';
 import { wagerTransition, type WagerCommand } from './games/station-ledger.ts';
 import type { TableProfile, GameAdapter } from './games/station-types.ts';
 import { SaveStore } from './save/store.ts';
@@ -85,6 +86,18 @@ async function startEngine() {
   return {
     get current() { return run; },
     fresh: () => new PlayerRun(freshRun(runSeed())),
+    async npcWager(playerStation:string|undefined,resolve:NpcResolver) {
+      if(committing || !run.data.name || run.ended || !npcTurnDue(run.data.wagers,run.data.ticks))return;
+      committing=true;
+      try {
+        const next=npcRound(run.data.seed,run.data.wagers,run.data.ticks,playerStation,resolve);
+        if(!next)return;
+        const candidate=new PlayerRun({...run.data,wagers:next.wagers});
+        if(!await write(candidate))return;
+        run.applyWager({balanceCents:run.data.balanceCents,wagers:next.wagers});
+        return 'event' in next?next.event:undefined;
+      } finally {committing=false;}
+    },
     async wager(command: WagerCommand, profile: TableProfile, adapter: GameAdapter) {
       if (committing || !run.data.name || run.ended) throw Error('The station is busy.');
       committing = true;

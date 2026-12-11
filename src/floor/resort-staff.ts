@@ -5,6 +5,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import roster from '../../data/resort-staff.json' with { type:'json' };
 import { assetUrl } from '../core/assets.ts';
 import { createResortMaterials } from '../render/shaders/resort-material.ts';
+import type {CastPose} from './staff-schedule.ts';
 import { staffSchedule } from './staff-schedule.ts';
 import { castRehearsal } from './cast-rehearsal.ts';
 import { crowdBatch } from './cast-crowd.ts';
@@ -96,10 +97,11 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
   }
   const state={present,stats,lightAt,cigarTips:tips,smokeRings:rings,
     onContact(listener:(e:GripEvent)=>void){listeners.add(listener);return ()=>listeners.delete(listener);},
-    update(runSeed:string,ticks:number,camera:PerspectiveCamera,reduced:boolean,diagnostics:boolean) {
+    update(runSeed:string,ticks:number,camera:PerspectiveCamera,reduced:boolean,diagnostics:boolean,guests:CastPose[] = []) {
       const frameStart=diagnostics?performance.now():0;
       if(seed!==runSeed){seed=runSeed;schedule=staffSchedule(roster,seed,layout);cues.clear();seen.clear();retryAfter.clear();}
       const tick=rehearsal?.tick(ticks)??ticks, poses=schedule(tick);
+      if(!rehearsal)poses.push(...guests);
       for(const p of poses) {
         const cue=p.station && cues.get(p.station);
         if(!cue || cue.tick>tick || (cue.actor && cue.actor!==p.actor)) continue;
@@ -140,7 +142,7 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
             r.root.position.set(p.position[0],p.height,p.position[1]);r.root.rotation.y=p.yaw;r.root.scale.setScalar(scale);
             if(r.action?.getClip()!==clip){r.action?.stop();r.action=r.mixer.clipAction(clip).play();}
             const seatedAtWork=role==='whale' || (role==='big-cheese' && p.action!=='swagger') ||
-              (role==='timeout-guard' && p.action!=='door-point') || p.actor==='rehearsal-guest' && p.appearance==='regulars';
+              (role==='timeout-guard' && p.action!=='door-point') || (p.actor==='rehearsal-guest' || p.actor.startsWith('gambler-')) && p.appearance==='regulars';
             if(seatedAtWork && !/walk|strut|trot|stand|swagger|booth-sit|sit-on-stool/.test(p.action)){r.seat?.play();if(r.seat)r.seat.time=p.time%seated.duration;}
             else r.seat?.stop();
             const time=p.time%clip.duration, explicit=p.actor===selected || (!!p.station && cues.has(p.station));
