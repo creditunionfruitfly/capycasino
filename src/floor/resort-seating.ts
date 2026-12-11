@@ -109,6 +109,10 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     }
     if(station.kind==='table' && live.posted(station)){
       target.set(.78*station.target[0]+.22*seat.position[0],.82,.78*station.target[2]+.22*seat.position[1]);
+      if(station.label==='Roulette'){
+        eye.set(seat.position[0]-.55*s,1.71,seat.position[1]-.55*c);
+        target.set(station.target[0]-.55,.84,station.target[2]);
+      }
     }else if(station.dealer){
       // Keep the felt in view while bringing the working paws above the near rail.
       target.sub(eye).normalize().lerp(p.set(station.dealer[0],1.42,station.dealer[1]).sub(eye).normalize(),.32).add(eye);
@@ -138,7 +142,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     get soaking() { return phase==='seated' && selected?.station.kind==='spring'; },
     get mounted() { return phase==='seated' || phase==='sitting'; },
     get info() { return {seatPhase:phase,station:selected?.station.id??null,seatIndex:selected?.index??null,
-      hoveredStation:hovered?.station.id??null,sitTime:action.time,sitClip:action.isRunning()||phase==='seated'?action.getClip().name:null}; },
+      hoveredStation:hovered?.station.id??null,sitTime:action.time,sitClip:selected?.station.kind!=='rail'&&(action.isRunning()||phase==='seated')?action.getClip().name:null}; },
     go(id:string,program:string) {
       const station=stations.find(s=>s.id===id);if(!station)return false;
       if(phase!=='roaming')stand();

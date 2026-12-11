@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
+import catalog from '../../data/floor-programs.json' with {type:'json'};
 import { desktopCaptureViewport, enterResort, seedSave } from './guest.ts';
 
 type Point = [number, number, number];
 type Position = [number, number];
 type Seat = { position: Position; exit: Position; yaw: number };
-type Station = { id: string; kind: string; target: Point; seats: Seat[] };
+type Station = { id: string; label:string; kind: string; target: Point; seats: Seat[] };
 type Stats = {
   x: number; z: number; yaw: number; camera: Point; cameraQuaternion: [number, number, number, number];
   seatPhase: string; hoveredStation: string | null; station: string | null; seatIndex: number | null;
@@ -47,13 +48,13 @@ async function boot(page: Page, tier: string, spawn: Position) {
   });
   const layoutResponse = page.waitForResponse(layoutURL);
   const key = await seedSave(page,{schemaVersion:2,name:'Linden',seed:'seating',ticks:0,balance:81234,heat:0,coolingTicks:0,consecutiveLosses:1});
-  await page.goto('?flags=resort-cast&stats=1&tier='+tier);
+  await page.goto('?stats=1&tier='+tier);
   await enterResort(page);
   await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
   const layout = await (await layoutResponse).json() as {stations: Station[]};
   const state = await stats(page);
   expect([state.x,state.z]).toEqual(spawn);
-  return {key, stations:layout.stations};
+  return {key, stations:layout.stations,live:await page.locator('#floor-directory-button').isVisible()};
 }
 
 function nearestStation(stations: Station[], x: number, z: number) {
@@ -69,7 +70,15 @@ async function atSeat(page: Page, station: Station, mobile: boolean) {
   expect(state.calls).toBeLessThanOrEqual(mobile?120:250);
   const direction = new Vector3(0,0,-1).applyQuaternion(
     new Quaternion().fromArray(state.cameraQuaternion));
-  const targetDirection = new Vector3(...station.target).sub(new Vector3(...state.camera)).normalize();
+  const focus=new Vector3(...station.target);
+  if(await page.locator('#station-game').isVisible()){
+    if(station.kind==='cabinet'||station.kind==='terminal')focus.y=1.35;
+    if(station.kind==='table'){
+      const chair=station.seats[state.seatIndex!]!.position;
+      focus.set(.78*focus.x+.22*chair[0],.82,.78*focus.z+.22*chair[1]);
+    }
+  }
+  const targetDirection = focus.sub(new Vector3(...state.camera)).normalize();
   expect(direction.dot(targetDirection)).toBeGreaterThan(.96);
   const leave = page.getByRole('button',{name:'Leave',exact:true});
   await expect(leave).toBeVisible();
@@ -82,7 +91,7 @@ async function atSeat(page: Page, station: Station, mobile: boolean) {
 }
 
 test('approaches a blackjack chair, frames the felt, and restores floor controls', async ({page,isMobile},info) => {
-  const {key,stations} = await boot(page,isMobile?'phone':'desktop',[-3.5,14]);
+  const {key,stations,live} = await boot(page,isMobile?'phone':'desktop',[-3.5,14]);
   const table = nearestStation(stations,-4.5,9.4);
   const preview = page.getByRole('region',{name:'Table preview'});
   await expect(preview).toBeHidden();
@@ -118,6 +127,37 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   expect(new Set(sitting.map(s=>s.camera.join(','))).size).toBeGreaterThan(1);
   const {leave,seat} = await atSeat(page,table,isMobile);
   expect(seat.position).toEqual(chair);
+  if(live){
+    const game=page.locator('#station-game'),panel=page.locator('#station-result');
+    await expect(game).toBeVisible();await expect(page.locator('#station-title')).toHaveText('Shoe Blackjack');
+    await expect(preview).toBeHidden();await expect(panel).toHaveText('Place your wager.');
+    await page.locator('#station-stake').fill('25');
+    await game.getByRole('button',{name:'Deal',exact:true}).click();
+    await expect(page.locator('#station-receipt')).toContainText('Stake CB$ 25');
+    await expect(panel.locator('.station-card').first()).toBeVisible();
+    const saved=()=>page.evaluate(({key,id})=>JSON.parse(localStorage.getItem(key)!).wagers[id].round,{key,id:table.id});
+    const hand=await saved();
+    const labor=page.getByRole('button',{name:'Labor',exact:true});
+    await labor.click();await expect(page.getByRole('dialog',{name:'Labor board'})).toBeVisible();
+    await page.keyboard.press('h');await page.keyboard.press('Escape');await expect(labor).toBeFocused();
+    expect((await saved()).step).toBe(hand.step);
+    await page.screenshot({path:info.outputPath('blackjack-seat.png')});
+    await leave.click();await expect(game).toBeHidden();
+    await expect.poll(async()=>(await stats(page)).seatPhase).toBe('roaming');
+    const back=await stats(page);expect(Math.hypot(back.x-seat.exit[0],back.z-seat.exit[1])).toBeLessThan(.2);
+    await expect(page.locator('#view')).toBeFocused();await expect(page.locator('#sit-prompt')).toBeVisible();
+    await page.keyboard.press('e');await atSeat(page,table,isMobile);
+    expect((await saved()).id).toBe(hand.id);
+    if(hand.grossCents===undefined){
+      await expect(game.getByRole('button',{name:'Stand',exact:true})).toBeEnabled();
+      if(isMobile)await game.getByRole('button',{name:'Stand',exact:true}).tap();else await page.keyboard.press('s');
+    }
+    await expect(page.locator('#station-receipt')).toContainText('Gross');
+    const round=await saved();expect(round.id).toBe(hand.id);
+    const balance=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).balanceCents,key);
+    expect(balance).toBe(8123400-round.stakeCents+round.grossCents);
+    await page.keyboard.press('Escape');await expect(leave).toBeHidden();return;
+  }
   await expect(preview.getByRole('heading')).toHaveText('Blackjack');
   await expect(preview.getByRole('img',{name:'Face-down card'})).toBeVisible();
   const chip = preview.getByRole('combobox'), add = preview.getByRole('button',{name:'Add chip'});
@@ -188,12 +228,14 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.getByRole('button',{name:'Enter the casino'}).click();
   await expect.poll(async () => (await stats(page)).seatPhase).toBe('roaming');
-  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key)).toMatchObject({balanceCents:8123400,heat:0,consecutiveLosses:1});
+  const stored=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
+  expect(stored.balanceCents??stored.balance*100).toBe(8123400);
+  expect(stored).toMatchObject({heat:0,consecutiveLosses:1});
 });
 
 test('aims at an individual cabinet, honors reduced motion, and ignores a drag', async ({page,isMobile},info) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  const {stations} = await boot(page,isMobile?'low':'desktop',[-21.75,3.9]);
+  const {stations,live} = await boot(page,isMobile?'low':'desktop',[-21.75,3.9]);
   const machine = nearestStation(stations,-21.75,-.1);
   const {x,y} = await screenPoint(page,machine.target);
   const initialYaw = (await stats(page)).yaw;
@@ -211,6 +253,12 @@ test('aims at an individual cabinet, honors reduced motion, and ignores a drag',
   await select(page,machine.target,isMobile);
   const {leave} = await atSeat(page,machine,isMobile);
   await expect(page.getByRole('region',{name:'Table preview'})).toBeHidden();
+  if(live){
+    const game=page.locator('#station-game');await expect(game).toBeVisible();
+    await game.getByRole('button',{name:'Spin',exact:true}).click();
+    await expect(page.locator('#station-receipt')).toContainText('Gross');
+    await expect(page.locator('#station-result')).toContainText('Reel 1');
+  }
   const fixed = (await stats(page)).camera;
   await page.screenshot({path:info.outputPath('cabinet-seat.png')});
   expect((await stats(page)).camera).toEqual(fixed);
@@ -219,11 +267,19 @@ test('aims at an individual cabinet, honors reduced motion, and ignores a drag',
 });
 
 test('keeps the physical craps table standing',async ({page,isMobile},info) => {
-  const {stations} = await boot(page,isMobile?'low':'desktop',[9.7,12]);
+  const {stations,live} = await boot(page,isMobile?'low':'desktop',[9.7,12]);
   expect(stations.every(s=>Math.hypot(s.target[0]-9.7,s.target[2]-9.5)>1)).toBe(true);
   // The avatar can cover the center of this table from the aisle. Aim at the visible right rail.
   await select(page,[10.85,1.23,10.35],isMobile);
   await page.keyboard.press('Enter');
+  if(live){
+    await expect(page.locator('#station-game')).toBeVisible({timeout:45000});
+    expect((await stats(page)).station).toBe('craps-rail');expect((await stats(page)).sitClip).toBeNull();
+    await page.locator('#station-actions').getByRole('button',{name:'Roll',exact:true}).click();
+    await expect(page.locator('#station-result')).toContainText('Die 1');
+    await page.screenshot({path:info.outputPath('standing-craps.png')});
+    await page.getByRole('button',{name:'Leave',exact:true}).click();return;
+  }
   await expect(page.getByRole('button',{name:'Leave',exact:true})).toBeHidden();
   await expect(page.getByRole('button',{name:/sit at/i})).toBeHidden();
   expect((await stats(page)).station).toBeNull();
@@ -232,29 +288,39 @@ test('keeps the physical craps table standing',async ({page,isMobile},info) => {
 
 test('leaves the VIP blackjack table and takes the adjacent slot stool',async ({page,isMobile}) => {
   test.skip(isMobile,'The cabinet touch interaction is covered in its own test.');
-  const {stations} = await boot(page,'desktop',[-7.15,-16.11]);
+  const {stations,live} = await boot(page,'desktop',[-7.15,-16.11]);
   const table = nearestStation(stations,-7.15,-18.4), slot = nearestStation(stations,-6.75,-13.41);
-  await page.getByRole('button',{name:'Sit at Blackjack'}).click();
+  await page.getByRole('button',{name:live?/Sit at Salon (Double Deck|Shoe)/:'Sit at Blackjack'}).click();
   const {leave} = await atSeat(page,table,false);
-  await page.getByRole('button',{name:'Add chip'}).click();
+  if(live)await page.getByRole('button',{name:'Deal',exact:true}).click();
+  else await page.getByRole('button',{name:'Add chip'}).click();
   await leave.click();
   // Turn in place in the aisle between the table and the cabinet.
   await page.mouse.move(700,185); await page.mouse.down(); await page.mouse.move(72,185); await page.mouse.up();
   await page.keyboard.down('w');
-  try { await expect(page.getByRole('button',{name:'Sit at VIP Video Slot'})).toBeVisible({timeout:15000}); }
+  try { await expect(page.getByRole('button',{name:live?'Sit at '+catalog.profiles['vip-gold'].title:'Sit at VIP Video Slot'})).toBeVisible({timeout:15000}); }
   finally { await page.keyboard.up('w'); }
   await page.keyboard.press('e');
   await atSeat(page,slot,false);
   await expect(page.getByRole('region',{name:'Table preview'})).toBeHidden();
 });
 
-test('previews the public electronic baccarat hand from the selected terminal',async ({page,isMobile},info) => {
+test('uses the posted game at the selected electronic terminal',async ({page,isMobile},info) => {
   test.skip(!isMobile,'Desktop table keyboard input is covered at blackjack.');
-  const {stations} = await boot(page,'low',[46.53,21.03]);
+  const {stations,live} = await boot(page,'low',[46.53,21.03]);
   const terminal = nearestStation(stations,46.53,19.145);
-  await page.getByRole('button',{name:'Sit at Electronic Tables'}).tap();
+  const options=catalog.banks['Electronic Tables'],id=options[Number(terminal.id.split('-').at(-1))%options.length]!;
+  const program=catalog.profiles[id as keyof typeof catalog.profiles];
+  await page.getByRole('button',{name:'Sit at '+(live?program.title:'Electronic Tables')}).tap();
   await atSeat(page,terminal,true);
   const preview = page.getByRole('region',{name:'Table preview'});
+  if(live){
+    await expect(page.locator('#station-title')).toHaveText(program.title);
+    const action=program.gameId.startsWith('roulette-')?'Spin':'Deal';
+    await page.locator('#station-actions').getByRole('button',{name:action,exact:true}).tap();
+    await expect(page.locator('#station-receipt')).toContainText('Stake');
+    await page.screenshot({path:info.outputPath('electronic-table.png')});return;
+  }
   await expect(preview.getByRole('heading')).toHaveText('Electronic Baccarat');
   await expect(preview).toContainText('Last banker · 7');
   await preview.getByRole('button',{name:'Banker'}).tap();

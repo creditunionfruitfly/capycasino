@@ -1,4 +1,4 @@
-import {BufferGeometry,CanvasTexture,DoubleSide,Float32BufferAttribute,LinearFilter,Mesh,MeshBasicMaterial,SRGBColorSpace,type Scene} from 'three';
+import {BufferGeometry,CanvasTexture,Float32BufferAttribute,LinearFilter,Mesh,MeshBasicMaterial,SRGBColorSpace,type Scene} from 'three';
 import type {ResolvedProfile} from '../games/floor-catalog.ts';
 import type {Station} from './resort-seating.ts';
 
@@ -6,9 +6,9 @@ const columns=4,tileW=256,tileH=40,capacity=64;
 export function programSigns(scene:Scene,stations:Station[],profile:(s:Station)=>ResolvedProfile|undefined) {
   const cards=new Map<string,number>(),canvas=document.createElement('canvas');canvas.width=columns*tileW;canvas.height=tileH*16;
   const ctx=canvas.getContext('2d')!,map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;map.minFilter=LinearFilter;map.generateMipmaps=false;
-  const geometry=new BufferGeometry(),pos=new Float32BufferAttribute(new Float32Array(capacity*18),3),uv=new Float32BufferAttribute(new Float32Array(capacity*12),2);
+  const geometry=new BufferGeometry(),pos=new Float32BufferAttribute(new Float32Array(capacity*36),3),uv=new Float32BufferAttribute(new Float32Array(capacity*24),2);
   geometry.setAttribute('position',pos);geometry.setAttribute('uv',uv);geometry.setDrawRange(0,0);
-  const mesh=new Mesh(geometry,new MeshBasicMaterial({map,side:DoubleSide}));mesh.name='Posted floor programs';mesh.frustumCulled=false;scene.add(mesh);
+  const mesh=new Mesh(geometry,new MeshBasicMaterial({map}));mesh.name='Posted floor programs';mesh.frustumCulled=false;scene.add(mesh);
   let prior='';
   function tile(p:ResolvedProfile) {
     let index=cards.get(p.id);if(index!==undefined)return index;
@@ -34,9 +34,12 @@ export function programSigns(scene:Scene,stations:Station[],profile:(s:Station)=
       const horizontalX=-dz*length/2,horizontalZ=dx*length/2;
       const lowL=[cx-horizontalX,cy-h/2,cz-horizontalZ],lowR=[cx+horizontalX,cy-h/2,cz+horizontalZ];
       const highL=[lowL[0]!,cy+h/2,lowL[2]!],highR=[lowR[0]!,cy+h/2,lowR[2]!];
-      pos.set([...lowL,...lowR,...highR,...lowL,...highR,...highL],count*18);
-      uv.set([left,bottom,right,bottom,right,top,left,bottom,right,top,left,top],count*12);count++;
+      // Reverse the winding on the back face and keep its letters left to right.
+      pos.set([...lowL,...lowR,...highR,...lowL,...highR,...highL,
+        ...lowR,...lowL,...highL,...lowR,...highL,...highR],count*36);
+      const face=[left,bottom,right,bottom,right,top,left,bottom,right,top,left,top];
+      uv.set([...face,...face],count*24);count++;
     }
-    mesh.visible=count>0;geometry.setDrawRange(0,count*6);pos.needsUpdate=true;uv.needsUpdate=true;
+    mesh.visible=count>0;geometry.setDrawRange(0,count*12);pos.needsUpdate=true;uv.needsUpdate=true;
   };
 }

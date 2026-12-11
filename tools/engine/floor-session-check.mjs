@@ -6,12 +6,15 @@ import catalog from '../../data/floor-programs.json' with {type:'json'};
 
 const [url,dir,...args]=process.argv.slice(2);
 const positioned=args.includes('--nearby'),flags=args.includes('--flags')?'&flags=playable-floor':'';
-const ids=args.filter(s=>!s.startsWith('--'));
+const lobbyBanks=args.includes('--lobby-banks');
+if(lobbyBanks&&positioned)throw Error('Lobby routes start at the original entrance.');
+const requested=args.filter(s=>!s.startsWith('--'));
+const ids=lobbyBanks&&!requested.length?[...Object.values(catalog.banks).map(bank=>bank[0]),'vip-gold']:requested;
 if(!url||!dir||!ids.length)throw Error('Use a resort URL, evidence directory, and profile IDs.');
 await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({args:process.platform==='darwin'?['--use-gl=angle','--use-angle=metal']:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const context=await browser.newContext({viewport:{width:820,height:480},reducedMotion:'reduce'});
-const receipts=[],errors=[];
+const receipts=[],routes=[],errors=[];
 const wait=(n)=>new Promise(resolve=>setTimeout(resolve,n));
 async function run(id){
   const profile=catalog.profiles[id],page=await context.newPage();
@@ -44,6 +47,33 @@ async function run(id){
     return page.evaluate(()=>JSON.parse(document.body.dataset.floorStats).station);
   };
   try{
+    if(lobbyBanks){
+      const layout=await (await page.request.get(new URL('assets/art/resort/layout.json',url).href)).json();
+      const stats=()=>page.evaluate(()=>JSON.parse(document.body.dataset.floorStats));
+      await page.waitForFunction(()=>document.body.dataset.floorStats);
+      const initial=await stats(),startTick=await page.evaluate(()=>Number(document.body.dataset.playTicks));
+      assert.deepEqual([initial.x,initial.z],layout.spawn);
+      await page.locator('#floor-directory-button').click();
+      await page.locator('#directory-game').selectOption(id);
+      await page.locator('#directory-go').click();
+      await page.waitForFunction(()=>JSON.parse(document.body.dataset.floorStats).seatPhase==='approaching',undefined,{timeout:15000});
+      await page.locator('#station-game').waitFor({state:'visible',timeout:300000});
+      assert.equal(await page.locator('#station-title').innerText(),profile.title);
+      await page.waitForFunction(()=>JSON.parse(document.body.dataset.floorStats).seatPhase==='seated');
+      const end=await stats(),fixture=layout.stations.find(s=>s.id===end.station);
+      assert.ok(fixture,'Floor stats must identify the selected physical fixture');
+      const bank=catalog.banks[fixture.label];
+      const programs=bank?[bank[Number(fixture.id.split('-').at(-1))%bank.length]]:catalog.stations[fixture.id];
+      assert.ok(programs?.includes(id),'The fixture must be assigned to the requested program');
+      const ticks=await page.evaluate(()=>Number(document.body.dataset.playTicks))-startTick;
+      assert.ok(ticks>30);
+      routes.push({id,title:profile.title,bank:fixture.label,station:fixture.id,start:layout.spawn,end:[end.x,end.z],ticks});
+      await page.screenshot({path:dir+'/'+id+'.png'});
+      await page.locator('#leave-seat').click();
+      await page.waitForFunction(()=>JSON.parse(document.body.dataset.floorStats).seatPhase==='roaming');
+      console.log(id,fixture.id,ticks+' ticks from the lobby');
+      return;
+    }
     const station=await go(),before=await save(),start=before.wagers[station]?.sequence??0;
     const actions=page.locator('#station-actions'),click=async name=>actions.getByRole('button',{name,exact:true}).click();
     const ticket=['keno','sportsbook-and-racebook'].includes(profile.gameId);
@@ -93,7 +123,7 @@ async function run(id){
     console.log(id,output.label);receipts.push(output);
     await page.locator('#leave-seat').click();
   }catch(e){errors.push(id+' '+e);console.error(id,e);await page.screenshot({path:dir+'/'+id+'-failed.png'});}
-  finally{await page.close();await writeFile(dir+'/receipts.json',JSON.stringify({receipts,errors},null,2));}
+  finally{await page.close();await writeFile(dir+'/receipts.json',JSON.stringify({receipts,routes,errors},null,2));}
 }
 try{for(const id of ids)await run(id);}finally{await context.close();await browser.close();}
 if(errors.length)process.exitCode=1;

@@ -88,7 +88,7 @@ function pieceLine(piece:Piece,tournament=false) {
 }
 export interface TableView {
   seat(station?:Station,index?:number):void;
-  show(station:Station,p:ResolvedProfile,round:PublicRound|undefined,fresh:boolean,board:Piece[]):string|undefined;
+  show(station:Station,p:ResolvedProfile,round:PublicRound|undefined,fresh:boolean,board:Piece[],lever:boolean):string|undefined;
 }
 export function bindStationPlay(session:RunSession, overrides:string[], view:TableView) {
   const panel=el('station-game'),heading=el('station-title'),readout=el('station-result'),receipt=el('station-receipt');
@@ -97,7 +97,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   const rulebook=el<HTMLDialogElement>('station-rules');
   let station:Station|undefined,profile:ResolvedProfile|undefined,ticket:ReturnType<typeof bindTicketControls>|undefined;
   const countdown=document.createElement('span');
-  let dueTick=0,readyTick=0,busy=false,settling=false, requested:string|undefined,lastDraw='',lastBoard='',lastTick=-1;
+  let leverRequest=false,dueTick=0,readyTick=0,busy=false,settling=false, requested:string|undefined,lastDraw='',lastBoard='',lastTick=-1;
   const data=()=>session.current.data;
   const open=(p:ResolvedProfile)=>isGameOpen(p,overrides);
   const selected=(s:Station)=>profileForStation(s,data().ticks,data().wagers,requested);
@@ -108,7 +108,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     countdown.textContent=remaining?' · Draw in '+remaining+'s':'';
     actions.querySelectorAll('button').forEach(b=>b.disabled=busy || data().ticks<readyTick || remaining>0);
   }
-  function display(round?:PublicRound,fresh=false) {
+  function display(round?:PublicRound,fresh=false,lever=false) {
     if(!station||!profile)return;
     const pending=round && round.grossCents===undefined;
     const source=sourceFor(profile);
@@ -132,7 +132,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
       actions.append(other,button('Confirm',()=>choose(other.value)));
     }
     syncActions();
-    const caption=view.show(station,profile,round&&visibleRound(round),fresh,board);
+    const caption=view.show(station,profile,round&&visibleRound(round),fresh,board,lever);
     lastBoard=JSON.stringify(board);
     if(caption)notice.textContent=caption;
     lastDraw=round?round.id+'/'+round.step:'';
@@ -162,7 +162,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   }
   async function command(action:string|undefined,sequence:number,step:number) {
     if(!station||!profile||busy || data().ticks<readyTick || data().ticks<dueTick)return;
-    const currentStation=station,p=profile,adapter=adapterFor(p);
+    const currentStation=station,p=profile,adapter=adapterFor(p),lever=leverRequest;
     if(!adapter)return;
     if(!action){
       const live=selected(currentStation);
@@ -180,7 +180,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
       const delay=el<HTMLInputElement>('reduce-motion').checked?4:width&&count?54*(count/width-1)+26+width*3:
         round.pieces.some(v=>v.kind==='pocket'||v.kind==='wheel')?96:round.pieces.some(v=>v.kind==='die')?54:14;
       readyTick=data().ticks+delay;
-      if(currentStation===station && p===profile)display(round,true);
+      if(currentStation===station && p===profile)display(round,true,lever);
     }catch(e){if(currentStation===station)notice.textContent=e instanceof Error?e.message:'The wager could not be saved.';}
     finally{busy=false;syncActions();}
   }
@@ -239,7 +239,11 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     const control=Array.from(actions.querySelectorAll('button')).find(b=>b.textContent===label && !b.disabled);
     if(control){control.click();return true;}return false;
   }
-  return {shortcut,enabled:Object.keys(catalog.profiles).some(id=>open(resolveProfile(id)!)),open,seat,step,posted(s:Station){const p=profileForStation(s,data().ticks,data().wagers);return p&&open(p)?p:undefined;},spin(){if(!panel.hidden)actions.querySelector<HTMLButtonElement>('button')?.click();},
+  return {shortcut,enabled:Object.keys(catalog.profiles).some(id=>open(resolveProfile(id)!)),open,seat,step,posted(s:Station){const p=profileForStation(s,data().ticks,data().wagers);return p&&open(p)?p:undefined;},spin(){
+      const spin=Array.from(actions.querySelectorAll('button')).find(b=>b.textContent==='Spin'&&!b.disabled);
+      if(!spin||panel.hidden)return;
+      leverRequest=true;try{spin.click();}finally{leverRequest=false;}
+    },
     title(s:Station){const p=selected(s);return p&&open(p)?p.title:s.label;},get visible(){return !panel.hidden;}};
 }
 export function programEntries(stations:Station[],wagers:RunSession['current']['data']['wagers'],ticks:number,open:(p:ResolvedProfile)=>boolean,from?:[number,number]){

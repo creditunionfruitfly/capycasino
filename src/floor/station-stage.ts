@@ -16,10 +16,11 @@ const effects:Partial<Record<Piece['kind'],[StationContact,string]>>={
 export function stationStage(scene:Scene,tier:'desktop'|'phone'|'low',staff:Staff|undefined,audio:ResortAudio|undefined,tick:()=>number,seed:()=>string){
   const stage=stationPresentation(scene,tier);
   staff?.onContact(e=>stage.contact(e));
+  let formerCards=new Set<string>();
   let queued:{at:number;play:()=>void}[]=[];
   const view:TableView={
-    seat(s,index){stage.seat(s,index);staff?.setGameStation(undefined);queued=[];},
-    show(s,p,r,fresh,board){
+    seat(s,index){stage.seat(s,index);staff?.setGameStation(undefined);queued=[];formerCards.clear();},
+    show(s,p,r,fresh,board,lever){
       staff?.setGameStation(s.id);
       const boardAt=p.gameId==='keno'?(at:number)=>{
         const b=kenoBoard(seed(),at);
@@ -31,6 +32,9 @@ export function stationStage(scene:Scene,tier:'desktop'|'phone'|'low',staff:Staf
       }:undefined;
       const options={boardAt,fresh,stakeCents:r?.stakeCents??0,grossCents:r?.grossCents,profileId:p.id,tick:tick(),fourColor:document.querySelector<HTMLInputElement>('#four-color-deck')!.checked};
       stage.show(s,r?.pieces??board,options);
+      const cards=r?.pieces.filter(v=>v.kind==='card').map(v=>v.label+'|'+v.value)??[];
+      const added=cards.map((v,i)=>r?.step===0 || !formerCards.has(v)?i:-1).filter(i=>i>=0);
+      formerCards=new Set(cards);
       if(!r||!fresh)return;
       queued=[];
       const piece=r.pieces.find(v=>effects[v.kind]),fx=piece&&effects[piece.kind];
@@ -43,8 +47,18 @@ export function stationStage(scene:Scene,tier:'desktop'|'phone'|'low',staff:Staf
           : [s.id==='craps-rail'?'stick-push':fx[1]];
         const action=candidates.find(a=>available.includes(a));
         if(action)staff?.present({station:post,game:p.gameId,action,tick:tick(),target:s.target});
-        const contact=action==='pitch'?'card-pitch':action==='hole-flip'||action==='board-turn'?'card-flip':fx[0];
-        caption=audio?.playContact(contact)??contactCaption(contact);
+        const contact=action==='baccarat-squeeze'?'card-squeeze':action==='pitch'?'card-pitch':action==='hole-flip'||action==='board-turn'?'card-flip':fx[0];
+        if(lever)caption=(audio?.playContact('lever-pull')??contactCaption('lever-pull'))+' ';
+        caption+=audio?.playContact(contact)??contactCaption(contact);
+        const sound=(delay:number,id:StationContact)=>queued.push({at:tick()+delay,play:()=>{audio?.playContact(id);}});
+        if(r.step===0 && s.kind==='table')sound(2,'chip-stack');
+        if(piece.kind==='card'){
+          for(const i of added.slice(1))sound(i*2,contact);
+          if(p.gameId.includes('baccarat'))sound(9,'card-squeeze');
+          if(r.pieces.some(v=>v.kind==='chips'&&v.label==='Pot'&&Number(v.value)>0))sound(13,'chip-riffle');
+        }
+        if(piece.kind==='die' && p.gameId.includes('craps'))sound(26,'dice-stick');
+        if(r.grossCents && (s.kind==='table'||s.kind==='rail'))sound(68,'chip-cut');
         if(piece.kind==='pocket'){
           for(const [delay,id] of [[8,'ball-orbit'],[58,'ball-fret'],[76,'ball-drop']] as const)
             queued.push({at:tick()+delay,play:()=>{audio?.playContact(id);}});
@@ -56,6 +70,7 @@ export function stationStage(scene:Scene,tier:'desktop'|'phone'|'low',staff:Staf
           queued.push({at,play:()=>{audio?.playContact('reel-stop');}});
         }
       }
+      queued.sort((a,b)=>a.at-b.at);
       if(r.grossCents!==undefined){
         const jackpot=r.pieces.some(v=>v.kind==='message'&&v.label.toLowerCase().includes('jackpot')&&!v.label.includes('meter'));
         const gross=r.grossCents;
