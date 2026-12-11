@@ -46,7 +46,8 @@ export function crowdBatch(root: Object3D, clip: (action:string)=> AnimationClip
   group.count=0; group.frustumCulled=false;
   return {group, add(pose:CastPose,scale:number) {
     const i=group.count++, id=loopIndex(pose.action);
-    row.setX(i,id*frames+(pose.time%durations[id]!)/durations[id]!*frames);
+    const sample=Math.floor(pose.time*15)/15;
+    row.setX(i,id*frames+(sample%durations[id]!)/durations[id]!*frames);
     transform.position.set(pose.position[0],pose.height,pose.position[1]); transform.rotation.y=pose.yaw;
     transform.scale.setScalar(scale); transform.updateMatrix(); group.setMatrixAt(i,transform.matrix);
   }, flush() {row.needsUpdate=true; group.instanceMatrix.needsUpdate=true;}};

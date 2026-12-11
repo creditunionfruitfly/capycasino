@@ -11,7 +11,6 @@ import { crowdBatch } from './cast-crowd.ts';
 import { poseRig } from './cast-pose.ts';
 import { cueProps, type CueMark, type GripEvent } from './cast-props.ts';
 import { acceptsCue, sampleCue, type CastCue } from './cast-cues.ts';
-import { seatPaths } from './seat-path.ts';
 import type { Layout } from './navigation.ts';
 import type { Station } from './resort-seating.ts';
 
@@ -60,7 +59,7 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
     const post=roster.stations.find(s=>s.id===station.id && s.duty==='table');
     if(post)station.dealer=[post.position[0]!,post.position[1]!];
   }
-  const paths=seatPaths(layout), rehearsal=rehearse?castRehearsal(roster,layout.stations,roleOf):undefined;
+  const rehearsal=rehearse?castRehearsal(roster,layout.stations,roleOf):undefined;
   const rings:Object3D[]=[],tips:Object3D[]=[], frustum=new Frustum(), matrix=new Matrix4(), sphere=new Sphere(new Vector3(),1.25);
   const nearLimit={desktop:15,phone:9,low:5}[tier], farLimit={desktop:150,phone:80,low:40}[tier];
   const lightAt=rehearse?new Vector3():undefined;
@@ -99,7 +98,7 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
     onContact(listener:(e:GripEvent)=>void){listeners.add(listener);return ()=>listeners.delete(listener);},
     update(runSeed:string,ticks:number,camera:PerspectiveCamera,reduced:boolean,diagnostics:boolean) {
       const frameStart=diagnostics?performance.now():0;
-      if(seed!==runSeed){seed=runSeed;schedule=staffSchedule(roster,seed,paths.route);cues.clear();seen.clear();retryAfter.clear();}
+      if(seed!==runSeed){seed=runSeed;schedule=staffSchedule(roster,seed,layout);cues.clear();seen.clear();retryAfter.clear();}
       const tick=rehearsal?.tick(ticks)??ticks, poses=schedule(tick);
       for(const p of poses) {
         const cue=p.station && cues.get(p.station);

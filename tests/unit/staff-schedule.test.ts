@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import data from '../../data/resort-staff.json' with { type:'json' };
 import specs from '../../data/games.json' with { type:'json' };
+import type { Layout } from '../../src/floor/navigation.ts';
 import { staffSchedule } from '../../src/floor/staff-schedule.ts';
 import { acceptsCue, games, roles } from '../../src/floor/cast-cues.ts';
 
@@ -19,6 +20,26 @@ describe('staff clock',()=>{
       expect(current.filter((p,i)=>p.actor!==previous[i]?.actor)).toHaveLength(1);
       previous=current;
     }
+  });
+  it('keeps all four craps posts and their relief physically separated throughout each exchange',()=>{
+    const layout=JSON.parse(readFileSync(new URL('../../public/assets/art/resort/layout.json',import.meta.url),'utf8')) as Layout;
+    const sample=staffSchedule(data,'roster test',layout);
+    const crew=data.stations.filter(p=>p.id.startsWith('craps-'));
+    const actors=crew.flatMap(p=>[p.actor,p.relief]);
+    const checked=new Set<string>();
+    for(let shift=1;shift<=100;shift++){
+      const marked=sample(shift*9000-1).find(p=>p.station?.startsWith('craps-') && p.action==='clear-hands');
+      if(!marked||checked.has(marked.station!))continue;
+      checked.add(marked.station!);
+      for(let offset=-900;offset<=900;offset+=3){
+        const poses=sample(shift*9000+offset).filter(p=>actors.includes(p.actor));
+        expect(poses.filter(p=>p.station)).toHaveLength(4);
+        for (const [i,p] of poses.entries()) for(const other of poses.slice(i+1)){
+          expect(Math.hypot(p.position[0]-other.position[0],p.position[1]-other.position[1])).toBeGreaterThan(.65);
+        }
+      }
+    }
+    expect(checked.size).toBe(4);
   });
   it('brings relief from the corridor and walks the previous worker back after the handoff',()=>{
     const incumbent=sample(0).filter(p=>p.station);
