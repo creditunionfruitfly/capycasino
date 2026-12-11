@@ -11,7 +11,8 @@ A comprehensive overview of all traditional gaming offerings, floor zones, betti
 | Blackjack and its variants, baccarat, roulette, carnival card games, Sic Bo, and Poker Room tables | Take an actual player chair. Look across the felt from that place at the rail. The same arrangement applies to the VIP tables. |
 | Steppers, video slots, progressives, video poker and electronic table terminals | Take the stool at the selected cabinet, including cabinets on the far side of a bank and the high-denomination machine in the salon. Face its reels or display straight on. |
 | Physical craps rail and Big Six money wheel | Players stand at these games. Reserve seated interaction for separately modeled electronic versions with stools. |
-| Sportsbook and keno wall displays, service windows, bar stools and lounge booths | These furnish the venue. A shared odds board or a piece of lounge furniture does not identify an individual gaming seat. |
+| Keno Lounge and Sportsbook and Racebook | Choose a place on the dedicated gaming booth and face that room's board. Shared broadcasts elsewhere on the floor are scenery. |
+| Cashier and service windows, bar stools, security bench and the loan shark's booth | These serve other resort activities and offer no gaming seat. |
 
 Hover feedback belongs to the selected station. Selecting it starts an approach to the chair or stool, followed by the capy's sit animation and a first-person view. **Leave**, at the lower right beneath **Menu**, returns the player to the aisle. A seated guest can inspect the setup before any playable round is available.
 
