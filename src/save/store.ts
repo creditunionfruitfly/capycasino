@@ -1,4 +1,5 @@
 import { freshRun, lossLimit, maxHeat, normalizeName, ticksPerMinute, type SaveData } from '../core/player-run.ts';
+import { validLedger } from '../games/station-ledger.ts';
 import jobs from '../../data/jobs.json' with { type: 'json' };
 import { PlayClock } from '../core/clock.ts';
 
@@ -19,7 +20,7 @@ function record(value: unknown): value is Record<string, unknown> {
 function whole(value: unknown, max = Number.MAX_SAFE_INTEGER): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max;
 }
-/** V0 stored seconds, V1 ticks, V2 player stats, and V3 completed Labor shifts. */
+/** V0 stored seconds, V1 ticks, V2 player stats, V3 Labor shifts, and V4 currency in cents and station rounds. */
 export function migrateSave(value: unknown): SaveData | null {
   if (!record(value) || typeof value.seed !== 'string' || !value.seed) return null;
   if (value.schemaVersion === 0 || value.schemaVersion === 1) {
@@ -28,15 +29,18 @@ export function migrateSave(value: unknown): SaveData | null {
     return whole(ticks) ? { ...freshRun(value.seed), ticks } : null;
   }
   const { name, ticks, balance, heat, coolingTicks, consecutiveLosses } = value;
-  if ((value.schemaVersion !== 2 && value.schemaVersion !== 3) || !whole(ticks) || typeof name !== 'string' || normalizeName(name) !== name
-    || typeof balance !== 'number' || !Number.isFinite(balance) || balance < 0 || balance > Number.MAX_SAFE_INTEGER
+  const legacy = value.schemaVersion === 2 || value.schemaVersion === 3;
+  const balanceCents = legacy && typeof balance === 'number' ? Math.round(balance * 100) : value.balanceCents;
+  const wagers = legacy ? {} : value.wagers;
+  if ((!legacy && value.schemaVersion !== 4) || !whole(ticks) || typeof name !== 'string' || normalizeName(name) !== name
+    || !whole(balanceCents) || !validLedger(wagers) || (legacy && (typeof balance !== 'number' || balance < 0))
     || !whole(heat, maxHeat) || !whole(coolingTicks, ticksPerMinute - 1) || (heat === 0 && coolingTicks !== 0)
     || !whole(consecutiveLosses, lossLimit)) return null;
   const consecutiveLaborGigs = value.schemaVersion === 2 ? 0 : value.consecutiveLaborGigs;
   const lastLaborCompletionTick = value.schemaVersion === 2 ? 0 : value.lastLaborCompletionTick;
   if (!whole(consecutiveLaborGigs, jobs.workLimit.maxConsecutiveGigs) || !whole(lastLaborCompletionTick, ticks)
     || ((consecutiveLaborGigs === 0) !== (lastLaborCompletionTick === 0))) return null;
-  return { schemaVersion: 3, seed: value.seed, ticks, name, balance, heat, coolingTicks, consecutiveLosses,
+  return { schemaVersion: 4, seed: value.seed, ticks, name, balanceCents, wagers, heat, coolingTicks, consecutiveLosses,
     consecutiveLaborGigs, lastLaborCompletionTick };
 }
 export class SaveStore {
@@ -60,7 +64,7 @@ export class SaveStore {
       if (raw === null) return { data: fresh, status: 'new' };
       let value: unknown;
       try { value = JSON.parse(raw); } catch { value = null; }
-      if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > 3) {
+      if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > 4) {
         this.#writable = false;
         return { data: fresh, status: 'future' };
       }
@@ -71,6 +75,10 @@ export class SaveStore {
           this.#writable = false;
           this.notice = 'Your save could not be read or backed up. Saving is disabled to preserve it.';
         }
+      }
+      if (data && record(value) && value.schemaVersion !== data.schemaVersion) {
+        const migrated = await this.write(data);
+        if (!migrated && !this.notice) this.notice = 'The upgraded save could not be written. Your previous save is preserved.';
       }
       return { data: data ?? fresh, status: data ? 'loaded' : 'recovered' };
     } catch {

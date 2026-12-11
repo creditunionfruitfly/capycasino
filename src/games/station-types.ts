@@ -1,0 +1,50 @@
+import type { Rng } from '../core/rng.ts';
+
+export type Json = string | number | boolean | null | JsonObject | Json[];
+export interface JsonObject { [key: string]: Json }
+export interface TableProfile {
+  id?: string;
+  gameId: string;
+  title: string;
+  minCents: number;
+  maxCents: number;
+  stepCents: number;
+  bets: string[];
+  decisions: string[];
+}
+export interface Piece {
+  kind: 'card'|'die'|'pocket'|'wheel'|'reel'|'ball'|'ticket'|'chips'|'message';
+  label: string;
+  value: string;
+  values?: string[];
+}
+export interface GameStep {
+  pieces: Piece[];
+  grossCents?: number;
+  extraStakeCents?: number;
+  actions?: string[];
+  privateState?: JsonObject;
+  state?: JsonObject;
+  shared?: JsonObject;
+}
+export interface StationRound {
+  id: number;
+  profileId: string;
+  bet: string;
+  stakeCents: number;
+  step: number;
+  pieces: Piece[];
+  actions: string[];
+  privateState: JsonObject;
+  grossCents?: number;
+}
+export interface StationState {
+  sequence: number;
+  memory: JsonObject;
+  shared?: JsonObject;
+  round?: StationRound;
+}
+export interface GameAdapter {
+  start(profile:TableProfile, bet:string, stakeCents:number, rng:Rng, state:StationState):GameStep;
+  act?(profile:TableProfile, round:StationRound, action:string, rng:Rng, state:StationState):GameStep;
+}
