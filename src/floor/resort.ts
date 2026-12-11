@@ -5,6 +5,7 @@ import { assetUrl } from '../core/assets.ts';
 import { LightRanker, tiers } from '../render/lights.ts';
 import { createResortMaterials } from '../render/shaders/resort-material.ts';
 import { bindFloorInput } from './resort-input.ts';
+import { bindLaborBoard } from './labor-board.ts';
 import { resortSeating, type Station } from './resort-seating.ts';
 import { Walker, type Layout } from './navigation.ts';
 import type { RunSession } from '../main.ts';
@@ -51,13 +52,15 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   reduce.checked = clockPreference.matches;
   clockPreference.onchange = e => { reduce.checked = e.matches; };
   const guide = element<HTMLDialogElement>('guide');
+  const labor = bindLaborBoard(), laborButton = element<HTMLButtonElement>('floor-labor');
   const arrival = element('arrival'), hud = element('floor-hud'), enter = element<HTMLButtonElement>('enter');
   const rotate = element('rotate'), welcome = element<HTMLDialogElement>('welcome');
   const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
-  function active() { return arrival.hidden === true && !welcome.open && !guide.open && rotate.hidden === true; }
+  function active() { return arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
+    if (!rotate.hidden && labor.dialog.open) { labor.dialog.close(); element('rotate-return').focus(); }
     input.reset(); seating.clearPrompt(); setPlaying(active());
   }
   portrait.addEventListener('change',orientation);
@@ -103,6 +106,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   }
   let dirty = true, seconds = 0;
   function titleView() {
+    if (labor.dialog.open) labor.dialog.close();
     seating.reset(); shadow.visible=true;
     audio?.setTitle(true);
     element('new-game').hidden = !session.current.data.name || session.current.ended;
@@ -143,6 +147,15 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   }
   enter.onclick = enterRun;
   element('new-game').onclick = () => register(true);
+  laborButton.onclick = () => {
+    if (!active()) return;
+    input.reset(); seating.clearPrompt(); setPlaying(false);
+    labor.open();
+  };
+  labor.dialog.onclose = () => {
+    setPlaying(active());
+    if (active()) laborButton.focus();
+  };
   function openGuide() {
     input.reset(); seating.clearPrompt(); setPlaying(false); element('title-return').hidden = !arrival.hidden;
     guide.showModal();

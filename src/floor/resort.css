@@ -22,8 +22,11 @@
 .room-credit { position:absolute; right:max(4vw,30px); bottom:max(4vw,27px); text-align:right; text-shadow:0 2px 7px #000 }
 .room-credit b,.room-credit span,.place span,.place strong { display:block }
 .room-credit b { font-size:clamp(21px,2.6vw,44px); font-style:italic; line-height:1.1 }.room-credit span { color:#f4dda9 }
-#floor-hud .place,.menu-button { position:fixed; top:max(14px,env(safe-area-inset-top)); color:var(--paper); border:1px solid #b89560; background:#0b2924ed }
-.place { left:max(14px,env(safe-area-inset-left)); padding:6px 14px; border-left:3px solid var(--gold) !important }.place span { font-size:9px; color:#e9c589 }.place strong { font-size:20px; line-height:1.2 }
+.player-hud,.menu-button { position:fixed; top:max(14px,env(safe-area-inset-top)) }
+.player-hud { left:max(14px,env(safe-area-inset-left)); display:grid; justify-items:start; gap:5px; pointer-events:none }
+.place,.menu-button,#floor-labor { color:var(--paper); border:1px solid #b89560; background:#0b2924ed }
+.place { padding:6px 14px; border-left:3px solid var(--gold) !important }.place span { font-size:9px; color:#e9c589 }.place strong { font-size:20px; line-height:1.2 }
+#floor-labor { pointer-events:auto; min-height:44px; min-width:76px; padding:4px 16px }
 .menu-button { right:max(14px,env(safe-area-inset-right)); min-height:44px; min-width:66px }
 #leave-seat { top:auto; bottom:max(14px,env(safe-area-inset-bottom)) }
 #sit-prompt { right:auto; transform:translate(-50%,-100%); padding:5px 10px; max-width:55vw }
@@ -152,3 +155,38 @@
   .preview-wager output { font-size:14px }
 }
 #resort:has(#guide[open]) #table-preview,#resort:has(#rotate:not([hidden])) #table-preview { visibility:hidden }
+
+#labor-board {
+  box-sizing:border-box; width:min(820px,calc(100vw - 32px)); max-height:calc(100dvh - 20px);
+  margin:auto; padding:18px 22px; overflow:auto; overscroll-behavior:contain;
+  color:var(--paper); background:#103630; border:1px solid #e0bb7b;
+  box-shadow:inset 0 0 0 4px #103630,inset 0 0 0 5px #95794a,0 14px 64px #071c18aa;
+}
+#labor-board::backdrop { background:#071b18c9 }
+#labor-board > header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px }
+#labor-title { margin:0; font-size:clamp(28px,4vw,42px); line-height:1 }
+#close-labor { min-height:44px; padding:0 16px; border:1px solid #b79560; color:var(--paper); background:transparent }
+#labor-gigs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+#labor-gigs button { position:relative; padding:0; min-width:0; overflow:hidden; border:1px solid #9b855d;
+  background:#122c28; color:var(--paper); text-align:left }
+#labor-gigs img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover }
+#labor-gigs span { display:block; padding:6px 8px; font-weight:650; line-height:1.2 }
+#labor-gigs button:hover,#close-labor:hover { border-color:#ffe4ac }
+#labor-gigs button[aria-pressed="true"] { border-color:#ffe4ac; background:#f0d29a; color:#132e25 }
+#labor-detail { margin-top:12px; padding-top:9px; min-height:48px; border-top:3px double #b3996a }
+#labor-detail > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px }
+#labor-name { font:600 18px/1.2 Georgia,serif }
+#labor-status { color:#f1c989; font-size:12px; font-weight:650 }
+#labor-prompt { margin:2px 0 0; line-height:1.35 }
+@media (max-height:560px) and (orientation:landscape) {
+  #labor-board { width:min(820px,calc(100vw - 24px),calc(255dvh - 330px)); padding:8px 12px }
+  #labor-board > header,#labor-detail { margin:0 } #labor-title { font-size:27px }
+  #labor-gigs { gap:5px; margin:3px 0 5px }
+  #labor-gigs span { position:absolute; inset:auto 0 0; padding:4px 5px; font-size:13px;
+    background:linear-gradient(transparent,#122520e8 32%,#122520); text-shadow:0 1px 2px #081912 }
+  #labor-gigs button[aria-pressed="true"] span { color:#132e25; background:#f0d29a; text-shadow:none }
+  #labor-detail { padding-top:4px; min-height:40px } #labor-name { font-size:16px } #labor-prompt { font-size:13px }
+}
+@media (orientation:portrait) and (max-width:600px) {
+  #labor-gigs { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}

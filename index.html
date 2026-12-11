@@ -112,6 +112,7 @@
         </form>
       </dialog>
       <div id="floor-hud" hidden>
+        <div class="player-hud">
         <section class="place" aria-label="Location and player status">
           <span>Capy Casino</span><strong id="current-zone" aria-live="polite"></strong>
           <div class="player-card">
@@ -122,6 +123,8 @@
             <p id="strike-rule" hidden>Three consecutive enforcer poker battle losses end your run. An enforcer battle win clears the streak.</p>
           </div>
         </section>
+        <button type="button" id="floor-labor" aria-haspopup="dialog" aria-controls="labor-board">Labor</button>
+        </div>
         <button type="button" class="menu-button" id="floor-menu">Menu</button>
         <button type="button" class="menu-button" id="sit-prompt" hidden>Sit</button>
         <section id="table-preview" aria-label="Table preview" hidden>
@@ -141,6 +144,14 @@
         <button type="button" id="stick" aria-label="Movement joystick"><i></i></button>
       </div>
       <p id="save-notice" role="status" hidden></p>
+      <dialog id="labor-board" aria-labelledby="labor-title">
+        <header><h2 id="labor-title">Labor board</h2><button type="button" id="close-labor">Close</button></header>
+        <div id="labor-gigs" role="group" aria-label="Gigs"></div>
+        <div id="labor-detail" role="status" aria-atomic="true">
+          <div><strong id="labor-name"></strong><span id="labor-status" hidden>Coming soon</span></div>
+          <p id="labor-prompt">Choose a gig to preview its shift.</p>
+        </div>
+      </dialog>
       <div id="rotate" hidden role="status"><h2>Turn to landscape</h2><p>Rotate your phone to walk the casino floor.</p><button class="gold-button" id="rotate-return">Return to title</button></div>
       <dialog id="guide" aria-labelledby="guide-title">
         <p class="overline">Capy Casino</p><h2 id="guide-title">Settings &amp; controls</h2>

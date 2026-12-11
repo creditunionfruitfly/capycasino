@@ -133,6 +133,16 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   await expect(hit).toHaveAttribute('aria-pressed','false');
   await expect(wager).toHaveText('CB$ 25');
   await expect(preview.getByRole('img')).toHaveCount(4);
+  const labor = page.getByRole('button',{name:'Labor',exact:true});
+  await labor.click();
+  await expect(page.getByRole('dialog',{name:'Labor board'})).toBeVisible();
+  await page.keyboard.press('h'); await page.keyboard.press('7'); await page.keyboard.press('Backspace');
+  await page.keyboard.press('Escape');
+  await expect(labor).toBeFocused();
+  await expect(leave).toBeVisible();
+  await expect(stand).toHaveAttribute('aria-pressed','true');
+  await expect(chip).toHaveValue('25');
+  await expect(wager).toHaveText('CB$ 25');
   const after = await stats(page);
   expect([after.x,after.z,after.yaw,after.calls,after.triangles]).toEqual([before.x,before.z,before.yaw,before.calls,before.triangles]);
   const controls = preview.locator('button,select');
