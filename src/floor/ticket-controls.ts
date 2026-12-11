@@ -1,4 +1,4 @@
-import {bookBoard,kenoBoard,type BookProgram} from '../games/ticket-board.ts';
+import {bookBoard,kenoBoard,marketFor} from '../games/ticket-board.ts';
 
 export function bindTicketControls(host:HTMLElement,id:string,seed:string,ticks:()=>number) {
   const isKeno=id==='keno';
@@ -17,7 +17,7 @@ export function bindTicketControls(host:HTMLElement,id:string,seed:string,ticks:
       const board=kenoBoard(seed,ticks());
       output.textContent=(selected.length?selected.join(' · ')+' · ':'')+'Draw '+(board.event+1);
     }else{
-      const board=bookBoard(seed,id as BookProgram,ticks());
+      const board=bookBoard(seed,marketFor(id),ticks());
       const entry=board.markets.find(m=>m.name===selected[0] && m.quote===selected[1] && m.open);
       if(!entry)selected=[];
       output.textContent=[entry?.name,'Event '+board.event,...board.visible].filter(Boolean).join(' · ');
@@ -38,7 +38,7 @@ export function bindTicketControls(host:HTMLElement,id:string,seed:string,ticks:
         b.disabled=!marked && selected.length===10;return b;
       }));
     }else{
-      const board=bookBoard(seed,id as BookProgram,ticks());
+      const board=bookBoard(seed,marketFor(id),ticks());
       choices.replaceChildren(...board.markets.map(m=>{
         const b=button(m.name+' · '+(m.open?(m.numerator/m.denominator).toFixed(4)+'× gross':'closed'),selected[1]===m.quote&&selected[0]===m.name,()=>{
           selected=[m.name,m.quote];dialog.close();update();
@@ -50,6 +50,6 @@ export function bindTicketControls(host:HTMLElement,id:string,seed:string,ticks:
   choose.onclick=()=>{update();rebuild();dialog.showModal();};
   update();
   return {update,get selection(){return [...selected];},get bet(){
-    return isKeno?'1–10 spots':bookBoard(seed,id as BookProgram,ticks()).live?'In-play':'Pre-event';
+    return isKeno?'1–10 spots':bookBoard(seed,marketFor(id),ticks()).live?'In-play':'Pre-event';
   },destroy(){if(dialog.open)dialog.close();host.replaceChildren();}};
 }

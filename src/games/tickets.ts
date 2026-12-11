@@ -1,5 +1,5 @@
 import programs from '../../data/floor-programs.json' with {type:'json'};
-import {bookBoard,bookFinish,drawKeno,kenoBoard,type BookProgram} from './ticket-board.ts';
+import {bookBoard,bookFinish,drawKeno,kenoBoard,marketFor} from './ticket-board.ts';
 import type {GameAdapter,GameStep,Piece,StationState} from './station-types.ts';
 
 interface TimedStation extends StationState {tick?:number;runSeed?:string;selection?:string[]}
@@ -18,7 +18,7 @@ export const ticketAdapter:GameAdapter={
       return {pieces:[slip('Keno draw '+event,picks.join(' · '))],actions:['Redeem'],
         privateState:{event,dueTick:board.dueTick,picks,balls:drawKeno(seed,event)}};
     }
-    const id=profile.id as BookProgram,board=bookBoard(seed,id,ticks);
+    const id=marketFor(profile.id!),board=bookBoard(seed,id,ticks);
     const choice=board.markets.findIndex(m=>m.name===selection[0]);
     if(choice<0||selection.length!==2||selection[1]!==board.markets[choice]!.quote||!board.markets[choice]!.open || bet!==(board.live?'In-play':'Pre-event'))throw Error('This market is closed or its quote has changed.');
     const market=board.markets[choice]!;

@@ -3,6 +3,11 @@ import type {Rng} from '../core/rng.ts';
 import programs from '../../data/floor-programs.json' with {type:'json'};
 
 export type BookProgram='swim-race'|'grass-bowl'|'water-polo';
+export function marketFor(profileId:string):BookProgram {
+  const profile=programs.profiles[profileId as keyof typeof programs.profiles];
+  if(!profile || profile.gameId!=='sportsbook-and-racebook')throw Error('Unknown board program');
+  return ('market' in profile?profile.market:profileId) as BookProgram;
+}
 const entrants={
   'swim-race':['Pebblewake','Reed Runner','Mossbank','Silt Skipper'],
   'water-polo':['Lilies','Bulrushes'],
