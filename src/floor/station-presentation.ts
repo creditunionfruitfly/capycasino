@@ -27,12 +27,13 @@ const pokerTitles=new Set(['jacks-or-better','deuces-wild','bonus-poker']);
 export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
   let active:Station|undefined,index=0,version=0,stamp=0,reduce=false;
   let stage:Group|undefined,handle:Mesh|undefined,frame:((tick:number,reduced:boolean)=>void)|undefined;
-  let release:((pos:number[])=>void)|undefined,stopTick=0,previous=new Set<string>(),latestProfile='';
+  let release:((pos:number[],tick:number,markTime:number)=>void)|undefined,stopTick=0,previous=new Set<string>(),latestProfile='';
   let physical:ReturnType<typeof lightPhysicalPieces>=[];
+  let lastProbe=-Infinity,observed:unknown[]=[];
   let lastFaces:number[]=[],restoreIllustrations:(()=>void)|undefined;
   function clear(){
     if(stage)dispose(stage);
-    stage=undefined;physical=[];frame=undefined;release=undefined;handle=undefined;
+    stage=undefined;lastProbe=-Infinity;observed=[];physical=[];frame=undefined;release=undefined;handle=undefined;
   }
   function seat(s?:Station,i=0){
     if(active?.id===s?.id&&index===i)return;
@@ -58,7 +59,7 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
         restoreIllustrations??=clearTableIllustrations(scene,s);
         if(s.id==='big-six')stage.position.set(-4.75,0,17.114);
         const view=felt(stage,s,index,pieces,o,faces,old);frame=view.step;release=view.release;
-        stopTick=o.tick+Math.max(96,pieces.length*2+20);
+        stopTick=o.tick+Math.max(156,pieces.length*2+87);
       }
       if(terminal||s.kind==='booth')ticketSlip(stage,s,pieces,o.stakeCents,o.grossCents);
       if(o.boardAt){setPublicBoard(scene,o.profileId,o.boardAt,o.tick);stopTick=Infinity;}
@@ -73,9 +74,16 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
   }
   const ray=new Raycaster(),pointer=new Vector2();
   return {seat,show,
+    readback(){
+      if(!stage)return [];
+      if(stamp-lastProbe>=15){
+        observed=[];stage.traverse(node=>{if(node.userData.readback)observed.push(...node.userData.readback());});lastProbe=stamp;
+      }
+      return observed;
+    },
     light(ranker:LightRanker,camera:Camera){for(const material of physical)material.upload(ranker,camera.matrixWorldInverse);},
     step(ticks:number,reduced:boolean){refreshPublicBoards(scene,ticks);const moving=stamp<=stopTick||reduced!==reduce;stamp=ticks;reduce=reduced;if(moving)frame?.(ticks,reduced);},
-    contact(e:GripEvent){if(e.station===active?.id&&e.mark.type==='release')release?.(e.position);},
+    contact(e:GripEvent){if((e.station===active?.id||active?.id==='craps-rail'&&e.station==='craps-stick')&&e.mark.type==='release')release?.(e.position,stamp,e.mark.time);},
     lever(x:number,y:number,camera:PerspectiveCamera,canvas:HTMLCanvasElement) {
       if(!handle)return false;
       pointer.set(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight);ray.setFromCamera(pointer,camera);

@@ -20,23 +20,41 @@ function cardsOnFelt(group:Group,pieces:Piece[],art:HTMLImageElement|undefined,o
   for(const p of cards){const key=p.label.replace(/ \d+$/,'');if(!groups.has(key))groups.set(key,[]);groups.get(key)!.push(p);}
   const geom=new BufferGeometry(),positions=new Float32Array(cards.length*12),uv:number[]=[],indices:number[]=[];
   const info:{x:number;z:number;delay:number;previous:boolean}[]=[];
-  let g=0;
+  const lane=(label:string)=>/Dealer|Banker/i.test(label)?'dealer':/Your|Player|Guest/i.test(label)?'guest':/Board|Community/i.test(label)?'board':'opponents';
+  const places=new Map<string,{center:number;spacing:number}>();
+  for(const role of ['dealer','guest','board','opponents']){
+    const hands=Array.from(groups).filter(([key])=>lane(key)===role);
+    const count=hands.reduce((sum,[,hand])=>sum+Math.max(0,hand.length-1),0);
+    const gap=.07,spacing=Math.min(.147,(2.12-hands.length*(.138+gap))/Math.max(1,count));
+    const widths=hands.map(([,hand])=>.138+(hand.length-1)*Math.max(.034,spacing));
+    const total=widths.reduce((a,b)=>a+b,0)+gap*Math.max(0,hands.length-1);
+    let left=-total/2+(role==='guest'?Math.max(-.28,Math.min(.28,seatX*.4)):0);
+    hands.forEach(([key],i)=>{places.set(key,{center:left+widths[i]!/2,spacing:Math.max(.034,spacing)});left+=widths[i]!+gap;});
+  }
   for(const [name,hand] of groups){
-    const dealer=/Dealer|Banker/i.test(name),community=/Board|Community/i.test(name),player=/Your|Player|Guest/i.test(name);
-    const z=(dealer?-.26:community?0:player?.42:.1+.18*(g%2))*(opposite?-1:1);
-    const x=(player?seatX*.58:0)+(name.includes('hand')?(.3*(Number(name.split(' ').at(-1))-1.5)):groups.size>3&&!player&&!dealer&&!community?(g%3-1)*.48:0);
+    const role=lane(name),z=({dealer:-.31,guest:.44,board:.064,opponents:-.15}[role])*(opposite?-1:1);
+    const {center,spacing}=places.get(name)!;
     hand.forEach((p,i)=>{
       const n=info.length,idx=deck.indexOf(p.value),id=idx<0?53:idx;
       const x0=((id%8)*128+1)/1024,x1=x0+126/1024,yt=1-(Math.floor(id/8)*146+1)/1024,yb=yt-144/1024;
       uv.push(x0,yb,x1,yb,x1,yt,x0,yt);indices.push(n*4,n*4+1,n*4+2,n*4,n*4+2,n*4+3);
-      info.push({x:x+(i-(hand.length-1)/2)*Math.min(.147,1.30/hand.length),z,delay:n*2,previous:old.has(p.label+'|'+p.value)});
-    });g++;
+      info.push({x:center+(i-(hand.length-1)/2)*spacing,z,delay:n*2,previous:old.has(p.label+'|'+p.value)});
+    });
   }
   const attribute=new Float32BufferAttribute(positions,3);geom.setAttribute('position',attribute);geom.setAttribute('uv',new Float32BufferAttribute(uv,2));geom.setIndex(indices);
   const normals=new Float32Array(cards.length*12);for(let i=1;i<normals.length;i+=3)normals[i]=1;geom.setAttribute('normal',new Float32BufferAttribute(normals,3));
   const mesh=new Mesh(geom,painted(atlas));mesh.frustumCulled=false;group.add(mesh);
+  mesh.userData.readback=()=>info.flatMap((_,i)=>{
+    if(attribute.getX(i*4)===attribute.getX(i*4+1))return [];
+    const coords=geom.getAttribute('uv'),col=Math.floor(coords.getX(i*4)*8),row=Math.floor((1-coords.getY(i*4+2))*1024/146);
+    return [{kind:'card',value:deck[row*8+col]}];
+  });
   return (age:number)=>{
     info.forEach((p,i)=>{
+      if(!p.previous&&age<p.delay){
+        for(let j=0;j<4;j++)attribute.setXYZ(i*4+j,0,0,0);
+        return;
+      }
       const t=p.previous?1:clamp01((age-p.delay)/13),u=easeOut(t),near=opposite?-1:1;
       const x=handOrigin.x+(p.x-handOrigin.x)*u,z=handOrigin.z+(p.z-handOrigin.z)*u,y=1.064+(handOrigin.y-1.064)*(1-u)+.075*Math.sin(t*Math.PI)+i*.00014;
       for(const [j,[dx,dz]] of [[-.069,.095],[.069,.095],[.069,-.095],[-.069,-.095]].entries())
@@ -52,8 +70,15 @@ function diceOnFelt(group:Group,pieces:Piece[],origin:Vector3) {
   const geometry=new BoxGeometry(.104,.104,.104),uv=geometry.getAttribute('uv');geometry.clearGroups();
   for(let i=0;i<uv.count;i++)uv.setX(i,(Math.floor(i/4)+.015+.97*uv.getX(i))/6);
   const mat=painted(atlas),dice=faces.map(()=>new Mesh(geometry,mat));group.add(...dice);
+  const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  for(const die of dice)die.userData.readback=()=>{
+    if(!die.visible)return [];
+    const face=axes.findIndex(n=>new Vector3().fromArray(n).applyQuaternion(die.quaternion).y>.999);
+    return face<0?[]:[{kind:'die',value:String(dieFaces[Math.floor(uv.getX(face*4)*6)])}];
+  };
   return (age:number)=>{
     dice.forEach((die,i)=>{
+      die.visible=age>=i*2;
       const t=clamp01((age-i*2)/36),seg=t<=.56?t/.56:(t-.56)/.44;
       const endX=(i-(dice.length-1)/2)*.196,endZ=.195+.045*i;
       const px=.16+i*.07,pz=-.68;
@@ -85,6 +110,7 @@ export function felt(group:Group,station:Station,seatIndex:number,pieces:Piece[]
   const seat=station.seats[seatIndex]??station.seats[0]!,seatX=seat.position[0]-station.target[0],opposite=seat.position[1]<station.target[2];
   const origin=new Vector3(0,1.35,-.49);
   if(station.dealer)origin.set(station.dealer[0]-station.target[0],1.31,(station.dealer[1]-station.target[2])*.64);
+  let releaseAt:number|undefined;
   const cards=cardsOnFelt(group,pieces,art,opt,origin,seatX,opposite,old),dice=diceOnFelt(group,pieces,origin);
   const result=pieces.find(p=>p.kind==='wheel'||p.kind==='pocket');
   const wheel=result?physicalWheel(group,result,opt.profileId):undefined;
@@ -96,11 +122,21 @@ export function felt(group:Group,station:Station,seatIndex:number,pieces:Piece[]
   return {
     step(tick:number,reduced:boolean){
       const age=reduced||!opt.fresh?100000:Math.max(0,tick-opt.tick);
-      cards(age);dice(age);wheel?.(age);
-      if(wager){wager.position.z=.28*(1-easeOut(age/12));wager.visible=age<67||opt.grossCents===undefined;}
-      if(payout){payout.visible=age>=67;payout.position.z=-.52*(1-easeOut((age-67)/16));}
+      // A visible dealer releases from the actual paw marker. A distant or
+      // culled actor has a fixed fallback so presentation always completes.
+      if(releaseAt===undefined&&age>=62)releaseAt=62;
+      const travel=age-(releaseAt??Infinity);
+      cards(travel);dice(travel);wheel?.(travel);
+
+      if(wager){wager.position.z=.28*(1-easeOut(age/12));wager.visible=travel<67||opt.grossCents===undefined;}
+      if(payout){payout.visible=travel>=67;payout.position.z=-.52*(1-easeOut((travel-67)/16));}
     },
-    release(position:number[]){origin.set(position[0]!-group.position.x,position[1]!,position[2]!-group.position.z);},
+    release(position:number[],tick:number,markTime:number){
+      const age=tick-opt.tick;
+      if(releaseAt!==undefined||Math.abs(age-markTime*30)>8)return;
+      origin.set(position[0]!-group.position.x,position[1]!,position[2]!-group.position.z);
+      releaseAt=Math.max(0,age);
+    },
   };
 }
 
