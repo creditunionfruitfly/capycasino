@@ -46,6 +46,7 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
     latestProfile=o.profileId;previous=new Set(pieces.map(p=>p.label+'|'+p.value));
     const machine=s.kind==='cabinet',terminal=s.kind==='terminal',usesCourts=pieces.some(p=>p.kind==='card')||pokerTitles.has(o.profileId);
     const usesTitle=machine&&(Object.hasOwn(titles.titles,o.profileId)||pokerTitles.has(o.profileId));
+    let lastContact:{pos:number[];at:number;mark:number}|undefined;
     const build=(sheet?:HTMLImageElement,faces?:HTMLImageElement)=>{
       if(version!==current)return;
       clear();stage=new Group();stage.name='Committed pieces · '+s.id;stage.userData.station=s.id;stage.userData.tier=tier;
@@ -59,7 +60,11 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
       else{
         restoreIllustrations??=clearTableIllustrations(scene,s);
         if(s.id==='big-six')stage.position.set(-4.75,0,17.114);
-        const view=felt(stage,s,index,pieces,o,faces,old);frame=view.step;release=view.release;
+        const view=felt(stage,s,index,pieces,o,faces,old);frame=view.step;
+        if(lastContact)view.release(lastContact.pos,lastContact.at,lastContact.mark);
+        release=(pos,at,mark)=>{
+          if(view.release(pos,at,mark))lastContact={pos:[...pos],at,mark};
+        };
         stopTick=o.tick+Math.max(156,pieces.length*2+87);
       }
       if(terminal||s.kind==='booth')ticketSlip(stage,s,pieces,o.stakeCents,o.grossCents);
@@ -87,6 +92,7 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
     contact(e:GripEvent){if((e.station===active?.id||active?.id==='craps-rail'&&e.station==='craps-stick')&&e.mark.type==='release')release?.(e.position,stamp,e.mark.time);},
     lever(x:number,y:number,camera:PerspectiveCamera,canvas:HTMLCanvasElement) {
       if(!handle)return false;
+      handle.parent!.updateWorldMatrix(true,true);
       pointer.set(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight);ray.setFromCamera(pointer,camera);
       return ray.intersectObject(handle.parent!,true).length>0;
     }};

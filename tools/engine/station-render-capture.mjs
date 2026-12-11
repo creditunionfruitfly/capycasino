@@ -1,4 +1,4 @@
-/* global document */
+/* global document, indexedDB */
 import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
 import {PerspectiveCamera,Vector3} from 'three';
@@ -27,6 +27,7 @@ await context.addInitScript(()=>{
  globalThis.__THREE_DEVTOOLS__=observatory;globalThis.__capyCaptureScenes=scenes;
 });
 const page=await context.newPage(),errors=[],metrics=[];page.setDefaultTimeout(45000);
+const {channel}=await (await page.request.get(new URL('version.json',url).href)).json();
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('console',msg=>{if(msg.type()==='error'&&/WebGL|shader|graphics context/i.test(msg.text()))errors.push(msg.text());});
 try {
@@ -77,6 +78,9 @@ try {
   }
   const lever=args.includes('--lever')&&machines.titles[profile]?.strips.length===3;
   if(lever){
+   await page.waitForFunction(()=>JSON.parse(document.body.dataset.floorStats).seatPhase==='seated');
+   const cameraTick=await page.evaluate(()=>Number(document.body.dataset.playTicks));
+   await page.waitForFunction(t=>Number(document.body.dataset.playTicks)>=t+6,cameraTick);
    const stats=await page.evaluate(()=>JSON.parse(document.body.dataset.floorStats));
    const layout=await (await page.request.get(url+'assets/art/resort/layout.json')).json();
    const station=layout.stations.find(s=>s.id===stats.station),seat=station.seats[stats.seatIndex];
@@ -84,7 +88,15 @@ try {
    camera.position.fromArray(stats.camera);camera.quaternion.fromArray(stats.cameraQuaternion);camera.updateMatrixWorld();
    const handle=new Vector3(.544,1.587,.206).applyAxisAngle(new Vector3(0,1,0),seat.yaw+Math.PI);
    handle.x+=station.target[0];handle.z+=station.target[2];handle.project(camera);
-   await page.mouse.click((handle.x+1)*view.width/2,(1-handle.y)*view.height/2);
+   const info=await page.evaluate(([x,y])=>{
+    const canvas=document.querySelector('canvas'),rect=canvas.getBoundingClientRect();
+    const px=rect.left+(x+1)*rect.width/2,py=rect.top+(1-y)*rect.height/2,element=document.elementFromPoint(px,py);
+    return {px,py,canvas:element===canvas,element:element?.id||element?.tagName,viewport:[rect.width,rect.height]};
+   },[handle.x,handle.y]);
+   console.log('Physical lever pointer',info);
+   if(!info.canvas)throw Error('Lever is occluded: '+JSON.stringify(info));
+   if(tier==='desktop')await page.mouse.click(info.px,info.py);
+   else await page.touchscreen.tap(info.px,info.py);
   }else await page.locator('#station-actions button').first().click();
   await page.waitForFunction(()=>document.querySelector('#station-receipt')?.textContent?.includes('Stake'));
   const firstTick=await page.evaluate(()=>Number(document.body.dataset.playTicks));
@@ -108,6 +120,19 @@ try {
    const actual=renderedPieces.filter(p=>p.kind==='reel').map(p=>p.values[1]);
    const expected=lines.filter(l=>/^Reel \d/.test(l)).slice(-reels).map(l=>l.replace(/^Reel \d+ /,''));
    if(actual.join('|')!==expected.join('|'))throw Error('Reel texture and receipt differ: '+JSON.stringify({actual,expected}));
+   const windows=await page.evaluate(async ({channel,id,count})=>{
+    const key='capycasino:'+channel+':run';
+    const stops=json=>JSON.parse(json).wagers[id].round.pieces.filter(p=>p.kind==='reel').slice(-count).map(p=>p.values);
+    if(localStorage.getItem('capycasino:'+channel+':fallback'))return stops(localStorage.getItem(key));
+    const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('capycasino-'+channel);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+    try{return await new Promise((resolve,reject)=>{const r=db.transaction('saves').objectStore('saves').get(key);r.onsuccess=()=>resolve(stops(r.result));r.onerror=()=>reject(r.error);});}
+    finally{db.close();}
+   },{channel,id:stats.station,count:reels});
+   renderedPieces.filter(p=>p.kind==='reel').forEach((p,i)=>{
+    const recorded=windows[i];
+    if(!recorded||JSON.stringify(p.values)!==JSON.stringify(recorded.slice(0,3))||p.stop!==undefined&&p.stop!==Number(recorded[3]))
+     throw Error('Reel window differs from committed strip: '+JSON.stringify({p,recorded}));
+   });
   }
   for(const stack of renderedPieces.filter(v=>v.kind==='chips')){
    const money=s=>Math.round(Number(s.replaceAll(',',''))*100);

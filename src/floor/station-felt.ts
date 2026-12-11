@@ -159,9 +159,9 @@ export function felt(group:Group,station:Station,seatIndex:number,pieces:Piece[]
     },
     release(position:number[],tick:number,markTime:number){
       const age=tick-opt.tick;
-      if(releaseAt!==undefined||Math.abs(age-markTime*30)>8)return;
+      if(releaseAt!==undefined||Math.abs(age-markTime*30)>8)return false;
       origin.set(position[0]!-group.position.x,position[1]!,position[2]!-group.position.z);
-      releaseAt=Math.max(0,age);
+      releaseAt=Math.max(0,age);return true;
     },
   };
 }
