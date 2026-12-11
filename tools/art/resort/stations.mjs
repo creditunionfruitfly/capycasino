@@ -25,6 +25,7 @@ export function placeStation(station, label, id, x = 0, z = 0) {
   const bounds = [...translate(box.min.toArray()), ...translate(box.max.toArray())];
   // Limit table picks to the rail/felt and terminal picks to the control console.
   if (kind === 'table') bounds[1] = .84;
+  if (kind === 'booth') bounds[1] = .04; // Keep the floor beneath the open bench dark.
   return { id, label, kind, bounds, target: translate(target), seats: seats.map(s => ({
     position: [s.position[0] + x, s.position[1] + z].map(round), yaw: round(s.yaw),
   })) };

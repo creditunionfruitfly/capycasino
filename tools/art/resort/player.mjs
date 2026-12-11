@@ -140,7 +140,7 @@ const sitTimes=[0,4/30,10/30,15/30,18/30];
 const bend=(name,angles)=>rotation(name,[1,0,0],angles,sitTimes);
 const sitTracks=[
   new VectorKeyframeTrack('hips.position',sitTimes,[
-    0,.57,0, 0,.545,.035, 0,.845,.063, 0,.79,.035, 0,.779,.035,
+    0,.57,0, 0,.545,.035, 0,.845,.063, 0,.79,.024, 0,.779,.017,
   ]),
   bend('spine_01',[0,.14,.21,.12,.085]),
   bend('neck',[0,-.06,-.12,-.08,-.055]),
@@ -152,8 +152,8 @@ for(const [side,tag] of [[1,'l'],[-1,'r']]) {
     .18*side,-.13,0, .18*side,-.13,.014, .18*side,-.065,.06,
     .18*side,.005,.083, .18*side,.008,.085,
   ]), bend(thigh,[0,-.34,-1.17,-1.63,-1.65]),
-  bend('shin_'+tag,[0,.62,1.42,1.36,1.31]),
-  bend('foot_'+tag,[0,-.16,-.22,.15,.18]),
+  bend('shin_'+tag,[0,.62,1.42,1.70,1.75]),
+  bend('foot_'+tag,[0,-.16,-.22,.11,.24]),
   bend('shoulder_'+tag,[0,-.19,-.50,-.34,-.30]),
   bend('forearm_'+tag,[0,-.12,-.46,-.86,-.93]));
 }
