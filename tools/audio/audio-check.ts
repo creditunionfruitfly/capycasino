@@ -23,9 +23,13 @@ check(cues.schemaVersion === 1 && manifest.schemaVersion === 1, 'unknown audio s
 check(cues.voiceCaps.desktop === 64 && cues.voiceCaps.phone === 32 && cues.voiceCaps.lowPhone === 24, 'tier voice caps differ from README');
 check(cues.layers.map((layer) => layer.id).join(',') === 'heat_25,heat_50,heat_75,surround,debt_red', 'Heat/debt layers missing');
 check(cues.stingers.some((s) => s.id === 'net_loss') && cues.stingers.some((s) => s.id === 'jackpot'), 'net-result stingers missing');
-const jobs = JSON.parse(readFileSync('data/jobs.json','utf8')) as { jobs: { id: string }[] };
-for (const { id } of jobs.jobs) {
-  check(cues.cues.some(cue => cue.id === 'job_'+id.replaceAll('-','_') && cue.trigger === 'deferred'), id+' missing labor score');
+const jobs = JSON.parse(readFileSync('data/jobs.json', 'utf8')) as { jobs: { id: string; musicCue: string }[] };
+const laborLoops = cues.cues.filter(cue => cue.id.startsWith('job_') && cue.trigger === 'deferred' && cue.loop);
+const assignedLoops = new Set<string>();
+for (const { id, musicCue } of jobs.jobs) {
+  check(laborLoops.filter(cue => cue.id === musicCue).length === 1, `${id}: musicCue must identify one deferred labor loop`);
+  check(!assignedLoops.has(musicCue), `${id}: labor cue ${musicCue} is already assigned`);
+  assignedLoops.add(musicCue);
 }
 const layout = JSON.parse(readFileSync('public/assets/art/resort/layout.json','utf8')) as {zones: {name: string}[]};
 const zoneIds = new Set(Object.values(cues.zoneCues));
