@@ -21,7 +21,7 @@ export function cueProps(root:Object3D) {
   const card=new BoxGeometry(.106,.008,.148), chip=new CylinderGeometry(.039,.039,.035,10);
   const die=new BoxGeometry(.035,.035,.035), ball=new SphereGeometry(.025,8,5);
   const stick=new CylinderGeometry(.014,.022,1.4,7), cup=new CylinderGeometry(.085,.055,.15,10);
-  const ticket=new BoxGeometry(.075,.004,.15);
+  const ticket=new BoxGeometry(.09,.004,.15), pencil=new CylinderGeometry(.006,.006,.13,6);
   const shapes=[
     {pattern:cards,geometry:card,color:0xf5ecd4}, {pattern:chips,geometry:chip,color:0xb44b39},
     {pattern:/offer-dice/,geometry:die,color:0xf7ebca}, {pattern:/ball-launch|keno-draw/,geometry:ball,color:0xfcebb7},
@@ -35,10 +35,12 @@ export function cueProps(root:Object3D) {
   paint.beginPath();paint.moveTo(32,18);paint.lineTo(51,48);paint.lineTo(32,78);paint.lineTo(13,48);paint.closePath();paint.stroke();
   const texture=new CanvasTexture(back);texture.colorSpace=SRGBColorSpace;shapes[0]!.material.map=texture;
   const prop:Mesh=new Mesh(card,shapes[0]!.material), release=new Vector3(); prop.visible=false; root.add(prop);
+  const paper=new Mesh(ticket,shapes[6]!.material),pen=new Mesh(pencil,new MeshBasicMaterial({color:0xdfab4a}));
+  paper.visible=pen.visible=false;root.add(paper,pen);
   const rotor=wheelFace(37,.442,.675,false), wheel=wheelFace(54,.245,1.375,true);
   rotor.visible=wheel.visible=false;root.add(rotor,wheel);
   return {
-    hide(){prop.visible=rotor.visible=wheel.visible=false;},
+    hide(){prop.visible=rotor.visible=wheel.visible=paper.visible=pen.visible=false;},
     spin(action:string,time:number,contact:number,station?:number[]) {
       if(time<contact)return;
       const elapsed=time-contact, angle=5*(1-Math.exp(-elapsed*2.7));
@@ -55,6 +57,13 @@ export function cueProps(root:Object3D) {
     show(action:string,time:number,marks:CueMark[],grip:Object3D,atRelease:()=>Vector3,target:Vector3,yaw:number) {
       const shape=shapes.find(s=>s.pattern.test(action));
       const grab=marks.find(m=>m.type==='grip'), drop=marks.find(m=>m.type==='release');
+      if(action==='ticket-write'){
+        paper.visible=true;paper.position.copy(target);paper.rotation.y=yaw;
+        if(grab && drop && time>=grab.time && time<=drop.time){
+          pen.visible=true;grip.getWorldPosition(pen.position);pen.rotation.set(.24,yaw,.26,'YXZ');
+        }
+        return;
+      }
       if (!shape || !grab || time<grab.time) {prop.visible=false; return;}
       prop.visible=true;prop.geometry=shape.geometry;prop.material=shape.material;
       grip.getWorldPosition(prop.position);grip.getWorldQuaternion(prop.quaternion);
