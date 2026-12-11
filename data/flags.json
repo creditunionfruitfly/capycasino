@@ -3,107 +3,107 @@
   "flags": [
     {
       "id": "blackjack",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "roulette-single-zero",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "video-slots-and-steppers",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "must-hit-by-progressive",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "persistence-slot",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "video-poker",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "roulette-double-zero",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "roulette-la-partage",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "craps",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "crapless-craps",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "baccarat",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "ez-baccarat",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "spanish-21",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "free-bet-blackjack",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "three-card-poker",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "ultimate-texas-hold-em",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "let-it-ride",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "mississippi-stud",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "pai-gow-poker",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "face-up-pai-gow-poker",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "casino-war",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "big-six",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "sic-bo",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "keno",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "sportsbook-and-racebook",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "poker-room",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "engine-core",
