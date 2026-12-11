@@ -19,6 +19,8 @@
     "felt": "#176449",
     "plum": "#261c2b",
     "mint": "#9bcdb3",
-    "highlight": "#f5cf84"
+    "highlight": "#f5cf84",
+    "slate": "#62676a",
+    "slateShadow": "#45494d"
   }
 }

@@ -1,0 +1,6 @@
+source: Original pose scores in tools/art/cast/motion.py and Clover sculpture in tools/art/cast/sculpt.py
+tool: Blender 4.5.3 and tools/art/cast/blender_source.py
+date: '2026-12-11'
+license: original
+author_role: artist
+notes: Shared armature, facial targets and 133 editable 30 fps actions.
