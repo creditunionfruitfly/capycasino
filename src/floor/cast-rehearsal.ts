@@ -47,13 +47,13 @@ export function castRehearsal(roster:Roster, layout:Station[], roleOf:(id:string
     if (role()!=='bird') groups.push('shared');
     options(game,groups.map(g=>[g,label(g)])); actions();
   }
-  let start:number|undefined, now=0, advance=0, followHandoff=false, holding=false;
-  function play(){ holding=false;start=now; note.textContent=label(action.value); }
+  let start:number|undefined, now=0, advance=0, followHandoff=false, holding=false,watchExchange=false;
+  function play(){ watchExchange=false;holding=false;start=now; note.textContent=label(action.value); }
   subject.onchange=()=>{repertoires();play();}; game.onchange=()=>{actions();play();}; action.onchange=replay.onclick=play;
   hold.onclick=()=>{play();holding=true;note.textContent='Contact pose';};
   const slot=roster.handoffSeconds*30;
   shift.onclick=()=>{
-    advance+=slot-(now+120)%slot; start=undefined;followHandoff=true; note.textContent='Dealer handoff';
+    advance+=slot-(now+120)%slot; start=undefined;followHandoff=watchExchange=true; note.textContent='Dealer handoff';
   };
   const journey=roster.cheeseRoute.slice(1).reduce((sum,stop,i)=>{
     const origin=roster.cheeseRoute[i]!.position;return sum+Math.hypot(stop.position[0]!-origin[0]!,stop.position[1]!-origin[1]!)/.8;
@@ -62,7 +62,7 @@ export function castRehearsal(roster:Roster, layout:Station[], roleOf:(id:string
     const leg=(roster.boothSeconds+journey)*30;
     const departure=roster.boothSeconds*30-90;
     advance+=Math.ceil(((departure-now)%leg+leg)%leg)||Math.round(leg);
-    subject.value='the-big-cheese';repertoires();start=undefined;note.textContent='Booth departure';
+    watchExchange=false;subject.value='the-big-cheese';repertoires();start=undefined;note.textContent='Booth departure';
   };
   repertoires();
   return {
@@ -97,9 +97,11 @@ export function castRehearsal(roster:Roster, layout:Station[], roleOf:(id:string
       }
       const hand=clipTime(focus,focus.action).hand==='l'?1:-1;
       const [x,z]=focus.position, y=focus.height, angle=focus.yaw+(electronic?hand*2.16:focus.station?hand*.91:.25);
-      const distance=focus.appearance==='bird'?1.4:focus.station?1.95:2.65;
+      const distance=focus.appearance==='bird'?1.4:focus.station?(watchExchange?3.05:1.95):2.65;
       camera.position.set(x+Math.sin(angle)*distance,y+(focus.station?2.25:1.62),z+Math.cos(angle)*distance);
-      if(subject.value==='big-six'){
+      if(watchExchange && subject.value.startsWith('craps-')){
+        camera.position.set(6.7,3.05,12.8);camera.lookAt(9.55,1.06,9.38);
+      } else if(subject.value==='big-six'){
         camera.position.set(-5.75,2.55,20.7);camera.lookAt(-4.05,1.73,17.05);
       } else camera.lookAt(x+Math.sin(focus.yaw)*.13,y+(focus.appearance==='bird'?.19:focus.station?1.13:.94),z+Math.cos(focus.yaw)*.13); camera.updateMatrixWorld();
       return focus.actor;

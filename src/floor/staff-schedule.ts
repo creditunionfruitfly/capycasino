@@ -1,6 +1,7 @@
 import { PlayClock } from '../core/clock.ts';
 import { createRng } from '../core/rng.ts';
-import type { Point } from './seat-path.ts';
+import { seatPaths, type Point } from './seat-path.ts';
+import type { Layout, Rect } from './navigation.ts';
 
 export interface Post {
   id: string;
@@ -57,8 +58,16 @@ function move(from: number[], to: number[], fraction: number): Point {
 }
 function bearing(from: number[], to: number[]) { return Math.atan2(to[0]!-from[0]!,to[1]!-from[1]!); }
 
+/** Crew routes reserve the standing dealers' working marks in addition to furniture. */
+function staffAisles(layout:Layout,roster:Roster,reserved:Point[]=[]) {
+  const occupied=[...roster.stations.map(s=>s.position),...reserved].map((position):Rect=>{
+    const [x,z]=point(position);return [x-.36,z-.36,x+.36,z+.36];
+  });
+  return seatPaths({...layout,colliders:[...layout.colliders,...occupied]}).route;
+}
 /** Sampling a saved tick is sufficient even if the actor has never been streamed. */
-export function staffSchedule(roster: Roster, seed: string, aisle?: (from:Point,to:Point)=>Point[]|undefined) {
+export function staffSchedule(roster: Roster, seed: string, layout?:Layout) {
+  const aisle=layout ? staffAisles(layout,roster) : undefined;
   const staff = createRng(seed).fork('resort-staff');
   const circuit=roster.specialistCircuit;
   const order = roster.stations.map((post,index) => ({index, rank:staff.fork(post.id).next()}))
@@ -72,18 +81,14 @@ export function staffSchedule(roster: Roster, seed: string, aisle?: (from:Point,
   function pose(actor: string, pos: number[], yaw: number, action: string, time: number): CastPose {
     return {actor,appearance:actor,position:point(pos),height:0,yaw,action,time};
   }
-  function routeThrough(stops:number[][]) {
-    return [stops[0]!,...stops.slice(1).flatMap((to,i)=>aisle?.(point(stops[i]!),point(to))??[to])];
+  function routeThrough(stops:number[][],route=aisle) {
+    return [stops[0]!,...stops.slice(1).flatMap((to,i)=>route?.(point(stops[i]!),point(to))??[to])];
   }
   const patrols=new Map(roster.residents.filter(r=>r.route?.length).map(r=>{
     const stops=[r.position,...r.route!];
     if (distance(stops.at(-1)!,r.position)>.001) stops.push(r.position);
     return [r.actor,routeThrough(stops).slice(0,-1)];
   }));
-  const circuitRoute=circuit ? routeThrough([
-    roster.stations.find(s=>s.id===circuit.posts[0])!.approach,...(circuit.route??[]),
-    roster.stations.find(s=>s.id===circuit.posts[1])!.approach,
-  ]) : [];
   function patrol(p: CastPose, route: number[][], seconds: number, walk: string, speed: number, dwell: number) {
     const lengths = route.map((from,i) => distance(from,route[(i+1)%route.length]!)/speed);
     let t = seconds % (lengths.reduce((a,b)=>a+b,0) + route.length*dwell);
@@ -105,11 +110,46 @@ export function staffSchedule(roster: Roster, seed: string, aisle?: (from:Point,
   const duration=(route:number[][])=>route.slice(1).reduce((t,p,i)=>t+distance(route[i]!,p)/.8,0);
   // Supporting staff enter through the office corridor. The optional room
   // mark lets a later floor pack move that doorway without changing rotations.
-  const reliefRoom=roster.reliefRoom??marlowe?.position;
-  const reliefRoutes=roster.stations.map(post=>{
-    const inbound=reliefRoom?routeThrough([reliefRoom,post.approach]):[post.approach];
-    return {inbound,outbound:[...inbound].reverse(),seconds:duration(inbound)};
+  const reliefRoom=roster.reliefRoom??(marlowe && [marlowe.position[0]!+.45,marlowe.position[1]!+.17]);
+  const gates=roster.stations.map(post=>{
+    const len=distance(post.position,post.approach);
+    const bx=(post.approach[0]!-post.position[0]!)/len,bz=(post.approach[1]!-post.position[1]!)/len;
+    const at=(back:number,lateral:number):Point=>[
+      post.position[0]!+back*bx-lateral*bz,post.position[1]!+back*bz+lateral*bx,
+    ];
+    const exit=at(Math.max(.95,len),0);
+    const candidates=[.78,-.78].map(side=>{
+      const waiting=at(.14,side),entry=at(Math.max(.95,len),side);
+      const others=roster.stations.filter(s=>s!==post);
+      const clearance=Math.min(...others.map(s=>Math.min(distance(waiting,s.position),distance(entry,s.position))));
+      const accessible=!aisle || !reliefRoom || !!aisle(point(reliefRoom),entry);
+      return {waiting,entry,exit,score:clearance+(accessible?1000:0)};
+    });
+    return candidates.sort((a,b)=>b.score-a.score)[0]!;
   });
+  const namedWaiting=gates.flatMap((g,i)=>{
+    const id=roster.stations[i]!.actor;
+    return /^(staff|relief)-/.test(id)||id===circuit?.actor?[]:[{id,position:g.entry}];
+  });
+  const reservedRoutes=new Map<string,ReturnType<typeof staffAisles>>();
+  function routeFor(id:string) {
+    if(!layout)return;
+    const key=namedWaiting.some(n=>n.id===id)?id:'';
+    if(!reservedRoutes.has(key))reservedRoutes.set(key,staffAisles(layout,roster,namedWaiting.filter(n=>n.id!==key).map(n=>n.position)));
+    return reservedRoutes.get(key);
+  }
+  const reliefRoutes=gates.map((g,i)=>{
+    const route=routeFor(roster.stations[i]!.actor);
+    const inbound=reliefRoom?routeThrough([reliefRoom,g.entry],route):[g.entry];
+    const outbound=reliefRoom?routeThrough([g.exit,reliefRoom],route):[g.exit];
+    return {inbound,outbound,arrival:duration(inbound),departure:duration(outbound)};
+  });
+  const circuitRoutes=circuit ? [0,1].map(i=>{
+    const origin=roster.stations.findIndex(s=>s.id===circuit.posts[i]);
+    const destination=roster.stations.findIndex(s=>s.id===circuit.posts[1-i]);
+    const marks=i===0?circuit.route??[]:[...(circuit.route??[])].reverse();
+    return routeThrough([gates[origin]!.exit,...marks,gates[destination]!.entry]);
+  }) : [];
   const inbound=duration(toPit),outbound=duration(toOffice);
   function walkRoute(p:CastPose,route:number[][],elapsed:number,action:string) {
     let t=elapsed;
@@ -198,33 +238,37 @@ export function staffSchedule(roster: Roster, seed: string, aisle?: (from:Point,
       dealer.station=post.id;
       const leaving=previous && elapsed<5;
       const arriving=next && elapsed>=roster.handoffSeconds-5;
-      const spare=pose(off,post.approach,post.yaw,'idle',seconds+phase(off));
+      const gate=gates[index]!;
+      const spare=pose(off,gate.entry,post.yaw,'idle',seconds+phase(off));
       // Both dealers remain identifiable during the exchange. The incoming
       // dealer waits beside the rail while the outgoing dealer clears paws.
-      const side:Point=[post.position[0]!+Math.cos(post.yaw)*.72,post.position[1]!-Math.sin(post.yaw)*.72];
+      const side=gate.waiting;
       if (arriving) {
         const t=elapsed-roster.handoffSeconds+5;
-        spare.position=move(post.approach,side,Math.min(1,t/3));
-        spare.yaw=t<3?bearing(post.approach,side):post.yaw;
+        spare.position=move(gate.entry,side,Math.min(1,t/3));
+        spare.yaw=t<3?bearing(gate.entry,side):post.yaw;
         spare.action=t<3?'walk':'clear-hands'; spare.time=t<3?t:t-3;
         if (t>=3) { dealer.action='clear-hands'; dealer.time=t-3; }
       } else if (leaving) {
-        dealer.position=move(side,post.position,Math.min(1,elapsed)); dealer.action='step-in'; dealer.time=elapsed;
-        spare.position=move(post.position,post.approach,Math.min(1,elapsed/4));
-        spare.yaw=bearing(post.position,post.approach); spare.action='tap-out'; spare.time=elapsed;
+        dealer.position=move(side,post.position,Math.min(1,Math.max(0,elapsed-1.2))); dealer.action='step-in'; dealer.time=elapsed;
+        spare.position=move(post.position,gate.exit,Math.min(1,elapsed/1.2));
+        spare.yaw=bearing(post.position,gate.exit); spare.action='tap-out'; spare.time=elapsed;
+        if(elapsed>2 && !/^(staff|relief)-/.test(off) && off!==circuit?.actor) {
+          spare.position=move(gate.exit,gate.entry,Math.min(1,(elapsed-2)/2));
+        }
       }
       poses.push(dealer);
       const support=/^(staff|relief)-/.test(off), route=reliefRoutes[index]!;
-      const approachAt=roster.handoffSeconds-5-route.seconds;
+      const approachAt=roster.handoffSeconds-5-route.arrival;
       const inbound=support && next && elapsed>=approachAt && !arriving;
-      const outbound=support && previous && elapsed>=5 && elapsed<5+route.seconds;
+      const outbound=support && previous && elapsed>=5 && elapsed<5+route.departure;
       if(inbound)walkRoute(spare,route.inbound,elapsed-approachAt,'brisk-walk');
       if(outbound)walkRoute(spare,route.outbound,elapsed-5,'brisk-walk');
       if (arriving || leaving || inbound || outbound || (!support && off!==circuit?.actor)) poses.push(spare);
     }
     if (circuit && transit && elapsed>=5 && elapsed<roster.handoffSeconds-5) {
       const to=roster.stations.find(s=>s.id===circuit.posts[1-leg%2])!;
-      const route=leg%2 ? [...circuitRoute].reverse() : circuitRoute;
+      const route=circuitRoutes[leg%2]!;
       const walking=pose(circuit.actor,to.approach,to.yaw,'idle',elapsed);
       walkRoute(walking,route,elapsed-5,'brisk-walk');
       poses.push(walking);
