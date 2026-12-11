@@ -108,7 +108,10 @@ export class SaveStore {
           this.notice = 'Another tab saved this run. Reload to use that save.';
         }
         return replaced;
-      } catch { return false; }
+      } catch (error) {
+        if(error instanceof Error && error.name==='WagerLockRequired')this.notice=error.message;
+        return false;
+      }
     });
     return this.#pending;
   }

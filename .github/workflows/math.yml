@@ -27,6 +27,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run math:nightly
+      - name: Enumerate optimal holds for each video poker paytable
+        if: hashFiles('tools/math/verify-draw-poker.mjs') != ''
+        run: node tools/math/verify-draw-poker.mjs
       - run: npm run sim:economy -- --runs 5000
       - name: Open an issue when the math is off
         if: failure()

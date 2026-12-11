@@ -4,6 +4,7 @@ import { Walker, type Layout } from '../../src/floor/navigation.ts';
 import { seatPaths } from '../../src/floor/seat-path.ts';
 import { springStation, type SpringLayout } from '../../src/floor/resort-springs.ts';
 import type { Station } from '../../src/floor/resort-seating.ts';
+import {standingStations} from '../../src/floor/standing-stations.ts';
 
 it.each([false,true])('walks from the entrance to all seat exits (cast enabled: %s)', castEnabled => {
   const asset = new URL('../../public/assets/art/resort/layout.json',import.meta.url);
@@ -12,6 +13,7 @@ it.each([false,true])('walks from the entrance to all seat exits (cast enabled: 
     layout.colliders.push(...layout.castColliders ?? []);
     layout.stations.push(...(layout.springs ?? []).map(springStation));
   }
+  layout.stations.push(...standingStations);
   const aisles = seatPaths(layout);
   for (const station of layout.stations) {
     for (const seat of station.seats) {

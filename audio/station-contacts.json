@@ -1,0 +1,106 @@
+{
+  "path": "audio/sfx/station-contacts.wav",
+  "sampleRate": 24000,
+  "clips": {
+    "chip-stack": {
+      "startFrame": 0,
+      "frames": 4152,
+      "caption": "[chips stack]"
+    },
+    "chip-cut": {
+      "startFrame": 4152,
+      "frames": 5520,
+      "caption": "[chips click apart]"
+    },
+    "chip-riffle": {
+      "startFrame": 9672,
+      "frames": 7680,
+      "caption": "[chips riffle]"
+    },
+    "card-slide": {
+      "startFrame": 17352,
+      "frames": 4800,
+      "caption": "[card slides from the shoe]"
+    },
+    "card-pitch": {
+      "startFrame": 22152,
+      "frames": 5520,
+      "caption": "[card skims the felt]"
+    },
+    "card-flip": {
+      "startFrame": 27672,
+      "frames": 3600,
+      "caption": "[card flips]"
+    },
+    "card-squeeze": {
+      "startFrame": 31272,
+      "frames": 7680,
+      "caption": "[card corners brush]"
+    },
+    "dice-wall": {
+      "startFrame": 38952,
+      "frames": 6480,
+      "caption": "[dice knock against the rail]"
+    },
+    "dice-stick": {
+      "startFrame": 45432,
+      "frames": 6240,
+      "caption": "[dice stick taps the table]"
+    },
+    "ball-launch": {
+      "startFrame": 51672,
+      "frames": 4080,
+      "caption": "[roulette ball leaves the rail]"
+    },
+    "ball-orbit": {
+      "startFrame": 55752,
+      "frames": 9120,
+      "caption": "[ball rolls around the track]"
+    },
+    "ball-fret": {
+      "startFrame": 64872,
+      "frames": 5880,
+      "caption": "[ball rattles through frets]"
+    },
+    "ball-drop": {
+      "startFrame": 70752,
+      "frames": 3840,
+      "caption": "[ball drops into a pocket]"
+    },
+    "wheel-clapper": {
+      "startFrame": 74592,
+      "frames": 1800,
+      "caption": "[wheel clapper ticks]"
+    },
+    "keno-blower": {
+      "startFrame": 76392,
+      "frames": 8880,
+      "caption": "[blower lifts a keno ball]"
+    },
+    "lever-pull": {
+      "startFrame": 85272,
+      "frames": 6000,
+      "caption": "[lever latch clicks]"
+    },
+    "reel-spin": {
+      "startFrame": 91272,
+      "frames": 12240,
+      "caption": "[reel motor turns]"
+    },
+    "reel-stop": {
+      "startFrame": 103512,
+      "frames": 3480,
+      "caption": "[reel brake clunks]"
+    },
+    "bill-accept": {
+      "startFrame": 106992,
+      "frames": 9360,
+      "caption": "[bill rollers whir]"
+    },
+    "ticket-print": {
+      "startFrame": 116352,
+      "frames": 9120,
+      "caption": "[ticket printer cuts the paper]"
+    }
+  }
+}

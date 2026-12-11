@@ -8,7 +8,7 @@ export interface Station {
   id: string;
   label: string;
   zone?: string;
-  kind: 'table' | 'cabinet' | 'terminal' | 'booth' | 'spring';
+  kind: 'table' | 'cabinet' | 'terminal' | 'booth' | 'spring' | 'rail';
   bounds: [number,number,number,number,number,number];
   target: [number,number,number];
   dealer?: [number,number];
@@ -21,13 +21,14 @@ const clamp = (x: number,n: number) => Math.min(n,Math.max(-n,x));
 
 export function resortSeating(stations: Station[], walker: Walker, floor: Object3D, player: Object3D,
   canvas: HTMLCanvasElement, camera: PerspectiveCamera, sit: AnimationAction,
-  highlight: (bounds?: number[], position?: Point, yaw?: number) => void, soak?: AnimationAction) {
+  live: {seat(s?:Station,index?:number,request?:string):boolean;title(s:Station):string;posted(s:Station):unknown}, highlight: (bounds?: number[], position?: Point, yaw?: number) => void, soak?: AnimationAction) {
   const prompt=document.getElementById('sit-prompt')!, leave=document.getElementById('leave-seat')!, stick=document.getElementById('stick')!;
   const preview = bindTablePreview();
   const paths=seatPaths(walker.layout), ray=new Raycaster(), screen=new Vector2(), p=new Vector3();
   const bounds=stations.map(station=>new Box3(new Vector3().fromArray(station.bounds),new Vector3().fromArray(station.bounds,3)).expandByScalar(.001));
   const origin=new Vector3(), startAngle=new Quaternion(), eye=new Vector3(), target=new Vector3();
   const up=new Vector3(0,1,0), baseAngle=new Quaternion(), lookMatrix=new Matrix4();
+  let request:string|undefined;
   let selected: Choice | undefined, hovered: Choice | undefined, nearby: Choice | undefined;
   let phase: Phase='roaming', path: Point[] = [], pointer: Point | undefined;
   let time=0, look=0, playerY=0, cursorDirty=false, refresh=0;
@@ -51,7 +52,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     for (let j=0;j<stations.length;j++) {
       const station=stations[j]!;
       if (bounds[j]!.containsPoint(hit.point)) return {station,index:station.kind==='booth'?closest(station,hit.point.x,hit.point.z):closest(station)};
-      if (station.kind==='booth' || station.kind==='spring' || hit.point.y < .03 || hit.point.y > 1.115) continue;
+      if (station.kind==='booth' || station.kind==='rail' || station.kind==='spring' || hit.point.y < .03 || hit.point.y > 1.115) continue;
       for (const [index,seat] of station.seats.entries()) {
         const dx=hit.point.x-seat.position[0], dz=hit.point.z-seat.position[1];
         const u=dx*Math.cos(seat.yaw)-dz*Math.sin(seat.yaw), v=dx*Math.sin(seat.yaw)+dz*Math.cos(seat.yaw);
@@ -71,14 +72,14 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
   }
   function clearPrompt() { nearby=undefined; prompt.hidden=true; }
   function clearPointer() { pointer=undefined; setHover(); }
-  function select(choice: Choice) {
+  function select(choice: Choice, profileId?:string) {
     const route=paths.route(position(),choice.station.seats[choice.index]!.exit);
     if (!route) return false;
-    selected=choice; phase='approaching'; path=route; walker.target=path.shift();
+    request=profileId; selected=choice; phase='approaching'; path=route; walker.target=path.shift();
     clearPrompt(); clearPointer(); return true;
   }
   function reset() {
-    preview.seat();
+    preview.seat(); live.seat(); request=undefined;
     phase='roaming'; selected=undefined; time=look=playerY=0; path=[]; walker.target=undefined;
     walker.speed=0; action.stop(); action=sit; player.visible=true;
     leave.hidden=true; stick.hidden=false; clearPointer(); clearPrompt();
@@ -99,7 +100,20 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     const s=Math.sin(seat.yaw), c=Math.cos(seat.yaw);
     eye.set(seat.position[0]+s*.15,station.kind==='booth'?1.60:1.64,seat.position[1]+c*.15);
     target.fromArray(station.target);
-    if(station.dealer){
+    if ((station.kind==='cabinet'||station.kind==='terminal') && live.posted(station)) {
+      eye.set(seat.position[0]-s*.78,1.80,seat.position[1]-c*.78);
+      target.y=1.35;
+    }
+    if(station.id==='big-six') {
+      eye.set(-4.75,2.15,21.1);target.set(-4.75,1.93,17.11);
+    }
+    if(station.kind==='table' && live.posted(station)){
+      target.set(.78*station.target[0]+.22*seat.position[0],.82,.78*station.target[2]+.22*seat.position[1]);
+      if(station.label==='Roulette'){
+        eye.set(seat.position[0]-.55*s,1.71,seat.position[1]-.55*c);
+        target.set(station.target[0]-.55,.84,station.target[2]);
+      }
+    }else if(station.dealer){
       // Keep the felt in view while bringing the working paws above the near rail.
       target.sub(eye).normalize().lerp(p.set(station.dealer[0],1.42,station.dealer[1]).sub(eye).normalize(),.32).add(eye);
     }
@@ -112,16 +126,29 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     }
     baseAngle.setFromRotationMatrix(lookMatrix.lookAt(eye,target,up));
     action=station.kind==='spring' && soak ? soak : sit;
-    action.reset().play(); leave.hidden=false; stick.hidden=true; canvas.focus({preventScroll:true});
+    if(station.kind!=='rail')action.reset().play(); leave.hidden=false; stick.hidden=true; canvas.focus({preventScroll:true});
   }
   return {
+    get stationId() {return phase==='seated'?selected?.station.id:undefined;},
     get approaching() { return phase==='approaching'; },
     get playerY() { return playerY; },
-    get seatZone() { return phase==='seated' ? selected?.station.zone : undefined; },
+    get seatZone() {
+      if(phase!=='seated'||!selected)return;
+      const station=selected.station;
+      const bank:Record<string,string>={'Yuzu Fever':'Yuzu Fever Steppers','Watermelon Sevens':'Video Slots','Lily Pad Link':'Lily Pad Link Progressives',
+        'Grand Capybara':'Grand Capybara Mega-Jackpot','Video Poker':'Video Poker','Electronic Tables':'Electronic Table Games','VIP Video Slot':'Hot Spring VIP Lounge'};
+      return station.zone??bank[station.label];
+    },
     get soaking() { return phase==='seated' && selected?.station.kind==='spring'; },
     get mounted() { return phase==='seated' || phase==='sitting'; },
     get info() { return {seatPhase:phase,station:selected?.station.id??null,seatIndex:selected?.index??null,
-      hoveredStation:hovered?.station.id??null,sitTime:action.time,sitClip:action.isRunning()||phase==='seated'?action.getClip().name:null}; },
+      hoveredStation:hovered?.station.id??null,sitTime:action.time,sitClip:selected?.station.kind!=='rail'&&(action.isRunning()||phase==='seated')?action.getClip().name:null}; },
+    go(id:string,program:string) {
+      const station=stations.find(s=>s.id===id);if(!station)return false;
+      if(phase!=='roaming')stand();
+      const indices=station.seats.map((seat,i)=>({i,d:Math.hypot(walker.x-seat.exit[0],walker.z-seat.exit[1])})).sort((a,b)=>a.d-b.d);
+      return indices.some(({i})=>select({station,index:i},program));
+    },
     reset, stand, clearPrompt, previewShortcut: preview.shortcut,
     pointer(at?: Point) { pointer=at; cursorDirty=true; if (!at) setHover(); },
     tap(x: number,y: number) {
@@ -153,7 +180,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       if (nearby) {
         const seat=nearby.station.seats[nearby.index]!;
         p.set(seat.position[0],1.1,seat.position[1]).project(camera);
-        const text=(nearby.station.kind==='spring'?'Soak in ':'Sit at ')+nearby.station.label;
+        const text=(nearby.station.kind==='spring'?'Soak in ':nearby.station.kind==='rail'?'Play at ':'Sit at ')+live.title(nearby.station);
         if (prompt.textContent!==text) prompt.textContent=text;
         prompt.style.left=(p.x+1)*50+'%'; prompt.style.top=(1-p.y)*50+'%';
       }
@@ -180,7 +207,10 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       camera.position.lerpVectors(origin,eye,dolly);
       camera.quaternion.slerpQuaternions(startAngle,baseAngle,dolly);
       if (dolly===1) {
-        if (phase !== 'seated') preview.seat(selected!.station);
+        if (phase !== 'seated') {
+          const inPlay=live.seat(selected!.station,selected!.index,request);
+          preview.seat(inPlay?undefined:selected!.station);
+        }
         phase='seated'; camera.rotateOnWorldAxis(up,look);
         if (!reduced && selected!.station.kind==='table') camera.position.y+=.006*Math.sin((time-1.2)*1.8);
       }
