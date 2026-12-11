@@ -1,5 +1,7 @@
 import cues from '../../audio/cues.json' with { type: 'json' };
 import flags from '../../data/flags.json' with { type: 'json' };
+import { contactClip, contactCaption, isStationContact, type StationContact } from './station-foley.ts';
+import { audioBytes } from './music.ts';
 import { assetUrl } from '../core/assets.ts';
 
 /** Audition authored fallback renders only after an explicit user gesture. */
@@ -21,6 +23,13 @@ export function mountListen(params = new URLSearchParams(location.search)): void
   const catalogue: Audition[] = [
     ...cues.cues, ...layers, ...layers.flatMap(layer => Object.values(layer.variants ?? {})), ...cues.stingers,
   ];
+  if (isStationContact(requested)) {
+    title.textContent = 'Station sound audition';
+    panel.setAttribute('aria-label', title.textContent);
+    auditionContact(panel, requested);
+    document.body.append(panel);
+    return;
+  }
   const cue = catalogue.find(item => item.id === requested && item.status === 'ready');
   if (!cue?.fallback) {
     panel.append(document.createTextNode('Unknown music cue.'));
@@ -50,4 +59,38 @@ export function mountListen(params = new URLSearchParams(location.search)): void
     panel.append(caption, audio, status);
   }
   document.body.append(panel);
+}
+
+function auditionContact(panel: HTMLElement, name: StationContact) {
+  const button = document.createElement('button');
+  const status = document.createElement('p');
+  button.textContent = 'Play ' + name.replaceAll('-', ' ');
+  status.setAttribute('role', 'status');
+  panel.append(button, status);
+  const life = new AbortController();
+  let ctx: AudioContext | undefined, buffer: AudioBuffer | undefined;
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) {
+      life.abort();
+      if (ctx) void ctx.close();
+    }
+  }, { signal: life.signal });
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      ctx ??= new AudioContext();
+      await ctx.resume();
+      const { path, offset, duration } = contactClip(name);
+      buffer ??= await ctx.decodeAudioData(await audioBytes(path, life.signal));
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.onended = () => { source.disconnect(); button.disabled = false; };
+      source.start(0, offset, duration);
+      status.textContent = contactCaption(name);
+    } catch {
+      status.textContent = 'Sound unavailable.';
+      button.disabled = false;
+    }
+  };
 }

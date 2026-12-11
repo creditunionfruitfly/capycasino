@@ -1,0 +1,6 @@
+source: Original Capy Casino gameplay capture
+tool: tools/engine/station-render-capture.mjs using Chromium SwiftShader
+date: '2026-12-11'
+license: original
+author_role: artist
+settings: Phone, 800x400, near-seat spawn fixture. die faces 6, 1 and 3 were read back from their resting mesh rotations

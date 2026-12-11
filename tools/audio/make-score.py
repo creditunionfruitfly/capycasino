@@ -348,6 +348,8 @@ def main():
         'jackpot':'positive net result and either a jackpot or net result over fifty times the bet',
         'blackjack':'winning blackjack with positive net result'}
     for s in stingers:
+        if s['id'] in ('net_loss','break_even','win_small','win_medium','jackpot'):
+            s['trigger']='settlement'
         if s['id'] in conditions:
             s['when']=conditions[s['id']]
     manifest=dict(schemaVersion=1,bank=dict(file=BANK,maxBytes=12000000,status='ready'),quantization='nextBar',
