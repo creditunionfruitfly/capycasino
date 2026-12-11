@@ -76,6 +76,10 @@ export class SaveStore {
           this.notice = 'Your save could not be read or backed up. Saving is disabled to preserve it.';
         }
       }
+      if (data && record(value) && value.schemaVersion !== data.schemaVersion) {
+        const migrated = await this.write(data);
+        if (!migrated && !this.notice) this.notice = 'The upgraded save could not be written. Your previous save is preserved.';
+      }
       return { data: data ?? fresh, status: data ? 'loaded' : 'recovered' };
     } catch {
       this.#writable = false;
