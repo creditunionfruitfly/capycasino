@@ -25,7 +25,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       VITE_BASE: /capycasino/ # job-wide: vite preview and the tests read it too
       VITE_CHANNEL: main

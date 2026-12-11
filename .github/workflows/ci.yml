@@ -16,7 +16,7 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       # A decoy base: a hard-coded "/" or "/capycasino/" fails here, before it can break a snapshot.
       VITE_BASE: /capycasino/base-check/
