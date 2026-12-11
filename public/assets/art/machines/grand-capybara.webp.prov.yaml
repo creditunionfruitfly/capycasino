@@ -1,0 +1,6 @@
+source: art/machines/sources/grand-capybara.png
+tool: tools/art/machines/pack.py (Pillow Lanczos and WebP quality 86)
+date: '2026-12-11'
+license: original
+author_role: artist
+source_sha256: dae1f3ba363dd62909beeca0ec8ac9e6b97c793ef73acf497922aec63e633a87

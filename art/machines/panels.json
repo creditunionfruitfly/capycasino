@@ -1,0 +1,17 @@
+[
+  {"id": "golden-yuzu-7s", "rowCuts": [0.24731, 0.5, 0.75269], "tileOrder": [1, 2, 5, 0, 7, 3, 4, 6]},
+  {"id": "yuzu-fever", "rowCuts": [0.24731, 0.5, 0.75269], "tileOrder": [2, 5, 3, 0, 7, 1, 4, 6]},
+  {"id": "classic-bars", "rowCuts": [0.24731, 0.50538, 0.75806], "tileOrder": [5, 4, 0, 2, 3, 1, 6, 7]},
+  {"id": "watermelon-sevens", "rowCuts": [0.25269, 0.50538, 0.75806], "tileOrder": [6, 5, 0, 2, 4, 1, 3, 7]},
+  {"id": "hot-spring-riches", "rowCuts": [0.30108, 0.53226, 0.75806], "tileOrder": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"id": "hot-springs-jackpot", "rowCuts": [0.2957, 0.51613, 0.74731], "tileOrder": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"id": "hydrochoerus-gold", "rowCuts": [0.30108, 0.52688, 0.74731], "tileOrder": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"id": "lily-pad-link", "rowCuts": [0.25269, 0.49462, 0.74194], "tileOrder": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"id": "yuzu-collector", "rowCuts": [0.27419, 0.50538, 0.74194], "tileOrder": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"id": "grand-capybara", "rowCuts": [0.2957, 0.52688, 0.75806], "tileOrder": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"id": "vip-gold", "rowCuts": [0.30645, 0.54301, 0.77419], "tileOrder": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"id": "jacks-or-better", "rowCuts": [0.30645, 0.52688, 0.75806], "tileOrder": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"id": "deuces-wild", "rowCuts": [0.27957, 0.50538, 0.73656], "tileOrder": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"id": "bonus-poker", "rowCuts": [0.3172, 0.53226, 0.77957], "tileOrder": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"id": "court-faces"}
+]
