@@ -44,7 +44,7 @@ async function run(id){
     await page.locator('#floor-directory-button').click();
     await page.locator('#directory-game').selectOption(id);await page.locator('#directory-go').click();
     await page.locator('#station-game').waitFor({state:'visible',timeout:180000});
-    assert.equal(await page.locator('#station-title').innerText(),profile.title);
+    await page.waitForFunction(title=>document.getElementById('station-title')?.textContent===title,profile.title,{timeout:90000});
     return page.evaluate(()=>JSON.parse(document.body.dataset.floorStats).station);
   };
   try{
@@ -76,7 +76,13 @@ async function run(id){
       return;
     }
     const station=await go(),before=await save(),start=before.wagers[station]?.sequence??0;
-    const actions=page.locator('#station-actions'),click=async name=>actions.getByRole('button',{name,exact:true}).click();
+    const actions=page.locator('#station-actions');
+    const click=async name=>{
+      const button=actions.getByRole('button',{name,exact:true});
+      if(await button.count())return button.click();
+      await actions.getByLabel('Additional decisions').selectOption(name);
+      await actions.getByRole('button',{name:'Confirm',exact:true}).click();
+    };
     const ticket=['keno','sportsbook-and-racebook'].includes(profile.gameId);
     if(id==='keno'){
       await page.getByRole('button',{name:'Mark numbers'}).click();
