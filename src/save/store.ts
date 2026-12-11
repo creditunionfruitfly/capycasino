@@ -1,4 +1,5 @@
 import { freshRun, lossLimit, maxHeat, normalizeName, ticksPerMinute, type SaveData } from '../core/player-run.ts';
+import jobs from '../../data/jobs.json' with { type: 'json' };
 import { PlayClock } from '../core/clock.ts';
 
 export type { SaveData };
@@ -18,7 +19,7 @@ function record(value: unknown): value is Record<string, unknown> {
 function whole(value: unknown, max = Number.MAX_SAFE_INTEGER): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max;
 }
-/** Version zero used play seconds. Version one introduced fixed ticks. */
+/** V0 stored seconds, V1 ticks, V2 player stats, and V3 completed Labor shifts. */
 export function migrateSave(value: unknown): SaveData | null {
   if (!record(value) || typeof value.seed !== 'string' || !value.seed) return null;
   if (value.schemaVersion === 0 || value.schemaVersion === 1) {
@@ -27,11 +28,16 @@ export function migrateSave(value: unknown): SaveData | null {
     return whole(ticks) ? { ...freshRun(value.seed), ticks } : null;
   }
   const { name, ticks, balance, heat, coolingTicks, consecutiveLosses } = value;
-  if (value.schemaVersion !== 2 || !whole(ticks) || typeof name !== 'string' || normalizeName(name) !== name
+  if ((value.schemaVersion !== 2 && value.schemaVersion !== 3) || !whole(ticks) || typeof name !== 'string' || normalizeName(name) !== name
     || typeof balance !== 'number' || !Number.isFinite(balance) || balance < 0 || balance > Number.MAX_SAFE_INTEGER
     || !whole(heat, maxHeat) || !whole(coolingTicks, ticksPerMinute - 1) || (heat === 0 && coolingTicks !== 0)
     || !whole(consecutiveLosses, lossLimit)) return null;
-  return { schemaVersion: 2, seed: value.seed, ticks, name, balance, heat, coolingTicks, consecutiveLosses };
+  const consecutiveLaborGigs = value.schemaVersion === 2 ? 0 : value.consecutiveLaborGigs;
+  const lastLaborCompletionTick = value.schemaVersion === 2 ? 0 : value.lastLaborCompletionTick;
+  if (!whole(consecutiveLaborGigs, jobs.workLimit.maxConsecutiveGigs) || !whole(lastLaborCompletionTick, ticks)
+    || ((consecutiveLaborGigs === 0) !== (lastLaborCompletionTick === 0))) return null;
+  return { schemaVersion: 3, seed: value.seed, ticks, name, balance, heat, coolingTicks, consecutiveLosses,
+    consecutiveLaborGigs, lastLaborCompletionTick };
 }
 export class SaveStore {
   readonly key: string;
@@ -54,7 +60,7 @@ export class SaveStore {
       if (raw === null) return { data: fresh, status: 'new' };
       let value: unknown;
       try { value = JSON.parse(raw); } catch { value = null; }
-      if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > 2) {
+      if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > 3) {
         this.#writable = false;
         return { data: fresh, status: 'future' };
       }

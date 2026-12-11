@@ -150,7 +150,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   laborButton.onclick = () => {
     if (!active()) return;
     input.reset(); seating.clearPrompt(); setPlaying(false);
-    labor.open();
+    labor.open(session.current.laborCooldownTicks);
   };
   labor.dialog.onclose = () => {
     setPlaying(active());

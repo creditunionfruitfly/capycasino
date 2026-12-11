@@ -296,6 +296,8 @@ The **Labor** button beneath the player HUD opens the eight-gig board anywhere o
 
 In the playable design, a two-minute shift collects twelve quick rounds in that gig’s own 2D modal. The five wages from S through D are 1,000, 750, 500, 300 and 150 CB$ per completed shift. Assists pay at the same rate. The staff corridor, office and former work sites are reserved for the resort.
 
+All eight gigs share one allowance of ten completed shifts. The tenth pays in full, then Labor reopens after an hour of active play. An hour away from work on the play clock also refreshes a partial allowance. The run saves this progress across visits. Previewing a gig is always free.
+
 ## Sound and music
 
 The ear should know where you are with your eyes closed: chiming slots, clacking chips, a band down the hall, water and birdsong by the onsen, and a guard's bark when you've pushed too far.

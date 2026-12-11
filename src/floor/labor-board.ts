@@ -1,4 +1,5 @@
 import catalog from '../../data/jobs.json' with { type: 'json' };
+import { ticksPerMinute } from '../core/player-run.ts';
 import { assetUrl } from '../core/assets.ts';
 
 export function bindLaborBoard() {
@@ -7,6 +8,7 @@ export function bindLaborBoard() {
   const name = dialog.querySelector<HTMLElement>('#labor-name')!;
   const status = dialog.querySelector<HTMLElement>('#labor-status')!;
   const prompt = dialog.querySelector<HTMLElement>('#labor-prompt')!;
+  const limit = dialog.querySelector<HTMLElement>('#labor-limit')!;
   const instruction = prompt.textContent;
   let selected: HTMLButtonElement | undefined;
   dialog.querySelector<HTMLButtonElement>('#close-labor')!.onclick = () => dialog.close();
@@ -36,7 +38,10 @@ export function bindLaborBoard() {
     }
   }
 
-  return { dialog, open() {
+  return { dialog, open(cooldownTicks: number) {
+    const { maxConsecutiveGigs, cooldownMinutes } = catalog.workLimit;
+    limit.textContent = `After ${maxConsecutiveGigs} shifts, take a ${cooldownMinutes}-minute break in play time.`;
+    if (cooldownTicks > 0) limit.textContent += ` ${Math.ceil(cooldownTicks / ticksPerMinute)} min remaining.`;
     if (!grid.childElementCount) createCards();
     selected?.setAttribute('aria-pressed', 'false');
     selected = undefined;
