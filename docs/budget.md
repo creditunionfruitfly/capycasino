@@ -29,3 +29,5 @@ M1-15 covers the two-bar table-game preview, design documentation and desktop an
 M1-17 covers the Labor board, original gig thumbnails, reusable score bindings and eight arcade design briefs. Master, Engine, Artist and Composer used the existing M1 allocation with GPT-6.2 Astra High for the role agents. Metered weekly usage is unavailable.
 
 M1-18 covers the Labor cap, cooldown, save migration and board verification within the M1 allocation. Engine used GPT-6.2 Astra High. Metered weekly usage is unavailable.
+
+M1-19 through M1-24 cover the cast, resort staffing, rehearsals, VIP dressing, soaking and integrated acceptance within M1’s existing Week A allocation. Artist and Engine use GPT-6.2 Astra High. Metered weekly usage is unavailable.

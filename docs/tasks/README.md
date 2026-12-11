@@ -48,3 +48,12 @@ Total allocation is 5% of Week A.
 
 - [Eight-gig arcade board and design briefs](M1-17.md) — Engine with Master, Artist and Composer
 - [Labor limit and cooldown](M1-18.md) — Engine with Master
+
+## M1 cast and resort life
+
+- [Staff posts, game coverage and feature flag](M1-19.md) — Master
+- [Character models and animation library](M1-20.md) — Artist
+- [Scheduled cast and developer rehearsal](M1-21.md) — Engine Engineer
+- [Soaking, steam and cigar smoke](M1-22.md) — Engine Engineer
+- [VIP furnishing and spring assets](M1-23.md) — Artist
+- [Integrated resort acceptance and activation](M1-24.md) — Master and Engine reviewer

@@ -92,9 +92,13 @@ Seed roster; tune freely in `data/cast.json`. The dealer concept sheet in `art/c
 | Penny | Cashier | Green visor behind brass bars | Counting, stamping, sliding chip racks | Teeth clicks |
 | Ms. Ledger | Staff office, keeps the resort’s work records | Cardigan and clipboard | Clipboard tap, stamping a time card | Chirps |
 | The Baroness and Admiral Reed | VIP whales | A fur stole and a cigarillo; a blazer and a cigar | Cigar puff, smoke ring, ash tap, chip toss to the dealer | Deep purrs |
-| The Big Cheese | Loan shark, at a fixed booth in the lounge bar | Grey double-breasted suit, pinky ring, the biggest capybara in the building | Counting bills, coin flip, the slow beckon, the envelope slide | Gravelly huff-laughs |
+| The Big Cheese | Loan shark with booths in the Citrus Bar and VIP lounge | Grey double-breasted suit, pinky ring, the biggest capybara in the building | Counting bills, coin flip, the slow beckon, the envelope slide | Gravelly huff-laughs |
 | Knuckles, Pinstripe, Mudslide, Lefty and The Accountant | Enforcers | Fedoras and two-tone shoes, each in a signature suit | Swagger, pillar lean, path block, and each one's tell | A voice set each |
 | Regulars, tour groups and onsen guests | NPC gamblers and guests | Loud shirts, sun hats, matching tour caps, bathrobes | Cheer, groan, high-five, lever pull, soak with a yuzu on the head | Group chirps, cheers and groans |
+
+**Working floor.** Clover starts at blackjack, Basil at roulette, Fennel on the craps stick, Sorrel at VIP baccarat, Truffle at the carnival tables and Tansy at Big Six. Tansy also works Keno. Supporting dealers and relief crews cover each live table and staffed counter. Craps has a stick dealer, two base dealers and a box person. A guest can watch a relief dealer approach, show empty paws and take over before the outgoing dealer steps away. About one post changes hands every five minutes of active resort time. A pause stops the schedule.
+
+The Big Cheese spends about twenty active minutes in each booth and walks between them through the two room entrances. The Baroness and Admiral Reed have a cigarillo and a cigar in the VIP lounge, with ashtrays on the tables. Staff actions on the public floor include greeting, scanning and preparing. The developer cast rehearsal under `?lookdev=cast` demonstrates the actions reserved for future games.
 
 Characters speak in text bubbles over capybara sounds, never in words. Names are nicknames; no character uses an ethnic accent or stereotype.
 
@@ -189,10 +193,12 @@ The owner's *Master Game & Floor Specification* (`docs/floor-spec.md`) sets the 
 | Yuzu Onsen Spa and the Grazing Garden | Hot spring pools with floating yuzu, a grass-and-watermelon buffet, a lily-pond bar | Steam, lanterns, the calmest light in the building |
 | Cashier cage | Chips for CB$, cash-outs, loan repayments | Bright, behind brass bars |
 | Security and the time-out room | The eye in the sky; the bench where caught players wait | Fluorescent, deliberately unglamorous |
-| The loan shark's booth | A fixed corner booth in the lounge bar | Smoky, one hanging lamp |
+| The loan shark’s booths | A lamp-lit corner in the Citrus Bar and a private booth in the VIP lounge | Warm brass, restrained cigar smoke |
 | Staff corridor | Ms. Ledger's office and the service doors, reserved for future resort use | Plain service lighting |
 
-**VIP access.** The velvet rope opens for any capybara holding 250,000 CB$ or more at the cage, or one Primrose invites after a single win of 50,000 CB$.
+**VIP access.** Guests can visit VIP from a fresh save during the cast phase. When wins and invitations are available, the velvet rope will open for a capybara holding 250,000 CB$ or more at the cage, or one Primrose invites after a single win of 50,000 CB$.
+
+**Hot springs.** Select either public spring or the private VIP spring to soak. An exterior camera faces the guest across the water, with the nose, eyes and ears visible above the surface. Steam rises from the pool. Leave returns the guest to the deck and restores their walking camera.
 
 **The view from a seat.** At a dealer-led table the player's eyes are just above the rail. The felt, cards, chips, dice and wheel occupy the same 3D space as the other seats. Frame the dealer across the table and let players look up to 60° to either side toward their neighbors. Keep any breathing sway gentle and honor reduced motion. Future games should make a deal readable from the dealer's paw to the landing spot and a dice throw readable from release through bounces to rest. The rules engine draws the outcome first. Physics and dealer animations present that result with believable contact, weight and timing.
 
@@ -318,7 +324,7 @@ You can count however you like, in your head or on paper. The detector only sees
 
 ## Debt spec
 
-**The Big Cheese.** He keeps a fixed corner booth in the lounge bar, under one hanging lamp in a haze of cigar smoke. Once per hour of play he spots you 10,000 CB$, no questions asked, and writes it in a small black ledger.
+**The Big Cheese.** His Citrus Bar booth sits under one hanging lamp. He also keeps a booth in VIP and visits both on his resort schedule. When lending is available, once per hour of play he spots you 10,000 CB$, no questions asked, and writes it in a small black ledger.
 
 | Rule | Value in `data/debt.json` |
 | --- | --- |
