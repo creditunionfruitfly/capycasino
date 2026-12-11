@@ -102,6 +102,23 @@ window.seatedFixture=async(id)=>{
   const joint=name=>player.scene.worldToLocal(player.scene.getObjectByName(name).getWorldPosition(new T.Vector3())).toArray();
   return {id,knee:joint('shin_l'),eye:joint('eye_l'),wrist:joint('wrist_l'),joints:skinned.skeleton.bones.length,triangles:skinned.geometry.attributes.position.count/3};
 };
+let castFloor;
+window.castFixture=async(view)=>{
+  if(!castFloor){
+    const loader=new GLTFLoader(), load=async file=>(await loader.loadAsync(assetUrl('art/resort/'+file+'.glb'))).scene;
+    const [base,cast]=await Promise.all(['floor','cast-environment'].map(load));
+    base.traverse(m=>{if(Number.isInteger(m.userData.castDrawCount))m.geometry.setDrawRange(0,m.userData.castDrawCount);});
+    base.add(cast);materials.apply(base);scene.clear();scene.add(base);castFloor=base;
+  }
+  const [eye,focus,fov]={
+    salon:[[-11.55,1.60,-10.61],[-14.6,.92,-11.36],55],
+    alcove:[[-12.3,1.75,-16.97],[-14.2,.97,-17.98],60],
+    spa:[[9.26,1.65,-14.7],[10.40,.01,-19.91],61],
+    citrus:[[-.91,1.14,-15.04],[-2.24,.80,-15.86],53],
+  }[view];
+  camera.fov=fov;camera.updateProjectionMatrix();camera.position.set(...eye);camera.lookAt(...focus);draw();
+  return {driver:window.testInfo.driver,triangles:renderer.info.render.triangles};
+};
 const gl=renderer.getContext(),debugInfo=gl.getExtension('WEBGL_debug_renderer_info');
 window.testInfo={driver:debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL): 'unknown',delta,joints:skinned.skeleton.bones.length,triangles:rest.length/3,clips:player.animations.map(a=>a.name),gl:renderer.getContext().getParameter(renderer.getContext().VERSION)};
 draw();
