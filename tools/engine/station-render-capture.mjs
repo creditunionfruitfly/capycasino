@@ -109,6 +109,18 @@ try {
    const expected=lines.filter(l=>/^Reel \d/.test(l)).slice(-reels).map(l=>l.replace(/^Reel \d+ /,''));
    if(actual.join('|')!==expected.join('|'))throw Error('Reel texture and receipt differ: '+JSON.stringify({actual,expected}));
   }
+  for(const stack of renderedPieces.filter(v=>v.kind==='chips')){
+   const money=s=>Math.round(Number(s.replaceAll(',',''))*100);
+   const line=lines.find(v=>v.startsWith(stack.label+' '));
+   let expected;
+   if(stack.label==='Payout')expected=money(receipt.match(/Gross CB\$ ([\d.,]+)/)?.[1]??'');
+   else if(stack.label==='Wager')expected=money(receipt.match(/Stake CB\$ ([\d.,]+)/)?.[1]??'');
+   else if(line){
+    const raw=line.slice(stack.label.length+1);
+    expected=raw.startsWith('CB$ ')?money(raw.slice(4)):Number(raw.replace(/ chips$/,''));
+   }
+   if(expected!==undefined&&Number(stack.value)!==expected)throw Error('Chip instances and receipt differ: '+JSON.stringify({stack,expected}));
+  }
   for(const kind of ['die','wheel','pocket','card']){
    const observed=renderedPieces.filter(p=>p.kind===kind).map(p=>p.value);
    const expected=lines.flatMap(line=>{
@@ -116,7 +128,17 @@ try {
     const match=line.match(pattern);return match?[match[1]]:[];
    });
    if(!expected.length)continue;
-   if(observed.sort().join('|')!==expected.sort().join('|'))throw Error('Rendered '+kind+' and receipt differ: '+JSON.stringify({observed,expected}));
+   if(observed.sort().join('|')!==expected.sort().join('|')){
+    const diagnostic=await page.evaluate(()=>{
+     const stats=JSON.parse(document.body.dataset.floorStats),onStage=[];
+     for(const scene of globalThis.__capyCaptureScenes)scene.traverse(node=>{
+      if(node.name!=='Committed pieces · '+stats.station)return;
+      onStage.push(node.children.map(p=>({type:p.type,visible:p.visible,shape:p.geometry?.type,position:p.position.toArray(),rotation:p.rotation.toArray().slice(0,3),sample:p.userData.readback?.()})));
+     });
+     return {station:stats.station,seat:stats.seatIndex,statsPieces:stats.pieces,onStage};
+    });
+    throw Error('Rendered '+kind+' and receipt differ: '+JSON.stringify({observed,expected,diagnostic}));
+   }
   }
   console.log(profile,'calls',stats.calls,'triangles',stats.triangles,receipt);
   await page.screenshot({path:dir+'/'+profile+'-'+tier+'.png'});
