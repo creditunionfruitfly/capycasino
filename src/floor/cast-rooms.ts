@@ -1,12 +1,15 @@
 import { Box3, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, type Object3D, type Vector3 } from 'three';
 
-// The three northern rooms share a solid rear partition at z=-10.13. Keep the
-// approach to each doorway visible while walking or orbiting into the room.
-const rooms = {
-  vip:   {left:-16,right:-4,door:-10.9},
-  citrus:{left:-4,right:4,door:0},
-  onsen: {left:4,right:16,door:9.2},
+// Each room and its doorway approach, including room for the shoulder-camera arm.
+type Bounds = [left:number, bottom:number, right:number, top:number];
+const rooms: Record<string,[Bounds,Bounds]> = {
+  vip:   [[-16.5,-26.5,-3.5,-10],[-15.9,-11,-5.9,-3]],
+  citrus:[[-4.5,-26.5,4.5,-10],[-5,-11,5,-3]],
+  onsen: [[3.5,-26.5,16.5,-10],[4.2,-11,14.2,-3]],
+  book:  [[7.3,12.82,16.5,20.6],[2,15.5,8.8,20.2]],
+  keno:  [[7.3,19.6,16.5,26.4],[2,20.5,8.8,25]],
 };
+const contains=(box:Bounds,camera:Vector3)=>camera.x>=box[0] && camera.z>=box[1] && camera.x<=box[2] && camera.z<=box[3];
 
 // A slot island can straddle a frustum edge, causing its whole gallery batch to
 // draw from inside the baths. Drop instances wholly behind the uninterrupted
@@ -54,10 +57,10 @@ export function installCastRooms(floor: Object3D, scenery: Object3D) {
       if (node.userData.castDrawCount===0) node.visible=false;
     }
   });
-  const batches=Object.entries(rooms).map(([id,room])=>{
+  const batches=Object.entries(rooms).map(([id,[room,approach]])=>{
     const nodes: Object3D[]=[];
     scenery.traverse(node=>{if (node.userData.castRoom===id) nodes.push(node);});
-    return {...room,nodes};
+    return {room,approach,nodes};
   });
   // Draw the tiled interior first. A depth-only copy of the actual water
   // footprint then masks submerged guests, including distant instanced bathers.
@@ -80,10 +83,9 @@ export function installCastRooms(floor: Object3D, scenery: Object3D) {
   floor.add(scenery);
   return (camera: Vector3)=>{
     for (const update of islands) update(camera);
-    for (const {left,right,door,nodes} of batches) {
-      const inside=camera.z<=-10 && camera.x>=left-.5 && camera.x<=right+.5;
-      const doorway=camera.z>=-11 && camera.z<=-3 && Math.abs(camera.x-door)<5;
-      for (const node of nodes) node.visible=inside || doorway;
+    for (const {room,approach,nodes} of batches) {
+      const visible=contains(room,camera) || contains(approach,camera);
+      for (const node of nodes) node.visible=visible;
     }
   };
 }
