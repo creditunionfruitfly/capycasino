@@ -1,0 +1,72 @@
+import { createRng } from '../core/rng.ts';
+import type { GameAdapter, StationRound, StationState, TableProfile } from './station-types.ts';
+
+export type StationLedger = Record<string, StationState>;
+export interface WagerCommand {
+  station: string;
+  profileId: string;
+  sequence: number;
+  step: number;
+  action?: string;
+  bet: string;
+  stakeCents: number;
+}
+export const cents = (n:unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
+const record = (v:unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const strings = (v:unknown): v is string[] => Array.isArray(v) && v.every(s => typeof s === 'string');
+const kind = new Set(['card','die','pocket','wheel','reel','ball','ticket','chips','message']);
+const stationId = (id:string) => /^[a-z][a-z0-9._-]{0,95}$/.test(id) && !Object.hasOwn(Object.prototype,id);
+export function validLedger(value:unknown): value is StationLedger {
+  if (!record(value)) return false;
+  return Object.entries(value).every(([id,s]) => {
+    if (!stationId(id) || !record(s) || !cents(s.sequence) || !record(s.memory)) return false;
+    const r=s.round;
+    if (!r) return s.sequence === 0 && r === undefined;
+    return record(r) && typeof r.profileId === 'string' && typeof r.bet === 'string'
+      && cents(r.id) && r.id === s.sequence && r.id > 0 && cents(r.stakeCents) && r.stakeCents > 0
+      && cents(r.step) && strings(r.actions) && record(r.privateState)
+      && (r.grossCents === undefined ? r.actions.length > 0 : cents(r.grossCents) && !r.actions.length)
+      && Array.isArray(r.pieces) && r.pieces.every(p => record(p) && kind.has(String(p.kind))
+        && typeof p.label === 'string' && typeof p.value === 'string' && (p.values === undefined || strings(p.values)));
+  });
+}
+
+/** All variables used for the draw, reservation and award change in a single save revision. */
+export function wagerTransition(seed:string, balanceCents:number, ledger:StationLedger, cmd:WagerCommand,
+  profile:TableProfile, adapter:GameAdapter) {
+  if (!stationId(cmd.station) || cmd.station === 'floor-meters') throw Error('Unknown station.');
+  const station: StationState = ledger[cmd.station] ?? {sequence:0,memory:{}};
+  const previous = station.round;
+  if (cmd.sequence !== station.sequence || cmd.step !== (previous?.step ?? 0)) throw Error('This round has already changed.');
+  const decision = cmd.action !== undefined;
+  const pending = previous && previous.grossCents === undefined;
+  if (decision && (!pending || previous.profileId !== cmd.profileId || !previous.actions.includes(cmd.action!) || !adapter.act))
+    throw Error('That decision is unavailable.');
+  if (!decision && (pending || !profile.bets.includes(cmd.bet) || !cents(cmd.stakeCents) || cmd.stakeCents < profile.minCents
+    || cmd.stakeCents > profile.maxCents || (cmd.stakeCents-profile.minCents)%profile.stepCents !== 0)) throw Error('Choose a legal wager.');
+  const id = decision ? previous!.id : station.sequence+1;
+  const step = decision ? previous!.step+1 : 0;
+  const reserve = decision ? 0 : cmd.stakeCents;
+  if (reserve > balanceCents) throw Error('Insufficient CB$.');
+  const rng = createRng(seed).fork('station:'+cmd.station).fork('round:'+id).fork('step:'+step);
+  // Adapters may update private shoe or meter arrays. Their work stays isolated until the save succeeds.
+  const working = structuredClone(station);
+  working.shared = structuredClone(ledger['floor-meters']?.memory ?? {});
+  const result = decision ? adapter.act!(profile,working.round!,cmd.action!,rng,working)
+    : adapter.start(profile,cmd.bet,reserve,rng,working);
+  const extra = result.extraStakeCents ?? 0;
+  if (!cents(extra) || reserve + extra > balanceCents) throw Error('Insufficient CB$.');
+  const gross = result.grossCents;
+  const stake = (decision ? previous!.stakeCents : reserve) + extra;
+  if (!cents(stake) || (gross !== undefined && !cents(gross))) throw Error('Invalid return.');
+  const next = balanceCents-reserve-extra+(gross ?? 0);
+  if (!cents(next)) throw Error('Balance exceeds the supported limit.');
+  const round: StationRound = {id,step,profileId:cmd.profileId,bet:decision?previous!.bet:cmd.bet,stakeCents:stake,
+    pieces:result.pieces,actions:result.actions ?? [],privateState:result.privateState ?? {},
+    ...(gross === undefined ? {} : {grossCents:gross})};
+  const updated = {sequence:id,memory:result.state ?? working.memory,round};
+  if (!validLedger({[cmd.station]:updated})) throw Error('Invalid game state.');
+  const wagers = {...ledger,[cmd.station]:updated};
+  if (result.shared) wagers['floor-meters'] = {sequence:0,memory:result.shared};
+  return {balanceCents:next,wagers,round};
+}
