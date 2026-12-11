@@ -4,6 +4,7 @@ import gamesCatalog from '../../data/games.json' with { type:'json' };
 import { games, roles, sampleCue } from './cast-cues.ts';
 import type { CastPose, Roster } from './staff-schedule.ts';
 import type { Station } from './resort-seating.ts';
+import type { CueMark } from './cast-props.ts';
 
 const names=new Map([...cast.cast,...gamesCatalog.games].map(item=>[item.id,item.displayName]));
 const label=(s:string)=>names.get(s)??s.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
@@ -48,7 +49,9 @@ export function castRehearsal(roster:Roster, layout:Station[], roleOf:(id:string
     options(game,groups.map(g=>[g,label(g)])); actions();
   }
   let start:number|undefined, now=0, advance=0, followHandoff=false, holding=false,watchExchange=false;
-  function play(){ watchExchange=false;holding=false;start=now; note.textContent=label(action.value); }
+  let playback=0;
+  const marks:CueMark['type'][]=[];
+  function play(){ playback++;marks.length=0;watchExchange=false;holding=false;start=now; note.textContent=label(action.value); }
   subject.onchange=()=>{repertoires();play();}; game.onchange=()=>{actions();play();}; action.onchange=replay.onclick=play;
   hold.onclick=()=>{play();holding=true;note.textContent='Contact pose';};
   const slot=roster.handoffSeconds*30;
@@ -66,6 +69,9 @@ export function castRehearsal(roster:Roster, layout:Station[], roleOf:(id:string
   };
   repertoires();
   return {
+    get playback(){return playback;},
+    marks,
+    record(mark:CueMark){if(start!==undefined)marks.push(mark.type);},
     tick:(live:number)=>live+advance,
     frame(poses:CastPose[],tick:number,schedule:(ticks:number)=>CastPose[],camera:PerspectiveCamera,clipTime:(p:CastPose,action:string)=>{duration:number;contact:number;hand:string}) {
       now=tick;
