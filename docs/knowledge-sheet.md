@@ -292,32 +292,9 @@ At showdown the loser takes the pot as damage, plus a bonus for the winning hand
 
 ## Labor
 
-Labor is the safe road back from broke. Each job is a 2D minigame shift of about two minutes that pays a fixed wage set by how well you worked: no luck, no house edge, no Heat. Staff corridors are off the floor, so enforcers can't follow you in, though they may be waiting by the staff door when your shift ends.
+The **Labor** button beneath the player HUD opens the eight-gig board anywhere on the resort floor. Each tile shows an original capybara work illustration and a Coming soon preview. The [Labor spec and individual design briefs](../README.md#labor-spec) cover fast food, lunch delivery, cleaning, floristry, post, laundry, bookselling and nursery work.
 
-| Rank on the shift | Wage |
-| --- | --- |
-| S | 1,000 CB$ |
-| A | 750 CB$ |
-| B | 500 CB$ |
-| C | 300 CB$ |
-| D | 150 CB$ |
-
-The numbers are deliberate. A perfect shift buys exactly one time-out skip, and flawless work tops out near 30,000 CB$ an hour, far below what a hot table can swing. Labor rescues a run; it doesn't replace the casino. Rank thresholds per job live in `data/jobs.json`, and the economy simulator tunes them against the loan and time-out costs.
-
-| Job | Where | The minigame | What sets the rank |
-| --- | --- | --- | --- |
-| Chip Runner | Cage to pit | A top-down dash carrying chip racks to tables, dodging tourists and servers | Deliveries made, racks spilled |
-| Card Shuffler | Main pit | A rhythm game: riffles, strips and cuts on the beat, then boxing the deck | Timing accuracy |
-| Cocktail Shift | Slot floor | Remember orders, balance the tray, deliver to the right capybara | Correct orders, spills, tips |
-| Valet Dash | Front drive | Park guests' golf carts in a tight lot, then fetch them by ticket | Time and scrapes |
-| Onsen Attendant | Yuzu Onsen Spa | Keep each pool at the right warmth, float yuzu, hand out towels | Guest comfort over the shift |
-| Count Room | Back of house | Sort chips and bills by denomination under the cameras | Speed and accuracy |
-| Slot Tech | Slot floor | Trace a jammed machine's fault, swap the part, reset the reels | Repairs and time |
-| Housekeeping | Hotel tower | Make beds and tidy a suite against the clock, returning lost items | Tidiness, items returned |
-
-**Unlocks.** Chip Runner, Cocktail Shift and Housekeeping are open from the start. Each shift ranked B or better earns a staff star, and the other five jobs unlock at 3, 6, 10, 15 and 20 stars.
-
-**Look and feel.** The player changes into the job's uniform on the way in (the dealer's visor and vest for the shuffler, a bellhop cap for the valet), and the minigames use the 2D sprite style from the animation section. Every job has an assist setting with wider timing windows and no penalty to the wage.
+In the playable design, a two-minute shift collects twelve quick rounds in that gig’s own 2D modal. The five wages from S through D are 1,000, 750, 500, 300 and 150 CB$ per completed shift. Assists pay at the same rate. The staff corridor, office and former work sites are reserved for the resort.
 
 ## Sound and music
 

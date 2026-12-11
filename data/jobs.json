@@ -15,44 +15,68 @@
   },
   "jobs": [
     {
-      "id": "chip-runner",
-      "displayName": "Chip Runner",
-      "unlockStars": 0
+      "id": "griddle-stack",
+      "displayName": "Griddle Stack",
+      "prompt": "Stack a veggie burger to match the order ticket.",
+      "thumbnail": "assets/art/labor/griddle-stack.webp",
+      "status": "coming-soon",
+      "musicCue": "job_chip_runner"
     },
     {
-      "id": "card-shuffler",
-      "displayName": "Card Shuffler",
-      "unlockStars": 3
+      "id": "bento-by-bike",
+      "displayName": "Bento by Bike",
+      "prompt": "Ride the cycle lane to deliver a bento to the right doorstep.",
+      "thumbnail": "assets/art/labor/bento-by-bike.webp",
+      "status": "coming-soon",
+      "musicCue": "job_valet_dash"
     },
     {
-      "id": "cocktail-shift",
-      "displayName": "Cocktail Shift",
-      "unlockStars": 0
+      "id": "mop-sweep",
+      "displayName": "Mop Sweep",
+      "prompt": "Sweep the mop over the spill and leave the dry tiles alone.",
+      "thumbnail": "assets/art/labor/mop-sweep.webp",
+      "status": "coming-soon",
+      "musicCue": "job_housekeeping"
     },
     {
-      "id": "valet-dash",
-      "displayName": "Valet Dash",
-      "unlockStars": 6
+      "id": "stem-trim",
+      "displayName": "Stem Trim",
+      "prompt": "Snip a flower stem at the ribbon mark.",
+      "thumbnail": "assets/art/labor/stem-trim.webp",
+      "status": "coming-soon",
+      "musicCue": "job_card_shuffler"
     },
     {
-      "id": "onsen-attendant",
-      "displayName": "Onsen Attendant",
-      "unlockStars": 10
+      "id": "parcel-post",
+      "displayName": "Parcel Post",
+      "prompt": "Read the stamp and send the parcel down the matching chute.",
+      "thumbnail": "assets/art/labor/parcel-post.webp",
+      "status": "coming-soon",
+      "musicCue": "job_count_room"
     },
     {
-      "id": "count-room",
-      "displayName": "Count Room",
-      "unlockStars": 15
+      "id": "sock-hop",
+      "displayName": "Sock Hop",
+      "prompt": "Find the patterned sock that matches its mate.",
+      "thumbnail": "assets/art/labor/sock-hop.webp",
+      "status": "coming-soon",
+      "musicCue": "job_cocktail_shift"
     },
     {
-      "id": "slot-tech",
-      "displayName": "Slot Tech",
-      "unlockStars": 20
+      "id": "shelf-shuffle",
+      "displayName": "Shelf Shuffle",
+      "prompt": "Slide the returned book into the gap where it belongs.",
+      "thumbnail": "assets/art/labor/shelf-shuffle.webp",
+      "status": "coming-soon",
+      "musicCue": "job_slot_tech"
     },
     {
-      "id": "housekeeping",
-      "displayName": "Housekeeping",
-      "unlockStars": 0
+      "id": "seedling-squad",
+      "displayName": "Seedling Squad",
+      "prompt": "Hold the watering can until the seedling has had its fill.",
+      "thumbnail": "assets/art/labor/seedling-squad.webp",
+      "status": "coming-soon",
+      "musicCue": "job_onsen_attendant"
     }
   ]
 }

@@ -1,0 +1,11 @@
+source: Original illustration generated for Capy Casino, M1-17
+tool: OpenAI built-in image generation
+date: '2026-12-10'
+license: original
+author_role: artist
+generation_file: exec-2bf3e964-3131-4448-8547-4366dd706340.png
+source_sha256: f1e1ed9b72c1ebbbebef801d101c1e47cd293492666fcc264ea3a763b1b18efe
+settings: Full-bleed 4:3 illustration, Lanczos resize to 384x288, WebP quality 76, method 6
+prompt: |-
+  Use case: illustration-story. One original illustration for a 1990s arcade work minigame cartridge gallery. Landscape 4:3, full bleed, single uninterrupted scene, no frames, absolutely no text, letters, numbers, logos or branding. Hand-pulled screenprint look: broad flat color blocks, bold dark plum ink outlines, slight paper tooth and one or two offset shadow shapes. Sunny and expressive, dynamic confident drawing, deliver a legible silhouette and job tool at phone thumbnail sizes. Upright honey-brown CAPYBARA, barrel body, distinct long blunt rectangular muzzle, tiny round ears high on its head, widely spaced dark eyes and dark paws. Keep character face and job props in the central 80% so crop survives.
+  Scene: A capybara bookshop worker in a moss sweater seen in three-quarter side view, sliding one bold cobalt hardcover into a lineup of warm bright blank-spined books. Distinct chunky angled shelves frame the bookseller. Low perspective from the shelf edge, scarlet, parchment and peacock blue palette.

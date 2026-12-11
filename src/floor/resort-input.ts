@@ -10,7 +10,7 @@ export function bindFloorInput(canvas: HTMLCanvasElement, stick: HTMLButtonEleme
   let recenterDelay = 0;
   const used = /^(Key[WASD]|Arrow(Left|Right|Up|Down)|Shift(Left|Right))$/;
   window.addEventListener('keydown', e => {
-    if (!active() || !used.test(e.code) || (e.target instanceof Element && e.target.closest('#table-preview'))) return;
+    if (!active() || e.repeat || !used.test(e.code) || (e.target instanceof Element && e.target.closest('#table-preview'))) return;
     e.preventDefault(); keys.add(e.code);
   });
   window.addEventListener('keyup', e => keys.delete(e.code));

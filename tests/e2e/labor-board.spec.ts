@@ -1,0 +1,83 @@
+import { expect, test } from '@playwright/test';
+import catalog from '../../data/jobs.json' with { type: 'json' };
+import { desktopCaptureViewport, enterResort, seedSave } from './guest.ts';
+
+test('browses all eight Labor previews and resumes the same run', async ({ page, isMobile }, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize(isMobile ? { width: 568, height: 320 } : desktopCaptureViewport);
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/art/labor/')) requests.push(request.url());
+  });
+  const key = await seedSave(page, { schemaVersion: 2, seed: 'labor-board', name: 'Cedar', ticks: 42,
+    balance: 64321, heat: 17, coolingTicks: 0, consecutiveLosses: 1 });
+  await page.goto('?stats=1');
+  await enterResort(page);
+  const launcher = page.getByRole('button', { name: 'Labor', exact: true });
+  const board = page.getByRole('dialog', { name: 'Labor board' });
+  const gigs = board.getByRole('group', { name: 'Gigs' }).getByRole('button');
+  const detail = board.getByRole('status');
+  const place = (await page.locator('.place').boundingBox())!, button = (await launcher.boundingBox())!;
+  expect(button.x).toBe(place.x);
+  expect(button.y - place.y - place.height).toBeGreaterThanOrEqual(0);
+  expect(button.y - place.y - place.height).toBeLessThanOrEqual(8);
+  expect(button.height).toBeGreaterThanOrEqual(44);
+  if (isMobile) expect(button.y + button.height).toBeLessThan((await page.locator('#stick').boundingBox())!.y);
+  expect(requests).toEqual([]);
+  await page.keyboard.down('w');
+  if (isMobile) await launcher.tap();
+  else { await page.keyboard.press('Tab'); await expect(launcher).toBeFocused(); await page.keyboard.press('Enter'); }
+  await expect(gigs).toHaveCount(8);
+  await expect(gigs.first()).toBeFocused();
+  const pose = () => page.evaluate(() => {
+    const { x, z, yaw, seatPhase } = JSON.parse(document.body.dataset.floorStats!);
+    return { x, z, yaw, seatPhase };
+  });
+  const ticks = () => page.locator('body').getAttribute('data-play-ticks');
+  const time = await ticks(), frozen = await pose();
+  for (const [index, job] of catalog.jobs.entries()) {
+    const card = gigs.nth(index);
+    await expect(card).toHaveAccessibleName(job.displayName);
+    if (isMobile) await card.tap();
+    else { if (index) await page.keyboard.press('Tab'); await expect(card).toBeFocused(); await page.keyboard.press('Space'); }
+    await expect(detail).toContainText(job.prompt);
+    await expect(detail.getByText('Coming soon', { exact: true })).toBeVisible();
+    await expect(card).toHaveAttribute('aria-pressed', 'true');
+    const image = card.locator('img');
+    await expect.poll(() => image.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    const url = new URL(await image.evaluate(img => (img as HTMLImageElement).currentSrc));
+    expect(url.pathname).toBe(new URL(job.thumbnail, page.url()).pathname);
+    expect(url.searchParams.get('v')).toBeTruthy();
+  }
+  expect(requests).toHaveLength(8);
+  const box = (await board.boundingBox())!, viewport = page.viewportSize()!;
+  expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(2);
+  expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThan(2);
+  expect(await board.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: info.outputPath('labor-board.png') });
+  await page.keyboard.press('e'); await page.keyboard.press('ArrowRight');
+  expect(await ticks()).toBe(time);
+  expect(await pose()).toEqual(frozen);
+  await page.keyboard.press('Escape');
+  await expect(launcher).toBeFocused(); await expect(page.locator('#guide')).toBeHidden();
+  await page.keyboard.down('w'); // Auto-repeat of the key held when the board opened.
+  await page.waitForFunction(start => Number(document.body.dataset.playTicks) > Number(start) + 2, time);
+  expect(await pose()).toEqual(frozen);
+  await page.keyboard.up('w');
+  await launcher.click();
+  await expect(detail).toHaveText('All eight gigs are coming soon. Choose one to preview.', { useInnerText: true });
+  await board.getByRole('button', { name: 'Close' }).click();
+  await expect(launcher).toBeFocused();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.mouse.click(button.x + 8, button.y + 8);
+  await expect(board).toBeHidden();
+  await expect(page.locator('#guide')).toBeVisible();
+  await page.getByRole('button', { name: 'Return to title' }).click();
+  await expect(launcher).toBeHidden();
+  await page.getByRole('button', { name: 'Enter the casino' }).click();
+  await launcher.click(); await expect(gigs).toHaveCount(8);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#player-balance')).toHaveText('CB$ 64,321');
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key))
+    .toMatchObject({ name: 'Cedar', seed: 'labor-board', balance: 64321, consecutiveLosses: 1 });
+});

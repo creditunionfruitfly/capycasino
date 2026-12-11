@@ -1,0 +1,11 @@
+source: Original illustration generated for Capy Casino, M1-17
+tool: OpenAI built-in image generation
+date: '2026-12-10'
+license: original
+author_role: artist
+generation_file: exec-c3d0b5ab-3c6a-4db5-bc18-e617bcddc934.png
+source_sha256: a37fae732535f57097a436eaf65de7c978d90ef7cfc25aa0252d8cc6c9cb849c
+settings: Full-bleed 4:3 illustration, Lanczos resize to 384x288, WebP quality 76, method 6
+prompt: |-
+  Use case: illustration-story. One original illustration for a 1990s arcade work minigame cartridge gallery. Landscape 4:3, full bleed, single uninterrupted scene, no frames, absolutely no text, letters, numbers, logos or branding. Hand-pulled screenprint look: broad flat color blocks, bold dark plum ink outlines, slight paper tooth and one or two offset shadow shapes. Sunny and expressive, dynamic confident drawing, deliver a legible silhouette and job tool at phone thumbnail sizes. Upright honey-brown CAPYBARA, barrel body, distinct long blunt rectangular muzzle, tiny round ears high on its head, widely spaced dark eyes and dark paws. Keep character face and job props in the central 80% so crop survives.
+  Scene: A capybara postal clerk with a navy service cap, holding a single chunky rubber stamp down onto the top of a kraft-paper parcel tied with twine, other parcels slide into open cubbies behind. Strong foreshortening, stamp and package large in foreground, petrol-blue and apricot palette.

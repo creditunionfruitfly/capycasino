@@ -90,7 +90,7 @@ Seed roster; tune freely in `data/cast.json`. The dealer concept sheet in `art/c
 | Primrose | Casino host | Gold-trimmed jacket | Moves backed-off players along with a smile | Bright whistles |
 | Spritz, Fizz and Lime | Cocktail servers | Trays, bow ties, a yuzu garnish on everything | Tray glide, swerve, tray spin | Chirps |
 | Penny | Cashier | Green visor behind brass bars | Counting, stamping, sliding chip racks | Teeth clicks |
-| Ms. Ledger | Staff office; hands out labor shifts | Cardigan and clipboard | Clipboard tap, stamping a time card | Chirps |
+| Ms. Ledger | Staff office, keeps the resort’s work records | Cardigan and clipboard | Clipboard tap, stamping a time card | Chirps |
 | The Baroness and Admiral Reed | VIP whales | A fur stole and a cigarillo; a blazer and a cigar | Cigar puff, smoke ring, ash tap, chip toss to the dealer | Deep purrs |
 | The Big Cheese | Loan shark, at a fixed booth in the lounge bar | Grey double-breasted suit, pinky ring, the biggest capybara in the building | Counting bills, coin flip, the slow beckon, the envelope slide | Gravelly huff-laughs |
 | Knuckles, Pinstripe, Mudslide, Lefty and The Accountant | Enforcers | Fedoras and two-tone shoes, each in a signature suit | Swagger, pillar lean, path block, and each one's tell | A voice set each |
@@ -190,7 +190,7 @@ The owner's *Master Game & Floor Specification* (`docs/floor-spec.md`) sets the 
 | Cashier cage | Chips for CB$, cash-outs, loan repayments | Bright, behind brass bars |
 | Security and the time-out room | The eye in the sky; the bench where caught players wait | Fluorescent, deliberately unglamorous |
 | The loan shark's booth | A fixed corner booth in the lounge bar | Smoky, one hanging lamp |
-| Staff corridor | Ms. Ledger's office and the doors to every labor shift | Plain service lighting |
+| Staff corridor | Ms. Ledger's office and the service doors, reserved for future resort use | Plain service lighting |
 
 **VIP access.** The velvet rope opens for any capybara holding 250,000 CB$ or more at the cage, or one Primrose invites after a single win of 50,000 CB$.
 
@@ -371,33 +371,34 @@ Tells are right about 80% of the time, so reading them pays without solving the 
 
 ## Labor spec
 
-Labor is the safe road back from broke. Each job is a 2D minigame shift of about two minutes that pays a fixed wage set by your rank on the shift: no luck, no house edge, no Heat. Ms. Ledger hands out shifts at the staff corridor. Enforcers can't follow you in, though one may be waiting by the staff door when you come out.
+A small **Labor** button below the left player HUD opens a centered arcade board. A newly named capy can browse all eight gigs from the floor or a seat, at any balance. Each illustrated tile opens a **Coming soon** preview. Closing the board returns the guest to the same spot or seat. Browsing is free and earns no wages.
 
-| Rank | Wage per shift |
+| Gig | What the capy does |
 | --- | --- |
-| S | 1,000 CB$ |
-| A | 750 CB$ |
-| B | 500 CB$ |
-| C | 300 CB$ |
-| D | 150 CB$ |
+| [Griddle Stack](docs/labor-griddle-stack.md) · Fast food | Read the order ticket and catch each burger layer on the bun. |
+| [Bento by Bike](docs/labor-bento-by-bike.md) · Food delivery | Steer a lunch courier through the cycle lane and stop at the matching doorstep. |
+| [Mop Sweep](docs/labor-mop-sweep.md) · Janitorial | Chase a juice spill across the tiles with one broad mop stroke. |
+| [Stem Trim](docs/labor-stem-trim.md) · Floristry | Watch the ribbon mark and snip a bouquet stem to length. |
+| [Parcel Post](docs/labor-parcel-post.md) · Postal sorting | Read a parcel’s stamp and send it down the chute with the matching symbol. |
+| [Sock Hop](docs/labor-sock-hop.md) · Laundry | Pick out a sock’s patterned mate and peg the pair together. |
+| [Shelf Shuffle](docs/labor-shelf-shuffle.md) · Bookselling | Find the gap in a numbered shelf and slide the returned book home. |
+| [Seedling Squad](docs/labor-seedling-squad.md) · Plant nursery | Water a seedling and lift the spout when its gauge reaches the marked band. |
 
-A perfect shift buys exactly one time-out skip, and flawless work tops out near 30,000 CB$ an hour, well below what a hot table can swing. Labor rescues a run; it doesn't replace the casino. Rank thresholds live in `data/jobs.json`, and `npm run sim:economy` tunes them against loan and time-out costs.
+**Future playable shifts.** Each gig plays inside its own modal with an original Canvas 2D stage, props and capybara work sprites. A shift lasts 120 seconds of play time. Twelve ten-second rounds each give a short verb prompt, a few seconds to act, and a readable result before the next prompt. Later rounds vary the work order within that gig. Sprite poses run at 12 fps over the fixed 30 Hz simulation. Each gig supports touch and keyboard, gives visual cues for sounds, and offers an assist at full wage. Reduced motion keeps targets and timing cues legible.
 
-| Job | Where | The minigame | Controls | What sets the rank |
-| --- | --- | --- | --- | --- |
-| Chip Runner | Cage to pit | A top-down dash carrying chip racks to tables, dodging tourists and servers | Stick or WASD | Deliveries made, racks spilled |
-| Card Shuffler | Main pit | A rhythm game: riffles, strips and cuts on the beat, then boxing the deck | Tap or Space on the beat | Timing accuracy |
-| Cocktail Shift | Slot floor | Remember orders, balance the tray, deliver to the right capybara | Drag to balance, tap to serve | Correct orders, spills, tips |
-| Valet Dash | Front drive | Park guests' golf carts in a tight lot, then fetch them by ticket | Stick or WASD | Time and scrapes |
-| Onsen Attendant | Yuzu Onsen Spa | Keep four pools at the right warmth, float yuzu, hand out towels | Tap valves and guests | Guest comfort over the shift |
-| Count Room | Back of house | Sort chips and bills by denomination under the cameras | Drag to trays | Speed and accuracy |
-| Slot Tech | Slot floor | Trace a jammed machine's fault, swap the part, realign the reels | Tap and drag | Repairs and time |
-| Housekeeping | Hotel tower | Make beds and tidy a suite against the clock, returning lost items | Tap and drag | Tidiness, items returned |
+**Wages.** Each round has two visible scoring goals, worth one mark each. At the end of the shift, take the whole percentage of marks earned out of 24 and apply the thresholds in `data/jobs.json`. Pay once for the completed shift. A single round, a preview or an abandoned shift pays nothing. All eight gigs use the same table and are open from the outset.
 
-- **Unlocks:** Chip Runner, Cocktail Shift and Housekeeping are open from the start. Each shift ranked B or better earns a staff star, and the other five jobs unlock at 3, 6, 10, 15 and 20 stars.
-- **Look and feel:** the player changes into the job's uniform on the way in (the dealer's visor and vest for the shuffler, a bellhop cap for the valet). Sprites follow the 2D style in the [Animation spec](#animation-spec).
-- **Rhythm timing:** the Card Shuffler syncs to its MIDI track's tempo map, with an audio-latency calibration in Settings.
-- **Assists:** every job has an assist setting with wider timing windows and no penalty to the wage.
+| Rank | Minimum score | Wage per completed shift |
+| --- | ---: | ---: |
+| S | 95% | 1,000 CB$ |
+| A | 85% | 750 CB$ |
+| B | 70% | 500 CB$ |
+| C | 50% | 300 CB$ |
+| D | 0% | 150 CB$ |
+
+A perfect shift still pays for one time-out skip. Thirty perfect shifts in one hour pay 30,000 CB$. Shift rank depends on the work performed. Heat, debt, stakes and luck play no part. The shared wage and rank data apply equally when assists are on.
+
+**Resort continuity.** The cage-to-pit route, main pit, slot floor, front drive, Yuzu Onsen Spa, back of house, hotel tower and staff corridor with Ms. Ledger’s office and service doors remain in the resort for future use. The HUD button is the entrance to the arcade. Future playable shifts keep enforcers outside the work scene and return the guest to their original floor or seat context.
 
 ## Camera and controls spec
 
@@ -503,7 +504,7 @@ A perfect shift buys exactly one time-out skip, and flawless work tops out near 
 | The loan shark's booth | Smoky noir | Baritone sax, double bass, finger snaps | 72 |
 | Time-out room | Elevator bossa through one small speaker | Thin organ, a cheap rhythm box | 100 |
 | Poker battle | Mambo-jazz fight theme | Bongos, timbales, brass stabs, piano montuno | 180 |
-| Labor shifts | One short loop per job; the Card Shuffler's is its rhythm track | By job | 110 to 140 |
+| Labor shifts | One deferred loop per gig, selected when its future shift starts | By job | 110 to 140 |
 | Kill screen | Solo piano and one sad trombone | | Free time |
 | Cash out | A short big-band button | Full band | 140 |
 
@@ -608,7 +609,7 @@ That is 35 prompts and 77 files, about 2.4 minutes of audio in all.
   - **The cage:** buy chips, cash out, repay the Big Cheese.
   - **The ledger:** the Big Cheese's black notebook, listing every spot, the vig and the juice.
   - **Poker battle:** both Nerve bars, the community cards, action buttons, items, *Call it* during Lefty's fights, and an optional hand-strength helper.
-  - **Labor:** shift briefing, the minigame, a rank stamp from S to D, and the wage.
+  - **Labor.** Open the illustrated gig selector below the left HUD. Each tile previews a Coming soon shift. A future playable shift opens its own 2D modal and ends with the rank stamp and wage.
   - **Run summary and the *Capy Gazette*:** at cash-out and on the kill screen.
   - **Settings:** tier, volumes, controls, accessibility, reality check, and About with the build stamp and a feedback link.
 - **Reality check:** every 60 minutes of play (on by default, adjustable or off), a card shows time played and the session's net result, with Continue and Cash out.
@@ -819,7 +820,7 @@ The build spends two banked weekly Codex allowances (A and B), each split by mil
 | M2 Slot floor | A | 25% | Video slots, steppers, *Lily Pad Link*, *Yuzu Collector* and Jacks or Better; NPC gamblers playing real sessions; Heat with every blackjack and slot signal; the surround and the time-out room |
 | M3 The Big Cheese | A | 25% | The booth, spots, vig and juice; enforcers on schedule; the 2D poker battle with tells, items and Lefty's palm; the kill screen; capybara voices in |
 | Reserve | A | 20% | Fixes and spill-over |
-| M4 Shift work | B | 15% | All eight labor minigames with ranks, wages, staff stars and assists |
+| M4 Shift work | B | 15% | Eight modal arcade gigs with two-minute shifts, ranks, wages and assists |
 | M5 Full pit | B | 25% | Craps and crapless craps; baccarat and EZ Baccarat with the edge-sort deck; Spanish 21 and Free Bet; the carnival games; both Pai Gows; Casino War; double-zero and la partage roulette; the VIP lounge; every edge green nightly |
 | M6 Wheels and windows | B | 20% | Big Six, Sic Bo, keno, the sportsbook and racebook with swim racing, the poker room and comps |
 | M7 Last call | B | 20% | Every tier meets its budgets; accessibility settings; the final mix; ratings paperwork; release candidate |
