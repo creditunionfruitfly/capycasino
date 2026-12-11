@@ -6,6 +6,12 @@
   "limitRaiseCap": 4,
   "timeDropTicks": 54000,
   "tournamentFirstBlind": 20,
+  "tournamentSchedule": {
+    "noon-turbo": {"periodTicks": 2592000, "offsetTicks": 1296000},
+    "evening-turbo": {"periodTicks": 2592000, "offsetTicks": 1944000},
+    "deepstack": {"periodTicks": 18144000, "offsetTicks": 16848000},
+    "capybara-classic": {"periodTicks": 77760000, "offsetTicks": 77112000}
+  },
   "mixedOrbitHands": 3,
   "rotations": {
     "horse": ["limit-holdem", "omaha-eight", "razz", "stud", "stud-eight"],
