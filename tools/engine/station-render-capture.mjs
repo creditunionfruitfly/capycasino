@@ -115,7 +115,7 @@ try {
     const pattern={die:/^Die \d+ (\d)$/,wheel:/^Wheel stop (.+)$/,pocket:/^Pocket .+ (\d+)$/,card:/ (10[♠♥♣♦]|[A2-9JQK][♠♥♣♦]|Joker|Back)$/}[kind];
     const match=line.match(pattern);return match?[match[1]]:[];
    });
-   if(!expected.length||!observed.length&&kind==='card'&&['jacks-or-better','deuces-wild','bonus-poker'].includes(profile))continue;
+   if(!expected.length)continue;
    if(observed.sort().join('|')!==expected.sort().join('|'))throw Error('Rendered '+kind+' and receipt differ: '+JSON.stringify({observed,expected}));
   }
   console.log(profile,'calls',stats.calls,'triangles',stats.triangles,receipt);

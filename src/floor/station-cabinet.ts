@@ -154,6 +154,32 @@ export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLIm
     })}));
     return probeResult;
   };
+  if(!title&&cards.length){
+    let decoded:{kind:string;value:string}[]|undefined;
+    group.userData.readback=()=>{
+      if(decoded)return decoded;
+      const w=Math.min(123,680/cards.length),h=Math.min(187,w*1.48),sample=surface(32,48);
+      const values=Array.from('♠♥♣♦').flatMap(suit=>['A','2','3','4','5','6','7','8','9','10','J','Q','K'].map(rank=>rank+suit)).concat('Joker','Back');
+      const ref=surface(Math.ceil(w),Math.ceil(h));
+      const templates=values.map(value=>{
+        cardFace(ref,courts,value,w-6,h,opt.fourColor);
+        sample.drawImage(ref.canvas,0,0,w-6,h,0,0,32,48);
+        return sample.getImageData(0,0,32,48).data;
+      });
+      decoded=cards.map((_,i)=>{
+        sample.drawImage(canvas.canvas,(768-cards.length*w)/2+i*w,143,w-6,h,0,0,32,48);
+        const pixels=sample.getImageData(0,0,32,48).data;
+        let best=0,lowest=Infinity;
+        for(const [j,template] of templates.entries()){
+          let score=0;
+          for(let k=0;k<pixels.length;k+=4)for(let rgb=0;rgb<3;rgb++)score+=Math.abs(pixels[k+rgb]!-template[k+rgb]!);
+          if(score<lowest){lowest=score;best=j;}
+        }
+        return {kind:'card',value:values[best]!};
+      });
+      return decoded;
+    };
+  }
   draw(opt.tick,!opt.fresh);
   return {step:draw,handle,finalStops};
 }

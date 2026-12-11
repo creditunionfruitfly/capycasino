@@ -1,4 +1,4 @@
-import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry } from 'three';
+import { ConeGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry } from 'three';
 import profiles from '../../data/floor-programs.json' with {type:'json'};
 import type { Piece } from '../games/station-types.ts';
 import { clamp01, easeOut, euroPockets, redPockets, turn, usPockets } from './piece-motion.ts';
@@ -30,6 +30,13 @@ export function physicalWheel(group:Group,piece:Piece,profileId:string) {
   const angle=Math.max(0,chosen)*turn/labels.length;
   const ball=upright?undefined:new Mesh(new SphereGeometry(.028,12,8),new MeshBasicMaterial({color:0xfff1c8}));
   if(ball)group.add(ball);
+  const clapper=upright?new Group():undefined;
+  if(clapper){
+    const brass=new MeshBasicMaterial({color:0xe2bd70}),pin=new Mesh(new CylinderGeometry(.043,.043,.072,10),brass);
+    pin.rotation.x=Math.PI/2;clapper.add(pin);
+    const tongue=new Mesh(new ConeGeometry(.044,.18,3),brass);tongue.rotation.z=Math.PI;tongue.position.y=-.085;clapper.add(tongue);
+    clapper.position.set(0,3.73,.061);group.add(clapper);
+  }
   face.userData.readback=()=>{
     const a=ball?Math.atan2(ball.position.x-face.position.x,-ball.position.z)+face.rotation.z:face.rotation.z;
     const n=((Math.round(a*labels.length/turn)%labels.length)+labels.length)%labels.length;
@@ -38,11 +45,14 @@ export function physicalWheel(group:Group,piece:Piece,profileId:string) {
   return (age:number)=>{
     const t=clamp01(age/(upright?65:78)),rot=easeOut(t)*(turn*2+(upright?angle:.67));
     face.rotation.z=rot;
+    if(clapper)clapper.rotation.z=.48*Math.sin(rot*labels.length)*(1-easeOut(t));
     if(ball){
       ball.visible=age>=0;
       // Clockwise orbit opposes the rotor; the final contact follows its winning pocket.
-      const a=angle-rot+turn*3*easeOut(t),r=.596+.09*(1-easeOut(t));
-      ball.position.set(face.position.x+Math.sin(a)*r,1.245+.045*(1-t)+.013*Math.sin(t*turn*11)**2*(1-t),-Math.cos(a)*r);
+      const descent=clamp01((t-.48)/.38),fret=Math.sin(Math.PI*descent);
+      const a=angle-rot+turn*5*easeOut(t/.86),r=.682-.086*easeOut(descent)+.012*fret*Math.sin(descent*turn*3);
+      const lift=.038*(1-easeOut(descent))+.026*fret*Math.abs(Math.sin(descent*turn*2));
+      ball.position.set(face.position.x+Math.sin(a)*r,1.245+lift,-Math.cos(a)*r);
     }
   };
 }
