@@ -41,7 +41,7 @@ test('browses all eight Labor previews and resumes the same run', async ({ page,
     if (isMobile) await card.tap();
     else { if (index) await page.keyboard.press('Tab'); await expect(card).toBeFocused(); await page.keyboard.press('Space'); }
     await expect(detail).toContainText(job.prompt);
-    await expect(detail).toContainText('Coming soon');
+    await expect(detail.getByText('Coming soon', { exact: true })).toBeVisible();
     await expect(card).toHaveAttribute('aria-pressed', 'true');
     const image = card.locator('img');
     await expect.poll(() => image.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -65,10 +65,13 @@ test('browses all eight Labor previews and resumes the same run', async ({ page,
   expect(await pose()).toEqual(frozen);
   await page.keyboard.up('w');
   await launcher.click();
-  await expect(detail).toHaveText('All eight gigs are coming soon. Choose one to preview.');
+  await expect(detail).toHaveText('All eight gigs are coming soon. Choose one to preview.', { useInnerText: true });
   await board.getByRole('button', { name: 'Close' }).click();
   await expect(launcher).toBeFocused();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.mouse.click(button.x + 8, button.y + 8);
+  await expect(board).toBeHidden();
+  await expect(page.locator('#guide')).toBeVisible();
   await page.getByRole('button', { name: 'Return to title' }).click();
   await expect(launcher).toBeHidden();
   await page.getByRole('button', { name: 'Enter the casino' }).click();
