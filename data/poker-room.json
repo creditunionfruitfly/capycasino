@@ -1,0 +1,21 @@
+{
+  "seats": ["Guest", "Mallow", "Pip"],
+  "minBuyInBlinds": 20,
+  "maxBuyInBlinds": 100,
+  "houseStackBlinds": [60, 90],
+  "limitRaiseCap": 4,
+  "timeDropTicks": 54000,
+  "tournamentFirstBlind": 20,
+  "mixedOrbitHands": 3,
+  "rotations": {
+    "horse": ["limit-holdem", "omaha-eight", "razz", "stud", "stud-eight"],
+    "eight-game": ["triple-draw", "limit-holdem", "omaha-eight", "razz", "stud", "stud-eight", "holdem", "omaha"]
+  },
+  "promotions": {
+    "fundingBpsOfRake": 1000,
+    "badBeatMinimumQuadRank": 6,
+    "badBeatLoserPercent": 50,
+    "badBeatWinnerPercent": 25,
+    "highHandTicks": 108000
+  }
+}
