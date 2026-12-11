@@ -9,7 +9,8 @@ const positioned=args.includes('--nearby'),flags=args.includes('--flags')?'&flag
 const lobbyBanks=args.includes('--lobby-banks');
 if(lobbyBanks&&positioned)throw Error('Lobby routes start at the original entrance.');
 const requested=args.filter(s=>!s.startsWith('--'));
-const ids=lobbyBanks&&!requested.length?[...Object.values(catalog.banks).map(bank=>bank[0]),'vip-gold']:requested;
+const ids=args.includes('--all')?Object.keys(catalog.profiles):
+  lobbyBanks&&!requested.length?[...Object.values(catalog.banks).map(bank=>bank[0]),'vip-gold']:requested;
 if(!url||!dir||!ids.length)throw Error('Use a resort URL, evidence directory, and profile IDs.');
 await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({args:process.platform==='darwin'?['--use-gl=angle','--use-angle=metal']:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
@@ -116,9 +117,14 @@ async function run(id){
     if(held)assert.equal(r.pieces[0].value,held);
     const amount=page.locator('#station-receipt');
     await amount.filter({hasText:'Gross'}).waitFor();
+    const cents=(text)=>Math.round(100*Number(text.replaceAll(',','').trim()));
+    const receipt=await amount.innerText();
+    const amounts=[...receipt.matchAll(/CB\$\s*(-?[\d,.]+)/g)].map(match=>cents(match[1]));
+    assert.deepEqual(amounts,[r.stakeCents,r.grossCents,r.grossCents-r.stakeCents],receipt);
+    assert.equal(cents((await page.locator('#player-balance').textContent()).replace('CB$','')),data.balanceCents);
     const stats=await page.evaluate(()=>JSON.parse(document.body.dataset.floorStats));
     const output={id,station,round:r.id,stake:r.stakeCents,gross:r.grossCents,net:r.grossCents-r.stakeCents,balance:data.balanceCents,
-      label:await amount.innerText(),draws:stats.calls,triangles:stats.triangles,pieces:r.pieces};
+      label:receipt,draws:stats.calls,triangles:stats.triangles,pieces:r.pieces};
     await page.screenshot({path:dir+'/'+id+'.png'});
     console.log(id,output.label);receipts.push(output);
     await page.locator('#leave-seat').click();
