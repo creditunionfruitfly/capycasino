@@ -1,6 +1,6 @@
 import sessions from '../../data/floor-sessions.json' with {type:'json'};
 import {bestHigh, categoryOf, highFive, highName} from './poker-hands.ts';
-import {cards, draw, shoe, type DealerProfile} from './dealer-shoe.ts';
+import {backs, cards, draw, shoe, type DealerProfile} from './dealer-shoe.ts';
 import {sideStakes} from './dealer-blackjack.ts';
 import type {GameAdapter, JsonObject, StationState} from './station-types.ts';
 
@@ -35,7 +35,7 @@ export const threePoker:GameAdapter={
     const sideGross=pairGross+sixGross;
     if(bet!=='Ante')return {pieces:[...cards('Player',p),...cards('Dealer',d)],grossCents:sideGross};
     const deal:ThreeDeal={player:p,dealer:d,base:stake,sideGross};
-    return {pieces:cards('Player',p),privateState:deal,actions:['Play','Fold'],extraStakeCents:pairStake+sixStake};
+    return {pieces:[...cards('Player',p),...backs('Dealer',3)],privateState:deal,actions:['Play','Fold'],extraStakeCents:pairStake+sixStake};
   },
   act(_profile,round,action){
     const {player,dealer,base,sideGross}=round.privateState as ThreeDeal;
@@ -50,7 +50,7 @@ export const threePoker:GameAdapter={
 
 interface UltimateDeal extends JsonObject {player:number[];dealer:number[];board:number[];stage:number;base:number;sideGross:number}
 function ultimatePieces(deal:UltimateDeal,n:number,reveal=false) {
-  return [...cards('Player',deal.player),...cards('Board',deal.board.slice(0,n)),...(reveal?cards('Dealer',deal.dealer):[])];
+  return [...cards('Player',deal.player),...cards('Board',deal.board.slice(0,n)),...(reveal?cards('Dealer',deal.dealer):backs('Dealer',2))];
 }
 export const ultimatePoker:GameAdapter={
   start(profile:DealerProfile,bet,stake,rng,state) {

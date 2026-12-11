@@ -37,6 +37,9 @@ export function draw(deck: number[], count: number) {
 export function cards(label: string, values: number[]): Piece[] {
   return values.map((c,i) => ({kind:'card', label: label + ' ' + (i+1), value: c === 52 ? 'Joker' : cardGlyph(c)}));
 }
+export function backs(label:string,n:number,first=1):Piece[] {
+  return Array.from({length:n},(_,i)=>({kind:'card',label:label+' '+(i+first),value:'Back'}));
+}
 export function count(card: number) {
   const rank = card % 13;
   return rank === 12 ? 1 : Math.min(rank + 2, 10);

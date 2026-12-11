@@ -1,4 +1,4 @@
-import { cards, count, draw, shoe, total, type DealerProfile } from './dealer-shoe.ts';
+import { backs, cards, count, draw, shoe, total, type DealerProfile } from './dealer-shoe.ts';
 import type { GameAdapter, GameStep, JsonObject, Piece, StationState } from './station-types.ts';
 
 interface Hand extends JsonObject { cards: number[]; cash: number; free: number; doubled: boolean }
@@ -8,7 +8,7 @@ interface Deal extends JsonObject {
 function hand(values: number[], cash: number, free = 0): Hand { return {cards: values, cash, free, doubled:false}; }
 function shown(d: Deal, reveal: boolean): Piece[] {
   return [...d.hands.flatMap((h,i) => cards('Player hand '+(i+1), h.cards)),
-    ...cards('Dealer', reveal ? d.dealer : d.dealer.slice(0,1))];
+    ...cards('Dealer', reveal ? d.dealer : d.dealer.slice(0,1)), ...(reveal?[]:backs('Dealer',1,2))];
 }
 export function spanishBonus(h: number[], pays:Record<string,number>) {
   if (h.length >= 7) return pays['7+ cards']!;
