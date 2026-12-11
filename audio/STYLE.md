@@ -20,4 +20,6 @@ The custom SF3 contains 86 original, procedurally recorded samples across 17 pit
 
 Fallbacks are mono, 48 kHz Opus/WebM and AAC/M4A. Base music targets −21 LUFS integrated with true-peak headroom. Overlays sit below the theme, with additional attenuation for the tick and fluorescent hum. Master, music, effects, ambience, voices and UI retain independent gain control. Music ducks under voices and stingers. Owner imports retain the README's separate maximum-momentary loudness target.
 
+The floor's piece contacts come from a 24 kHz mono PCM sheet. Rebuild the sheet and its sample-accurate cue index with `python3 tools/audio/make-station-foley.py`. Audition a contact at `?listen=reel-stop&flags=listen` using any name in `station-contacts.json`. Each reel brake has its own contact event. The renderer supplies listener-relative positions for nearby stations. Four simultaneous contact voices are available on Phone and Low, eight on Desktop. The guest's settlement has a separate voice on the effects bus. Its caption and score cue use the same net calculation, including the single-bell push and soft tick for a return below the stake.
+
 The M0 waltz, CC0 placeholder piano and original renders remain the `lounge_m0` audition. Its provenance and expected hashes are recorded separately from the production bank.
