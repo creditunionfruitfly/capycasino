@@ -1,14 +1,17 @@
 import flags from '../../data/flags.json' with {type:'json'};
-import games from '../../data/games.json' with {type:'json'};
+import returns from '../../data/floor-returns.json' with {type:'json'};
 import machines from '../../data/machine-rules.json' with {type:'json'};
+import sessions from '../../data/floor-sessions.json' with {type:'json'};
 import catalog from '../../data/floor-programs.json' with {type:'json'};
 import {drawPokerProfiles} from '../games/draw-poker.ts';
 import {adapterFor,profileForStation,resolveProfile,stationPrograms,type ResolvedProfile} from '../games/floor-catalog.ts';
-import type {Piece,StationRound} from '../games/station-types.ts';
+import {visibleRound,type Piece,type PublicRound} from '../games/station-types.ts';
 import type {RunSession} from '../main.ts';
 import type {Station} from './resort-seating.ts';
 import {bindTicketControls} from './ticket-controls.ts';
 import {nextDueTicket} from '../games/due-tickets.ts';
+import {liveTableBoard} from '../games/shared-table.ts';
+import {sourceFor} from '../games/floor-catalog.ts';
 import {ticketAdapter} from '../games/tickets.ts';
 
 const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
@@ -25,7 +28,7 @@ function line(tag:'p'|'h2'|'h3',content:string) {
   const node=document.createElement(tag);node.textContent=content;return node;
 }
 function rulesContent(p:ResolvedProfile) {
-  const entry=games.games.find(g=>g.id===p.gameId)!;
+  const result: {basis:string;rtp:number|null;lower95?:number;upper95?:number;notes?:string}=returns.profiles[p.id as keyof typeof returns.profiles];
   const nodes:HTMLElement[]=[line('h2',p.title+' · Rules & Odds'),line('p',p.rules),
     line('p','Wagers '+money(p.minCents)+'–'+money(p.maxCents)+' in increments of '+money(p.stepCents)+'.')];
   const source=catalog.profiles[p.id as keyof typeof catalog.profiles];
@@ -44,11 +47,36 @@ function rulesContent(p:ResolvedProfile) {
     nodes.push(line('h3','Keno gross returns'),...source.grossByHits.map((row,i)=>line('p',(i+1)+' spots · '+row.map((v,h)=>v?h+' hits '+v+'×':'').filter(Boolean).join(' · '))));
   }
   if('totalProfitPays' in source)nodes.push(line('p','Totals 4–17 profit odds · '+source.totalProfitPays.join(', ')+' to one.'));
-  const rate='targetRtp' in source?'Total RTP '+fmt.format(source.targetRtp*100)+'%':entry.edgeBasis;
-  nodes.push(line('p',rate+' · Rules version '+p.version));return nodes;
+  const pay=(heading:string,rows:Record<string,number>,suffix:string)=>{
+    nodes.push(line('h3',heading),...Object.entries(rows).map(([name,n])=>line('p',name+' · '+n+suffix)));
+  };
+  if('stopCounts' in source)nodes.push(line('h3','54 wheel stops'),...source.bets.map((name,i)=>line('p',name+' · '+source.stopCounts[i]+' stops · '+source.profitPays[i]+':1')));
+  if('bonus21' in source)pay('Unsplit, undoubled 21 bonus',source.bonus21,':1');
+  if('grossByRank' in source)pay('Gross return per unit',source.grossByRank,'×');
+  if('tripsGross' in source)pay('Trips gross return',source.tripsGross,'×');
+  if('blindGross' in source)pay('Blind gross return',source.blindGross,'×');
+  if('sixCardBonusGross' in source)pay('Six-card bonus gross return',source.sixCardBonusGross,'×');
+  if('sideBets' in source){
+    nodes.push(line('h3','Optional side wagers'),...Object.entries(source.sideBets).map(([name,v])=>line('p',name+' · '+money(v.minCents)+'–'+money(v.maxCents))));
+    if('pairGrossPay' in source)nodes.push(line('p','Yuzu Pair returns '+source.pairGrossPay+'× the side wager on matched ranks.'));
+    if('Progressive' in source.sideBets){
+      const meter=sessions.studProgressive;
+      nodes.push(line('p','Progressive reset '+money(meter.resetCents)+' · '+money(meter.contributionCents)+' from each side bet funds the meter.'),
+        line('p','Royal flush takes the meter. Straight flush takes '+meter.straightFlushBps/100+'%.'),
+        ...Object.entries(meter.fixedCents).map(([name,v])=>line('p',name+' · '+money(v))));
+    }
+  }
+  if('entryCents' in source)nodes.push(line('p','Entry '+money(source.entryCents)+' · '+source.startingChips+' tournament chips · levels every '+source.levelHands+' hands.'));
+  if('promotions' in source)nodes.push(line('p','Promotions · '+source.promotions.join(' · ')));
+  nodes.push(line('h3','Return calculation'),line('p',result.basis));
+  if(result.rtp!==null)nodes.push(line('p',(result.rtp*100).toFixed(3)+'%'+
+    (result.lower95!==undefined && result.upper95!==undefined?' · 95% interval '+(100*result.lower95).toFixed(3)+'–'+(100*result.upper95).toFixed(3)+'%':'')));
+  if(result.notes)nodes.push(line('p',result.notes));
+  nodes.push(line('p','Rules version '+p.version));return nodes;
 }
-function pieceLine(piece:Piece) {
-  const span=document.createElement('span');span.textContent=piece.label+' '+piece.value;
+function pieceLine(piece:Piece,tournament=false) {
+  const span=document.createElement('span');span.textContent=piece.label+' '+(piece.kind==='chips' && Number.isFinite(Number(piece.value)) ?
+    tournament?piece.value+' chips':money(Number(piece.value)):piece.value);
   if(piece.kind==='card'){
     span.className='station-card';
     const suits:Record<string,string>={'♣':'clubs','♦':'diamonds','♥':'hearts','♠':'spades'};
@@ -60,7 +88,7 @@ function pieceLine(piece:Piece) {
 }
 export interface TableView {
   seat(station?:Station,index?:number):void;
-  show(station:Station,p:ResolvedProfile,round:StationRound|undefined,fresh:boolean):string|undefined;
+  show(station:Station,p:ResolvedProfile,round:PublicRound|undefined,fresh:boolean,board:Piece[]):string|undefined;
 }
 export function bindStationPlay(session:RunSession, overrides:string[], view:TableView) {
   const panel=el('station-game'),heading=el('station-title'),readout=el('station-result'),receipt=el('station-receipt');
@@ -68,26 +96,44 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   const bet=el<HTMLSelectElement>('station-bet'),side=el('station-sides'),extras=el('station-extra'),notice=el('station-notice');
   const rulebook=el<HTMLDialogElement>('station-rules');
   let station:Station|undefined,profile:ResolvedProfile|undefined,ticket:ReturnType<typeof bindTicketControls>|undefined;
-  let readyTick=0,busy=false, requested:string|undefined,lastDraw='',lastTick=-1;
+  const countdown=document.createElement('span');
+  let dueTick=0,readyTick=0,busy=false,settling=false, requested:string|undefined,lastDraw='',lastBoard='',lastTick=-1;
   const data=()=>session.current.data;
   const open=(p:ResolvedProfile)=>isGameOpen(p,overrides);
   const selected=(s:Station)=>profileForStation(s,data().ticks,data().wagers,requested);
   function rules(){if(!profile)return;rulebook.replaceChildren(...rulesContent(profile),button('Close',()=>rulebook.close()));rulebook.showModal();}
   el('station-rules-button').onclick=rules;
-  function display(round?:StationRound,fresh=false) {
+  function syncActions(){
+    const remaining=Math.max(0,Math.ceil((dueTick-data().ticks)/30));
+    countdown.textContent=remaining?' · Draw in '+remaining+'s':'';
+    actions.querySelectorAll('button').forEach(b=>b.disabled=busy || data().ticks<readyTick || remaining>0);
+  }
+  function display(round?:PublicRound,fresh=false) {
     if(!station||!profile)return;
     const pending=round && round.grossCents===undefined;
-    const pieces=round?.pieces??[];
-    readout.replaceChildren(...pieces.map(pieceLine));
-    if(!round)readout.textContent='Place your wager.';
+    const source=sourceFor(profile);
+    const board=source?liveTableBoard(data().wagers['floor-meters']?.memory??{},source,data().ticks):[];
+    const pieces=round?.pieces??board;
+    readout.replaceChildren(...pieces.map(piece=>pieceLine(piece,!!profile?.entryCents)));
+    if(!round&&!pieces.length)readout.textContent='Place your wager.';
     receipt.textContent=round?'Stake '+money(round.stakeCents)+(pending?' · In play':' · Gross '+money(round.grossCents!)+' · Net '+money(round.grossCents!-round.stakeCents)):'';
+    dueTick=pending?Number(data().wagers[station.id]?.round?.privateState.dueTick??0):0;
+    if(dueTick)receipt.append(countdown);
     receipt.dataset.result=pending?'pending':!round?'':round.grossCents!>round.stakeCents?'win':round.grossCents===round.stakeCents?'push':'loss';
     const label=profile.entryCents?'Start next session':profile.gameId==='poker-room'?'Buy in':profile.decisions.includes('Roll')?'Roll':profile.decisions.includes('Spin')?'Spin':ticket?'Buy ticket':'Deal';
     controls.hidden=Boolean(pending);
     const revision=data().wagers[station.id];
-    actions.replaceChildren(...(pending?round.actions:[label]).map(name=>button(name,()=>void command(pending?name:undefined,revision?.sequence??0,revision?.round?.step??0))));
-    for(const b of actions.querySelectorAll('button'))b.disabled=busy;
-    const caption=view.show(station,profile,round,fresh);
+    const choose=(name:string)=>void command(pending?name:undefined,revision?.sequence??0,revision?.round?.step??0);
+    const available=pending?round.actions:[label],compact=available.length>6;
+    actions.replaceChildren(...(compact?available.slice(0,2):available).map(name=>button(name,()=>choose(name))));
+    if(compact){
+      const other=document.createElement('select');other.setAttribute('aria-label','Additional decisions');
+      for(const name of available.slice(2))other.add(new Option(name,name));
+      actions.append(other,button('Confirm',()=>choose(other.value)));
+    }
+    syncActions();
+    const caption=view.show(station,profile,round&&visibleRound(round),fresh,board);
+    lastBoard=JSON.stringify(board);
     if(caption)notice.textContent=caption;
     lastDraw=round?round.id+'/'+round.step:'';
   }
@@ -103,9 +149,10 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     el('station-side-options').hidden=options.length===0;
   }
   function setProgram(p:ResolvedProfile){
-    ticket?.destroy();ticket=undefined;profile=p;panel.hidden=false;heading.textContent=p.title;
+    ticket?.destroy();ticket=undefined;el<HTMLDetailsElement>('station-side-options').open=false;profile=p;panel.hidden=false;heading.textContent=p.title;
     stake.min=String(p.minCents/100);stake.max=String(p.maxCents/100);stake.step=String(p.stepCents/100);stake.value=stake.min;
-    bet.replaceChildren(...p.bets.map(b=>new Option(b,b)));bet.parentElement!.hidden=p.bets.length<=1;
+    const main=p.bets.filter(b=>!p.sideBets || !Object.hasOwn(p.sideBets,b));
+    bet.replaceChildren(...main.map(b=>new Option(b,b)));bet.parentElement!.hidden=main.length<=1;
     buildSides();bet.onchange=buildSides;notice.textContent='';
     if(['keno','sportsbook-and-racebook'].includes(p.gameId)){
       ticket=bindTicketControls(extras,p.id,data().seed,()=>data().ticks);bet.parentElement!.hidden=true;
@@ -114,9 +161,13 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     display(prior?.profileId===p.id?prior:undefined);
   }
   async function command(action:string|undefined,sequence:number,step:number) {
-    if(!station||!profile||busy || (!action&&data().ticks<readyTick))return;
+    if(!station||!profile||busy || data().ticks<readyTick || data().ticks<dueTick)return;
     const currentStation=station,p=profile,adapter=adapterFor(p);
     if(!adapter)return;
+    if(!action){
+      const live=selected(currentStation);
+      if(live && live.id!==p.id){setProgram(live);notice.textContent='The posted program has changed.';return;}
+    }
     if(!action && !stake.reportValidity())return;
     if(!action && Array.from(side.querySelectorAll('input')).some(input=>!input.reportValidity()))return;
     const sideBets=Object.fromEntries(Array.from(side.querySelectorAll('input')).filter(i=>i.valueAsNumber>0).map(i=>[i.dataset.side!,Math.round(i.valueAsNumber*100)]));
@@ -124,45 +175,90 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     try{
       const round=await session.wager({station:station.id,profileId:p.id,bet:ticket?.bet??bet.value,selection:ticket?.selection,
         sideBets:action?undefined:sideBets,stakeCents:Math.round(stake.valueAsNumber*100),sequence,step,action},p,adapter);
-      busy=false;readyTick=data().ticks+12;
+      busy=false;el<HTMLDetailsElement>('station-side-options').open=false;
+      const count=round.pieces.filter(v=>v.kind==='reel').length,width=machines.titles[p.id as keyof typeof machines.titles]?.strips.length??0;
+      const delay=el<HTMLInputElement>('reduce-motion').checked?4:width&&count?54*(count/width-1)+26+width*3:
+        round.pieces.some(v=>v.kind==='pocket'||v.kind==='wheel')?96:round.pieces.some(v=>v.kind==='die')?54:14;
+      readyTick=data().ticks+delay;
       if(currentStation===station && p===profile)display(round,true);
     }catch(e){if(currentStation===station)notice.textContent=e instanceof Error?e.message:'The wager could not be saved.';}
-    finally{busy=false;actions.querySelectorAll('button').forEach(b=>b.disabled=false);}
+    finally{busy=false;syncActions();}
   }
   function seat(s?:Station,index?:number,request?:string){
-    ticket?.destroy();ticket=undefined;requested=request;readyTick=0;station=s;profile=undefined;panel.hidden=true;
+    ticket?.destroy();ticket=undefined;el<HTMLDetailsElement>('station-side-options').open=false;requested=request;dueTick=0;readyTick=0;station=s;profile=undefined;panel.hidden=true;
     view.seat(s,index);if(!s)return false;
     const p=selected(s);
     if(!p||!open(p))return false;
-    setProgram(p);return true;
+    setProgram(p);
+    if(request && p.id!==request)notice.textContent='Requested '+(resolveProfile(request)?.title??request)+' after the current draw.';
+    return true;
   }
   function step(ticks:number) {
+    if(readyTick && ticks>=readyTick){readyTick=0;syncActions();}
     if(ticks%30 || ticks===lastTick)return;
-    lastTick=ticks;ticket?.update();
+    lastTick=ticks;ticket?.update();if(dueTick)syncActions();
     const due=nextDueTicket(data().wagers,ticks);
-    if(due&&!busy)void session.wager(due.command,due.profile,ticketAdapter).then(r=>{
-      if(station?.id===due.command.station)display(r,true);
-    }).catch(()=>{});
+    if(due&&!busy&&!settling){
+      settling=true;
+      void session.wager(due.command,due.profile,ticketAdapter).then(r=>{
+        if(station?.id===due.command.station)display(r,true);
+      }).catch(e=>{if(station?.id===due.command.station)notice.textContent=String(e.message??e);}).finally(()=>{settling=false;});
+    }
+    if(!due && !busy && !settling){
+      for(const [id,s] of Object.entries(data().wagers)){
+        if(id.startsWith('npc-'))continue;
+        const pending=s.round;
+        if(!pending || pending.grossCents!==undefined || !pending.actions.includes('Reveal') || Number(pending.privateState.dueTick)>ticks)continue;
+        const p=resolveProfile(pending.profileId);
+        if(!p)continue;
+        settling=true;
+        void session.wager({station:id,profileId:p.id,sequence:s.sequence,step:pending.step,bet:pending.bet,
+          stakeCents:pending.stakeCents,action:'Reveal'},p,adapterFor(p)!).then(r=>{if(station?.id===id)display(r,true);}).catch(e=>{if(station?.id===id)notice.textContent=String(e.message??e);}).finally(()=>{settling=false;});
+        break;
+      }
+    }
     if(!station||!profile||busy)return;
     const r=data().wagers[station.id]?.round;
+    if(!r || r.grossCents!==undefined){
+      const live=selected(station);
+      if(live && live.id!==profile.id && data().ticks>=readyTick){setProgram(live);return;}
+    }
     if(r && r.profileId===profile.id && lastDraw!==r.id+'/'+r.step)display(r);
+    else if(!r && sourceFor(profile)){
+      const board=liveTableBoard(data().wagers['floor-meters']?.memory??{},sourceFor(profile)!,ticks);
+      if(JSON.stringify(board)!==lastBoard)display();
+    }
   }
-  return {enabled:Object.keys(catalog.profiles).some(id=>open(resolveProfile(id)!)),open,seat,step,posted(s:Station){const p=profileForStation(s,data().ticks,data().wagers);return p&&open(p)?p:undefined;},spin(){if(!panel.hidden)actions.querySelector<HTMLButtonElement>('button')?.click();},
+  el('four-color-deck').onchange=()=>{
+    document.body.dataset.fourColor=String(el<HTMLInputElement>('four-color-deck').checked);
+    if(profile && station)display(data().wagers[station.id]?.round);
+  };
+  function shortcut(e:KeyboardEvent){
+    if(!profile||!station||busy||e.altKey||e.ctrlKey||e.metaKey||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return false;
+    const label=({h:'Hit',s:'Stand',d:'Double'} as Record<string,string>)[e.key.toLowerCase()];
+    const control=Array.from(actions.querySelectorAll('button')).find(b=>b.textContent===label && !b.disabled);
+    if(control){control.click();return true;}return false;
+  }
+  return {shortcut,enabled:Object.keys(catalog.profiles).some(id=>open(resolveProfile(id)!)),open,seat,step,posted(s:Station){const p=profileForStation(s,data().ticks,data().wagers);return p&&open(p)?p:undefined;},spin(){if(!panel.hidden)actions.querySelector<HTMLButtonElement>('button')?.click();},
     title(s:Station){const p=selected(s);return p&&open(p)?p.title:s.label;},get visible(){return !panel.hidden;}};
 }
-export function programEntries(stations:Station[],wagers:RunSession['current']['data']['wagers'],ticks:number,open:(p:ResolvedProfile)=>boolean){
-  const entries=new Map<string,{profile:ResolvedProfile;station:Station;now:boolean;occupied:boolean;wait:number}>();
+export function programEntries(stations:Station[],wagers:RunSession['current']['data']['wagers'],ticks:number,open:(p:ResolvedProfile)=>boolean,from?:[number,number]){
+  const entries=new Map<string,{profile:ResolvedProfile;station:Station;now:boolean;occupied:boolean;queued:boolean;wait:number;distance:number}>();
   for(const station of stations){
+    const distance=from?Math.min(...station.seats.map(seat=>Math.hypot(seat.exit[0]-from[0],seat.exit[1]-from[1]))):0;
     const choices=stationPrograms(station),live=profileForStation(station,ticks,wagers);
     const round=wagers[station.id]?.round;
     for(const [index,id] of choices.entries()){
       const p=resolveProfile(id);if(!p||!open(p))continue;
       const occupied=!!round&&round.grossCents===undefined&&round.profileId!==id;
+      const shared=wagers['floor-meters']?.memory['live-table/'+station.id];
+      const lockedUntil=shared && typeof shared==='object'&&!Array.isArray(shared) && typeof shared.dueTick==='number' && shared.profileId!==id?shared.dueTick:0;
+      const queued=!occupied && lockedUntil>ticks;
       const now=live?.id===id;
       const until=((index-Math.floor(ticks/catalog.rotationTicks)%choices.length+choices.length)%choices.length)*catalog.rotationTicks-ticks%catalog.rotationTicks;
-      const next={profile:p,station,now,occupied,wait:Math.ceil(Math.max(0,until)/30)};
+      const next={profile:p,station,now,occupied,queued,distance,wait:Math.ceil(Math.max(0,queued?lockedUntil-ticks:until)/30)};
       const existing=entries.get(id);
-      if(!existing || existing.occupied&&!occupied || !existing.now&&now)entries.set(id,next);
+      if(!existing || (existing.occupied && !occupied) || (existing.occupied===occupied && (now && !existing.now || now===existing.now && distance<existing.distance)))entries.set(id,next);
     }
   }
   return Array.from(entries.values()).sort((a,b)=>a.profile.title.localeCompare(b.profile.title));

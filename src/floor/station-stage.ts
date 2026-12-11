@@ -1,46 +1,71 @@
+import repertoire from '../../data/cast-repertoire.json' with {type:'json'};
 import type {Scene} from 'three';
 import type {ResortAudio} from './resort-audio-controls.ts';
 import type {mountStaff} from './resort-staff.ts';
 import {stationPresentation} from './station-presentation.ts';
 import {contactCaption,settlementCaption,type StationContact} from '../audio/station-foley.ts';
 import type {TableView} from './station-play.ts';
+import {bookBoard,kenoBoard,marketFor} from '../games/ticket-board.ts';
+import {machineTitles} from '../games/reels.ts';
 import type {Piece} from '../games/station-types.ts';
 type Staff=Awaited<ReturnType<typeof mountStaff>>;
 const effects:Partial<Record<Piece['kind'],[StationContact,string]>>={
   die:['dice-wall','cup-uncover'],pocket:['ball-launch','ball-launch'],wheel:['wheel-clapper','wheel-spin'],
   card:['card-slide','shoe-deal'],reel:['reel-spin','button-slap'],ball:['keno-blower','keno-draw'],ticket:['ticket-print','ticket-pass'],
 };
-export function stationStage(scene:Scene,tier:'desktop'|'phone'|'low',staff:Staff|undefined,audio:ResortAudio|undefined,tick:()=>number){
+export function stationStage(scene:Scene,tier:'desktop'|'phone'|'low',staff:Staff|undefined,audio:ResortAudio|undefined,tick:()=>number,seed:()=>string){
   const stage=stationPresentation(scene,tier);
   staff?.onContact(e=>stage.contact(e));
   let queued:{at:number;play:()=>void}[]=[];
   const view:TableView={
     seat(s,index){stage.seat(s,index);staff?.setGameStation(undefined);queued=[];},
-    show(s,p,r,fresh){
+    show(s,p,r,fresh,board){
       staff?.setGameStation(s.id);
-      stage.show(s,r?.pieces??[],{fresh,stakeCents:r?.stakeCents??0,grossCents:r?.grossCents,profileId:p.id,tick:tick()});
+      const boardAt=p.gameId==='keno'?(at:number)=>{
+        const b=kenoBoard(seed(),at);
+        return {title:'Keno',event:'Draw '+b.event,lines:['Next draw in '+Math.ceil((b.dueTick-at)/30)+'s'],balls:b.draw};
+      }:p.gameId==='sportsbook-and-racebook'?(at:number)=>{
+        const b=bookBoard(seed(),marketFor(p.id),at);
+        return {title:p.title,event:'Event '+b.event,lines:b.markets.map(m=>m.name+' · '+(m.open?(m.numerator/m.denominator).toFixed(2)+'×':'Closed'))
+          .concat(b.lastWinner?['Last winner · '+b.lastWinner]:[])};
+      }:undefined;
+      const options={boardAt,fresh,stakeCents:r?.stakeCents??0,grossCents:r?.grossCents,profileId:p.id,tick:tick(),fourColor:document.querySelector<HTMLInputElement>('#four-color-deck')!.checked};
+      stage.show(s,r?.pieces??board,options);
       if(!r||!fresh)return;
       queued=[];
       const piece=r.pieces.find(v=>effects[v.kind]),fx=piece&&effects[piece.kind];
       let caption='';
       if(fx){
-        const action=s.id==='craps-rail'?'stick-push':fx[1];
-        staff?.present({station:s.id==='craps-rail'?'craps-stick':s.id,game:p.gameId,action,tick:tick(),target:s.target});
-        caption=audio?.playContact(fx[0])??contactCaption(fx[0]);
-        if(piece!.kind==='reel')for(let i=0;i<r.pieces.filter(v=>v.kind==='reel').length;i++){
-          queued.push({at:tick()+13+i*5,play:()=>{audio?.playContact('reel-stop');}});
+        const post=s.id==='craps-rail'?'craps-stick':s.id;
+        const available=repertoire.games[p.gameId as keyof typeof repertoire.games]?.actions??[];
+        const candidates=piece.kind==='card'
+          ? (r.step===0?[p.id==='pitch-blackjack'?'pitch':'shoe-deal','pitch']:['war-redeal','hole-flip','board-turn','baccarat-squeeze','face-up-reveal','shoe-deal','pitch'])
+          : [s.id==='craps-rail'?'stick-push':fx[1]];
+        const action=candidates.find(a=>available.includes(a));
+        if(action)staff?.present({station:post,game:p.gameId,action,tick:tick(),target:s.target});
+        const contact=action==='pitch'?'card-pitch':action==='hole-flip'||action==='board-turn'?'card-flip':fx[0];
+        caption=audio?.playContact(contact)??contactCaption(contact);
+        if(piece.kind==='pocket'){
+          for(const [delay,id] of [[8,'ball-orbit'],[58,'ball-fret'],[76,'ball-drop']] as const)
+            queued.push({at:tick()+delay,play:()=>{audio?.playContact(id);}});
+        }
+        const reduced=document.querySelector<HTMLInputElement>('#reduce-motion')!.checked;
+        const width=machineTitles[p.id as keyof typeof machineTitles]?.strips.length??0;
+        if(piece!.kind==='reel' && width)for(let i=0;i<(reduced?1:r.pieces.filter(v=>v.kind==='reel').length);i++){
+          const at=tick()+(reduced?1:Math.floor(i/width)*54+21+i%width*3);
+          queued.push({at,play:()=>{audio?.playContact('reel-stop');}});
         }
       }
       if(r.grossCents!==undefined){
         const jackpot=r.pieces.some(v=>v.kind==='message'&&v.label.toLowerCase().includes('jackpot')&&!v.label.includes('meter'));
         const gross=r.grossCents;
-        queued.push({at:tick()+Math.max(24,queued.length*5+15),play:()=>{audio?.playSettlement(r.stakeCents,gross,jackpot);}});
+        queued.push({at:Math.max(tick()+4,(queued.at(-1)?.at??tick()+20)+2),play:()=>{audio?.playSettlement(r.stakeCents,gross,jackpot);}});
         caption=[caption,settlementCaption(r.stakeCents,gross,jackpot)].filter(Boolean).join(' ');
       }
       return caption;
     },
   };
-  return {view,lever:stage.lever,step(ticks:number,reduced:boolean){
+  return {view,lever:stage.lever,light:stage.light,readback:stage.readback,step(ticks:number,reduced:boolean){
     stage.step(ticks,reduced);
     while(queued.length && queued[0]!.at<=ticks)queued.shift()!.play();
   }};

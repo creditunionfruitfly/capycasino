@@ -68,7 +68,10 @@ export function bindWelcome() {
       saving = true;
       submit.disabled = true;
       try {
-        if(!await save()){field.setCustomValidity('This run could not be saved. Retry or return and reload.');field.reportValidity();return;}
+        if(!await save()){
+          element('replace-note').textContent='This run could not be saved. Retry, or return and reload.';
+          element('replace-note').hidden=false;return;
+        }
       } finally { submit.disabled = false; saving=false; }
       dialog.close(); enter();
     };

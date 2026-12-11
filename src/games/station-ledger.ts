@@ -45,7 +45,7 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
   const pending = previous && previous.grossCents === undefined;
   if (decision && (!pending || previous.profileId !== cmd.profileId || (previous.profileVersion ?? 1) !== (profile.version ?? 1) || !previous.actions.includes(cmd.action!) || !adapter.act))
     throw Error('That decision is unavailable.');
-  if (!decision && (pending || !profile.bets.includes(cmd.bet) || !cents(cmd.stakeCents) || cmd.stakeCents < profile.minCents
+  if (!decision && (pending || !profile.bets.includes(cmd.bet) || (profile.sideBets && Object.hasOwn(profile.sideBets,cmd.bet)) || !cents(cmd.stakeCents) || cmd.stakeCents < profile.minCents
     || cmd.stakeCents > profile.maxCents || (cmd.stakeCents-profile.minCents)%profile.stepCents !== 0)) throw Error('Choose a legal wager.');
   const id = decision ? previous!.id : station.sequence+1;
   const step = decision ? previous!.step+1 : 0;

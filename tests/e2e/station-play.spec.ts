@@ -29,3 +29,25 @@ test('settles a real wheel wager from the directory and keeps the receipt throug
   await expect(page.locator('#station-result')).toContainText(round.pieces[0].value);
   expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).wagers['big-six'].round,key)).toEqual(round);
 });
+
+test('credits a linked draw after Leave while occupied floor stations are also saving',async({page,isMobile})=>{
+  test.skip(isMobile,'The wheel test covers the mobile touch rail.');
+  test.setTimeout(150_000);await page.setViewportSize(desktopCaptureViewport);
+  await page.route(/\/assets\/art\/resort\/layout\.json(?:\?|$)/,async route=>{
+    const response=await route.fetch();await route.fulfill({response,json:{...await response.json(),spawn:[2.3,8.78]}});
+  });
+  const key=await seedSave(page,{schemaVersion:3,name:'Fern',seed:'shared-clock',balance:100,ticks:218,
+    heat:0,coolingTicks:0,consecutiveLosses:0,consecutiveLaborGigs:0,lastLaborCompletionTick:0});
+  await page.goto('?flags=roulette-single-zero&stats=1&tier=low');await enterResort(page);
+  await page.locator('#floor-directory-button').click();await page.locator('#directory-game').selectOption('euro-roulette');
+  await page.locator('#directory-go').click();
+  await expect(page.locator('#station-game')).toBeVisible({timeout:45000});
+  await page.getByRole('button',{name:'Spin',exact:true}).click();
+  await expect(page.locator('#station-receipt')).toContainText('Stake');
+  await page.getByRole('button',{name:'Leave',exact:true}).click();
+  const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
+  await expect.poll(async()=>Number.isInteger((await read()).wagers['table-2.3_6.1'].round.grossCents),{timeout:90000}).toBe(true);
+  const saved=await read(),round=saved.wagers['table-2.3_6.1'].round;
+  expect(saved.balanceCents).toBe(10000-round.stakeCents+round.grossCents);
+  expect(round.pieces.some((p:{kind:string})=>p.kind==='pocket')).toBe(true);
+});

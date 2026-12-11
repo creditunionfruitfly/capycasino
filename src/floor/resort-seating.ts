@@ -21,7 +21,7 @@ const clamp = (x: number,n: number) => Math.min(n,Math.max(-n,x));
 
 export function resortSeating(stations: Station[], walker: Walker, floor: Object3D, player: Object3D,
   canvas: HTMLCanvasElement, camera: PerspectiveCamera, sit: AnimationAction,
-  live: {seat(s?:Station,index?:number,request?:string):boolean;title(s:Station):string}, highlight: (bounds?: number[], position?: Point, yaw?: number) => void, soak?: AnimationAction) {
+  live: {seat(s?:Station,index?:number,request?:string):boolean;title(s:Station):string;posted(s:Station):unknown}, highlight: (bounds?: number[], position?: Point, yaw?: number) => void, soak?: AnimationAction) {
   const prompt=document.getElementById('sit-prompt')!, leave=document.getElementById('leave-seat')!, stick=document.getElementById('stick')!;
   const preview = bindTablePreview();
   const paths=seatPaths(walker.layout), ray=new Raycaster(), screen=new Vector2(), p=new Vector3();
@@ -100,7 +100,16 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     const s=Math.sin(seat.yaw), c=Math.cos(seat.yaw);
     eye.set(seat.position[0]+s*.15,station.kind==='booth'?1.60:1.64,seat.position[1]+c*.15);
     target.fromArray(station.target);
-    if(station.dealer){
+    if ((station.kind==='cabinet'||station.kind==='terminal') && live.posted(station)) {
+      eye.set(seat.position[0]-s*.78,1.80,seat.position[1]-c*.78);
+      target.y=1.35;
+    }
+    if(station.id==='big-six') {
+      eye.set(-4.75,2.15,21.1);target.set(-4.75,1.93,17.11);
+    }
+    if(station.kind==='table' && live.posted(station)){
+      target.set(.78*station.target[0]+.22*seat.position[0],.82,.78*station.target[2]+.22*seat.position[1]);
+    }else if(station.dealer){
       // Keep the felt in view while bringing the working paws above the near rail.
       target.sub(eye).normalize().lerp(p.set(station.dealer[0],1.42,station.dealer[1]).sub(eye).normalize(),.32).add(eye);
     }
@@ -119,7 +128,13 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     get stationId() {return phase==='seated'?selected?.station.id:undefined;},
     get approaching() { return phase==='approaching'; },
     get playerY() { return playerY; },
-    get seatZone() { return phase==='seated' ? selected?.station.zone : undefined; },
+    get seatZone() {
+      if(phase!=='seated'||!selected)return;
+      const station=selected.station;
+      const bank:Record<string,string>={'Yuzu Fever':'Yuzu Fever Steppers','Watermelon Sevens':'Video Slots','Lily Pad Link':'Lily Pad Link Progressives',
+        'Grand Capybara':'Grand Capybara Mega-Jackpot','Video Poker':'Video Poker','Electronic Tables':'Electronic Table Games','VIP Video Slot':'Hot Spring VIP Lounge'};
+      return station.zone??bank[station.label];
+    },
     get soaking() { return phase==='seated' && selected?.station.kind==='spring'; },
     get mounted() { return phase==='seated' || phase==='sitting'; },
     get info() { return {seatPhase:phase,station:selected?.station.id??null,seatIndex:selected?.index??null,

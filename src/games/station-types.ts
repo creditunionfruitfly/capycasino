@@ -55,3 +55,11 @@ export interface GameAdapter {
   start(profile:TableProfile, bet:string, stakeCents:number, rng:Rng, state:StationState):GameStep;
   act?(profile:TableProfile, round:StationRound, action:string, rng:Rng, state:StationState):GameStep;
 }
+
+export type PublicRound = Omit<StationRound,'privateState'>;
+/** Build a detached presentation payload. Shoe order and pending receipts stay with the ledger. */
+export function visibleRound(r:PublicRound):PublicRound {
+  const {id,profileId,profileVersion,bet,stakeCents,step,grossCents}=r;
+  return {id,profileId,profileVersion,bet,stakeCents,step,grossCents,
+    pieces:r.pieces.map(p=>({...p,...(p.values?{values:[...p.values]}:{})})),actions:[...r.actions]};
+}

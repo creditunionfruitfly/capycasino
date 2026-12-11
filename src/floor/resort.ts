@@ -1,3 +1,6 @@
+import {occupiedStations} from './occupied-stations.ts';
+import {npcPresentation} from './npc-presentation.ts';
+import {adapterFor,resolveProfile} from '../games/floor-catalog.ts';
 import { AnimationMixer, CanvasTexture, Color, Fog, Mesh, MeshBasicMaterial, PerspectiveCamera, Plane,
   PlaneGeometry, Quaternion, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -69,12 +72,21 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const walking = walkClip && mixer.clipAction(walkClip).play();
   const idle = idleClip && mixer.clipAction(idleClip).play();
   const sit=mixer.clipAction(avatar.animations.find(a=>a.name==='capy.player.shared.sit')!);
-  const stage=stationStage(scene,tier,staff,audio,()=>session.current.data.ticks);
+  const stage=stationStage(scene,tier,staff,audio,()=>session.current.data.ticks,()=>session.current.data.seed);
   const game=bindStationPlay(session,query.get('flags')?.split(',')??[],stage.view);
   const tables=[...layout.stations,...standingStations.filter(s=>game.posted(s)),...springs];
   const signs=game.enabled?programSigns(scene,tables,game.posted):undefined;
   const seating=resortSeating(tables,walker,floor.scene,player,canvas,camera,sit,game,
     materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined);
+  const byStation=new Map(tables.map(s=>[s.id,s]));
+  const traffic=game.enabled?occupiedStations(tables,session,(id,_tick,pinned)=>{
+    const location=byStation.get(id);
+    const profile=pinned?resolveProfile(pinned):location&&game.posted(location);
+    const adapter=profile&&game.open(profile)&&adapterFor(profile);
+    return profile&&adapter?{profile,adapter}:undefined;
+  }):undefined;
+  const npcPieces=traffic?npcPresentation(scene,tier,tables):undefined;
+  const fourColor=element<HTMLInputElement>('four-color-deck');
   const clockPreference = matchMedia('(prefers-reduced-motion:reduce)');
   const reduce = element<HTMLInputElement>('reduce-motion');
   reduce.checked = clockPreference.matches;
@@ -85,7 +97,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const rotate = element('rotate'), welcome = element<HTMLDialogElement>('welcome');
   const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
-  const directory=bindGameDirectory(tables,session,game.open,seating.go,()=>{input.reset();setPlaying(active());});
+  const directory=bindGameDirectory(tables,session,game.open,seating.go,()=>{input.reset();setPlaying(active());},()=>[walker.x,walker.z]);
   function active() { return !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
@@ -203,7 +215,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   element('sit-prompt').onclick = () => { if (active() && seating.usePrompt()) canvas.focus(); };
   window.addEventListener('keydown', e => {
     if (!active() || e.repeat || document.querySelector('dialog[open]')) return;
-    if (seating.previewShortcut(e)) { e.preventDefault(); return; }
+    if (game.shortcut(e) || seating.previewShortcut(e)) { e.preventDefault(); return; }
     if (e.key === 'Escape' || (e.key==='Backspace' && seating.mounted)) {
       e.preventDefault();
       if (seating.mounted) leaveSeat(); else openGuide();
@@ -269,10 +281,11 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       camera.position.lerpVectors(cameraFrom,cameraAt,blend); camera.quaternion.slerpQuaternions(angleFrom,angleAt,blend);
     }
     camera.updateMatrixWorld();
-    staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics);
+    staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics,traffic?.poses(seating.stationId));
     showRooms?.(camera.position);
     vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips,staff?.smokeRings);
     materials.update(ranker,camera,seconds,reduce.checked);
+    stage.light(ranker,camera);npcPieces?.light(ranker,camera);
     playerDraws=playerTriangles=floorDraws=floorTriangles=0; renderer.render(scene,camera); dirty = false;
     if (firstFrame) {
       firstFrame = false;
@@ -285,7 +298,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics) {
       samples.push(frameMs); if (samples.length > 120) samples.shift();
       document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
-        ...seating.info,vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        ...seating.info,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
         frameMs, meanFrameMs:samples.reduce((a,b)=>a+b,0)/samples.length });
     }
   });
@@ -296,7 +309,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     input.step(dt,seating.mounted ? seating.look : undefined);
     seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
     signs?.(walker.x,walker.z,session.current.data.ticks,seating.stationId);
-    game.step(session.current.data.ticks);stage.step(session.current.data.ticks,reduce.checked);
+    game.step(session.current.data.ticks);
+    void traffic?.step(seating.stationId).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});
+    npcPieces?.update(session.current.data.wagers,session.current.data.ticks,camera,seating.stationId,reduce.checked,fourColor.checked);
+    stage.step(session.current.data.ticks,reduce.checked);
     shadow.visible=player.visible && !seating.soaking && seating.playerY>-.1;
     if (walking) { walking.weight = Math.min(1,walker.speed / 0.5); walking.timeScale = walker.speed / 1.6; }
     if (idle) idle.weight = seating.mounted ? 0 : 1 - (walking?.weight ?? 0);

@@ -7,7 +7,7 @@ import { browserStorage } from './save/browser-storage.ts';
 import { createRng } from './core/rng.ts';
 import {npcRound,npcTurnDue,type NpcResolver} from './games/npc-rounds.ts';
 import { wagerTransition, type WagerCommand } from './games/station-ledger.ts';
-import type { TableProfile, GameAdapter } from './games/station-types.ts';
+import { visibleRound, type TableProfile, type GameAdapter } from './games/station-types.ts';
 import { SaveStore } from './save/store.ts';
 import buildInfo from 'virtual:build-info';
 import { siteUrl } from './core/assets.ts';
@@ -39,7 +39,14 @@ async function startEngine() {
   let run = new PlayerRun(loaded.data);
   let clock = new PlayClock(run.data.ticks);
   let savedTicks = clock.ticks;
-  let committing = false;
+  let committing = false, guestsWaiting = 0;
+  let released = Promise.resolve();
+  function beginCommit() {
+    committing=true;
+    let release!:()=>void;
+    released=new Promise<void>(resolve=>{release=resolve;});
+    return ()=>{committing=false;release();};
+  }
   let previous: number | undefined;
   body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
   body.dataset.saveStatus = loaded.status;
@@ -87,8 +94,8 @@ async function startEngine() {
     get current() { return run; },
     fresh: () => new PlayerRun(freshRun(runSeed())),
     async npcWager(playerStation:string|undefined,resolve:NpcResolver) {
-      if(committing || !run.data.name || run.ended || !npcTurnDue(run.data.wagers,run.data.ticks))return;
-      committing=true;
+      if(committing || guestsWaiting || !run.data.name || run.ended || !npcTurnDue(run.data.wagers,run.data.ticks))return;
+      const release=beginCommit();
       try {
         const next=npcRound(run.data.seed,run.data.wagers,run.data.ticks,playerStation,resolve);
         if(!next)return;
@@ -96,22 +103,25 @@ async function startEngine() {
         if(!await write(candidate))return;
         run.applyWager({balanceCents:run.data.balanceCents,wagers:next.wagers});
         return 'event' in next?next.event:undefined;
-      } finally {committing=false;}
+      } finally {release();}
     },
     async wager(command: WagerCommand, profile: TableProfile, adapter: GameAdapter) {
-      if (committing || !run.data.name || run.ended) throw Error('The station is busy.');
-      committing = true;
+      const expectedRun=run;
+      guestsWaiting++;
+      try { while(committing) await released; } finally { guestsWaiting--; }
+      if(expectedRun!==run || !run.data.name || run.ended || command.station.startsWith('npc-'))throw Error('This guest wager is unavailable.');
+      const release=beginCommit();
       try {
         const result = wagerTransition(run.data.seed,run.data.balanceCents,run.data.wagers,command,profile,adapter,run.data.ticks);
         const candidate = new PlayerRun({...run.data,balanceCents:result.balanceCents,wagers:result.wagers});
         if (!await write(candidate)) throw Error(saves.notice || 'Could not save this wager. Try again.');
         run.applyWager(result);
-        return result.round;
-      } finally { committing = false; }
+        return visibleRound(result.round);
+      } finally { release(); }
     },
     async commit(candidate: PlayerRun) {
-      if (committing) return false;
-      committing = true;
+      if (committing||guestsWaiting) return false;
+      const release=beginCommit();
       try {
         const stored=await write(candidate);
         if (!stored && (loaded.status==='loaded' || saves.notice.startsWith('Another tab'))) return false;
@@ -121,7 +131,7 @@ async function startEngine() {
         previous = undefined;
         interpolation = 1;
         return true;
-      } finally { committing = false; }
+      } finally { release(); }
     },
   };
 }

@@ -1,0 +1,99 @@
+/* global document, indexedDB */
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import catalog from '../../data/floor-programs.json' with {type:'json'};
+
+const [url,dir,...args]=process.argv.slice(2);
+const positioned=args.includes('--nearby'),flags=args.includes('--flags')?'&flags=playable-floor':'';
+const ids=args.filter(s=>!s.startsWith('--'));
+if(!url||!dir||!ids.length)throw Error('Use a resort URL, evidence directory, and profile IDs.');
+await mkdir(dir,{recursive:true});
+const browser=await chromium.launch({args:process.platform==='darwin'?['--use-gl=angle','--use-angle=metal']:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const context=await browser.newContext({viewport:{width:820,height:480},reducedMotion:'reduce'});
+const receipts=[],errors=[];
+const wait=(n)=>new Promise(resolve=>setTimeout(resolve,n));
+async function run(id){
+  const profile=catalog.profiles[id],page=await context.newPage();
+  page.setDefaultTimeout(45000);page.on('pageerror',e=>errors.push(id+' '+e));
+  // Optional local regression starts at a chosen station's real exit. Selection, approach,
+  // first-person view, wagers and recovery still use ordinary guest controls.
+  if(positioned)await page.route(/\/resort\/layout\.json(?:\?|$)/,async route=>{
+    const response=await route.fetch(),layout=await response.json();
+    const get=s=>catalog.stations[s.id]??(catalog.banks[s.label]?[catalog.banks[s.label][Number(s.id.split('-').at(-1))%catalog.banks[s.label].length]]:[]);
+    const s=layout.stations.find(s=>get(s).includes(id));if(s)layout.spawn=s.seats[0].exit;
+    else if(id==='money-wheel')layout.spawn=[-4.75,18.3];else if(id==='craps'||id==='crapless')layout.spawn=[9.7,11.6];
+    await route.fulfill({response,json:layout});
+  });
+  await page.goto(url+'?stats=1'+flags);
+  await page.waitForFunction(()=>document.body.dataset.ready==='true');
+  if(await page.locator('#welcome').isVisible()){await page.getByLabel('Name your capybara').fill('Arden');await page.getByRole('button',{name:'Enter the resort'}).click();}
+  if(await page.locator('#enter').isVisible())await page.locator('#enter').click();
+  const {channel}=await (await page.request.get(new URL('version.json',url).href)).json();
+  const save=()=>page.evaluate(async channel=>{
+    const key='capycasino:'+channel+':run';
+    if(localStorage.getItem('capycasino:'+channel+':fallback'))return JSON.parse(localStorage.getItem(key));
+    const db=await new Promise((resolve,reject)=>{const op=indexedDB.open('capycasino-'+channel);op.onsuccess=()=>resolve(op.result);op.onerror=()=>reject(op.error);});
+    try{return await new Promise((resolve,reject)=>{const read=db.transaction('saves').objectStore('saves').get(key);read.onsuccess=()=>resolve(JSON.parse(read.result));read.onerror=()=>reject(read.error);});}finally{db.close();}
+  },channel);
+  const go=async()=>{
+    await page.locator('#floor-directory-button').click();
+    await page.locator('#directory-game').selectOption(id);await page.locator('#directory-go').click();
+    await page.locator('#station-game').waitFor({state:'visible',timeout:180000});
+    assert.equal(await page.locator('#station-title').innerText(),profile.title);
+    return page.evaluate(()=>JSON.parse(document.body.dataset.floorStats).station);
+  };
+  try{
+    const station=await go(),before=await save(),start=before.wagers[station]?.sequence??0;
+    const actions=page.locator('#station-actions'),click=async name=>actions.getByRole('button',{name,exact:true}).click();
+    const ticket=['keno','sportsbook-and-racebook'].includes(profile.gameId);
+    if(id==='keno'){
+      await page.getByRole('button',{name:'Mark numbers'}).click();
+      for(const k of ['1','7','27','61','80'])await page.getByRole('dialog',{name:'Keno ticket'}).getByRole('button',{name:k,exact:true}).click();
+      await page.getByRole('button',{name:'Done',exact:true}).click();
+    }else if(ticket){
+      await page.getByRole('button',{name:'Choose entrant'}).click();
+      await page.getByRole('dialog',{name:'Posted odds'}).getByRole('button',{name:/gross/}).first().click();
+    }
+    await actions.locator('button').first().click();
+    const waitRound=async predicate=>{
+      for(let n=0;n<180;n++){const data=await save(),r=data.wagers[station]?.round;if(r&&predicate(r))return {data,r};await wait(140);}
+      throw Error('Wager did not advance: '+await page.locator('#station-notice').innerText());
+    };
+    let {data,r}=await waitRound(r=>r.id>start),held='';
+    if(ticket){
+      await page.locator('#leave-seat').click();await page.reload();await page.waitForFunction(()=>document.body.dataset.ready==='true');
+      if(await page.locator('#enter').isVisible())await page.locator('#enter').click();
+      await go();
+      const stored=(await save()).wagers[station].round;assert.equal(stored.id,r.id);
+      const due=r.privateState.dueTick;
+      await page.waitForFunction(d=>Number(document.body.dataset.playTicks)>=d+30,due,{timeout:680000});
+      ({data,r}=await waitRound(r=>r.grossCents!==undefined));
+    }
+    for(let step=0;r.grossCents===undefined && step<850;step++){
+      const offered=r.actions;
+      let action;
+      if(profile.gameId==='video-poker' && !held){held=r.pieces[0].value;action='Hold 1';}
+      else action=['Draw','Cash out','Next hand','Check','Call','Roll','Reveal','Collect','Stand','House way','Play','Let ride','War','Fold'].find(a=>offered.includes(a))??offered[0];
+      const old=r.step;
+      if(action==='Reveal' && r.privateState.dueTick)await page.waitForFunction(d=>Number(document.body.dataset.playTicks)>=d,r.privateState.dueTick,{timeout:55000});
+      const afterWait=(await save()).wagers[station].round;
+      if(afterWait.grossCents===undefined)await click(action);
+      ({data,r}=await waitRound(r=>r.step>old||r.grossCents!==undefined));
+    }
+    assert.equal(typeof r.grossCents,'number');
+    assert.equal(data.balanceCents,before.balanceCents-r.stakeCents+r.grossCents);
+    if(held)assert.equal(r.pieces[0].value,held);
+    const amount=page.locator('#station-receipt');
+    await amount.filter({hasText:'Gross'}).waitFor();
+    const stats=await page.evaluate(()=>JSON.parse(document.body.dataset.floorStats));
+    const output={id,station,round:r.id,stake:r.stakeCents,gross:r.grossCents,net:r.grossCents-r.stakeCents,balance:data.balanceCents,
+      label:await amount.innerText(),draws:stats.calls,triangles:stats.triangles,pieces:r.pieces};
+    await page.screenshot({path:dir+'/'+id+'.png'});
+    console.log(id,output.label);receipts.push(output);
+    await page.locator('#leave-seat').click();
+  }catch(e){errors.push(id+' '+e);console.error(id,e);await page.screenshot({path:dir+'/'+id+'-failed.png'});}
+  finally{await page.close();await writeFile(dir+'/receipts.json',JSON.stringify({receipts,errors},null,2));}
+}
+try{for(const id of ids)await run(id);}finally{await context.close();await browser.close();}
+if(errors.length)process.exitCode=1;

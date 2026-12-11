@@ -1,4 +1,6 @@
 import catalog from '../../data/floor-programs.json' with {type:'json'};
+import {dealerGames} from './dealer-games.ts';
+import {linkedTableAdapter} from './shared-table.ts';
 import {machineAdapter} from './machines.ts';
 import {pokerRoomAdapter} from './poker-room.ts';
 import {ticketAdapter} from './tickets.ts';
@@ -18,13 +20,35 @@ for(const [id,table] of Object.entries(catalog.profiles)){
   profiles.set(id,p);
 }
 export const resolveProfile=(id:string)=>profiles.get(id);
-export function adapterFor(p:TableProfile):GameAdapter|undefined {
+export function rawAdapterFor(p:TableProfile):GameAdapter|undefined {
   const game=p.gameId;
   if(game.startsWith('roulette-')||game==='big-six'||game==='sic-bo')return wheelAdapter;
   if(game==='craps'||game==='crapless-craps')return crapsAdapter;
   if(game==='poker-room')return pokerRoomAdapter;
   if(game==='keno'||game==='sportsbook-and-racebook')return ticketAdapter;
+  if(dealerGames[game])return dealerGames[game];
   if(['video-slots-and-steppers','must-hit-by-progressive','persistence-slot','video-poker'].includes(game))return machineAdapter;
+}
+const sharedSources:Record<string,string>={
+  'stadium-roulette':'table-2.3_6.1','euro-roulette':'table-2.3_6.1','american-roulette':'table-2.3_6.1',
+  'stadium-baccarat':'table-9.6_3.55','mini-baccarat':'table-9.6_3.55','midi-baccarat':'table-9.6_3.55','ez-baccarat':'table-9.6_3.55',
+};
+const linked=new Map<string,GameAdapter>();
+export function sourceFor(profile:TableProfile){return sharedSources[profile.id??''];}
+export function adapterFor(p:TableProfile) {
+  const id=p.id??'',source=sourceFor(p);
+  if(!source)return rawAdapterFor(p);
+  let adapter=linked.get(id);
+  if(!adapter){
+    adapter=linkedTableAdapter(source,(tick,locked)=>{
+      const options=stationPrograms({id:source,label:''});
+      const defaultId=options[Math.floor(tick/catalog.rotationTicks)%options.length]!;
+      const profile=resolveProfile(locked??(id.startsWith('stadium-')?defaultId:id))!;
+      return {profile,adapter:rawAdapterFor(profile)!};
+    });
+    linked.set(id,adapter);
+  }
+  return adapter;
 }
 type StationKey={id:string;label:string};
 const stations:Record<string,string[]>=catalog.stations,banks:Record<string,string[]>=catalog.banks;
@@ -36,6 +60,9 @@ export function stationPrograms(station:StationKey):string[] {
 export function profileForStation(station:StationKey,ticks:number,wagers:StationLedger,requested?:string) {
   const round=wagers[station.id]?.round;
   if(round && round.grossCents===undefined)return resolveProfile(round.profileId);
+  const active=wagers['floor-meters']?.memory['live-table/'+station.id];
+  if(typeof active==='object'&&active && !Array.isArray(active) && typeof active.dueTick==='number' &&
+    active.dueTick>ticks && typeof active.profileId==='string')return resolveProfile(active.profileId);
   const options=stationPrograms(station);
   const selected=requested && options.includes(requested)?requested:options[Math.floor(ticks/catalog.rotationTicks)%options.length];
   return selected?resolveProfile(selected):undefined;

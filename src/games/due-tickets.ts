@@ -5,6 +5,7 @@ import type {TableProfile} from './station-types.ts';
 // The scene tick can retry until the existing serialized wager transaction commits.
 export function nextDueTicket(wagers:StationLedger,ticks:number):{command:WagerCommand;profile:TableProfile}|undefined {
   for (const [station,state] of Object.entries(wagers)) {
+    if(station.startsWith('npc-'))continue;
     const r=state.round;
     if(!r||r.grossCents!==undefined||!r.actions.includes('Redeem')||typeof r.privateState.dueTick!=='number'||r.privateState.dueTick>ticks)continue;
     const profile=catalog.profiles[r.profileId as keyof typeof catalog.profiles];

@@ -221,3 +221,5 @@
 .station-dialog,#station-extra dialog { width:min(540px,95vw); max-height:80dvh; overflow:auto; box-sizing:border-box; color:var(--paper); border:1px solid #b29a69; background:#142e27; padding:20px }
 .station-dialog::backdrop,#station-extra dialog::backdrop { background:#0c211cd9 }.station-dialog h2 { margin-top:0 }.station-dialog select { width:100% }
 @media(max-height:520px){.station-strip,.station-controls{padding:2px 5px;gap:4px}#station-result{font-size:12px}#station-game{font-size:12px}#station-game button,#station-game select,#station-game input{font-size:12px}}
+
+body[data-four-color=false] .station-card[data-suit=clubs] {color:#192b32}body[data-four-color=false] .station-card[data-suit=diamonds] {color:#962136}
