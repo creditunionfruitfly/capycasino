@@ -10,6 +10,12 @@ const stats = (page: Page) => page.evaluate(() => JSON.parse(document.body.datas
   seatPhase: string; station: string | null; playerDraws: number; sitClip: string; calls: number;
 });
 
+// Wait until both endpoints of the render interpolation are from the new state.
+async function settledFrame(page: Page) {
+  const tick=await page.evaluate(()=>Number(document.body.dataset.playTicks));
+  await page.waitForFunction(t=>Number(document.body.dataset.playTicks)>=t+2,tick);
+}
+
 async function savedRun(page: Page,key: string) {
   return page.evaluate(async k=>{
     dispatchEvent(new Event('pagehide'));
@@ -46,8 +52,7 @@ for (const [index,tier] of ['desktop','phone','low'].entries()) {
       // The pointer handler queues the orbit for the next play tick. A prompt
       // can already be visible while stats still contain the previous heading.
       await expect.poll(async ()=>(await stats(page)).yaw,{timeout:30000}).toBeCloseTo(angle,2);
-      const turned=await page.evaluate(()=>Number(document.body.dataset.playTicks));
-      await page.waitForFunction(t=>Number(document.body.dataset.playTicks)>=t+2,turned);
+      await settledFrame(page);
     }
     const prompt=page.getByRole('button',{name:'Soak in '+spring.label,exact:true});
     await expect(prompt).toBeVisible();
@@ -69,6 +74,7 @@ for (const [index,tier] of ['desktop','phone','low'].entries()) {
     await expect(leave).toBeVisible();
     await expect(page.locator('#table-preview')).toBeHidden();
     await expect(page.locator('#current-zone')).toHaveText(spring.zone);
+    await settledFrame(page);
     const bath=await stats(page);
     expect(bath.station).toBe(spring.id);
     expect(bath.sitClip).toBe('capy.player.onsen.soak');
