@@ -52,3 +52,10 @@ function highDeuceSeven(hand:number[]) {
   return (flush?5*scale:0)+pack(ranks);
 }
 export function cardGlyph(c:number){return ['2','3','4','5','6','7','8','9','10','J','Q','K','A'][c%13]!+['♣','♦','♥','♠'][Math.floor(c/13)]!;}
+
+/** The exposed card selects the forced bring-in. Razz uses ace-low order, high stud uses ace-high. */
+export function studBringIn(game:Discipline,players:{seat:number;door:number}[]) {
+  const mark=(c:number)=>(game==='razz'?(c%13+1)%13:c%13)*4+Math.floor(c/13);
+  const best=players.reduce((a,b)=>(game==='razz'?mark(a.door)>=mark(b.door):mark(a.door)<=mark(b.door))?a:b);
+  return best.seat;
+}
