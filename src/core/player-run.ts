@@ -2,14 +2,16 @@ import debt from '../../data/debt.json' with { type: 'json' };
 import economy from '../../data/economy.json' with { type: 'json' };
 import heat from '../../data/heat.json' with { type: 'json' };
 import jobs from '../../data/jobs.json' with { type: 'json' };
+import type { StationLedger } from '../games/station-ledger.ts';
 import { PlayClock } from './clock.ts';
 
 export interface SaveData {
-  schemaVersion: 3;
+  schemaVersion: 4;
   seed: string;
   ticks: number;
   name: string;
-  balance: number;
+  balanceCents: number;
+  wagers: StationLedger;
   heat: number;
   coolingTicks: number;
   consecutiveLosses: number;
@@ -37,7 +39,7 @@ export function normalizeName(raw: string): string {
 }
 
 export function freshRun(seed: string): SaveData {
-  return { schemaVersion: 3, seed, ticks: 0, name: '', balance: economy.startingBalance,
+  return { schemaVersion: 4, seed, ticks: 0, name: '', balanceCents: 100 * economy.startingBalance, wagers: {},
     heat: 0, coolingTicks: 0, consecutiveLosses: 0, consecutiveLaborGigs: 0, lastLaborCompletionTick: 0 };
 }
 
@@ -109,10 +111,16 @@ export class PlayerRun {
   }
 
   changeBalance(delta: number): boolean {
-    const next = this.#data.balance + delta;
-    if (this.ended || !Number.isFinite(next) || next < 0 || next > Number.MAX_SAFE_INTEGER) return false;
-    this.#data.balance = next;
+    const change = Math.round(delta * 100);
+    const next = this.#data.balanceCents + change;
+    if (this.ended || !Number.isSafeInteger(next) || next < 0 || next > Number.MAX_SAFE_INTEGER) return false;
+    this.#data.balanceCents = next;
     return true;
+  }
+
+  applyWager(result: Pick<SaveData, 'balanceCents'|'wagers'>): void {
+    this.#data.balanceCents = result.balanceCents;
+    this.#data.wagers = result.wagers;
   }
 
   finishBattle(outcome: 'win' | 'loss'): void {
@@ -121,9 +129,9 @@ export class PlayerRun {
       this.#data.consecutiveLosses = 0;
       return;
     }
-    const { balance } = this.#data;
-    const collection = Math.max(debt.battleLoss.minimum, balance * debt.battleLoss.share);
-    this.#data.balance = Math.max(0, balance - collection);
+    const { balanceCents } = this.#data;
+    const collection = Math.max(100 * debt.battleLoss.minimum, Math.round(balanceCents * debt.battleLoss.share));
+    this.#data.balanceCents = Math.max(0, balanceCents - collection);
     this.#data.consecutiveLosses++;
   }
 }
