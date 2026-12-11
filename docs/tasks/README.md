@@ -42,3 +42,4 @@ Total allocation is 5% of Week A.
 - [Selecting a game, seat camera and Leave](M1-13.md) — Engine Engineer
 - [Seating and future game presentation](M1-14.md) — Master
 - [Two-bar table-game preview](M1-15.md) — Engine Engineer
+- [Recover the seating deployment](M1-16.md) — Engine Engineer
