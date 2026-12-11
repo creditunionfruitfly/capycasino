@@ -1,0 +1,6 @@
+source: art/machines/sources/watermelon-sevens.png
+tool: tools/art/machines/pack.py (Pillow Lanczos and WebP quality 86)
+date: '2026-12-11'
+license: original
+author_role: artist
+source_sha256: 1e5972643afb3578833e070c67d21737dbd48eb0615b32f6c0fe3271b222472a

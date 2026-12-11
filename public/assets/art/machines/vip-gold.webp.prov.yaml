@@ -1,0 +1,6 @@
+source: art/machines/sources/vip-gold.png
+tool: tools/art/machines/pack.py (Pillow Lanczos and WebP quality 86)
+date: '2026-12-11'
+license: original
+author_role: artist
+source_sha256: c7a3cd81dae7f0dcdf0c9821586e3fe24b22c10a3b3e873a2f2a5d0e809f15f5
