@@ -66,7 +66,7 @@ describe('channel saves', () => {
   });
   it('preserves future saves instead of overwriting them', async () => {
     const port = memory();
-    const raw = JSON.stringify({ schemaVersion: 3, seed: 'future', ticks: 30 });
+    const raw = JSON.stringify({ schemaVersion: 4, seed: 'future', ticks: 30 });
     port.data.set('capycasino:main:run', raw);
     const store = new SaveStore('main', port);
     const loaded = await store.load('a');

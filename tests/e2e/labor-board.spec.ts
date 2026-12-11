@@ -9,8 +9,9 @@ test('browses all eight Labor previews and resumes the same run', async ({ page,
   page.on('request', request => {
     if (request.url().includes('/art/labor/')) requests.push(request.url());
   });
-  const key = await seedSave(page, { schemaVersion: 2, seed: 'labor-board', name: 'Cedar', ticks: 42,
-    balance: 64321, heat: 17, coolingTicks: 0, consecutiveLosses: 1 });
+  const key = await seedSave(page, { schemaVersion: 3, seed: 'labor-board', name: 'Cedar', ticks: 35_000,
+    balance: 64321, heat: 17, coolingTicks: 0, consecutiveLosses: 1,
+    consecutiveLaborGigs: 9, lastLaborCompletionTick: 32_400 });
   await page.goto('?stats=1');
   await enterResort(page);
   const launcher = page.getByRole('button', { name: 'Labor', exact: true });
@@ -27,6 +28,7 @@ test('browses all eight Labor previews and resumes the same run', async ({ page,
   await page.keyboard.down('w');
   if (isMobile) await launcher.tap();
   else { await page.keyboard.press('Tab'); await expect(launcher).toBeFocused(); await page.keyboard.press('Enter'); }
+  await expect(board).toHaveAccessibleDescription('After 10 shifts, take a 60-minute break in play time.');
   await expect(gigs).toHaveCount(8);
   await expect(gigs.first()).toBeFocused();
   const pose = () => page.evaluate(() => {
@@ -78,6 +80,35 @@ test('browses all eight Labor previews and resumes the same run', async ({ page,
   await launcher.click(); await expect(gigs).toHaveCount(8);
   await page.keyboard.press('Escape');
   await expect(page.locator('#player-balance')).toHaveText('CB$ 64,321');
+  await page.reload(); await enterResort(page);
+  await launcher.click();
+  await expect(board).toHaveAccessibleDescription('After 10 shifts, take a 60-minute break in play time.');
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key))
-    .toMatchObject({ name: 'Cedar', seed: 'labor-board', balance: 64321, consecutiveLosses: 1 });
+    .toMatchObject({ name: 'Cedar', seed: 'labor-board', balance: 64321, consecutiveLosses: 1,
+      consecutiveLaborGigs: 9, lastLaborCompletionTick: 32_400 });
+});
+
+test('shows the saved Labor break while every Coming soon preview stays browsable', async ({ page, isMobile }, info) => {
+  await page.setViewportSize(isMobile ? { width: 568, height: 320 } : desktopCaptureViewport);
+  const key = await seedSave(page, { schemaVersion: 3, seed: 'labor-break', name: 'Cedar', ticks: 90_000,
+    balance: 64321, heat: 0, coolingTicks: 0, consecutiveLosses: 1,
+    consecutiveLaborGigs: 10, lastLaborCompletionTick: 36_000 });
+  await page.goto('?stats=1');
+  await enterResort(page);
+  const board = page.getByRole('dialog', { name: 'Labor board' });
+  await page.getByRole('button', { name: 'Labor', exact: true }).click();
+  await expect(board).toHaveAccessibleDescription('After 10 shifts, take a 60-minute break in play time. 30 min remaining.');
+  for (const job of catalog.jobs) {
+    await board.getByRole('button', { name: job.displayName }).click();
+    await expect(board.getByRole('status')).toContainText('Coming soon');
+  }
+  expect(await board.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: info.outputPath('labor-break.png') });
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await enterResort(page);
+  await page.getByRole('button', { name: 'Labor', exact: true }).click();
+  await expect(board).toHaveAccessibleDescription(/30 min remaining/);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key)).toMatchObject({
+    consecutiveLaborGigs: 10, lastLaborCompletionTick: 36_000, balance: 64321 });
 });

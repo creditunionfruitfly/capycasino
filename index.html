@@ -144,8 +144,8 @@
         <button type="button" id="stick" aria-label="Movement joystick"><i></i></button>
       </div>
       <p id="save-notice" role="status" hidden></p>
-      <dialog id="labor-board" aria-labelledby="labor-title">
-        <header><h2 id="labor-title">Labor board</h2><button type="button" id="close-labor">Close</button></header>
+      <dialog id="labor-board" aria-labelledby="labor-title" aria-describedby="labor-limit">
+        <header><h2 id="labor-title">Labor board</h2><p id="labor-limit"></p><button type="button" id="close-labor">Close</button></header>
         <div id="labor-gigs" role="group" aria-label="Gigs"></div>
         <div id="labor-detail" role="status" aria-atomic="true">
           <div><strong id="labor-name"></strong><span id="labor-status" hidden>Coming soon</span></div>

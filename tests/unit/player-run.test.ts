@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import jobs from '../../data/jobs.json' with { type: 'json' };
 import { PlayerRun, freshRun, normalizeName, ticksPerMinute } from '../../src/core/player-run.ts';
 import { SaveStore, migrateSave, type StoragePort } from '../../src/save/store.ts';
 
@@ -15,6 +16,63 @@ describe('player run', () => {
     expect(run.setName('   Pip   ')).toBe(true);
     expect(migrateSave(run.data)?.name).toBe('Pip');
     expect(fresh.name).toBe('');
+  });
+
+  it('migrates version two with a fresh Labor allowance and preserves every existing player field', () => {
+    const player = { seed: 'legacy', name: 'Miso', ticks: 1900, balance: 99210.5,
+      heat: 42, coolingTicks: 17, consecutiveLosses: 2 };
+    expect(migrateSave({ ...player, schemaVersion: 2 })).toEqual({ ...player, schemaVersion: 3,
+      consecutiveLaborGigs: 0, lastLaborCompletionTick: 0 });
+  });
+
+  it('counts completed shifts across all jobs and restores a full allowance after one play hour', () => {
+    let run = new PlayerRun(freshRun('labor'));
+    expect(run.startLaborShift('griddle-stack')).toBeUndefined();
+    run.setName('Cedar');
+    expect(run.startLaborShift('missing-gig')).toBeUndefined();
+    const abandoned = run.startLaborShift('griddle-stack')!;
+    expect(run.startLaborShift('mop-sweep')).toBeUndefined();
+    abandoned.abandon();
+    const shiftTicks = 120 * 30;
+    for (let i = 0; i < 10; i++) {
+      const shift = run.startLaborShift(jobs.jobs[i % jobs.jobs.length]!.id)!;
+      abandoned.abandon(); // A stale handle cannot cancel another gig.
+      run.advanceTo(run.data.ticks + shiftTicks - 1, false);
+      expect(abandoned.complete()).toBe(false);
+      expect(shift.complete()).toBe(false);
+      expect(run.data.consecutiveLaborGigs).toBe(i);
+      run.advanceTo(run.data.ticks + 1, false);
+      expect(shift.complete()).toBe(true);
+      expect(shift.complete()).toBe(false);
+      run = new PlayerRun(migrateSave(JSON.parse(JSON.stringify(run.data)))!);
+      expect(run.data.consecutiveLaborGigs).toBe(i + 1);
+    }
+    const last = run.data.ticks;
+    expect(run.laborCooldownTicks).toBe(108_000);
+    for (const job of jobs.jobs) expect(run.startLaborShift(job.id)).toBeUndefined();
+    run.advanceTo(last + 107_999, false);
+    run = new PlayerRun(migrateSave(run.data)!);
+    expect(run.laborCooldownTicks).toBe(1);
+    expect(run.startLaborShift('mop-sweep')).toBeUndefined();
+    run.advanceTo(last + 108_000, false);
+    expect(run.laborCooldownTicks).toBe(0);
+    const next = run.startLaborShift('mop-sweep')!;
+    run.advanceTo(run.data.ticks + shiftTicks, false);
+    expect(next.complete()).toBe(true);
+    expect(run.data.consecutiveLaborGigs).toBe(1);
+  });
+
+  it('measures a partial streak’s rest before the next shift starts', () => {
+    const prior = { ...freshRun('labor'), name: 'Cedar', ticks: 7200, consecutiveLaborGigs: 2,
+      lastLaborCompletionTick: 7200 };
+    for (const [rest, expected] of [[107_999, 3], [108_000, 1]] as const) {
+      const run = new PlayerRun(prior);
+      run.advanceTo(prior.ticks + rest, false);
+      const shift = run.startLaborShift('bento-by-bike')!;
+      run.advanceTo(run.data.ticks + 3600, false);
+      expect(shift.complete()).toBe(true);
+      expect(run.data.consecutiveLaborGigs).toBe(expected);
+    }
   });
 
   it('credits mixed onsen and floor ticks, resumes fractional minutes, and restarts cooling after signals', () => {
@@ -67,7 +125,9 @@ describe('player run', () => {
   it('rejects malformed player fields before replacing a save', () => {
     for (const invalid of [{ name: 'a'.repeat(17) }, { name: null }, { balance: -1 }, { balance: Infinity },
       { heat: -1 }, { heat: 101 }, { coolingTicks: ticksPerMinute }, { consecutiveLosses: 4 },
-      { consecutiveLosses: -1 }, { consecutiveLosses: 2.5 }]) {
+      { consecutiveLosses: -1 }, { consecutiveLosses: 2.5 }, { consecutiveLaborGigs: 11 },
+      { consecutiveLaborGigs: -1 }, { consecutiveLaborGigs: 2.5 }, { consecutiveLaborGigs: 1 }, { lastLaborCompletionTick: 1 },
+      { lastLaborCompletionTick: -1 }, { ticks: 1, lastLaborCompletionTick: 1, consecutiveLaborGigs: 0 }]) {
       expect(migrateSave({ ...freshRun('hotel'), ...invalid })).toBeNull();
     }
   });

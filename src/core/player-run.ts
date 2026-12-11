@@ -1,10 +1,11 @@
 import debt from '../../data/debt.json' with { type: 'json' };
 import economy from '../../data/economy.json' with { type: 'json' };
 import heat from '../../data/heat.json' with { type: 'json' };
+import jobs from '../../data/jobs.json' with { type: 'json' };
 import { PlayClock } from './clock.ts';
 
 export interface SaveData {
-  schemaVersion: 2;
+  schemaVersion: 3;
   seed: string;
   ticks: number;
   name: string;
@@ -12,6 +13,8 @@ export interface SaveData {
   heat: number;
   coolingTicks: number;
   consecutiveLosses: number;
+  consecutiveLaborGigs: number;
+  lastLaborCompletionTick: number;
 }
 
 export const ticksPerMinute = PlayClock.hz * 60;
@@ -34,16 +37,47 @@ export function normalizeName(raw: string): string {
 }
 
 export function freshRun(seed: string): SaveData {
-  return { schemaVersion: 2, seed, ticks: 0, name: '', balance: economy.startingBalance,
-    heat: 0, coolingTicks: 0, consecutiveLosses: 0 };
+  return { schemaVersion: 3, seed, ticks: 0, name: '', balance: economy.startingBalance,
+    heat: 0, coolingTicks: 0, consecutiveLosses: 0, consecutiveLaborGigs: 0, lastLaborCompletionTick: 0 };
 }
 
 export class PlayerRun {
   #data: SaveData;
+  #laborAttempt?: symbol;
   constructor(data: SaveData) { this.#data = { ...data }; }
   get data(): Readonly<SaveData> { return this.#data; }
   get lossesRemaining(): number { return lossLimit - this.#data.consecutiveLosses; }
   get ended(): boolean { return this.lossesRemaining === 0; }
+
+  get laborCooldownTicks(): number {
+    if (this.#data.consecutiveLaborGigs < jobs.workLimit.maxConsecutiveGigs) return 0;
+    return Math.max(0, jobs.workLimit.cooldownMinutes * ticksPerMinute - this.#ticksSinceLabor());
+  }
+
+  #ticksSinceLabor(): number { return this.#data.ticks - this.#data.lastLaborCompletionTick; }
+
+  /** One attempt per run. Only a completed shift consumes an allowance. */
+  startLaborShift(jobId: string) {
+    if (!this.#data.name || this.ended || this.#laborAttempt || this.laborCooldownTicks > 0
+      || !jobs.jobs.some(job => job.id === jobId)) return;
+    const attempt = Symbol();
+    this.#laborAttempt = attempt;
+    const start = this.#data.ticks;
+    const prior = this.#ticksSinceLabor() >= jobs.workLimit.cooldownMinutes * ticksPerMinute
+      ? 0 : this.#data.consecutiveLaborGigs;
+    return {
+      abandon: () => {
+        if (this.#laborAttempt === attempt) this.#laborAttempt = undefined;
+      },
+      complete: () => {
+        if (this.#laborAttempt !== attempt || this.ended || this.#data.ticks - start < jobs.shiftSeconds * PlayClock.hz) return false;
+        this.#laborAttempt = undefined;
+        this.#data.consecutiveLaborGigs = prior + 1;
+        this.#data.lastLaborCompletionTick = this.#data.ticks;
+        return true;
+      },
+    };
+  }
 
   setName(raw: string): boolean {
     const name = normalizeName(raw);
