@@ -5,6 +5,7 @@ import { createResortAudio } from './audio/resort-audio.ts';
 import { bindResortAudio } from './floor/resort-audio-controls.ts';
 import { browserStorage } from './save/browser-storage.ts';
 import { createRng } from './core/rng.ts';
+import {finishNpcShoe,npcRound,npcTurnDue,type NpcResolver} from './games/npc-rounds.ts';
 import { wagerTransition, type WagerCommand } from './games/station-ledger.ts';
 import type { TableProfile, GameAdapter } from './games/station-types.ts';
 import { SaveStore } from './save/store.ts';
@@ -85,11 +86,24 @@ async function startEngine() {
   return {
     get current() { return run; },
     fresh: () => new PlayerRun(freshRun(runSeed())),
-    async wager(command: WagerCommand, profile: TableProfile, adapter: GameAdapter) {
+    async npcWager(playerStation:string|undefined,resolve:NpcResolver) {
+      if(committing || !run.data.name || run.ended || !npcTurnDue(run.data.wagers,run.data.ticks))return;
+      committing=true;
+      try {
+        const next=npcRound(run.data.seed,run.data.wagers,run.data.ticks,playerStation,resolve);
+        if(!next)return;
+        const candidate=new PlayerRun({...run.data,wagers:next.wagers});
+        if(!await write(candidate))return;
+        run.applyWager({balanceCents:run.data.balanceCents,wagers:next.wagers});
+        return 'event' in next?next.event:undefined;
+      } finally {committing=false;}
+    },
+    async wager(command: WagerCommand, profile: TableProfile, adapter: GameAdapter, resolveNpc:NpcResolver=()=>({profile,adapter})) {
       if (committing || !run.data.name || run.ended) throw Error('The station is busy.');
       committing = true;
       try {
-        const result = wagerTransition(run.data.seed,run.data.balanceCents,run.data.wagers,command,profile,adapter);
+        const wagers=command.action?run.data.wagers:finishNpcShoe(run.data.seed,run.data.wagers,command.station,run.data.ticks,resolveNpc);
+        const result = wagerTransition(run.data.seed,run.data.balanceCents,wagers,command,profile,adapter);
         const candidate = new PlayerRun({...run.data,balanceCents:result.balanceCents,wagers:result.wagers});
         if (!await write(candidate)) throw Error(saves.notice || 'Could not save this wager. Try again.');
         run.applyWager(result);
