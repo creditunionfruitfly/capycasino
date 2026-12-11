@@ -1,4 +1,5 @@
 {
+  "studProgressive": {"stakeCents":100,"contributionCents":80,"resetCents":1000000,"straightFlushBps":1000,"fixedCents":{"Four of a kind":10000,"Full house":2000,"Flush":500}},
   "npcTurnTicks": 30,
   "npcBankrollCents": 1000000,
   "linkedDrawTicks": 300,
