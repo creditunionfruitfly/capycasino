@@ -27,9 +27,10 @@ test('rehearses dealer contact and self-service at the selected station without 
   },{stations:roster.stations,games:repertoire.games});
   await subject.selectOption('table--4.5_9.4');await game.selectOption('blackjack');await action.selectOption('shoe-deal');
   await expect.poll(async()=>(await read(page)).clip).toBe('capy.dealer.deal.shoe-deal');
-  const before=(await read(page)).events;
   await page.getByRole('button',{name:'Replay',exact:true}).click();
-  await expect.poll(async()=>(await read(page)).events).toBeGreaterThanOrEqual(before+3);
+  // A slow software renderer can consume five wall seconds before 36 active ticks.
+  await expect(page.locator('#cast-rehearsal output')).toHaveText('Ready',{timeout:30_000});
+  expect((await read(page)).replayMarks).toEqual(['grip','contact','release']);
   await page.getByRole('button',{name:'Hold contact'}).click();
   await expect.poll(async()=>(await read(page)).action).toBe('shoe-deal');
   await page.screenshot({path:info.outputPath('dealer-rehearsal.png')});
