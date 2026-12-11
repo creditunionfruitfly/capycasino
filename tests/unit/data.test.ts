@@ -13,11 +13,12 @@ it('gives each record a unique id within its registry', () => {
   }
 });
 
-it('sets valid game limits and edges and gates each game', () => {
-  const disabled = new Set(flags.flags.filter(flag => !flag.enabled).map(flag => flag.id));
-  expect(flags.flags.filter(flag => flag.enabled).map(flag => flag.id).sort()).toEqual(['audio', 'floor', 'resort-cast']);
-  for (const { limits, targetEdge, flag } of games.games) {
-    expect(disabled.has(flag)).toBe(true);
+it('enables the posted floor games and sets valid limits and edges', () => {
+  const offered = games.games.map(game => game.flag);
+  expect(new Set(offered).size).toBe(26);
+  const enabled = flags.flags.filter(flag => flag.enabled).map(flag => flag.id).sort();
+  expect(enabled).toEqual([...offered, 'audio', 'floor', 'resort-cast'].sort());
+  for (const { limits, targetEdge } of games.games) {
     expect(limits.min).toBeGreaterThan(0);
     expect(limits.max).toBeGreaterThanOrEqual(limits.min);
     if (targetEdge !== null) {
