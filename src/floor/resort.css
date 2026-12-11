@@ -192,3 +192,11 @@
 @media (orientation:portrait) and (max-width:600px) {
   #labor-gigs { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }
+
+#cast-rehearsal { position:fixed; right:12px; bottom:12px; display:flex; flex-wrap:wrap; align-items:end; gap:6px;
+  max-width:min(680px,calc(100vw - 48px)); padding:8px 10px; color:var(--paper); background:#0b2924f5; border:1px solid var(--gold) }
+#cast-rehearsal label { display:grid; font-size:11px; gap:2px }
+#cast-rehearsal select { max-width:190px; min-height:32px; font:inherit; font-size:13px }
+#cast-rehearsal button { min-height:32px; background:#e9c589; border:1px solid var(--gold); color:var(--ink) }
+#cast-rehearsal output { font-size:12px; align-self:center }
+#cast-rehearsal .cast-clock { align-self:center; color:var(--gold); font-size:12px; font-variant-numeric:tabular-nums }

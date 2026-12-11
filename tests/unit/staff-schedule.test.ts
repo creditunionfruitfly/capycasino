@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import data from '../../data/resort-staff.json' with { type:'json' };
+import specs from '../../data/games.json' with { type:'json' };
+import { staffSchedule } from '../../src/floor/staff-schedule.ts';
+import { acceptsCue, games, roles } from '../../src/floor/cast-cues.ts';
+
+describe('staff clock',()=>{
+  const sample=staffSchedule(data,'roster test');
+  it('keeps each post covered and changes exactly one incumbent each five active minutes',()=>{
+    let previous=sample(0).filter(p=>p.station);
+    for (let shift=1;shift<=100;shift++) {
+      for (const t of [-5,-2,0,2,5,26,295]) {
+        const all=sample((shift*300+t)*30);
+        expect(new Set(all.map(p=>p.actor)).size).toBe(all.length);
+        expect(all.filter(p=>p.station)).toHaveLength(data.stations.length);
+      }
+      const current=sample(shift*9000).filter(p=>p.station);
+      expect(current.filter((p,i)=>p.actor!==previous[i]?.actor)).toHaveLength(1);
+      previous=current;
+    }
+  });
+  it('walks both bosses through the shift change and sends Tansy to the other post with cover',()=>{
+    const sample=staffSchedule({...data,bossShiftSeconds:600},'boss shift');
+    for(const id of ['mrs-tusk','mr-marlowe']){
+      let last=sample(560*30).find(p=>p.actor===id)!;
+      for(let t=560*30+1;t<640*30;t+=4){
+        const current=sample(t).find(p=>p.actor===id)!;
+        expect(Math.hypot(current.position[0]-last.position[0],current.position[1]-last.position[1])).toBeLessThan(.15);
+        last=current;
+      }
+    }
+    const tansy=(seconds:number)=>sample(seconds*30).find(p=>p.actor==='tansy')!;
+    expect(tansy(1198).station).toBe('big-six');
+    expect(tansy(1210).action).toBe('brisk-walk');
+    expect(tansy(1510).station).toBe('keno-booth');
+  });
+  it('reconstructs the cast, including both sides of a handoff, from the seed and saved tick',()=>{
+    expect(staffSchedule(data,'roster test')(9002)).toEqual(sample(9002));
+    expect(staffSchedule(data,'another guest')(9002)).not.toEqual(sample(9002));
+  });
+  it('lets the shark leave and arrive on foot between full twenty-minute visits',()=>{
+    const shark=(s:number)=>sample(s*30).find(p=>p.actor==='the-big-cheese')!;
+    expect(shark(1199).position).toEqual(data.cheeseRoute[0]!.position);
+    expect(shark(1201).action).toBe('swagger');
+    const end=data.cheeseRoute.at(-1)!.position;
+    expect(shark(1300).position).toEqual(end); expect(shark(2399).position).toEqual(end);
+    expect(shark(2600).position).toEqual(data.cheeseRoute[0]!.position);
+  });
+  it('provides a station-bound presentation vocabulary for every supported game',()=>{
+    expect(Object.keys(games).sort()).toEqual(specs.games.map(g=>g.id).sort());
+    for (const [game,spec] of Object.entries(games)) {
+      for (const action of spec.actions) expect(roles[spec.role]).toContain(action);
+      const post=data.stations.find(s=>s.gameIds.includes(game));
+      if (spec.mode==='electronic') expect(post).toBeUndefined();
+      else {
+        expect(post).toBeDefined();
+        expect(acceptsCue({station:post!.id,game,action:spec.actions[0]!,tick:15},post!)).toBe(true);
+        expect(acceptsCue({station:'another',game,action:'shoe-deal',tick:15},post!)).toBe(false);
+      }
+    }
+  });
+});

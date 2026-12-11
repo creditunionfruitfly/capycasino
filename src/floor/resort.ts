@@ -1,6 +1,7 @@
 import { AnimationMixer, CanvasTexture, Color, Fog, Mesh, MeshBasicMaterial, PerspectiveCamera, Plane,
   PlaneGeometry, Quaternion, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { resortCastEnabled } from '../core/resort-cast.ts';
 import { assetUrl } from '../core/assets.ts';
 import { LightRanker, tiers } from '../render/lights.ts';
 import { createResortMaterials } from '../render/shaders/resort-material.ts';
@@ -28,6 +29,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     fetch(asset('layout.json')).then(async r => { if (!r.ok) throw Error('Missing layout'); return await r.json() as Layout & {stations: Station[]}; }),
     createResortMaterials(tier),
   ]);
+  const staff = resortCastEnabled(query) ? await import('./resort-staff.ts').then(({mountStaff}) =>
+    mountStaff(scene,tier,layout,materials,query.get('lookdev')==='cast')) : undefined;
   const player = avatar.scene;
   materials.apply(floor.scene); materials.apply(player);
   scene.add(floor.scene, player);
@@ -200,13 +203,20 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   let previous = 0;
   const samples: number[] = [];
   const diagnostics = query.has('stats');
-  let characterDraws = 0, characterTriangles = 0, gpu = '';
+  let playerDraws=0, playerTriangles=0, floorDraws=0, floorTriangles=0, gpu='';
   if (diagnostics) {
     const gl = renderer.getContext(), extension = gl.getExtension('WEBGL_debug_renderer_info');
     gpu = String(gl.getParameter(extension ? extension.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    floor.scene.traverse(obj=>{
+      if(obj instanceof Mesh) obj.onAfterRender=(_r,_s,_c,geometry,_mat,group)=>{
+        floorDraws++;
+        floorTriangles+=(group?.count??geometry.index?.count??geometry.getAttribute('position').count)*
+          ('isInstancedMesh' in obj?(obj as import('three').InstancedMesh).count:1)/3;
+      };
+    });
     player.traverse(obj => {
       if (obj instanceof Mesh) obj.onAfterRender = (_renderer,_scene,_camera,geometry,_material,group) => {
-        characterDraws++; characterTriangles += (group?.count ?? geometry.index?.count ?? geometry.getAttribute('position').count) / 3;
+        playerDraws++; playerTriangles += (group?.count ?? geometry.index?.count ?? geometry.getAttribute('position').count) / 3;
       };
     });
   }
@@ -230,8 +240,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       shadow.position.x = player.position.x; shadow.position.z = player.position.z;
       camera.position.lerpVectors(cameraFrom,cameraAt,blend); camera.quaternion.slerpQuaternions(angleFrom,angleAt,blend);
     }
-    camera.updateMatrixWorld(); materials.update(ranker,camera,seconds,reduce.checked);
-    characterDraws = characterTriangles = 0; renderer.render(scene,camera); dirty = false;
+    camera.updateMatrixWorld();
+    staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics);
+    materials.update(ranker,camera,seconds,reduce.checked);
+    playerDraws=playerTriangles=floorDraws=floorTriangles=0; renderer.render(scene,camera); dirty = false;
     if (firstFrame) {
       firstFrame = false;
       arrival.classList.remove('loading');
@@ -243,7 +255,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics) {
       samples.push(frameMs); if (samples.length > 120) samples.shift();
       document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
-        ...seating.info,cameraQuaternion:camera.quaternion.toArray(),gpu,characterDraws,characterTriangles,camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        ...seating.info,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
         frameMs, meanFrameMs:samples.reduce((a,b)=>a+b,0)/samples.length });
     }
   });
@@ -262,7 +274,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (reduce.checked && seating.mounted) { cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); }
     camera.updateMatrixWorld();
     seating.updateTargets(dt, camera.position.distanceToSquared(cameraFrom)>1e-10 || camera.quaternion.angleTo(angleFrom)>.00001);
-    ranker.update(lights,player.position,dt); findZone();
+    ranker.update(lights,staff?.lightAt??player.position,dt); findZone();
     return zone.textContent ?? undefined;
   };
 }
