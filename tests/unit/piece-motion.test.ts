@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Vector3 } from 'three';
+import { Mesh, PlaneGeometry, Scene, Vector3 } from 'three';
+import {clearTableIllustrations} from '../../src/floor/station-decor.ts';
+import type {Station} from '../../src/floor/resort-seating.ts';
 import titles from '../../data/machine-rules.json' with {type:'json'};
 import { chipCounts, dieFaces, dieHeight, dieOrientation, euroPockets, reelAt, usPockets } from '../../src/floor/piece-motion.ts';
 
@@ -27,4 +29,15 @@ describe('committed physical outcomes',()=>{
     for(const amount of [0,1,24,101,1254,75301,123456789])
       expect(chipCounts(amount).reduce((sum,r)=>sum+r.count*r.denom,0)).toBe(amount);
   });
+});
+
+it('keeps decorative cards off a shared felt until the last presentation leaves',()=>{
+  const scene=new Scene(),geo=new PlaneGeometry(.13,.18),mesh=new Mesh(geo);
+  mesh.name='Nave__cards';mesh.rotation.x=-Math.PI/2;mesh.position.y=1.056;scene.add(mesh);scene.updateMatrixWorld(true);
+  const station:Station={id:'pit',label:'Blackjack',kind:'table',bounds:[-1,0,-1,1,2,1],target:[0,1.05,0],seats:[]};
+  const before=Array.from(geo.index!.array),leaveNpc=clearTableIllustrations(scene,station);
+  const hidden=Array.from(geo.index!.array),leaveGuest=clearTableIllustrations(scene,station);
+  expect(hidden).not.toEqual(before);
+  leaveNpc();expect(Array.from(geo.index!.array)).toEqual(hidden);
+  leaveGuest();expect(Array.from(geo.index!.array)).toEqual(before);
 });
