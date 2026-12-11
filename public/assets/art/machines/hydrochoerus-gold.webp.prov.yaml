@@ -1,0 +1,6 @@
+source: art/machines/sources/hydrochoerus-gold.png
+tool: tools/art/machines/pack.py (Pillow Lanczos and WebP quality 86)
+date: '2026-12-11'
+license: original
+author_role: artist
+source_sha256: c1355ed3faae6d6ec0f2b7435ace1f1ef605bcb817877865d7c6626999e78e45
