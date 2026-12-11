@@ -42,3 +42,23 @@ for(const [x,z] of [[-14.6,-11.36],[-14.85,-17.96],[-13.25,-17.92]]){
   assert.equal(trace(doorway,[x,1.18,z]).length,0,'salon sight line');
 }
 console.log('All existing reachable station exits preserved; three occupied cushions and sight lines clear.');
+
+const roster=JSON.parse(await readFile('data/resort-staff.json','utf8'));
+for(const [id,{pad,slot}] of Object.entries(layout.ticketDesks)){
+  const {approach,position}=roster.stations.find(post=>post.id===id);
+  assert(paths.route(layout.spawn,approach) && paths.route(approach,position),id+' clerk approach');
+  const station=layout.stations.find(s=>s.id===id);
+  const room=id.split('-')[0];
+  for(const target of [pad,slot]){
+    const [x,y,z]=target, hit=trace([x,y+.06,z],[x,y-.01,z])[0];
+    assert.equal(hit?.object.userData.castRoom,room,id+' cue contact under paw');
+    assert(Math.abs(hit.point.y-y)<.002,id+' slip/slot height');
+    assert(!paths.clear([x,z],[x,z]),id+' solid desk collision');
+  }
+  for(const seat of station.seats){
+    const [x,z]=seat.position;
+    assert(!trace([x,1.60,z-.15],station.target).some(hit=>hit.object.userData.castRoom===room),id+' clear seated board');
+  }
+  console.log(id,'pad, slot, NPC approach, desk collider and all three seated sight lines verified.');
+}
+assert(layout.castColliders.every(([l,b,r,t])=>l<r && b<t),'ordered furniture collision bounds');

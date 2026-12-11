@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { Group } from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { F } from './model.mjs';
+import roster from '../../../data/resort-staff.json' with { type: 'json' };
 
 export const springs=[
   {id:'yuzu-spring',label:'Yuzu Spring',zone:'Yuzu Onsen Spa',center:[11.65,.335,-18.2],radii:[2.65,2],seat:[11.65,-17.5],yaw:0,exit:[11.65,-15.77]},
@@ -191,7 +192,7 @@ function salon(m,layout){
   sideTable(m,-13.84,-12.12,.34,.45,.74);
   cigarTray(m,layout,-13.86,.74,-11.94,.52,false);
   whiskeyService(m,-13.80,.74,-12.32,true);
-  sideTable(m,-14.05,-17.939999999999998,.315,.43,.755);
+  sideTable(m,-14.05,-17.94,.315,.43,.755);
   cigarTray(m,layout,-14.02,.755,-18.1,2.26,true);
   whiskeyService(m,-14.04,.755,-17.79,true);
   // Citrus already has its own timber table at y=.79.
@@ -200,18 +201,58 @@ function salon(m,layout){
   whiskeyService(m,-2.17,.79,-16.02,true);
   layout.castColliders.push(
     [-15.06,-12.95,-14.2,-10.71],[-14.18,-12.57,-13.50,-11.67],
-    [-15.31,-18.375,-14.46,-17.545],[-13.64,-18.335,-17.79,-17.505000000000003],
-    [-14.365,-18.369999999999997,-13.735,-17.509999999999998],
+    [-15.31,-18.375,-14.46,-17.545],[-13.64,-18.335,-12.79,-17.505],
+    [-14.365,-18.37,-13.735,-17.51],
   );
 }
 
+// With the board behind the clerk, the guest-facing panel reads from the booth.
+function ticketDesk(m,layout,room,postId){
+  const {position:[x,z]}=roster.stations.find(post=>post.id===postId);
+  const top=.92, cx=x+.22,cz=z+.54,round=n=>Number(n.toFixed(3));
+  layout.ticketDesks[postId]={top,pad:[round(x+.15),.94,round(z+.40)],slot:[round(x+.40),.926,round(z+.51)]};
+  layout.castColliders.push([round(cx-.45),round(cz-.20),round(cx+.45),round(cz+.20)]);
+  m.section=room;
+  m.at(cx,0,cz,0,()=>{
+    m.box(0,.066,0,.63,.12,.28,ebony);
+    m.box(0,.122,0,.65,.018,.29,F.gold);
+    m.box(0,.481,0,.59,.70,.24,whiskey);
+    m.panel(0,.50,.122,.50,.53,room==='keno'?'enamel/387166':'enamel/67434a');
+    for(const side of [-1,1]){
+      m.rod([side*.215,.31,.131],[0,.47,.131],.009,F.gold);
+      m.rod([side*.215,.43,.131],[0,.59,.131],.009,F.gold);
+    }
+    m.box(0,.842,0,.78,.038,.32,ebony);
+    m.box(0,.874,0,.88,.026,.38,F.gold);
+    m.box(0,.9035,0,.90,.033,.40,'wood/935f49');
+    // A stack of duplicate forms held by a brass clip at the guest edge.
+    const px=-.07,pz=-.14;
+    m.box(px,.929,pz,.205,.018,.113,'enamel/d3bb91');
+    m.box(px,.939,pz,.202,.002,.110,'enamel/f8e2b5');
+    m.box(px,.943,pz+.045,.154,.006,.013,F.gold);
+    for(const row of [-.032,-.012,.008])m.box(px,.941,pz+row,.146,.001,.003,'enamel/718581');
+    // The ticket mouth has a dark bottom surrounded by four sloping brass lips.
+    const sx=.18,sz=-.03, width=.079,depth=.017;
+    m.box(sx,.923,sz,width*2,.006,depth*2,'enamel/262e2b');
+    const ring=(dx,dz,y)=>[[-dx,y,dz],[dx,y,dz],[dx,y,-dz],[-dx,y,-dz]].map(([a,b,c])=>[sx+a,b,sz+c]);
+    const outside=ring(width+.015,depth+.012,.938),inside=ring(width,depth,.926);
+    for(let i=0;i<4;i++){const j=(i+1)%4;m.face([outside[i],outside[j],inside[j],inside[i]],F.gold);}
+    // A spare hexagonal pencil rests alongside the writing pad.
+    m.rod([-.25,.928,-.14],[-.207,.928,.045],.007,'enamel/d99839',6);
+    m.rod([-.252,.928,-.151],[-.25,.928,-.14],.006,F.gold,6);
+    m.rod([-.207,.928,.045],[-.205,.928,.055],.004,ebony,6);
+  });
+}
+
 export async function buildCastEnvironment(m,layout,output){
-  Object.assign(layout,{springs,ashtrays:[],castColliders:[]});
+  Object.assign(layout,{springs,ashtrays:[],castColliders:[],ticketDesks:{}});
   for(const spring of springs)bath(m,spring);
   salon(m,layout);
+  ticketDesk(m,layout,'keno','keno-booth');
+  ticketDesk(m,layout,'book','book-booth');
   m.bake(layout.lights,[...layout.colliders,...layout.castColliders]);
   const root=new Group();root.name='Spring baths and whiskey salon';m.finish(root);
-  const rooms={'Hot Spring VIP Lounge':'vip','Yuzu Onsen Spa':'onsen','Citrus Bar':'citrus'};
+  const rooms={'Hot Spring VIP Lounge':'vip','Yuzu Onsen Spa':'onsen','Citrus Bar':'citrus',keno:'keno',book:'book'};
   for(const obj of root.children)obj.userData.castRoom=rooms[obj.name.split(' / ')[0]];
   const water=root.children.find(obj=>obj.material.name==='water').material.clone();
   water.opacity=.98;water.transparent=true;
@@ -219,7 +260,7 @@ export async function buildCastEnvironment(m,layout,output){
   const bytes=await new GLTFExporter().parseAsync(root,{binary:true});
   writeFileSync(output+'/cast-environment.glb',Buffer.from(bytes));
   writeFileSync(output+'/cast-environment.glb.prov.yaml',[
-    'source: Original cut-stone spring baths, Deco salon furniture and cigar still lifes',
+    'source: Original cut-stone spring baths, Deco salon furniture, cigar still lifes and ticket desks',
     'tool: tools/art/resort/cast-environment.mjs', "date: '2026-12-11'", 'license: original','author_role: artist','',
   ].join('\n'));
   console.log('Cast environment:',root.children.length,'material batches,',bytes.byteLength,'bytes.');

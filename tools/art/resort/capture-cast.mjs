@@ -13,7 +13,7 @@ try {
     page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text());});
     await page.goto(url+'tools/art/resort/lookdev.html?tier='+tier);
     await page.locator('body[data-ready=true]').waitFor();
-    for(const view of ['salon','alcove','spa','citrus']){
+    for(const view of (process.argv[4]??'salon,alcove,spa,citrus,keno,book').split(',')){
       const stats=await page.evaluate(async view=>{
         const fixture=await globalThis.castFixture(view);
         const timing=await globalThis.benchmark();
