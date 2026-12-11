@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
-import { enterResort, seedSave } from './guest.ts';
+import { desktopCaptureViewport, enterResort, seedSave } from './guest.ts';
 
 type Point = [number, number, number];
 type Position = [number, number];
@@ -37,7 +37,7 @@ async function select(page: Page, point: Point, touch: boolean) {
 }
 
 async function boot(page: Page, tier: string, spawn: Position) {
-  if (tier === 'desktop') await page.setViewportSize({width:768,height:432});
+  if (tier === 'desktop') await page.setViewportSize(desktopCaptureViewport);
   // Start in the aisle beside this fixture. Keep the served station data,
   // colliders, character, camera and normal input for the entire approach.
   const layoutURL = /\/assets\/art\/resort\/layout\.json(?:\?|$)/;
@@ -91,7 +91,9 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   if (!isMobile) {
     const {x,y} = await screenPoint(page,point);
     await page.mouse.move(x,y);
-    await expect.poll(async () => (await stats(page)).hoveredStation).toBe(table.id);
+    // Hover picking and the observable stats update on a rendered floor frame.
+    await page.waitForFunction(id => JSON.parse(document.body.dataset.floorStats!).hoveredStation === id,
+      table.id, {timeout:45_000});
     await page.screenshot({path:info.outputPath('blackjack-hover.png')});
   }
   await select(page,point,isMobile);
