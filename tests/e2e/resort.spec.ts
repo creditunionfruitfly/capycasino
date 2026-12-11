@@ -178,7 +178,7 @@ test('migrates the guest register, resumes a named run and stages a replacement'
   await expect(page.locator('#player-balance')).toHaveText('CB$ 100,000');
   await expect(page.getByRole('meter',{name:'Heat'})).toHaveJSProperty('value',0);
   await expect(page.locator('#loss-count')).toHaveText('3 of 3 poker losses left');
-  expect(await stored()).toMatchObject({schemaVersion:3,name:longName,seed:'old-guest-book',ticks:137});
+  expect(await stored()).toMatchObject({schemaVersion:4,name:longName,seed:'old-guest-book',ticks:137});
   const place = (await page.locator('.place').boundingBox())!, menu = (await page.locator('#floor-menu').boundingBox())!;
   expect(place.x + place.width).toBeLessThan(menu.x);
   if (isMobile) expect(place.y + place.height).toBeLessThan((await page.locator('#stick').boundingBox())!.y);
@@ -191,7 +191,7 @@ test('migrates the guest register, resumes a named run and stages a replacement'
   await page.locator('#enter').click(); await expect(page.locator('#player-name')).toHaveText(longName);
   await page.locator('#floor-menu').click(); await page.locator('#title-return').click(); await newGame.click();
   await enterResort(page,'  Fig  ');
-  expect(await stored()).toMatchObject({name:'Fig',ticks:0,balance:100000,consecutiveLosses:0});
+  expect(await stored()).toMatchObject({name:'Fig',ticks:0,balanceCents:10000000,consecutiveLosses:0});
   expect((await stored()).seed).not.toBe('old-guest-book');
 });
 

@@ -1,0 +1,6 @@
+source: Original synthesized card, chip, dice, wheel, blower and cabinet contacts
+tool: tools/audio/make-station-foley.py
+date: "2026-12-11"
+license: original
+author_role: composer
+notes: Friction, resonant impacts and geared motors rendered as mono 24 kHz PCM.

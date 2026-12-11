@@ -13,9 +13,9 @@ export function bindPlayerHud() {
   return (run: PlayerRun) => {
     const data = run.data;
     if (name.textContent !== data.name) name.textContent = data.name;
-    if (data.balance !== lastBalance) {
-      balance.textContent = `CB$ ${money.format(data.balance)}`;
-      lastBalance = data.balance;
+    if (data.balanceCents !== lastBalance) {
+      balance.textContent = `CB$ ${money.format(data.balanceCents / 100)}`;
+      lastBalance = data.balanceCents;
     }
     if (data.heat !== lastHeat) {
       const levels = heat.thresholds;

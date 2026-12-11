@@ -1,0 +1,6 @@
+source: Original Capy Casino gameplay video
+tool: tools/engine/station-render-capture.mjs using Chromium SwiftShader, trimmed with Playwright FFmpeg
+date: '2026-12-11'
+license: original
+author_role: artist
+settings: Phone, 800x400 source, near-seat spawn fixture. continuous excerpt from approaching the dealer to a three-die roll and settled receipt. encoded at 640x320, 20fps
