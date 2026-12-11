@@ -16,6 +16,12 @@ A comprehensive overview of all traditional gaming offerings, floor zones, betti
 
 Hover feedback belongs to the selected station. Selecting it starts an approach to the chair or stool, followed by the capy's sit animation and a first-person view. **Leave**, at the lower right beneath **Menu**, returns the player to the aisle. A seated guest can inspect the setup before any playable round is available.
 
+### Working stations and hot springs
+
+Keep every player seat available. Dealers stand on the working side of the felt. Poker dealers work from the end of the table, leaving both rows of chairs accessible. The Big Six presenter and the four-person craps crew serve standing guests. Staff at the Keno and Book counters face the guest area. The cashier, Ledger office, security, Citrus Bar and VIP cage have their own staff marks.
+
+The Big Cheese walks from his original lamp-lit Citrus Bar booth to his VIP booth through the public portals. The VIP cigar tables provide rests for the whales’ cigars. In the two public springs and the private VIP spring, selecting the water settles the player into the basin and frames the nose-up pose from the deck. Leave restores the walking camera at that spring’s exit.
+
 ### What appears at a table seat
 
 Two rectangular bottom bars share an edge alignment below the first-person view. The upper bar repeats the information a player could read at that table. The lower bar presents the legal kinds of choice for the displayed example alongside the chip selector, an add/clear control and the proposed CB$ stake. The seating preview uses fixed public examples and starts a fresh selection at each seat.
