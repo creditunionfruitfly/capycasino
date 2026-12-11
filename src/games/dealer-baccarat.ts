@@ -1,4 +1,4 @@
-import { cards, count, draw, shoe, type DealerProfile } from './dealer-shoe.ts';
+import { backs, cards, count, draw, shoe, type DealerProfile } from './dealer-shoe.ts';
 import type { GameAdapter, Piece } from './station-types.ts';
 
 export function bankerDraws(b: number, p3?: number) {
@@ -46,7 +46,7 @@ export const war: GameAdapter = {
     const deck = state.memory.shoe as number[];
     draw(deck, 3);
     const [p, d] = draw(deck, 2);
-    return { pieces: [...round.pieces, ...cards('War player',[p!]), ...cards('War dealer',[d!])],
+    return { pieces: [...round.pieces, ...backs('Burn',3), ...cards('War player',[p!]), ...cards('War dealer',[d!])],
       extraStakeCents: round.stakeCents, grossCents: p! % 13 >= d! % 13 ? 3 * round.stakeCents : 0 };
   },
 };

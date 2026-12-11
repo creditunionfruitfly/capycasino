@@ -1,5 +1,5 @@
 import { cardGlyph, categoryOf, highFive } from './poker-hands.ts';
-import { cards, draw, shoe } from './dealer-shoe.ts';
+import { backs, cards, draw, shoe } from './dealer-shoe.ts';
 import type { GameAdapter, JsonObject } from './station-types.ts';
 
 const scale=15**5;
@@ -64,6 +64,7 @@ export const paiGow:GameAdapter={
     const open=profile.gameId==='face-up-pai-gow-poker';
     const pieces=cards('Player',player);
     if(open)pieces.push(...displayHand('Dealer',dealer,houseWay(settings(dealer))));
+    else pieces.push(...backs('Dealer',7));
     return {pieces,actions:['House way','Set hands'],privateState:{player,dealer}};
   },
   act(profile,round,action){

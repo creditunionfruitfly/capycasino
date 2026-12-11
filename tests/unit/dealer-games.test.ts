@@ -24,7 +24,7 @@ function table(key:keyof typeof programs.profiles, order:number[], bet='Main', b
 }
 it('peeks privately, exposes only dealer upcard and settles a split with side wager once',()=>{
   const t=table('shoe-blackjack',[6,4,19,8,2,9,8,10], 'Main', 100,{'Yuzu Pair':100});
-  expect(t.first.pieces.filter(p=>p.label.startsWith('Dealer'))).toHaveLength(1);
+  expect(t.first.pieces.filter(p=>p.label.startsWith('Dealer') && p.value!=='Back')).toHaveLength(1);
   t.act('Split'); t.act('Stand');
   const result=t.act('Stand');
   expect(t.stake()).toBe(300);
@@ -71,7 +71,7 @@ it('plays every carnival main bet through a decision and never exposes a private
     ['pai-gow',['House way'],'Main'],['open-pai-gow',['House way'],'Main'],
   ] as const){
     const t=table(id,[],bet);
-    if(id!=='open-pai-gow')expect(t.first.pieces.some(p=>p.label.startsWith('Dealer') || p.label.startsWith('Board'))).toBe(false);
+    if(id!=='open-pai-gow')expect(t.first.pieces.some(p=>(p.label.startsWith('Dealer') || p.label.startsWith('Board')) && p.value!=='Back')).toBe(false);
     let r:GameStep=t.first;
     for(const action of actions)r=t.act(action);
     expect(Number.isSafeInteger(r.grossCents)).toBe(true);
