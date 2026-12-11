@@ -11,7 +11,7 @@ import type {GameStep, StationRound, StationState} from '../../src/games/station
 const rng=createRng('regressions');
 function table(key:keyof typeof programs.profiles, order:number[], bet='Main', base=100, side:Record<string,number>={}) {
   const profile=programs.profiles[key], game=dealerGames[profile.gameId]!;
-  const state:StationState & {sideBets:Record<string,number>}={sequence:0,memory:{shoeKey:profile.title,shoe:[...Array(52).fill(1),...order.reverse()]},sideBets:side};
+  const state:StationState & {sideBets:Record<string,number>}={sequence:0,memory:{shoeKey:profile.title,shoe:[...Array(104).fill(1),...order.reverse()]},sideBets:side};
   let result=game.start(profile,bet,base,rng,state), stake=base+(result.extraStakeCents??0);
   function act(action:string) {
     expect(result.actions).toContain(action);
@@ -154,5 +154,25 @@ it('claims one stud progressive ticket against the updated shared meter, even on
     const fold=game.act!(profile,{pieces:start.pieces,privateState:start.privateState,stakeCents:600} as StationRound,'Fold',rng,state);
     expect(fold.grossCents).toBe(expected);
     expect(fold.shared).toBeUndefined();
+  }
+});
+
+it('continues dealt pitch shoes and reshuffles only before a deal below the cut',async()=>{
+  const {shoe,draw,blackjackReserve,cutPosition}=await import('../../src/games/dealer-shoe.ts');
+  expect([1,2,6].map(blackjackReserve)).toEqual([30,40,61]);
+  for(const [key,cut] of [
+    ['pitch-blackjack',30],['vip-double-blackjack',40],['shoe-blackjack',78],['vip-shoe-blackjack',78],
+    ['free-soak',78],['yuzu-21',72],['capy-war',78],['mini-baccarat',104],['ez-baccarat',104],
+  ] as const){
+    const p=programs.profiles[key],state:StationState={sequence:0,memory:{}};
+    expect(cutPosition(p)).toBe(cut);
+    const first=shoe(p,state,rng);
+    if(p.gameId.includes('blackjack')||p.gameId==='spanish-21')expect(cut).toBeGreaterThanOrEqual(blackjackReserve(p.decks));
+    draw(first,first.length-cut);
+    expect(shoe(p,state,rng)).toBe(first);
+    const saved:StationState=JSON.parse(JSON.stringify(state));
+    expect(shoe(p,saved,rng)).toEqual(first);
+    draw(first,1);const second=shoe(p,state,rng);
+    expect(second).not.toBe(first);expect(second).toHaveLength((p.gameId==='spanish-21'?48:52)*p.decks);
   }
 });

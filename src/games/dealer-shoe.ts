@@ -4,6 +4,7 @@ import type { Piece, StationState, TableProfile } from './station-types.ts';
 
 export interface DealerProfile extends TableProfile {
   decks?: number;
+  cutCards?: number;
   pairGrossPay?: number;
   bonus21?: Record<string,number>;
   commissionBps?: number;
@@ -13,11 +14,29 @@ export interface DealerProfile extends TableProfile {
   tripsGross?: Record<string, number>;
 }
 
+/** Four player hands may have at most 20 low points each before their final card.
+ * The dealer has at most 16 before its final card (a hit on soft 17 has only seven low points).
+ * Count the longest possible subset at that combined point budget, then reserve five finish cards. */
+export function blackjackReserve(decks:number) {
+  let points=96,cards=5;
+  for(let value=1;value<=10;value++){
+    const available=4*decks*(value===10?4:1);
+    const take=Math.min(available,Math.floor(points/value));
+    cards+=take;points-=take*value;
+  }
+  return Math.min(52*decks,cards);
+}
+export function cutPosition(profile:DealerProfile) {
+  if(profile.cutCards!==undefined)return profile.cutCards;
+  const decks=profile.decks??1;
+  const minimum=profile.gameId.includes('baccarat')?6:profile.gameId==='casino-war'?7:blackjackReserve(decks);
+  return Math.max(minimum,Math.ceil((profile.gameId==='spanish-21'?48:52)*decks/4));
+}
 export function shoe(profile: DealerProfile, state: StationState, rng: Rng, fresh = false) {
   const decks = profile.decks ?? 1;
   const key = profile.id ?? profile.title;
   const previous = state.memory.shoe as number[] | undefined;
-  if (!fresh && state.memory.shoeKey === key && previous && previous.length >= Math.min(decks * 52, 52)) return previous;
+  if (!fresh && state.memory.shoeKey === key && previous && previous.length >= cutPosition(profile)) return previous;
   const cards = Array.from({length: decks * 52}, (_, i) => i % 52)
     .filter(c => profile.gameId !== 'spanish-21' || c % 13 !== 8);
   if (profile.gameId.includes('pai-gow')) cards.push(52);
