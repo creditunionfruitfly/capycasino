@@ -25,6 +25,7 @@ export interface Roster {
   handoffSeconds: number;
   boothSeconds: number;
   bossShiftSeconds?: number;
+  reliefRoom?: number[];
   stations: Post[];
   residents: Resident[];
   specialistCircuit?: {actor:string; posts:string[]; dwellSeconds:number; route?: number[][]};
@@ -102,6 +103,13 @@ export function staffSchedule(roster: Roster, seed: string, aisle?: (from:Point,
   const toPit=tusk&&marlowe ? routeThrough([marlowe.position,meeting]) : [];
   const toOffice=tusk&&marlowe ? routeThrough([tusk.position,marlowe.position]) : [];
   const duration=(route:number[][])=>route.slice(1).reduce((t,p,i)=>t+distance(route[i]!,p)/.8,0);
+  // Supporting staff enter through the office corridor. The optional room
+  // mark lets a later floor pack move that doorway without changing rotations.
+  const reliefRoom=roster.reliefRoom??marlowe?.position;
+  const reliefRoutes=roster.stations.map(post=>{
+    const inbound=reliefRoom?routeThrough([reliefRoom,post.approach]):[post.approach];
+    return {inbound,outbound:[...inbound].reverse(),seconds:duration(inbound)};
+  });
   const inbound=duration(toPit),outbound=duration(toOffice);
   function walkRoute(p:CastPose,route:number[][],elapsed:number,action:string) {
     let t=elapsed;
@@ -206,7 +214,13 @@ export function staffSchedule(roster: Roster, seed: string, aisle?: (from:Point,
         spare.yaw=bearing(post.position,post.approach); spare.action='tap-out'; spare.time=elapsed;
       }
       poses.push(dealer);
-      if (arriving || leaving || (!/^(staff|relief)-/.test(off) && off!==circuit?.actor)) poses.push(spare);
+      const support=/^(staff|relief)-/.test(off), route=reliefRoutes[index]!;
+      const approachAt=roster.handoffSeconds-5-route.seconds;
+      const inbound=support && next && elapsed>=approachAt && !arriving;
+      const outbound=support && previous && elapsed>=5 && elapsed<5+route.seconds;
+      if(inbound)walkRoute(spare,route.inbound,elapsed-approachAt,'brisk-walk');
+      if(outbound)walkRoute(spare,route.outbound,elapsed-5,'brisk-walk');
+      if (arriving || leaving || inbound || outbound || (!support && off!==circuit?.actor)) poses.push(spare);
     }
     if (circuit && transit && elapsed>=5 && elapsed<roster.handoffSeconds-5) {
       const to=roster.stations.find(s=>s.id===circuit.posts[1-leg%2])!;
