@@ -192,6 +192,10 @@
     {
       "id": "seedling-squad",
       "enabled": false
+    },
+    {
+      "id": "resort-cast",
+      "enabled": false
     }
   ]
 }
