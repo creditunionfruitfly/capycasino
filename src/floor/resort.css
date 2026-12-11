@@ -23,9 +23,9 @@
 .room-credit b,.room-credit span,.place span,.place strong { display:block }
 .room-credit b { font-size:clamp(21px,2.6vw,44px); font-style:italic; line-height:1.1 }.room-credit span { color:#f4dda9 }
 .player-hud,.menu-button { position:fixed; top:max(14px,env(safe-area-inset-top)) }
-.player-hud { left:max(14px,env(safe-area-inset-left)); display:grid; justify-items:start; gap:5px; pointer-events:none }
+.player-hud { left:max(14px,env(safe-area-inset-left)); display:grid; grid-template-columns:max-content 1fr; justify-items:start; gap:5px; pointer-events:none }
 .place,.menu-button,#floor-labor { color:var(--paper); border:1px solid #b89560; background:#0b2924ed }
-.place { padding:6px 14px; border-left:3px solid var(--gold) !important }.place span { font-size:9px; color:#e9c589 }.place strong { font-size:20px; line-height:1.2 }
+.place { grid-column:1 / -1; padding:6px 14px; border-left:3px solid var(--gold) !important }.place span { font-size:9px; color:#e9c589 }.place strong { font-size:20px; line-height:1.2 }
 #floor-labor { pointer-events:auto; min-height:44px; min-width:76px; padding:4px 16px }
 .menu-button { right:max(14px,env(safe-area-inset-right)); min-height:44px; min-width:66px }
 #leave-seat { top:auto; bottom:max(14px,env(safe-area-inset-bottom)) }
