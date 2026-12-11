@@ -20,10 +20,10 @@ export function bindGameDirectory(stations:Station[],session:RunSession,open:(p:
       const prior=Math.max(Number(wagers['floor-meters']?.memory[pokerEventKey(e.profile.id)]??0),
         Number(wagers[e.station.id]?.memory['event-'+e.profile.id]??0));
       const event=e.profile.entryCents?nextPokerEvent(e.profile.id,ticks,prior):undefined;
-      post.textContent=location+' · '+(e.occupied?'Current round in progress':event?
+      post.textContent=location+' · '+(e.resume?'Your wager is in play':e.receipt?'Your ticket has settled':e.occupied?'Current round in progress':event?
         'Event '+event.number+' · '+pokerStartLabel(event.tick)+' · Start now':e.now?'Available now':
         e.queued?'Current shared draw closes in '+e.wait+'s':('Next session in '+Math.floor(e.wait/60)+'m '+e.wait%60+'s'));
-      visit.disabled=e.occupied;visit.textContent=e.queued?'Wait at station':e.profile.entryCents?'Go to tournament':'Go to station';
+      visit.disabled=e.occupied;visit.textContent=e.resume?'Return to wager':e.receipt?'View ticket receipt':e.queued?'Wait at station':e.profile.entryCents?'Go to tournament':'Go to station';
     }
     update();select.onchange=update;
     visit.onclick=()=>{
