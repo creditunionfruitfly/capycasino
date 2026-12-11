@@ -134,6 +134,30 @@ const idle=new AnimationClip('capy.player.shared.idle',4,[
   rotation('ear_l_01',[0,0,1],[0,0,-.24,0,0],[0,2.3,2.4,2.65,4]),
   ...['l','r'].map(s=>new VectorKeyframeTrack('eye_'+s+'.scale',[0,2.7,2.78,2.90,4],[1,1,1,1,1,1,1,.12,1,1,1,1,1,1,1])),
 ]);
+// The short legs tuck under the console as the pelvis lifts onto the 63 cm cushion.
+// The last frame holds contact; the runtime can reverse the same weight transfer to stand.
+const sitTimes=[0,4/30,10/30,15/30,18/30];
+const bend=(name,angles)=>rotation(name,[1,0,0],angles,sitTimes);
+const sitTracks=[
+  new VectorKeyframeTrack('hips.position',sitTimes,[
+    0,.57,0, 0,.545,.035, 0,.845,.063, 0,.79,.024, 0,.779,.017,
+  ]),
+  bend('spine_01',[0,.14,.21,.12,.085]),
+  bend('neck',[0,-.06,-.12,-.08,-.055]),
+];
+for(const [side,tag] of [[1,'l'],[-1,'r']]) {
+  const thigh='thigh_'+tag;
+  // Allow the upper leg to roll in its socket as bent thighs take the weight.
+  sitTracks.push(new VectorKeyframeTrack(thigh+'.position',sitTimes,[
+    .18*side,-.13,0, .18*side,-.13,.014, .18*side,-.065,.06,
+    .18*side,.005,.083, .18*side,.008,.085,
+  ]), bend(thigh,[0,-.34,-1.17,-1.63,-1.65]),
+  bend('shin_'+tag,[0,.62,1.42,1.70,1.75]),
+  bend('foot_'+tag,[0,-.16,-.22,.11,.24]),
+  bend('shoulder_'+tag,[0,-.19,-.50,-.34,-.30]),
+  bend('forearm_'+tag,[0,-.12,-.46,-.86,-.93]));
+}
+const sit=new AnimationClip('capy.player.shared.sit',.6,sitTracks);
 Object.assign(globalThis,{ FileReader: class {
   readAsArrayBuffer(blob) { blob.arrayBuffer().then(buffer=>{ this.result=buffer; this.onloadend?.(); }); }
 }});
@@ -142,6 +166,6 @@ exporter.register(writer => ({name:'Original authoring metadata',afterParse() {
   const exportedWalk = writer.json.animations.find(clip=>clip.name===walk.name);
   exportedWalk.extras = {authoredSpeed:1.6};
 }}));
-const data=await exporter.parseAsync(group,{binary:true,animations:[idle,walk],trs:true});
-writeAsset('player.glb',Buffer.from(data),'art/rig/skeleton.json and art/palette.json; original sculpt and keyframes','tools/art/resort/player.mjs');
+const data=await exporter.parseAsync(group,{binary:true,animations:[idle,walk,sit],trs:true});
+writeAsset('player.glb',Buffer.from(data),'art/rig/skeleton.json and art/palette.json; original sculpt, locomotion and seated keyframes','tools/art/resort/player.mjs');
 console.log(`Player: ${arrays.position.length/9} flat triangles, ${bones.length} joints, ${data.byteLength} bytes`);

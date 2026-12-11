@@ -76,6 +76,32 @@ window.testFloor=async(url)=>{
   draw();
   return {finishes:[...finishes].sort(),invalid:[...invalid],calls:renderer.info.render.calls};
 };
+// Review the held, skinned pose against the same floor and cushions the player uses.
+let seatingFloor;
+window.seatedFixture=async(id)=>{
+  const layout=await (await fetch(assetUrl('art/resort/layout.json'))).json();
+  const fixture=layout.stations.find(s=>s.id===id);
+  if(!seatingFloor){
+    seatingFloor=(await new GLTFLoader().loadAsync(assetUrl('art/resort/floor.glb'))).scene;
+    materials.apply(seatingFloor);scene.clear();scene.add(seatingFloor,player.scene);
+  }
+  const seat=fixture.seats[0];
+  player.scene.visible=true;
+  player.scene.position.set(seat.position[0],fixture.kind==='booth'?-.04:0,seat.position[1]);
+  player.scene.rotation.y=seat.yaw;
+  mixer.stopAllAction();
+  const sit=player.animations.find(c=>c.name==='capy.player.shared.sit');
+  const seated=mixer.clipAction(sit).setLoop(T.LoopOnce,1);
+  seated.clampWhenFinished=true;seated.play();mixer.update(sit.duration);
+  player.scene.updateMatrixWorld(true);
+  const at=(x,y,z)=>player.scene.localToWorld(new T.Vector3(x,y,z));
+  const lights=layout.lights.map(({position,color,intensity,range},id)=>({id,position:new T.Vector3(...position),color:new T.Color(color),intensity,range}));
+  ranker.update(lights,at(0,1.2,0),1);
+  camera.fov=49;camera.updateProjectionMatrix();
+  camera.position.copy(at(2.40,1.50,.31));camera.lookAt(at(0,.94,.10));draw();
+  const joint=name=>player.scene.worldToLocal(player.scene.getObjectByName(name).getWorldPosition(new T.Vector3())).toArray();
+  return {id,knee:joint('shin_l'),eye:joint('eye_l'),wrist:joint('wrist_l'),joints:skinned.skeleton.bones.length,triangles:skinned.geometry.attributes.position.count/3};
+};
 const gl=renderer.getContext(),debugInfo=gl.getExtension('WEBGL_debug_renderer_info');
 window.testInfo={driver:debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL): 'unknown',delta,joints:skinned.skeleton.bones.length,triangles:rest.length/3,clips:player.animations.map(a=>a.name),gl:renderer.getContext().getParameter(renderer.getContext().VERSION)};
 draw();

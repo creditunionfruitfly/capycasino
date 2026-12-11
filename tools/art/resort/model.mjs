@@ -31,6 +31,7 @@ export class Model {
     if (!this.batches.has(key)) this.batches.set(key, { p:[], n:[], c:[], uv:[], index:[], id });
     const b = this.batches.get(key);
     const pos = points.map(p => vector(p).applyMatrix4(this.matrix));
+    if (this.stationBox) for (const v of pos) this.stationBox.expandByPoint(v);
     const n = pos[1].clone().sub(pos[0]).cross(pos[2].clone().sub(pos[0])).normalize();
     const repeat = id === 'carpet' ? 2.7 : ['felt','leather','brass','enamel','foliage'].includes(id) ? .55 : 1.8;
     const normal = vector(points[1]).sub(vector(points[0])).cross(vector(points[2]).sub(vector(points[0]))).normalize();

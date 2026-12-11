@@ -1,4 +1,5 @@
 import { F, inscription } from './model.mjs';
+import { startStation } from './stations.mjs';
 
 export function stool(m,x,z,swatch=F.berry) {
   m.drum(x,.015,z,.31,.30,.07,.25,.24,8,F.trim);
@@ -17,9 +18,14 @@ export function chair(m,x,z,yaw) {
 
 export function slot(m,x,style,family='video') {
   const shade=[F.wine,F.turquoise,F.midnight,F.wood][style%4];
+  let station;
   m.at(x,0,0,0,()=>{
-    if(family==='terminal'){
+    const terminal=family==='terminal';
+    if(!terminal) station=startStation(m,'cabinet',[0,1.58,.31]);
+    const seatAt=(z,swatch)=>{station.seat(0,z,Math.PI);stool(m,0,z,swatch);};
+    if(terminal){
       m.drum(0,.03,0,.47,.42,.65,.30,.30,8,F.midnight);
+      station=startStation(m,'terminal',[0,1.09,.045]);
       m.box(0,.74,0,1.16,.26,.72,shade);
       m.face([[-.58,.86,.41],[.58,.86,.41],[.58,1.30,-.32],[-.58,1.30,-.32]],F.gold);
       m.face([[-.52,.895,.374],[.52,.895,.374],[.52,1.28,-.27],[-.52,1.28,-.27]],F.turquoise);
@@ -27,7 +33,7 @@ export function slot(m,x,style,family='video') {
         const z=.28-j*.18,y=.97+j*.11;
         m.face([[-.45+i*.22,y,z],[-.28+i*.22,y,z],[-.28+i*.22,y+.063,z-.10],[-.45+i*.22,y+.063,z-.10]],(i+j)%2?F.wine:F.midnight);
       }
-      stool(m,0,.98,'leather/357270');
+      seatAt(.98,'leather/357270');
       return;
     }
     // Cabinet cross-section includes the kick plate, angled deck and monitor surround.
@@ -73,8 +79,16 @@ export function slot(m,x,style,family='video') {
     m.panel(0,2.09,.249,1.17,.115,[F.red,F.celadon,F.bright][style%3]);
     m.box(0,1.106,.51,.84,.038,.16,F.midnight);
     for(let i=0;i<3;i++)m.box(-.2+i*.2,1.128,.51,.13,.026,.078,i===2?F.bright:F.celadon);
-    stool(m,0,1.02,style%2?F.berry:'leather/357270');
+    if(family==='stepper') {
+      // The lever knob projects 13 mm into the next cabinet's rectangular envelope.
+      // Clip only that fringe on the lever side, behind the adjacent finish.
+      const leverSign=m.matrix.elements[0]>0?1:-1;
+      if(leverSign>0) station.box.max.x=Math.min(station.box.max.x,station.target[0]+.832);
+      else station.box.min.x=Math.max(station.box.min.x,station.target[0]-.832);
+    }
+    seatAt(1.02,style%2?F.berry:'leather/357270');
   });
+  return station;
 }
 
 export function plaque(m,text,x,y,z,width,yaw=0) {
@@ -142,7 +156,9 @@ function betGrid(m,x,z,width,depth,rows,cols) {
   for(let i=0;i<=cols;i++)m.box(x-width/2+i*width/cols,1.052,z,.012,.008,depth,F.ivory);
 }
 export function table(m,x,z,type,variant=0,yaw=0) {
+  let station;
   m.at(x,0,z,yaw,()=>{
+    if(type!=='craps') station=startStation(m,'table',[0,1.05,0]);
     const long=['roulette','craps','baccarat','poker'].includes(type),width=long?4:2.9;
     const felt=variant%3===1?'felt/466d91':variant%3===2?'felt/965065':F.jade;
     for(const s of [-1,1]) {
@@ -173,9 +189,11 @@ export function table(m,x,z,type,variant=0,yaw=0) {
         for(let i=0;i<6;i++)m.box(1+i*.095,1.88-(i%3)*.06,-.49,.067,.05,.012,i%2?F.red:F.celadon);
       }
     }
-    for(const i of [-1,0,1])chair(m,i*width*.35,1.34-.24*Math.abs(i),Math.PI+i*.32);
-    if(type==='poker')for(const i of [-1,0,1])chair(m,i*width*.35,-1.34+.24*Math.abs(i),-i*.32);
+    const seatAt=(sx,sz,angle)=>{station?.seat(sx,sz,angle);chair(m,sx,sz,angle);};
+    for(const i of [-1,0,1])seatAt(i*width*.35,1.34-.24*Math.abs(i),Math.PI+i*.32);
+    if(type==='poker')for(const i of [-1,0,1])seatAt(i*width*.35,-1.34+.24*Math.abs(i),-i*.32);
   });
+  return station;
 }
 
 export function moneyWheel(m,x,z) {
