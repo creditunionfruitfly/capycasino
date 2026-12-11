@@ -8,6 +8,22 @@ export function npcTurnDue(wagers:StationLedger,ticks:number){
   const scheduled=wagers[scheduleKey]?.memory.nextTick;
   return typeof scheduled==='number'?scheduled<=ticks:ticks>=cfg.npcTurnTicks;
 }
+// Finish a neighboring reservation before another guest deals from this physical shoe.
+export function finishNpcShoe(seed:string,wagers:StationLedger,station:string,ticks:number,resolve:NpcResolver):StationLedger {
+  const id='npc-'+station,npc=wagers[id],hand=npc?.round;
+  if(!hand || hand.grossCents!==undefined || !hand.actions.includes('Stand') || npc?.memory.shoeKey!==hand.profileId)return wagers;
+  const actor=resolve(station,ticks,hand.profileId);
+  if(!actor || actor.profile.id!==hand.profileId)throw Error('The dealer is finishing the previous hand.');
+  const physical=wagers[station],meta={...wagers[scheduleKey]?.memory};
+  const result=wagerTransition(seed,npcWallet(wagers,station),wagers,{station:id,profileId:hand.profileId,
+    sequence:hand.id,step:hand.step,stakeCents:hand.stakeCents,bet:hand.bet,action:'Stand'},actor.profile,actor.adapter);
+  // A pre-upgrade save can already have a different guest shoe. Finish the NPC from its
+  // reserved deck while preserving any subsequent guest draws or complete reshuffles.
+  const same=physical?.memory.shoeKey===npc.memory.shoeKey && JSON.stringify(physical.memory.shoe)===JSON.stringify(npc.memory.shoe);
+  const next:StationLedger={...result.wagers,[scheduleKey]:{sequence:0,memory:{...meta,[id]:result.balanceCents}}};
+  if(!physical || same)next[station]={...physical,sequence:physical?.sequence??0,memory:result.wagers[id]!.memory};
+  return next;
+}
 export function npcRound(seed:string,wagers:StationLedger,ticks:number,playerStation:string|undefined,resolve:NpcResolver):{wagers:StationLedger;event?:{station:string;seat:number;round:StationRound;tick:number}}|undefined {
   if(!npcTurnDue(wagers,ticks))return;
   const meta={...wagers[scheduleKey]?.memory};
@@ -21,6 +37,10 @@ export function npcRound(seed:string,wagers:StationLedger,ticks:number,playerSta
   const actor=resolve(seat.station,tick,pending?.profileId);
   if(!actor || playerStation===seat.station || (guest?.round && guest.round.grossCents===undefined))return {wagers:pass};
   const {profile,adapter}=actor;
+  if(pending && old?.memory.shoeKey===pending.profileId && pending.actions.includes('Stand')){
+    const next=finishNpcShoe(seed,pass,seat.station,tick,resolve);
+    return {wagers:next,event:{station:seat.station,seat:seat.seat,round:next[id]!.round!,tick}};
+  }
   const budget=Number(meta[id]??cfg.npcBankrollCents);
   if(!pending && budget<profile.minCents)return {wagers:pass};
   const action=pending && ['Reveal','Stand','Draw','Roll','Check','Call','Play','House way','Let ride','Surrender','Fold'].find(a=>pending.actions.includes(a));

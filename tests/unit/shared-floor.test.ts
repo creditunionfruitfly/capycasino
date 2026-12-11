@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest';
 import {createRng} from '../../src/core/rng.ts';
 import {linkedTableAdapter,liveTableBoard} from '../../src/games/shared-table.ts';
-import {npcRound,npcWallet} from '../../src/games/npc-rounds.ts';
+import {finishNpcShoe,npcRound,npcWallet} from '../../src/games/npc-rounds.ts';
 import {machineAdapter} from '../../src/games/machines.ts';
 import type {GameAdapter,StationRound} from '../../src/games/station-types.ts';
 import {validLedger,type StationLedger} from '../../src/games/station-ledger.ts';
@@ -44,4 +44,35 @@ it('NPCs use the same settlement adapter and cabinet memory across leave and rel
   expect(npcRound('floor',turn.wagers,30,undefined,resolve)).toBeUndefined();
   expect(npcRound('floor',turn.wagers,60,undefined,resolve)).toEqual(npcRound('floor',JSON.parse(JSON.stringify(turn.wagers)),60,undefined,resolve));
   expect(npcRound('floor',initial,30,physical,resolve)?.event).toBeUndefined();
+});
+
+it('closes an outstanding NPC hand from its pinned shoe before a guest opens another program',()=>{
+  const station=sessions.npcSeats[0]!.station,id='npc-'+station;
+  const shoe={...catalog.profiles['shoe-blackjack'],id:'shoe-blackjack'};
+  const pitch={...catalog.profiles['pitch-blackjack'],id:'pitch-blackjack'};
+  const dealer:GameAdapter={
+    start(p,_bet,_stake,_rng,state){
+      state.memory.shoeKey=p.id!;
+      state.memory.shoe=p.id===shoe.id?[7,2,19]:[42,37];
+      return {pieces:[],actions:['Stand'],privateState:{},state:state.memory};
+    },
+    act(_p,_h,_a,_rng,state){
+      const card=(state.memory.shoe as number[]).pop()!;
+      return {pieces:[{kind:'card',label:'Dealer',value:String(card)}],grossCents:200,state:state.memory};
+    }
+  };
+  const resolve=(_station:string,_tick:number,pinned?:string)=>({profile:pinned===shoe.id?shoe:pitch,adapter:dealer});
+  const start=npcRound('rng',{},30,undefined,()=>({profile:shoe,adapter:dealer}))!.wagers;
+  const before=npcWallet(start,station);
+  const closed=finishNpcShoe('rng',JSON.parse(JSON.stringify(start)),station,6000,resolve);
+  expect(closed[id]!.round!.pieces[0]!.value).toBe('19');
+  expect(npcWallet(closed,station)).toBe(before+200);
+  expect(closed[station]!.memory.shoe).toEqual([7,2]);
+  expect(finishNpcShoe('rng',closed,station,6010,resolve)).toBe(closed);
+  expect(start[station]!.memory.shoe).toEqual([7,2,19]);
+  // Preserve an already advanced player shoe on a legacy save.
+  const changed={...start,[station]:{sequence:0,memory:{shoeKey:pitch.id,shoe:[42]}}};
+  const recovered=finishNpcShoe('rng',changed,station,6000,resolve);
+  expect(recovered[id]!.round!.pieces[0]!.value).toBe('19');
+  expect(recovered[station]!.memory).toEqual(changed[station]!.memory);
 });
