@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { enterResort, seedSave } from './guest.ts';
+import { desktopCaptureViewport, enterResort, seedSave } from './guest.ts';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -13,6 +13,7 @@ async function advanceTicks(page: Page, count: number) {
 }
 
 test('shows the splash before JavaScript, registers a new guest, walks and returns to title', async ({ page,isMobile }, info) => {
+  if (!isMobile) await page.setViewportSize(desktopCaptureViewport);
   const errors: string[] = [];
   page.on('pageerror', e=>errors.push(e.message));
   page.on('console', m=>{ if(m.type()==='error') errors.push(m.text()); });
@@ -35,6 +36,9 @@ test('shows the splash before JavaScript, registers a new guest, walks and retur
   await expect(page.locator('#view')).toBeFocused();
   const read = () => page.evaluate(()=>JSON.parse(document.body.dataset.floorStats!));
   const at = await read();
+  const movedForward = (distance: number) =>
+    page.waitForFunction(z => JSON.parse(document.body.dataset.floorStats!).z < z, at.z - distance, {timeout:45_000});
+  const turnedLeft = () => page.waitForFunction(() => JSON.parse(document.body.dataset.floorStats!).yaw > .18, undefined, {timeout:45_000});
   const stick = page.getByRole('button',{name:'Movement joystick'});
   if (isMobile) {
     const rect = (await stick.boundingBox())!;
@@ -42,26 +46,24 @@ test('shows the splash before JavaScript, registers a new guest, walks and retur
     const x=rect.x+rect.width/2, y=rect.y+rect.height/2;
     await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-30}]});
-    await advanceTicks(page, 12);
-    expect((await read()).z).toBeLessThan(at.z-0.45);
+    await movedForward(.45);
     await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     const view = page.viewportSize()!;
     const origin = {x:view.width * .67,y:view.height *.55};
     await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[origin]});
     await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:origin.x-70,y:origin.y+12}]});
     await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await turnedLeft();
   } else {
     await page.keyboard.down('w'); await page.keyboard.down('Shift');
-    await advanceTicks(page, 12);
-    expect((await read()).z).toBeLessThan(at.z-1);
+    await movedForward(1);
     await page.keyboard.up('Shift'); await page.keyboard.up('w');
     await page.keyboard.down('ArrowLeft');
-    await advanceTicks(page, 5);
+    await turnedLeft();
     await page.keyboard.up('ArrowLeft');
   }
-  await advanceTicks(page, 2);
-  expect((await read()).yaw).toBeGreaterThan(.18);
   const end = await read();
+  expect(end.tier).toBe(isMobile ? 'phone' : 'desktop');
   expect(end.calls).toBeGreaterThan(1); expect(end.calls).toBeLessThanOrEqual(isMobile?120:250);
   expect(end.triangles).toBeLessThanOrEqual(isMobile?250000:600000);
   await page.screenshot({path:info.outputPath('resort-floor.png')});

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { enterResort } from './guest.ts';
+import { desktopCaptureViewport, enterResort } from './guest.ts';
 
 const expectCommit = process.env.EXPECT_COMMIT;
 
@@ -22,7 +22,8 @@ test.beforeAll(async ({ request, baseURL }) => {
   throw new Error(`The live site still serves ${seen}, not ${expectCommit}, after 5 minutes.`);
 });
 
-test('boots the casino floor with no console errors', async ({ page }, testInfo) => {
+test('boots the casino floor with no console errors', async ({ page, isMobile }, testInfo) => {
+  if (!isMobile) await page.setViewportSize(desktopCaptureViewport);
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
