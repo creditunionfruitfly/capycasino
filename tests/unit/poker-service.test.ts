@@ -1,6 +1,7 @@
 import {expect,it} from 'vitest';
 import profiles from '../../data/floor-programs.json' with {type:'json'};
 import cfg from '../../data/poker-room.json' with {type:'json'};
+import {studBringIn} from '../../src/games/poker-hands.ts';
 import {pokerRoomAdapter} from '../../src/games/poker-room.ts';
 import {nextPokerEvent,pokerEventKey,pokerStartLabel} from '../../src/games/poker-schedule.ts';
 import {wagerTransition} from '../../src/games/station-ledger.ts';
@@ -59,4 +60,28 @@ it('serves a free tea without revealing cards, changing stacks, or shifting subs
     expect(served.round.actions).toEqual(plain.round.actions.filter(a=>a!=='Order citrus tea'));
     if(plain.round.privateState.room)expect(served.round.privateState.room).toEqual({...plain.round.privateState.room as object,teaServed:true});
   }
+});
+
+it.each([[500,false],[600,true]])('reopens a prior raiser only after a full raise to %i', (opponentStack,reopens)=>{
+  const p={...profiles.profiles.holdem,id:'holdem'};
+  const state={sequence:0,memory:{}},rng=createRng(17);
+  const start=pokerRoomAdapter.start(p,p.bets[0]!,p.minCents,rng,state);
+  const room=start.privateState!.room as {seats:{stack:number;street:number;paid:number;folded:boolean}[];
+    todo:number[];actionSeed:number;actionNumber:number;actor:number;highBet:number;lastRaise:number};
+  // A owes 200, raises to 400, B calls, and C raises with the posted stack.
+  const opening=[10000,10000,Number(opponentStack)];
+  room.seats.forEach((seat,i)=>Object.assign(seat,{stack:opening[i],street:0,paid:0,folded:false}));
+  Object.assign(room,{actor:0,todo:[1,2],actionSeed:1,actionNumber:0,highBet:200,lastRaise:200});
+  const prior={id:1,step:0,stakeCents:p.minCents,profileId:p.id,bet:p.bets[0]!,
+    pieces:start.pieces,actions:['Raise to 400'],privateState:structuredClone(start.privateState!)};
+  const after=pokerRoomAdapter.act!(p,prior,'Raise to 400',rng,state);
+  expect(after.actions).toContain('Call');
+  expect(after.actions!.some(a=>a.startsWith('Raise to '))).toBe(reopens);
+});
+
+it('posts the Razz bring-in from the highest exposed ace-low rank and suit',()=>{
+  // Ace of spades, king of clubs, king of diamonds.
+  const seats=[{seat:0,door:51},{seat:1,door:11},{seat:2,door:24}];
+  expect(studBringIn('razz',seats)).toBe(2);
+  expect(studBringIn('stud',seats)).toBe(1);
 });
