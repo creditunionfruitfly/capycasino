@@ -6,6 +6,7 @@ import type { Station } from './resort-seating.ts';
 import { lightPhysicalPieces } from './piece-light.ts';
 import type { LightRanker } from '../render/lights.ts';
 import { artSheet } from './piece-paint.ts';
+import { setPublicBoard,refreshPublicBoards,ticketSlip } from './station-board.ts';
 import { cabinet, type ShowOptions } from './station-cabinet.ts';
 import { clearTableIllustrations } from './station-decor.ts';
 import { board, felt } from './station-felt.ts';
@@ -52,13 +53,15 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
         const display=cabinet(stage,sheet,faces,pieces,o,starts,terminal);
         handle=display.handle;frame=display.step;lastFaces=display.finalStops;
         stopTick=o.tick+Math.max(120,Math.ceil(pieces.filter(p=>p.kind==='reel').length/3)*54+16);
-      }else if(s.kind==='booth'){board(stage,s,pieces,o);}
+      }else if(s.kind==='booth'){if(!o.boardAt)board(stage,s,pieces,o);}
       else{
         restoreIllustrations??=clearTableIllustrations(scene,s);
         if(s.id==='big-six')stage.position.set(-4.75,0,17.114);
         const view=felt(stage,s,index,pieces,o,faces,old);frame=view.step;release=view.release;
         stopTick=o.tick+Math.max(96,pieces.length*2+20);
       }
+      if(terminal||s.kind==='booth')ticketSlip(stage,s,pieces,o.stakeCents,o.grossCents);
+      if(o.boardAt){setPublicBoard(scene,o.profileId,o.boardAt,o.tick);stopTick=Infinity;}
       physical=lightPhysicalPieces(stage,tier);
       frame?.(Math.max(o.tick,stamp),reduce);
     };
@@ -71,7 +74,7 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
   const ray=new Raycaster(),pointer=new Vector2();
   return {seat,show,
     light(ranker:LightRanker,camera:Camera){for(const material of physical)material.upload(ranker,camera.matrixWorldInverse);},
-    step(ticks:number,reduced:boolean){const moving=stamp<=stopTick||reduced!==reduce;stamp=ticks;reduce=reduced;if(moving)frame?.(ticks,reduced);},
+    step(ticks:number,reduced:boolean){refreshPublicBoards(scene,ticks);const moving=stamp<=stopTick||reduced!==reduce;stamp=ticks;reduce=reduced;if(moving)frame?.(ticks,reduced);},
     contact(e:GripEvent){if(e.station===active?.id&&e.mark.type==='release')release?.(e.position);},
     lever(x:number,y:number,camera:PerspectiveCamera,canvas:HTMLCanvasElement) {
       if(!handle)return false;

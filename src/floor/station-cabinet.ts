@@ -2,12 +2,13 @@ import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeo
 import rules from '../../data/machine-rules.json' with {type:'json'};
 import profiles from '../../data/floor-programs.json' with {type:'json'};
 import type { Piece } from '../games/station-types.ts';
+import { paintBoard,type BoardAt } from './station-board.ts';
 import { cardFace, painted, surface, tile } from './piece-paint.ts';
 import { clamp01, reelAt } from './piece-motion.ts';
 
 type Program = keyof typeof profiles.profiles;
 const currency=(cents:number)=>(cents/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-export interface ShowOptions {fresh:boolean;stakeCents:number;grossCents?:number;profileId:string;tick:number;fourColor?:boolean}
+export interface ShowOptions {fresh:boolean;stakeCents:number;grossCents?:number;profileId:string;tick:number;fourColor?:boolean;boardAt?:BoardAt}
 
 function label(ctx:CanvasRenderingContext2D,text:string,x:number,y:number,size:number,max:number,color='#ffedc9'){
   ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+size+'px sans-serif';ctx.fillText(text,x,y,max);
@@ -72,7 +73,8 @@ export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLIm
     const offsets=ends.map((stop,i)=>reelAt(starts[i]??0,stop,title!.strips[i]!.length,spinSets.length?clamp01(age/(21+i*3)):1));
     for(let i=0;i<drums.length;i++)drums[i]!(offsets[i]!);
     if(handle)lever.rotation.x=spinSets.length&&age<20?Math.sin(age/20*Math.PI)*1.03:0;
-    const settled=age>=21+count*3||!spinSets.length,stamp=[spin,settled,...offsets.map(x=>Math.round(x*32))].join('/');
+    const boardPeriod=opt.boardAt?Math.floor(ticks/30):0;
+    const settled=age>=21+count*3||!spinSets.length,stamp=[boardPeriod,spin,settled,...offsets.map(x=>Math.round(x*32))].join('/');
     if(last===stamp)return;last=stamp;
     const ctx=canvas;ctx.fillStyle='#1a1921';ctx.fillRect(0,0,768,480);
     if(art)ctx.drawImage(art,0,0,512,128,0,0,768,105);
@@ -108,6 +110,7 @@ export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLIm
     const info=status??(title?'Three matching symbols · '+title.triplePays.map(n=>n+'×').join('   '):program?.title??'');
     label(ctx,info,384,388,23,700);
     label(ctx,money,384,435,26,710);
+    if(opt.boardAt)paintBoard(ctx,opt.boardAt(ticks));
     mat.map!.needsUpdate=true;
   }
   draw(opt.tick,!opt.fresh);

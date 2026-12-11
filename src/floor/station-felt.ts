@@ -112,5 +112,5 @@ export function board(group:Group,station:Station,pieces:Piece[],opt:ShowOptions
   if(balls.length)balls.forEach((p,i)=>{const x=90+i%10*94,y=125+Math.floor(i/10)*82;ctx.beginPath();ctx.arc(x,y,31,0,Math.PI*2);ctx.fillStyle='#e6d1a3';ctx.fill();ctx.fillStyle='#242534';ctx.font='bold 31px sans-serif';ctx.fillText(p.value,x,y+11);});
   else for(const [i,p] of text.slice(-5).entries()){ctx.fillStyle='#e0ded4';ctx.font='30px sans-serif';ctx.fillText(p.label+'   '+p.value,512,123+i*43,920);}
   ctx.font='bold 27px sans-serif';ctx.fillStyle='#dec385';ctx.fillText(opt.grossCents===undefined?'Open tickets':'Return CB$ '+(opt.grossCents/100).toFixed(2),512,349);
-  const panel=new Mesh(new PlaneGeometry(5.72,1.32),painted(ctx));panel.position.set(0,station.target[1],.04);panel.userData.display=true;group.add(panel);
+  const panel=new Mesh(new PlaneGeometry(station.id==='keno-booth'?4.77:5.77,station.id==='keno-booth'?1.58:1.33),painted(ctx));panel.position.set(0,station.target[1],.145);panel.userData.display=true;group.add(panel);
 }
