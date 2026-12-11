@@ -100,7 +100,7 @@ export function castRehearsal(roster:Roster, layout:Station[], roleOf:(id:string
       const distance=focus.appearance==='bird'?1.4:focus.station?1.95:2.65;
       camera.position.set(x+Math.sin(angle)*distance,y+(focus.station?2.25:1.62),z+Math.cos(angle)*distance);
       if(subject.value==='big-six'){
-        camera.position.set(-1.0,2.55,20.7);camera.lookAt(-4.0,1.73,17.05);
+        camera.position.set(-5.75,2.55,20.7);camera.lookAt(-4.05,1.73,17.05);
       } else camera.lookAt(x+Math.sin(focus.yaw)*.13,y+(focus.appearance==='bird'?.19:focus.station?1.13:.94),z+Math.cos(focus.yaw)*.13); camera.updateMatrixWorld();
       return focus.actor;
     },
