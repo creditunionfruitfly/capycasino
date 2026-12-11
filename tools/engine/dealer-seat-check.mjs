@@ -1,4 +1,4 @@
-/* global document, window, WebGL2RenderingContext, indexedDB */
+/* global document, window, WebGL2RenderingContext, CanvasRenderingContext2D, indexedDB */
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -34,6 +34,33 @@ await page.addInitScript(()=>{
   const gl=WebGL2RenderingContext.prototype, known=new WeakMap(), bindings=new WeakMap();
   const glState=new WeakMap(), names=[...Array.from('♠♥♣♦').flatMap(s=>['A','2','3','4','5','6','7','8','9','10','J','Q','K'].map(r=>r+s)),'Joker','Back'];
   const state=(ctx)=>{if(!glState.has(ctx))glState.set(ctx,{});return glState.get(ctx);};
+  const screens=new WeakMap(),paint=CanvasRenderingContext2D.prototype;
+  const {fillRect,fillText}=paint;
+  paint.fillRect=function(x,y,w,h){
+    if(x===0 && y===0 && w===768 && h===480)screens.set(this.canvas,{rank:'',corners:[]});
+    return fillRect.call(this,x,y,w,h);
+  };
+  paint.fillText=function(value,...rest){
+    const screen=screens.get(this.canvas);
+    if(screen){
+      if(/^(?:[2-9]|10|[AJQK])$/.test(value))screen.rank=value;
+      else if(screen.rank && /^[♠♥♣♦]$/.test(value)){screen.corners.push(screen.rank+value);screen.rank='';}
+    }
+    return fillText.call(this,value,...rest);
+  };
+  for(const op of ['texImage2D','texSubImage2D']){
+    const upload=gl[op];
+    gl[op]=function(...args){
+      for(const source of args){
+        const screen=typeof source==='object'&&source?screens.get(source):undefined;
+        if(screen?.corners.length){
+          const faces=screen.corners.filter((_,i)=>i%2===0);
+          (window.uploadedDealerFaces??={})[faces.join('|')]=performance.now();
+        }
+      }
+      return upload.apply(this,args);
+    };
+  }
   const {bindBuffer,bufferData,bindVertexArray,vertexAttribPointer,drawElements}=gl;
   gl.bindBuffer=function(target,buffer){if(target===this.ARRAY_BUFFER)state(this).buffer=buffer;return bindBuffer.call(this,target,buffer);};
   gl.bindVertexArray=function(vao){state(this).vao=vao;return bindVertexArray.call(this,vao);};
@@ -114,6 +141,13 @@ async function sample(id,choice,missing=[]){
     round=(await readSave()).wagers[station]?.round;
   }
   assert.ok(round&&round.id!==previous?.id,'Deal must commit a new round: '+await page.locator('#station-notice').innerText());
+  const units=p.gameId==='let-it-ride'?3:p.gameId==='ultimate-texas-hold-em'?2:1;
+  const sideCents=Object.values(side).reduce((sum,part)=>sum+part.minCents,0);
+  assert.equal(round.stakeCents,p.minCents*units+sideCents,'All displayed main and side stakes must be reserved');
+  const sharedSource=round.privateState.source;
+  const sourceDraw=sharedSource?(await readSave()).wagers['floor-meters']?.memory['live-table/'+sharedSource]:undefined;
+  const sourceFaces=sourceDraw?.event===round.privateState.event?sourceDraw?.pieces.filter(x=>x.kind==='card').map(p=>p.value):undefined;
+  const titleAtDeal=round.pieces.find(piece=>piece.kind==='ticket')?.label??p.title;
   const decisions=[];
   if(id==='shoe-blackjack' && !receipts.length && round.grossCents===undefined){
     await page.locator('#leave-seat').click();await page.reload();await enter();await visit(id);
@@ -145,9 +179,20 @@ async function sample(id,choice,missing=[]){
   assert.equal(round.profileId,id);assert.ok(Number.isSafeInteger(round.grossCents));
   assert.equal((await readSave()).balanceCents,prior.balanceCents-round.stakeCents+round.grossCents);
   const cards=round.pieces.filter(piece=>piece.kind==='card'),faces=cards.map(p=>p.value);
+  if(p.gameId.includes('baccarat')){
+    const points=hand=>hand.reduce((sum,piece)=>{const rank=piece.value.slice(0,-1);return sum+(rank==='A'?1:Number(rank)||0);},0)%10;
+    const player=cards.filter(piece=>piece.label.startsWith('Player')),banker=cards.filter(piece=>piece.label.startsWith('Banker'));
+    const pv=points(player),bv=points(banker),winner=pv===bv?'Tie':pv>bv?'Player':'Banker';
+    const ez=titleAtDeal.includes(catalog.profiles['ez-baccarat'].title);
+    const mult=winner==='Tie'?(label==='Tie'?9:1):winner!==label?0:label==='Player'?2:ez?(banker.length===3&&bv===7?1:2):1.95;
+    assert.equal(round.grossCents,Math.round(round.stakeCents*mult),'Posted baccarat wager must settle from exposed ranks');
+  }
   const shown=await page.locator('#station-result .station-card').allTextContents();
   assert.deepEqual(shown,cards.map(c=>c.label+' '+c.value));
-  if(id!=='stadium-baccarat')await page.waitForFunction(key=>performance.now()-(window.drawnDealerFaces?.[key]??-1e10)<4000,[...faces].sort().join('|'),{timeout:15000});
+  if(id==='stadium-baccarat'){
+    assert.deepEqual(faces,sourceFaces,'The terminal must use the exact physical table card sequence');
+    await page.waitForFunction(key=>window.uploadedDealerFaces?.[key]!==undefined,faces.join('|'),{timeout:15000});
+  }else await page.waitForFunction(key=>performance.now()-(window.drawnDealerFaces?.[key]??-1e10)<4000,[...faces].sort().join('|'),{timeout:15000});
   if(!accessibilityChecked && id!=='stadium-baccarat'){
     await press(page.locator('#floor-menu'));
     assert.equal(await page.locator('#reduce-motion').isChecked(),true);
@@ -163,8 +208,8 @@ async function sample(id,choice,missing=[]){
   const stat=await page.evaluate(()=>JSON.parse(document.body.dataset.floorStats));
   const file=id+(choice?'-'+choice.toLowerCase():'')+'-'+tier;
   await page.screenshot({path:dir+'/'+file+'.png'});
-  receipts.push({id,station,bet:label,side,decisions,stake:round.stakeCents,gross:round.grossCents,faces,
-    verifiedFeltDraw:id!=='stadium-baccarat',calls:stat.calls,triangles:stat.triangles,meanFrameMs:stat.meanFrameMs});
+  receipts.push({id,station,bet:label,side,sideCents,decisions,stake:round.stakeCents,gross:round.grossCents,faces,
+    verifiedFeltDraw:id!=='stadium-baccarat',verifiedCrtUpload:id==='stadium-baccarat',calls:stat.calls,triangles:stat.triangles,meanFrameMs:stat.meanFrameMs});
   await writeFile(dir+'/receipts-'+tier+'.json',JSON.stringify({receipts,errors,failure},null,2));
   console.info(file,round.stakeCents,round.grossCents);
   await page.locator('#leave-seat').click();
