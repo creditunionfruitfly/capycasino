@@ -88,7 +88,7 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
   }
   let schedule:ReturnType<typeof staffSchedule>, seed:string|undefined;
   const cues=new Map<string,CastCue>();
-  const listeners=new Set<(event:GripEvent)=>void>(), seen=new Map<string,{action:string;time:number}>();
+  const listeners=new Set<(event:GripEvent)=>void>(), seen=new Map<string,{action:string;time:number;playback?:number|CastCue}>();
   function present(cue:CastCue) {
     const post=roster.stations.find(s=>s.id===cue.station);
     if(!post || !acceptsCue(cue,post)) return false;
@@ -164,12 +164,14 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
             const puff=marks.find(m=>m.type==='contact');
             if(r.mouth && p.action==='smoke-ring' && puff && time>=puff.time && time<puff.time+.35) rings.push(r.mouth);
             if(explicit) {
+              const playback=p.actor===selected?rehearsal?.playback:p.station?cues.get(p.station):undefined;
               const grip=marks[0]?.hand==='l'?r.gripL:r.gripR;
               if(grip && marks.length) {
                 const previous=seen.get(p.actor);
-                for(const mark of marks) if(mark.time<=time && (previous?.action!==p.action || previous.time>time || previous.time<mark.time)) {
+                for(const mark of marks) if(mark.time<=time && (previous?.action!==p.action || previous.playback!==playback || previous.time>time || previous.time<mark.time)) {
                   const event={actor:p.actor,station:p.station,action:p.action,mark,position:grip.getWorldPosition(point).toArray()};
                   stats.events++;for(const listener of listeners) listener(event);
+                  if(diagnostics && p.actor===selected)rehearsal?.record(mark);
                 }
                 if(!chosen && desk && p.action.startsWith('ticket-'))target.fromArray(p.action==='ticket-pass'?desk.slot:desk.pad);
                 else if(!chosen){target.addScaledVector(point.set(Math.sin(p.yaw),0,Math.cos(p.yaw)),.48);target.y=1.057;}
@@ -180,7 +182,7 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
               }
               const hit=marks.find(m=>m.type==='contact');
               if(hit)props.spin(p.action,time,marks.find(m=>m.type==='release' && p.action==='ball-launch')?.time??hit.time,fixed?.target);
-              seen.set(p.actor,{action:p.action,time});
+              seen.set(p.actor,{action:p.action,time,playback});
               if(p.actor===selected){stats.visibleActor=p.actor;stats.action=p.action;stats.clip=clip.name;}
             }
             continue;
@@ -194,7 +196,7 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
       for(const id of near.keys()) if(!keep.has(id)) release(id);
       for(const batch of batches.values()){batch.group.visible=batch.group.count>0;batch.flush();}
       if(diagnostics) stats.workMs=performance.now()-frameStart;
-      if(diagnostics) document.body.dataset.castStats=JSON.stringify({...stats,tick,posts:poses.filter(p=>p.station).map(p=>[p.station,p.actor]),
+      if(diagnostics) document.body.dataset.castStats=JSON.stringify({...stats,replayMarks:rehearsal?.marks,tick,posts:poses.filter(p=>p.station).map(p=>[p.station,p.actor]),
         selected:poses.find(p=>p.actor===selected)});
     },
   };
