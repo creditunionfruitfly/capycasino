@@ -2,11 +2,16 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { Walker, type Layout } from '../../src/floor/navigation.ts';
 import { seatPaths } from '../../src/floor/seat-path.ts';
+import { springStation, type SpringLayout } from '../../src/floor/resort-springs.ts';
 import type { Station } from '../../src/floor/resort-seating.ts';
 
-it('walks a collision-safe route from the entrance to each authored chair, stool, and booth exit', () => {
+it.each([false,true])('walks from the entrance to all seat exits (cast enabled: %s)', castEnabled => {
   const asset = new URL('../../public/assets/art/resort/layout.json',import.meta.url);
-  const layout = JSON.parse(readFileSync(asset,'utf8')) as Layout & { stations: Station[] };
+  const layout = JSON.parse(readFileSync(asset,'utf8')) as Layout & SpringLayout & { stations: Station[] };
+  if (castEnabled) {
+    layout.colliders.push(...layout.castColliders ?? []);
+    layout.stations.push(...(layout.springs ?? []).map(springStation));
+  }
   const aisles = seatPaths(layout);
   for (const station of layout.stations) {
     for (const seat of station.seats) {
@@ -18,7 +23,7 @@ it('walks a collision-safe route from the entrance to each authored chair, stool
         for (let ticks=0;walker.target && ticks<1500;ticks++) walker.step(0,0,false,1/30);
         expect(Math.hypot(walker.x-waypoint[0],walker.z-waypoint[1]),station.id).toBeLessThan(.011);
       }
-      expect(Math.hypot(walker.x-seat.position[0],walker.z-seat.position[1]),station.id).toBeLessThanOrEqual(1.5);
+      if (station.kind!=='spring') expect(Math.hypot(walker.x-seat.position[0],walker.z-seat.position[1]),station.id).toBeLessThanOrEqual(1.5);
     }
   }
 });

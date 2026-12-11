@@ -5,6 +5,8 @@ import { resortCastEnabled } from '../core/resort-cast.ts';
 import { assetUrl } from '../core/assets.ts';
 import { LightRanker, tiers } from '../render/lights.ts';
 import { createResortMaterials } from '../render/shaders/resort-material.ts';
+import { soakClip, springStation, type SpringLayout } from './resort-springs.ts';
+import { resortVapor } from './resort-vapor.ts';
 import { bindFloorInput } from './resort-input.ts';
 import { bindLaborBoard } from './labor-board.ts';
 import { resortSeating, type Station } from './resort-seating.ts';
@@ -26,10 +28,19 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const loader = new GLTFLoader();
   const [floor, avatar, layout, materials] = await Promise.all([
     loader.loadAsync(asset('floor.glb')), loader.loadAsync(asset('player.glb')),
-    fetch(asset('layout.json')).then(async r => { if (!r.ok) throw Error('Missing layout'); return await r.json() as Layout & {stations: Station[]}; }),
+    fetch(asset('layout.json')).then(async r => { if (!r.ok) throw Error('Missing layout'); return await r.json() as Layout & SpringLayout & {stations: Station[]}; }),
     createResortMaterials(tier),
   ]);
-  const staff = resortCastEnabled(query) ? await import('./resort-staff.ts').then(({mountStaff}) =>
+  const castEnabled=resortCastEnabled(query);
+  if (castEnabled && layout.castColliders) {
+    const scenery=await loader.loadAsync(asset('cast-environment.glb'));
+    floor.scene.add(scenery.scene);
+    layout.colliders.push(...layout.castColliders);
+  }
+  const springs=castEnabled ? (layout.springs ?? []).map(springStation) : [];
+  const vapor=castEnabled && springs.length ? resortVapor(layout,tier,floor.scene) : undefined;
+  if (vapor) scene.add(vapor.batch);
+  const staff = castEnabled ? await import('./resort-staff.ts').then(({mountStaff}) =>
     mountStaff(scene,tier,layout,materials,query.get('lookdev')==='cast')) : undefined;
   const player = avatar.scene;
   materials.apply(floor.scene); materials.apply(player);
@@ -49,7 +60,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const walking = walkClip && mixer.clipAction(walkClip).play();
   const idle = idleClip && mixer.clipAction(idleClip).play();
   const sit=mixer.clipAction(avatar.animations.find(a=>a.name==='capy.player.shared.sit')!);
-  const seating=resortSeating(layout.stations,walker,floor.scene,player,canvas,camera,sit,materials.highlight);
+  const seating=resortSeating([...layout.stations,...springs],walker,floor.scene,player,canvas,camera,sit,
+    materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined);
   const clockPreference = matchMedia('(prefers-reduced-motion:reduce)');
   const reduce = element<HTMLInputElement>('reduce-motion');
   reduce.checked = clockPreference.matches;
@@ -194,6 +206,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       const d = (item.x-walker.x)**2 + (item.z-walker.z)**2;
       if (d < distance) { name = item.name; distance = d; }
     }
+    name=seating.seatZone ?? name;
     if (name !== zone.textContent) {
       zone.textContent = name;
       audio?.setZone(name);
@@ -242,6 +255,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     }
     camera.updateMatrixWorld();
     staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics);
+    vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips);
     materials.update(ranker,camera,seconds,reduce.checked);
     playerDraws=playerTriangles=floorDraws=floorTriangles=0; renderer.render(scene,camera); dirty = false;
     if (firstFrame) {
@@ -265,7 +279,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     playerFrom.set(walker.x,seating.playerY,walker.z); facingFrom = walker.facing;
     input.step(dt,seating.mounted ? seating.look : undefined);
     seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
-    shadow.visible=player.visible;
+    shadow.visible=player.visible && !seating.soaking && seating.playerY>-.1;
     if (walking) { walking.weight = Math.min(1,walker.speed / 0.5); walking.timeScale = walker.speed / 1.6; }
     if (idle) idle.weight = seating.mounted ? 0 : 1 - (walking?.weight ?? 0);
     mixer.update(dt);
@@ -275,6 +289,6 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     camera.updateMatrixWorld();
     seating.updateTargets(dt, camera.position.distanceToSquared(cameraFrom)>1e-10 || camera.quaternion.angleTo(angleFrom)>.00001);
     ranker.update(lights,staff?.lightAt??player.position,dt); findZone();
-    return zone.textContent ?? undefined;
+    return seating.soaking || zone.textContent==='Yuzu Onsen Spa';
   };
 }
