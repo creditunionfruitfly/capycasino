@@ -1,6 +1,6 @@
 source: original resort design derived from docs/floor-spec.md and art/STYLE.md
 tool: tools/art/resort/build-floor.mjs
-date: '2026-12-10'
+date: '2026-12-11'
 license: original
 author_role: artist
-notes: Generated from hand-authored metric architectural profiles, fixtures, cushion anchors, station bounds and circulation data.
+notes: Generated from hand-authored metric architectural profiles, furniture collision bounds, soak stations and cigar ember anchors.

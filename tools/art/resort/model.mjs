@@ -47,7 +47,8 @@ export class Model {
       b.c.push(...[color.r, color.g, color.b].map(q => Math.round(Math.min(1,q*shade)*255)));
       b.uv.push(...(uv?.[i] ?? [vector(points[i]).dot(tangent)/repeat,(vertical ? -points[i][2] : points[i][1])/repeat]));
     }
-    for (let i=1;i<points.length-1;i++) b.index.push(offset,offset+i,offset+i+1);
+    const indices = this.legacyPool ? (b.legacyIndices ??= []) : b.index;
+    for (let i=1;i<points.length-1;i++) indices.push(offset,offset+i,offset+i+1);
   }
   box(x,y,z,w,h,d,f) {
     const a=x-w/2,b=x+w/2,c=y-h/2,e=y+h/2,g=z-d/2,k=z+d/2;
@@ -161,9 +162,10 @@ export class Model {
     for(const [name,b] of this.batches) {
       const g=new BufferGeometry();
       g.setAttribute('position',new Float32BufferAttribute(b.p,3));g.setAttribute('normal',new Float32BufferAttribute(b.n,3));
-      g.setAttribute('uv',new Float32BufferAttribute(b.uv,2));g.setAttribute('color',new Uint8BufferAttribute(b.c,3,true));g.setIndex(b.index);
+      g.setAttribute('uv',new Float32BufferAttribute(b.uv,2));g.setAttribute('color',new Uint8BufferAttribute(b.c,3,true));g.setIndex(b.legacyIndices ? b.index.concat(b.legacyIndices) : b.index);
       const m = instances ? new InstancedMesh(g,material(b.id),instances.length) : new Mesh(g,material(b.id));
       instances?.forEach(([x,z,yaw],i)=>m.setMatrixAt(i,new Matrix4().makeTranslation(x,0,z).multiply(new Matrix4().makeRotationY(yaw))));
+      if (b.legacyIndices) m.userData.castDrawCount=b.index.length;
       m.name=name;root.add(m);
     }
   }
