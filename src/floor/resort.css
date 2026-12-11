@@ -97,6 +97,7 @@
 #ashtray { display:flex; gap:2px; border-bottom:1px solid #cbb083; padding:0 1px 1px }
 #ashtray i { height:4px; width:3px; transform:skew(-14deg); border:1px solid #cbb08380 }
 #ashtray .spent { background:#e0ab73; border-color:#e0ab73 }
+#floor-hud:has(#leave-seat:not([hidden])) + #save-notice { bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px) }
 #save-notice { position:fixed; bottom:max(12px,env(safe-area-inset-bottom)); right:12px; max-width:min(350px,65vw);
   margin:0; background:#102c26ed; border:1px solid var(--gold); padding:6px 10px; font-size:12px }
 @media(max-height:520px) { #welcome { width:min(390px,75vw); padding:15px 24px } #welcome h2 { margin-bottom:.3em }

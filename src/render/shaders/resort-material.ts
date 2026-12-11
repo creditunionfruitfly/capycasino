@@ -189,7 +189,7 @@ export async function createResortMaterials(tier: Tier) {
   return {
     highlight(bounds?: number[], position?: [number,number], yaw = 0) {
       if (!bounds || !position) { hoverMax.y=hoverMin.y; return; }
-      hoverMin.fromArray(bounds).addScalar(-.004); hoverMax.fromArray(bounds,3).addScalar(.004);
+      hoverMin.fromArray(bounds).addScalar(-.001); hoverMax.fromArray(bounds,3).addScalar(.001);
       hoverSeat.set(...position,Math.sin(yaw),Math.cos(yaw));
     },
     apply(root: Object3D, moving = false) {

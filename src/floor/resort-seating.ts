@@ -21,7 +21,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
   highlight: (bounds?: number[], position?: Point, yaw?: number) => void) {
   const prompt=document.getElementById('sit-prompt')!, leave=document.getElementById('leave-seat')!, stick=document.getElementById('stick')!;
   const paths=seatPaths(walker.layout), ray=new Raycaster(), screen=new Vector2(), p=new Vector3();
-  const bounds=stations.map(station=>new Box3(new Vector3().fromArray(station.bounds),new Vector3().fromArray(station.bounds,3)).expandByScalar(.005));
+  const bounds=stations.map(station=>new Box3(new Vector3().fromArray(station.bounds),new Vector3().fromArray(station.bounds,3)).expandByScalar(.001));
   const origin=new Vector3(), startAngle=new Quaternion(), eye=new Vector3(), target=new Vector3();
   const up=new Vector3(0,1,0), baseAngle=new Quaternion(), lookMatrix=new Matrix4();
   let selected: Choice | undefined, hovered: Choice | undefined, nearby: Choice | undefined;
