@@ -6,7 +6,7 @@ import type { Spring } from '../../src/floor/resort-springs.ts';
 type XYZ = [number,number,number];
 const stats = (page: Page) => page.evaluate(() => JSON.parse(document.body.dataset.floorStats!) as {
   camera: XYZ; cameraQuaternion: [number,number,number,number]; x: number; z: number; yaw: number;
-  seatPhase: string; station: string | null; characterDraws: number; sitClip: string; calls: number;
+  seatPhase: string; station: string | null; playerDraws: number; sitClip: string; calls: number;
 });
 
 async function savedRun(page: Page,key: string) {
@@ -66,7 +66,7 @@ for (const [index,tier] of ['desktop','phone','low'].entries()) {
     const bath=await stats(page);
     expect(bath.station).toBe(spring.id);
     expect(bath.sitClip).toBe('capy.player.onsen.soak');
-    expect(bath.characterDraws).toBeGreaterThan(0);
+    expect(bath.playerDraws).toBeGreaterThan(0);
     expect(bath.calls).toBeLessThanOrEqual(isMobile?120:250);
     const bounds=(await leave.boundingBox())!;
     expect(bounds.x).toBeGreaterThan(view.width/2);

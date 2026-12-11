@@ -6,6 +6,7 @@ import { assetUrl } from '../core/assets.ts';
 import { LightRanker, tiers } from '../render/lights.ts';
 import { createResortMaterials } from '../render/shaders/resort-material.ts';
 import { soakClip, springStation, type SpringLayout } from './resort-springs.ts';
+import { installCastRooms } from './cast-rooms.ts';
 import { resortVapor } from './resort-vapor.ts';
 import { bindFloorInput } from './resort-input.ts';
 import { bindLaborBoard } from './labor-board.ts';
@@ -32,18 +33,21 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     createResortMaterials(tier),
   ]);
   const castEnabled=resortCastEnabled(query);
+  let showRooms: ReturnType<typeof installCastRooms> | undefined;
   if (castEnabled && layout.castColliders) {
     const scenery=await loader.loadAsync(asset('cast-environment.glb'));
-    floor.scene.add(scenery.scene);
+    materials.apply(floor.scene);
+    materials.apply(scenery.scene);
+    showRooms=installCastRooms(floor.scene,scenery.scene);
     layout.colliders.push(...layout.castColliders);
-  }
+  } else materials.apply(floor.scene);
   const springs=castEnabled ? (layout.springs ?? []).map(springStation) : [];
-  const vapor=castEnabled && springs.length ? resortVapor(layout,tier,floor.scene) : undefined;
+  const vapor=castEnabled && springs.length ? resortVapor(layout,tier) : undefined;
   if (vapor) scene.add(vapor.batch);
   const staff = castEnabled ? await import('./resort-staff.ts').then(({mountStaff}) =>
     mountStaff(scene,tier,layout,materials,query.get('lookdev')==='cast')) : undefined;
   const player = avatar.scene;
-  materials.apply(floor.scene); materials.apply(player);
+  materials.apply(player);
   scene.add(floor.scene, player);
   const ink = document.createElement('canvas'); ink.width = ink.height = 32;
   const brush = ink.getContext('2d')!;
@@ -255,7 +259,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     }
     camera.updateMatrixWorld();
     staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics);
-    vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips);
+    showRooms?.(camera.position);
+    vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips,staff?.smokeRings);
     materials.update(ranker,camera,seconds,reduce.checked);
     playerDraws=playerTriangles=floorDraws=floorTriangles=0; renderer.render(scene,camera); dirty = false;
     if (firstFrame) {
