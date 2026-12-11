@@ -46,3 +46,11 @@ it('measures UTH play through each decision window under the published fixed pol
   expect(result.raisedEarly/n).toBeGreaterThan(.35);
   console.info(JSON.stringify({rounds:n,seed,...result}));
 },1800000);
+
+it('prices Spanish bonuses, late surrender and double rescue with a visible-card decision model',async()=>{
+  const {spanishPolicy}=await import('../../tools/math/spanish-21.ts');
+  const p=programs.profiles['yuzu-21'],n=sampleRounds(),seed='floor-audit/spanish/bonus-aware';
+  const r=blackjackReport(p,n,seed,spanishPolicy(p));
+  expect(Math.abs(r.netPerAnte+.0060125)).toBeLessThan(eps(n,1.3));
+  console.info(JSON.stringify({n,seed,...r}));
+},1200000);
