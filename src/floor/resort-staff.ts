@@ -94,7 +94,8 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
     if(!post || !acceptsCue(cue,post)) return false;
     cues.set(cue.station,cue);return true;
   }
-  const state={present,stats,lightAt,cigarTips:tips,smokeRings:rings,
+  let activeGameStation:string|undefined;
+  const state={setGameStation(id?:string){activeGameStation=id==='craps-rail'?'craps-stick':id;},present,stats,lightAt,cigarTips:tips,smokeRings:rings,
     onContact(listener:(e:GripEvent)=>void){listeners.add(listener);return ()=>listeners.delete(listener);},
     update(runSeed:string,ticks:number,camera:PerspectiveCamera,reduced:boolean,diagnostics:boolean) {
       const frameStart=diagnostics?performance.now():0;
@@ -175,13 +176,13 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
                 }
                 if(!chosen && desk && p.action.startsWith('ticket-'))target.fromArray(p.action==='ticket-pass'?desk.slot:desk.pad);
                 else if(!chosen){target.addScaledVector(point.set(Math.sin(p.yaw),0,Math.cos(p.yaw)),.48);target.y=1.057;}
-                props.show(p.action,time,marks,grip,()=>{
+                if(p.station!==activeGameStation || !activeGameStation)props.show(p.action,time,marks,grip,()=>{
                   r.action!.time=marks.find(m=>m.type==='release')!.time;r.mixer.update(0);grip.getWorldPosition(point);
                   r.action!.time=time;r.mixer.update(0);return point;
                 },target,p.yaw);
               }
               const hit=marks.find(m=>m.type==='contact');
-              if(hit)props.spin(p.action,time,marks.find(m=>m.type==='release' && p.action==='ball-launch')?.time??hit.time,fixed?.target);
+              if(hit && (!activeGameStation || p.station!==activeGameStation))props.spin(p.action,time,marks.find(m=>m.type==='release' && p.action==='ball-launch')?.time??hit.time,fixed?.target);
               seen.set(p.actor,{action:p.action,time,playback});
               if(p.actor===selected){stats.visibleActor=p.actor;stats.action=p.action;stats.clip=clip.name;}
             }

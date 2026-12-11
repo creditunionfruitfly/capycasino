@@ -44,7 +44,7 @@ export function bindWelcome() {
   }
   field.oninput = event => { if (!(event as InputEvent).isComposing) limitInput(); };
   field.addEventListener('compositionend',limitInput);
-  return (candidate: PlayerRun, note: string, save: () => Promise<void>, enter: () => void, back: () => void) => {
+  return (candidate: PlayerRun, note: string, save: () => Promise<boolean>, enter: () => void, back: () => void) => {
     const roll = createRng(candidate.data.seed).fork('guest-register');
     const names = ['Clover','Maple','Basil','Juniper','Pepper','Fig','Pippin','Miso','Yuzu','Nutmeg','Clementine','Waffles'];
     element('run-seed').textContent = candidate.data.seed;
@@ -67,7 +67,9 @@ export function bindWelcome() {
       }
       saving = true;
       submit.disabled = true;
-      try { await save(); } finally { submit.disabled = false; }
+      try {
+        if(!await save()){field.setCustomValidity('This run could not be saved. Retry or return and reload.');field.reportValidity();return;}
+      } finally { submit.disabled = false; saving=false; }
       dialog.close(); enter();
     };
     dialog.showModal(); field.focus();

@@ -4,7 +4,9 @@ export type Json = string | number | boolean | null | JsonObject | Json[];
 export interface JsonObject { [key: string]: Json }
 export interface TableProfile {
   id?: string;
+  version?: number;
   gameId: string;
+  sideBets?:Record<string,{minCents:number;maxCents:number;stepCents:number}>;
   title: string;
   minCents: number;
   maxCents: number;
@@ -30,6 +32,7 @@ export interface GameStep {
 export interface StationRound {
   id: number;
   profileId: string;
+  profileVersion?: number;
   bet: string;
   stakeCents: number;
   step: number;
@@ -39,6 +42,10 @@ export interface StationRound {
   grossCents?: number;
 }
 export interface StationState {
+  tick?: number;
+  runSeed?: string;
+  selection?: string[];
+  sideBets?: Record<string, number>;
   sequence: number;
   memory: JsonObject;
   shared?: JsonObject;

@@ -124,6 +124,7 @@
           </div>
         </section>
         <button type="button" id="floor-labor" aria-haspopup="dialog" aria-controls="labor-board">Labor</button>
+        <button type="button" id="floor-directory-button" aria-haspopup="dialog" hidden>Directory</button>
         </div>
         <button type="button" class="menu-button" id="floor-menu">Menu</button>
         <button type="button" class="menu-button" id="sit-prompt" hidden>Sit</button>
@@ -140,6 +141,15 @@
             <div class="preview-wager"><small id="preview-wager-label">Preview wager</small><output aria-labelledby="preview-wager-label"></output></div>
           </div>
         </section>
+        <section id="station-game" aria-label="Station game" hidden>
+          <div class="station-strip"><header><h2 id="station-title"></h2><button type="button" id="station-rules-button">Rules &amp; Odds</button></header>
+            <div><div id="station-result" role="log"></div><output id="station-receipt"></output></div></div>
+          <div class="station-controls"><div id="station-betting"><label>Bet <select id="station-bet"></select></label>
+            <label>Stake CB$ <input type="number" id="station-stake" inputmode="decimal"></label>
+            <details id="station-side-options" hidden><summary>Side bets</summary><div id="station-sides"></div></details>
+            <div id="station-extra"></div></div><div id="station-actions"></div></div>
+          <output id="station-notice" role="status"></output>
+        </section>
         <button type="button" class="menu-button" id="leave-seat" hidden>Leave</button>
         <button type="button" id="stick" aria-label="Movement joystick"><i></i></button>
       </div>
@@ -153,6 +163,12 @@
         </div>
       </dialog>
       <div id="rotate" hidden role="status"><h2>Turn to landscape</h2><p>Rotate your phone to walk the casino floor.</p><button class="gold-button" id="rotate-return">Return to title</button></div>
+      <dialog id="floor-directory" class="station-dialog" aria-labelledby="directory-title">
+        <h2 id="directory-title">Floor directory</h2><label>Game <select id="directory-game"></select></label>
+        <p id="directory-post"></p><div><button type="button" id="directory-go">Go to station</button>
+        <button type="button" id="directory-close">Close</button></div>
+      </dialog>
+      <dialog id="station-rules" class="station-dialog" aria-label="Rules and odds"></dialog>
       <dialog id="guide" aria-labelledby="guide-title">
         <p class="overline">Capy Casino</p><h2 id="guide-title">Settings &amp; controls</h2>
         <dl><dt>Walk</dt><dd>W A S D · Shift to trot</dd>

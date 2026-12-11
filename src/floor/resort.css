@@ -200,3 +200,24 @@
 #cast-rehearsal button { min-height:32px; background:#e9c589; border:1px solid var(--gold); color:var(--ink) }
 #cast-rehearsal output { font-size:12px; align-self:center }
 #cast-rehearsal .cast-clock { align-self:center; color:var(--gold); font-size:12px; font-variant-numeric:tabular-nums }
+
+#floor-directory-button,.station-dialog button,#station-game button,#station-game select,#station-game input,.station-dialog select,#station-extra dialog button {
+  min-height:44px; min-width:44px; border:1px solid #ad9061; border-radius:2px; padding:4px 9px; background:#193a32; color:#fff1d8; font:600 14px/1.15 system-ui,sans-serif }
+#floor-directory-button,#station-game { pointer-events:auto }
+#station-game { position:fixed; bottom:max(10px,env(safe-area-inset-bottom)); left:max(8px,env(safe-area-inset-left)); right:calc(max(12px,env(safe-area-inset-right)) + 72px); margin-inline:auto; max-width:960px; color:#fff1db; }
+.station-strip,.station-controls { display:flex; align-items:center; gap:12px; background:#102d28f7; border:1px solid #a88e60; padding:5px 9px; }
+.station-strip header { flex:0 0 clamp(105px,21%,210px) }.station-strip h2 { font-size:clamp(14px,2.5vw,22px); margin:0 0 3px }
+#station-game #station-rules-button { border:0; padding:0 4px; color:#f1d391; background:transparent; }
+.station-strip>div { min-width:0 }#station-result { display:flex; align-items:center; flex-wrap:wrap; gap:4px 9px; max-height:8vh; overflow:auto; font-size:14px }
+#station-receipt { display:block; color:#f4d7a0; font-variant-numeric:tabular-nums; margin-top:3px }
+.station-controls,#station-betting,#station-actions { display:flex; flex-wrap:wrap; align-items:center; gap:5px }
+.station-controls { background:#322125f8; border-top:0 }.station-controls input { width:6em }
+#station-game #station-bet { max-width:min(32vw,250px) }#station-game [hidden] { display:none!important }
+#station-game button:disabled { opacity:.65 }#station-side-options { position:relative }#station-side-options summary { min-height:44px; align-content:center; cursor:pointer; }
+#station-sides { position:absolute; background:#2b3026; bottom:100%; padding:8px; width:max-content; border:1px solid #aa925f }
+#station-sides label { display:block }#station-notice:not(:empty) { display:block; background:#192e28; padding:3px 8px }
+.station-card { padding:3px 6px; border-radius:3px; background:#fbf4dc; color:#182b31; font-weight:700 }
+.station-card[data-suit="hearts"] {color:#962136}.station-card[data-suit="diamonds"] {color:#194f82}.station-card[data-suit="clubs"] {color:#28633e}
+.station-dialog,#station-extra dialog { width:min(540px,95vw); max-height:80dvh; overflow:auto; box-sizing:border-box; color:var(--paper); border:1px solid #b29a69; background:#142e27; padding:20px }
+.station-dialog::backdrop,#station-extra dialog::backdrop { background:#0c211cd9 }.station-dialog h2 { margin-top:0 }.station-dialog select { width:100% }
+@media(max-height:520px){.station-strip,.station-controls{padding:2px 5px;gap:4px}#station-result{font-size:12px}#station-game{font-size:12px}#station-game button,#station-game select,#station-game input{font-size:12px}}

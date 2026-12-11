@@ -9,6 +9,11 @@ import { soakClip, springStation, type SpringLayout } from './resort-springs.ts'
 import { installCastRooms } from './cast-rooms.ts';
 import { resortVapor } from './resort-vapor.ts';
 import { bindFloorInput } from './resort-input.ts';
+import {bindStationPlay} from './station-play.ts';
+import {stationStage} from './station-stage.ts';
+import {standingStations} from './standing-stations.ts';
+import {programSigns} from './program-signs.ts';
+import {bindGameDirectory} from './game-directory.ts';
 import { bindLaborBoard } from './labor-board.ts';
 import { resortSeating, type Station } from './resort-seating.ts';
 import { Walker, type Layout } from './navigation.ts';
@@ -64,7 +69,11 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const walking = walkClip && mixer.clipAction(walkClip).play();
   const idle = idleClip && mixer.clipAction(idleClip).play();
   const sit=mixer.clipAction(avatar.animations.find(a=>a.name==='capy.player.shared.sit')!);
-  const seating=resortSeating([...layout.stations,...springs],walker,floor.scene,player,canvas,camera,sit,
+  const stage=stationStage(scene,tier,staff,audio,()=>session.current.data.ticks);
+  const game=bindStationPlay(session,query.get('flags')?.split(',')??[],stage.view);
+  const tables=[...layout.stations,...standingStations.filter(s=>game.posted(s)),...springs];
+  const signs=game.enabled?programSigns(scene,tables,game.posted):undefined;
+  const seating=resortSeating(tables,walker,floor.scene,player,canvas,camera,sit,game,
     materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined);
   const clockPreference = matchMedia('(prefers-reduced-motion:reduce)');
   const reduce = element<HTMLInputElement>('reduce-motion');
@@ -76,7 +85,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const rotate = element('rotate'), welcome = element<HTMLDialogElement>('welcome');
   const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
-  function active() { return arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  const directory=bindGameDirectory(tables,session,game.open,seating.go,()=>{input.reset();setPlaying(active());});
+  function active() { return !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden && labor.dialog.open) { labor.dialog.close(); element('rotate-return').focus(); }
@@ -85,6 +95,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   portrait.addEventListener('change',orientation);
   const ray = new Raycaster(), floorPlane = new Plane(new Vector3(0,1,0),0), hit = new Vector3();
   const input = bindFloorInput(canvas,element('stick'),walker,active,(x,y,touch) => {
+    if (game.visible && stage.lever(x,y,camera,canvas)){game.spin();return;}
     if (seating.tap(x,y)) return;
     if (!touch || seating.mounted) return;
     seating.cancelApproach();
@@ -191,7 +202,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   element('leave-seat').onclick = () => { if (active()) leaveSeat(); };
   element('sit-prompt').onclick = () => { if (active() && seating.usePrompt()) canvas.focus(); };
   window.addEventListener('keydown', e => {
-    if (!active() || e.repeat) return;
+    if (!active() || e.repeat || document.querySelector('dialog[open]')) return;
     if (seating.previewShortcut(e)) { e.preventDefault(); return; }
     if (e.key === 'Escape' || (e.key==='Backspace' && seating.mounted)) {
       e.preventDefault();
@@ -284,6 +295,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     playerFrom.set(walker.x,seating.playerY,walker.z); facingFrom = walker.facing;
     input.step(dt,seating.mounted ? seating.look : undefined);
     seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
+    signs?.(walker.x,walker.z,session.current.data.ticks,seating.stationId);
+    game.step(session.current.data.ticks);stage.step(session.current.data.ticks,reduce.checked);
     shadow.visible=player.visible && !seating.soaking && seating.playerY>-.1;
     if (walking) { walking.weight = Math.min(1,walker.speed / 0.5); walking.timeScale = walker.speed / 1.6; }
     if (idle) idle.weight = seating.mounted ? 0 : 1 - (walking?.weight ?? 0);

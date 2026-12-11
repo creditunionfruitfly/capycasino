@@ -89,7 +89,7 @@ async function startEngine() {
       if (committing || !run.data.name || run.ended) throw Error('The station is busy.');
       committing = true;
       try {
-        const result = wagerTransition(run.data.seed,run.data.balanceCents,run.data.wagers,command,profile,adapter);
+        const result = wagerTransition(run.data.seed,run.data.balanceCents,run.data.wagers,command,profile,adapter,run.data.ticks);
         const candidate = new PlayerRun({...run.data,balanceCents:result.balanceCents,wagers:result.wagers});
         if (!await write(candidate)) throw Error(saves.notice || 'Could not save this wager. Try again.');
         run.applyWager(result);
@@ -97,15 +97,17 @@ async function startEngine() {
       } finally { committing = false; }
     },
     async commit(candidate: PlayerRun) {
-      if (committing) throw Error('A save is in progress.');
+      if (committing) return false;
       committing = true;
       try {
-        await write(candidate);
+        const stored=await write(candidate);
+        if (!stored && (loaded.status==='loaded' || saves.notice.startsWith('Another tab'))) return false;
         run = candidate; clock = new PlayClock(run.data.ticks); savedTicks = clock.ticks;
         body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
         body.dataset.playTicks = String(clock.ticks);
         previous = undefined;
         interpolation = 1;
+        return true;
       } finally { committing = false; }
     },
   };
