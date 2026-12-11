@@ -1,0 +1,5 @@
+source: Original cast sculpture and choreography from art/rig/skeleton.json and art/palette.json
+tool: tools/art/cast/build.py
+date: '2026-12-11'
+license: original
+author_role: artist

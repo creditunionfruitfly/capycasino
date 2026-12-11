@@ -1,6 +1,6 @@
 source: art/palette.json and art/concepts/capy-dealer-concept.jpg
 tool: tools/art/build-assets.ts
-date: '2026-12-10'
+date: '2026-12-11'
 license: original
 author_role: artist
-notes: Procedural M0 blockout; 392 triangles in capy placeholder.
+notes: Shared nearest-sampled character and resort swatches, including slate suit cloth.

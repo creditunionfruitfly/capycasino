@@ -1,0 +1,3409 @@
+{
+  "version": 1,
+  "motion": "motion.glb",
+  "bird": "bird.glb",
+  "appearances": {
+    "citrus-bartender": {
+      "role": "server",
+      "lods": [
+        "capy_citrus-bartender_lod0.glb",
+        "capy_citrus-bartender_lod1.glb",
+        "capy_citrus-bartender_lod2.glb"
+      ],
+      "scale": 1.01,
+      "triangles": [
+        1652,
+        992,
+        339
+      ]
+    },
+    "vip-cashier": {
+      "role": "cashier",
+      "lods": [
+        "capy_vip-cashier_lod0.glb",
+        "capy_vip-cashier_lod1.glb",
+        "capy_vip-cashier_lod2.glb"
+      ],
+      "scale": 1.035,
+      "triangles": [
+        1774,
+        1060,
+        376
+      ]
+    },
+    "you": {
+      "role": "player",
+      "lods": [
+        "capy_you_lod0.glb",
+        "capy_you_lod1.glb",
+        "capy_you_lod2.glb"
+      ],
+      "scale": 1,
+      "triangles": [
+        1773,
+        1059,
+        375
+      ]
+    },
+    "clover": {
+      "role": "dealer",
+      "lods": [
+        "capy_clover_lod0.glb",
+        "capy_clover_lod1.glb",
+        "capy_clover_lod2.glb"
+      ],
+      "scale": 1,
+      "triangles": [
+        1802,
+        1076,
+        386
+      ]
+    },
+    "basil": {
+      "role": "dealer",
+      "lods": [
+        "capy_basil_lod0.glb",
+        "capy_basil_lod1.glb",
+        "capy_basil_lod2.glb"
+      ],
+      "scale": 1.035,
+      "triangles": [
+        1826,
+        1100,
+        386
+      ]
+    },
+    "fennel": {
+      "role": "dealer",
+      "lods": [
+        "capy_fennel_lod0.glb",
+        "capy_fennel_lod1.glb",
+        "capy_fennel_lod2.glb"
+      ],
+      "scale": 0.98,
+      "triangles": [
+        1802,
+        1076,
+        386
+      ]
+    },
+    "sorrel": {
+      "role": "dealer",
+      "lods": [
+        "capy_sorrel_lod0.glb",
+        "capy_sorrel_lod1.glb",
+        "capy_sorrel_lod2.glb"
+      ],
+      "scale": 1.02,
+      "triangles": [
+        1826,
+        1100,
+        386
+      ]
+    },
+    "truffle": {
+      "role": "dealer",
+      "lods": [
+        "capy_truffle_lod0.glb",
+        "capy_truffle_lod1.glb",
+        "capy_truffle_lod2.glb"
+      ],
+      "scale": 1.015,
+      "triangles": [
+        1802,
+        1076,
+        386
+      ]
+    },
+    "tansy": {
+      "role": "dealer",
+      "lods": [
+        "capy_tansy_lod0.glb",
+        "capy_tansy_lod1.glb",
+        "capy_tansy_lod2.glb"
+      ],
+      "scale": 0.96,
+      "triangles": [
+        1826,
+        1100,
+        386
+      ]
+    },
+    "mrs-tusk": {
+      "role": "pit-boss",
+      "lods": [
+        "capy_mrs-tusk_lod0.glb",
+        "capy_mrs-tusk_lod1.glb",
+        "capy_mrs-tusk_lod2.glb"
+      ],
+      "scale": 1.04,
+      "triangles": [
+        1652,
+        992,
+        339
+      ]
+    },
+    "mr-marlowe": {
+      "role": "pit-boss",
+      "lods": [
+        "capy_mr-marlowe_lod0.glb",
+        "capy_mr-marlowe_lod1.glb",
+        "capy_mr-marlowe_lod2.glb"
+      ],
+      "scale": 1.07,
+      "triangles": [
+        1652,
+        992,
+        339
+      ]
+    },
+    "boulder": {
+      "role": "guard",
+      "lods": [
+        "capy_boulder_lod0.glb",
+        "capy_boulder_lod1.glb",
+        "capy_boulder_lod2.glb"
+      ],
+      "scale": 1.08,
+      "triangles": [
+        1676,
+        1016,
+        351
+      ]
+    },
+    "brick": {
+      "role": "guard",
+      "lods": [
+        "capy_brick_lod0.glb",
+        "capy_brick_lod1.glb",
+        "capy_brick_lod2.glb"
+      ],
+      "scale": 1.03,
+      "triangles": [
+        1799,
+        1085,
+        389
+      ]
+    },
+    "gravel": {
+      "role": "guard",
+      "lods": [
+        "capy_gravel_lod0.glb",
+        "capy_gravel_lod1.glb",
+        "capy_gravel_lod2.glb"
+      ],
+      "scale": 1.07,
+      "triangles": [
+        1676,
+        1016,
+        351
+      ]
+    },
+    "pebble": {
+      "role": "guard",
+      "lods": [
+        "capy_pebble_lod0.glb",
+        "capy_pebble_lod1.glb",
+        "capy_pebble_lod2.glb"
+      ],
+      "scale": 0.96,
+      "triangles": [
+        1799,
+        1085,
+        389
+      ]
+    },
+    "officer-doze": {
+      "role": "timeout-guard",
+      "lods": [
+        "capy_officer-doze_lod0.glb",
+        "capy_officer-doze_lod1.glb",
+        "capy_officer-doze_lod2.glb"
+      ],
+      "scale": 0.98,
+      "triangles": [
+        1779,
+        1077,
+        383
+      ]
+    },
+    "primrose": {
+      "role": "host",
+      "lods": [
+        "capy_primrose_lod0.glb",
+        "capy_primrose_lod1.glb",
+        "capy_primrose_lod2.glb"
+      ],
+      "scale": 1.045,
+      "triangles": [
+        1741,
+        1051,
+        359
+      ]
+    },
+    "spritz": {
+      "role": "server",
+      "lods": [
+        "capy_spritz_lod0.glb",
+        "capy_spritz_lod1.glb",
+        "capy_spritz_lod2.glb"
+      ],
+      "scale": 1,
+      "triangles": [
+        1814,
+        1088,
+        394
+      ]
+    },
+    "fizz": {
+      "role": "server",
+      "lods": [
+        "capy_fizz_lod0.glb",
+        "capy_fizz_lod1.glb",
+        "capy_fizz_lod2.glb"
+      ],
+      "scale": 0.98,
+      "triangles": [
+        1782,
+        1068,
+        384
+      ]
+    },
+    "lime": {
+      "role": "server",
+      "lods": [
+        "capy_lime_lod0.glb",
+        "capy_lime_lod1.glb",
+        "capy_lime_lod2.glb"
+      ],
+      "scale": 1.03,
+      "triangles": [
+        1691,
+        1019,
+        356
+      ]
+    },
+    "penny": {
+      "role": "cashier",
+      "lods": [
+        "capy_penny_lod0.glb",
+        "capy_penny_lod1.glb",
+        "capy_penny_lod2.glb"
+      ],
+      "scale": 0.99,
+      "triangles": [
+        1774,
+        1060,
+        376
+      ]
+    },
+    "ms-ledger": {
+      "role": "clerk",
+      "lods": [
+        "capy_ms-ledger_lod0.glb",
+        "capy_ms-ledger_lod1.glb",
+        "capy_ms-ledger_lod2.glb"
+      ],
+      "scale": 1.01,
+      "triangles": [
+        1644,
+        996,
+        345
+      ]
+    },
+    "the-baroness": {
+      "role": "whale",
+      "lods": [
+        "capy_the-baroness_lod0.glb",
+        "capy_the-baroness_lod1.glb",
+        "capy_the-baroness_lod2.glb"
+      ],
+      "scale": 1.04,
+      "triangles": [
+        1843,
+        1105,
+        385
+      ]
+    },
+    "admiral-reed": {
+      "role": "whale",
+      "lods": [
+        "capy_admiral-reed_lod0.glb",
+        "capy_admiral-reed_lod1.glb",
+        "capy_admiral-reed_lod2.glb"
+      ],
+      "scale": 1.055,
+      "triangles": [
+        1797,
+        1095,
+        381
+      ]
+    },
+    "the-big-cheese": {
+      "role": "big-cheese",
+      "lods": [
+        "capy_the-big-cheese_lod0.glb",
+        "capy_the-big-cheese_lod1.glb",
+        "capy_the-big-cheese_lod2.glb"
+      ],
+      "scale": 1.15,
+      "triangles": [
+        1683,
+        1023,
+        355
+      ]
+    },
+    "knuckles": {
+      "role": "enforcer",
+      "lods": [
+        "capy_knuckles_lod0.glb",
+        "capy_knuckles_lod1.glb",
+        "capy_knuckles_lod2.glb"
+      ],
+      "scale": 1.05,
+      "triangles": [
+        1773,
+        1059,
+        375
+      ]
+    },
+    "pinstripe": {
+      "role": "enforcer",
+      "lods": [
+        "capy_pinstripe_lod0.glb",
+        "capy_pinstripe_lod1.glb",
+        "capy_pinstripe_lod2.glb"
+      ],
+      "scale": 1.07,
+      "triangles": [
+        1775,
+        1073,
+        371
+      ]
+    },
+    "mudslide": {
+      "role": "enforcer",
+      "lods": [
+        "capy_mudslide_lod0.glb",
+        "capy_mudslide_lod1.glb",
+        "capy_mudslide_lod2.glb"
+      ],
+      "scale": 1.02,
+      "triangles": [
+        1773,
+        1059,
+        375
+      ]
+    },
+    "lefty": {
+      "role": "enforcer",
+      "lods": [
+        "capy_lefty_lod0.glb",
+        "capy_lefty_lod1.glb",
+        "capy_lefty_lod2.glb"
+      ],
+      "scale": 0.99,
+      "triangles": [
+        1773,
+        1059,
+        375
+      ]
+    },
+    "accountant": {
+      "role": "enforcer",
+      "lods": [
+        "capy_accountant_lod0.glb",
+        "capy_accountant_lod1.glb",
+        "capy_accountant_lod2.glb"
+      ],
+      "scale": 1.03,
+      "triangles": [
+        1767,
+        1065,
+        383
+      ]
+    },
+    "regulars": {
+      "role": "crowd",
+      "lods": [
+        "capy_regulars_lod0.glb",
+        "capy_regulars_lod1.glb",
+        "capy_regulars_lod2.glb"
+      ],
+      "scale": 1,
+      "triangles": [
+        1779,
+        1077,
+        375
+      ]
+    },
+    "tour-groups": {
+      "role": "crowd",
+      "lods": [
+        "capy_tour-groups_lod0.glb",
+        "capy_tour-groups_lod1.glb",
+        "capy_tour-groups_lod2.glb"
+      ],
+      "scale": 1,
+      "triangles": [
+        1787,
+        1085,
+        383
+      ]
+    },
+    "onsen-guests": {
+      "role": "crowd",
+      "lods": [
+        "capy_onsen-guests_lod0.glb",
+        "capy_onsen-guests_lod1.glb",
+        "capy_onsen-guests_lod2.glb"
+      ],
+      "scale": 0.98,
+      "triangles": [
+        1703,
+        1019,
+        346
+      ]
+    },
+    "staff-01": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-cravat_lod0.glb",
+        "capy_crew-cravat_lod1.glb",
+        "capy_crew-cravat_lod2.glb"
+      ],
+      "scale": 0.945,
+      "triangles": [
+        1718,
+        1028,
+        360
+      ]
+    },
+    "staff-02": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-brass_lod0.glb",
+        "capy_crew-brass_lod1.glb",
+        "capy_crew-brass_lod2.glb"
+      ],
+      "scale": 0.949,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "staff-03": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-ribbon_lod0.glb",
+        "capy_crew-ribbon_lod1.glb",
+        "capy_crew-ribbon_lod2.glb"
+      ],
+      "scale": 0.953,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "staff-04": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-mint_lod0.glb",
+        "capy_crew-mint_lod1.glb",
+        "capy_crew-mint_lod2.glb"
+      ],
+      "scale": 0.957,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "staff-05": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-sash_lod0.glb",
+        "capy_crew-sash_lod1.glb",
+        "capy_crew-sash_lod2.glb"
+      ],
+      "scale": 0.961,
+      "triangles": [
+        1776,
+        1062,
+        378
+      ]
+    },
+    "staff-06": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-plum_lod0.glb",
+        "capy_crew-plum_lod1.glb",
+        "capy_crew-plum_lod2.glb"
+      ],
+      "scale": 0.965,
+      "triangles": [
+        1745,
+        1043,
+        369
+      ]
+    },
+    "staff-07": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-slate_lod0.glb",
+        "capy_crew-slate_lod1.glb",
+        "capy_crew-slate_lod2.glb"
+      ],
+      "scale": 0.964,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "staff-08": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-gold_lod0.glb",
+        "capy_crew-gold_lod1.glb",
+        "capy_crew-gold_lod2.glb"
+      ],
+      "scale": 0.968,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "staff-09": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-cravat_lod0.glb",
+        "capy_crew-cravat_lod1.glb",
+        "capy_crew-cravat_lod2.glb"
+      ],
+      "scale": 0.972,
+      "triangles": [
+        1718,
+        1028,
+        360
+      ]
+    },
+    "staff-10": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-brass_lod0.glb",
+        "capy_crew-brass_lod1.glb",
+        "capy_crew-brass_lod2.glb"
+      ],
+      "scale": 0.976,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "staff-11": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-ribbon_lod0.glb",
+        "capy_crew-ribbon_lod1.glb",
+        "capy_crew-ribbon_lod2.glb"
+      ],
+      "scale": 0.98,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "staff-12": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-mint_lod0.glb",
+        "capy_crew-mint_lod1.glb",
+        "capy_crew-mint_lod2.glb"
+      ],
+      "scale": 0.984,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "staff-13": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-sash_lod0.glb",
+        "capy_crew-sash_lod1.glb",
+        "capy_crew-sash_lod2.glb"
+      ],
+      "scale": 0.983,
+      "triangles": [
+        1776,
+        1062,
+        378
+      ]
+    },
+    "staff-14": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-plum_lod0.glb",
+        "capy_crew-plum_lod1.glb",
+        "capy_crew-plum_lod2.glb"
+      ],
+      "scale": 0.987,
+      "triangles": [
+        1745,
+        1043,
+        369
+      ]
+    },
+    "staff-15": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-slate_lod0.glb",
+        "capy_crew-slate_lod1.glb",
+        "capy_crew-slate_lod2.glb"
+      ],
+      "scale": 0.991,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "staff-16": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-gold_lod0.glb",
+        "capy_crew-gold_lod1.glb",
+        "capy_crew-gold_lod2.glb"
+      ],
+      "scale": 0.995,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "staff-17": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-cravat_lod0.glb",
+        "capy_crew-cravat_lod1.glb",
+        "capy_crew-cravat_lod2.glb"
+      ],
+      "scale": 0.999,
+      "triangles": [
+        1718,
+        1028,
+        360
+      ]
+    },
+    "staff-18": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-brass_lod0.glb",
+        "capy_crew-brass_lod1.glb",
+        "capy_crew-brass_lod2.glb"
+      ],
+      "scale": 1.003,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "staff-19": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-ribbon_lod0.glb",
+        "capy_crew-ribbon_lod1.glb",
+        "capy_crew-ribbon_lod2.glb"
+      ],
+      "scale": 1.002,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "staff-20": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-mint_lod0.glb",
+        "capy_crew-mint_lod1.glb",
+        "capy_crew-mint_lod2.glb"
+      ],
+      "scale": 1.006,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "staff-21": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-sash_lod0.glb",
+        "capy_crew-sash_lod1.glb",
+        "capy_crew-sash_lod2.glb"
+      ],
+      "scale": 1.01,
+      "triangles": [
+        1776,
+        1062,
+        378
+      ]
+    },
+    "staff-22": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-plum_lod0.glb",
+        "capy_crew-plum_lod1.glb",
+        "capy_crew-plum_lod2.glb"
+      ],
+      "scale": 1.014,
+      "triangles": [
+        1745,
+        1043,
+        369
+      ]
+    },
+    "staff-23": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-slate_lod0.glb",
+        "capy_crew-slate_lod1.glb",
+        "capy_crew-slate_lod2.glb"
+      ],
+      "scale": 1.018,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "staff-24": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-gold_lod0.glb",
+        "capy_crew-gold_lod1.glb",
+        "capy_crew-gold_lod2.glb"
+      ],
+      "scale": 1.022,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "relief-01": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-sash_lod0.glb",
+        "capy_crew-sash_lod1.glb",
+        "capy_crew-sash_lod2.glb"
+      ],
+      "scale": 0.954,
+      "triangles": [
+        1776,
+        1062,
+        378
+      ]
+    },
+    "relief-02": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-plum_lod0.glb",
+        "capy_crew-plum_lod1.glb",
+        "capy_crew-plum_lod2.glb"
+      ],
+      "scale": 0.958,
+      "triangles": [
+        1745,
+        1043,
+        369
+      ]
+    },
+    "relief-03": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-slate_lod0.glb",
+        "capy_crew-slate_lod1.glb",
+        "capy_crew-slate_lod2.glb"
+      ],
+      "scale": 0.962,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "relief-04": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-gold_lod0.glb",
+        "capy_crew-gold_lod1.glb",
+        "capy_crew-gold_lod2.glb"
+      ],
+      "scale": 0.966,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "relief-05": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-cravat_lod0.glb",
+        "capy_crew-cravat_lod1.glb",
+        "capy_crew-cravat_lod2.glb"
+      ],
+      "scale": 0.97,
+      "triangles": [
+        1718,
+        1028,
+        360
+      ]
+    },
+    "relief-06": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-brass_lod0.glb",
+        "capy_crew-brass_lod1.glb",
+        "capy_crew-brass_lod2.glb"
+      ],
+      "scale": 0.974,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "relief-07": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-ribbon_lod0.glb",
+        "capy_crew-ribbon_lod1.glb",
+        "capy_crew-ribbon_lod2.glb"
+      ],
+      "scale": 0.973,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "relief-08": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-mint_lod0.glb",
+        "capy_crew-mint_lod1.glb",
+        "capy_crew-mint_lod2.glb"
+      ],
+      "scale": 0.977,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "relief-09": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-sash_lod0.glb",
+        "capy_crew-sash_lod1.glb",
+        "capy_crew-sash_lod2.glb"
+      ],
+      "scale": 0.981,
+      "triangles": [
+        1776,
+        1062,
+        378
+      ]
+    },
+    "relief-10": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-plum_lod0.glb",
+        "capy_crew-plum_lod1.glb",
+        "capy_crew-plum_lod2.glb"
+      ],
+      "scale": 0.985,
+      "triangles": [
+        1745,
+        1043,
+        369
+      ]
+    },
+    "relief-11": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-slate_lod0.glb",
+        "capy_crew-slate_lod1.glb",
+        "capy_crew-slate_lod2.glb"
+      ],
+      "scale": 0.989,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "relief-12": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-gold_lod0.glb",
+        "capy_crew-gold_lod1.glb",
+        "capy_crew-gold_lod2.glb"
+      ],
+      "scale": 0.993,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "relief-13": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-cravat_lod0.glb",
+        "capy_crew-cravat_lod1.glb",
+        "capy_crew-cravat_lod2.glb"
+      ],
+      "scale": 0.992,
+      "triangles": [
+        1718,
+        1028,
+        360
+      ]
+    },
+    "relief-14": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-brass_lod0.glb",
+        "capy_crew-brass_lod1.glb",
+        "capy_crew-brass_lod2.glb"
+      ],
+      "scale": 0.996,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "relief-15": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-ribbon_lod0.glb",
+        "capy_crew-ribbon_lod1.glb",
+        "capy_crew-ribbon_lod2.glb"
+      ],
+      "scale": 1.0,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "relief-16": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-mint_lod0.glb",
+        "capy_crew-mint_lod1.glb",
+        "capy_crew-mint_lod2.glb"
+      ],
+      "scale": 1.004,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "relief-17": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-sash_lod0.glb",
+        "capy_crew-sash_lod1.glb",
+        "capy_crew-sash_lod2.glb"
+      ],
+      "scale": 1.008,
+      "triangles": [
+        1776,
+        1062,
+        378
+      ]
+    },
+    "relief-18": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-plum_lod0.glb",
+        "capy_crew-plum_lod1.glb",
+        "capy_crew-plum_lod2.glb"
+      ],
+      "scale": 1.012,
+      "triangles": [
+        1745,
+        1043,
+        369
+      ]
+    },
+    "relief-19": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-slate_lod0.glb",
+        "capy_crew-slate_lod1.glb",
+        "capy_crew-slate_lod2.glb"
+      ],
+      "scale": 1.011,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "relief-20": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-gold_lod0.glb",
+        "capy_crew-gold_lod1.glb",
+        "capy_crew-gold_lod2.glb"
+      ],
+      "scale": 1.015,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    },
+    "relief-21": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-cravat_lod0.glb",
+        "capy_crew-cravat_lod1.glb",
+        "capy_crew-cravat_lod2.glb"
+      ],
+      "scale": 1.019,
+      "triangles": [
+        1718,
+        1028,
+        360
+      ]
+    },
+    "relief-22": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-brass_lod0.glb",
+        "capy_crew-brass_lod1.glb",
+        "capy_crew-brass_lod2.glb"
+      ],
+      "scale": 1.023,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "relief-23": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-ribbon_lod0.glb",
+        "capy_crew-ribbon_lod1.glb",
+        "capy_crew-ribbon_lod2.glb"
+      ],
+      "scale": 1.027,
+      "triangles": [
+        1777,
+        1063,
+        379
+      ]
+    },
+    "relief-24": {
+      "role": "dealer",
+      "lods": [
+        "capy_crew-mint_lod0.glb",
+        "capy_crew-mint_lod1.glb",
+        "capy_crew-mint_lod2.glb"
+      ],
+      "scale": 1.031,
+      "triangles": [
+        1751,
+        1049,
+        371
+      ]
+    }
+  },
+  "clips": {
+    "shared/idle": {
+      "name": "capy.shared.pose.idle",
+      "duration": 3.8666666666666667
+    },
+    "shared/walk": {
+      "name": "capy.shared.locomotion.walk",
+      "duration": 1.2,
+      "authoredSpeed": 0.8
+    },
+    "shared/trot": {
+      "name": "capy.shared.locomotion.trot",
+      "duration": 0.8,
+      "authoredSpeed": 1.6
+    },
+    "shared/turn-left": {
+      "name": "capy.shared.pose.turn-left",
+      "duration": 3.8666666666666667
+    },
+    "shared/turn-right": {
+      "name": "capy.shared.pose.turn-right",
+      "duration": 3.8666666666666667
+    },
+    "shared/start": {
+      "name": "capy.shared.locomotion.start",
+      "duration": 1.0666666666666667,
+      "authoredSpeed": 0.8
+    },
+    "shared/stop": {
+      "name": "capy.shared.locomotion.stop",
+      "duration": 1.1333333333333333,
+      "authoredSpeed": 0.8
+    },
+    "shared/sit-on-stool": {
+      "name": "capy.shared.pose.sit-on-stool",
+      "duration": 3.8666666666666667
+    },
+    "shared/stand-from-stool": {
+      "name": "capy.shared.pose.stand-from-stool",
+      "duration": 3.8666666666666667
+    },
+    "shared/seated-idle": {
+      "name": "capy.shared.pose.seated-idle",
+      "duration": 3.8666666666666667
+    },
+    "shared/lean-on-rail": {
+      "name": "capy.shared.pose.lean-on-rail",
+      "duration": 3.8666666666666667
+    },
+    "shared/stairs-up": {
+      "name": "capy.shared.locomotion.stairs-up",
+      "duration": 1.4333333333333333,
+      "authoredSpeed": 0.65
+    },
+    "shared/stairs-down": {
+      "name": "capy.shared.locomotion.stairs-down",
+      "duration": 1.4666666666666666,
+      "authoredSpeed": 0.65
+    },
+    "shared/wade-in": {
+      "name": "capy.shared.locomotion.wade-in",
+      "duration": 1.8,
+      "authoredSpeed": 0.45
+    },
+    "shared/float": {
+      "name": "capy.shared.pose.float",
+      "duration": 3.8666666666666667
+    },
+    "shared/climb-out": {
+      "name": "capy.shared.pose.climb-out",
+      "duration": 3.8666666666666667
+    },
+    "shared/shake-off": {
+      "name": "capy.shared.pose.shake-off",
+      "duration": 3.8666666666666667
+    },
+    "player/chip-shuffle": {
+      "name": "capy.player.action.chip-shuffle",
+      "duration": 2.1333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6333333333333333,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.0333333333333334,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.6333333333333333,
+          "hand": "l"
+        }
+      ]
+    },
+    "player/phone-check": {
+      "name": "capy.player.action.phone-check",
+      "duration": 3.0,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.9,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.4666666666666666,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 2.3,
+          "hand": "l"
+        }
+      ]
+    },
+    "player/yawn": {
+      "name": "capy.player.action.yawn",
+      "duration": 3.6,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.0666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.7666666666666666,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 2.7666666666666666,
+          "hand": "r"
+        }
+      ]
+    },
+    "player/small-win": {
+      "name": "capy.player.action.small-win",
+      "duration": 1.5333333333333334,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.4666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.7666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.1666666666666667,
+          "hand": "r"
+        }
+      ]
+    },
+    "player/big-win": {
+      "name": "capy.player.action.big-win",
+      "duration": 2.533333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.2333333333333334,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.9666666666666666,
+          "hand": "both"
+        }
+      ]
+    },
+    "player/groan": {
+      "name": "capy.player.action.groan",
+      "duration": 2.5,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.2333333333333334,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.9333333333333333,
+          "hand": "both"
+        }
+      ]
+    },
+    "player/slump": {
+      "name": "capy.player.action.slump",
+      "duration": 2.933333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.4333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.2666666666666666,
+          "hand": "both"
+        }
+      ]
+    },
+    "player/tip-dealer": {
+      "name": "capy.player.action.tip-dealer",
+      "duration": 1.7333333333333334,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.8333333333333334,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.3333333333333333,
+          "hand": "r"
+        }
+      ]
+    },
+    "player/cash-in": {
+      "name": "capy.player.action.cash-in",
+      "duration": 2.6,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.2666666666666666,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.0,
+          "hand": "both"
+        }
+      ]
+    },
+    "player/eat-watermelon": {
+      "name": "capy.player.action.eat-watermelon",
+      "duration": 3.2,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.9666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.5666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.466666666666667,
+          "hand": "both"
+        }
+      ]
+    },
+    "player/soak": {
+      "name": "capy.player.pose.soak",
+      "duration": 3.8666666666666667
+    },
+    "player/paws-up": {
+      "name": "capy.player.action.paws-up",
+      "duration": 2.2333333333333334,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6666666666666666,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.1,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.7333333333333334,
+          "hand": "both"
+        }
+      ]
+    },
+    "player/escorted-walk": {
+      "name": "capy.player.locomotion.escorted-walk",
+      "duration": 1.4333333333333333,
+      "authoredSpeed": 0.67
+    },
+    "player/bench-sit": {
+      "name": "capy.player.pose.bench-sit",
+      "duration": 3.8666666666666667
+    },
+    "player/stretch": {
+      "name": "capy.player.action.stretch",
+      "duration": 3.7333333333333334,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.1333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.8333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.8666666666666667,
+          "hand": "both"
+        }
+      ]
+    },
+    "player/put-on-uniform": {
+      "name": "capy.player.action.put-on-uniform",
+      "duration": 2.8,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8333333333333334,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.3666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 2.1666666666666665,
+          "hand": "l"
+        }
+      ]
+    },
+    "dealer/brisk-walk": {
+      "name": "capy.dealer.locomotion.brisk-walk",
+      "duration": 1.0,
+      "authoredSpeed": 0.95
+    },
+    "dealer/greet": {
+      "name": "capy.dealer.deal.greet",
+      "duration": 1.9,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.9333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.4666666666666666,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/scan": {
+      "name": "capy.dealer.deal.scan",
+      "duration": 3.3,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.0,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.6333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.533333333333333,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/prepare": {
+      "name": "capy.dealer.deal.prepare",
+      "duration": 1.9,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 0.9333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.4666666666666666,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/shoe-deal": {
+      "name": "capy.dealer.deal.shoe-deal",
+      "duration": 1.5666666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.4666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.7666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.2,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/pitch": {
+      "name": "capy.dealer.deal.pitch",
+      "duration": 1.1333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.3333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.5666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 0.8666666666666667,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/burn": {
+      "name": "capy.dealer.deal.burn",
+      "duration": 1.3333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.4,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.6666666666666666,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.0333333333333334,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/peek": {
+      "name": "capy.dealer.deal.peek",
+      "duration": 1.8333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.9,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.4,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/hole-flip": {
+      "name": "capy.dealer.deal.hole-flip",
+      "duration": 1.7,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.8333333333333334,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.3,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/chip-cut": {
+      "name": "capy.dealer.deal.chip-cut",
+      "duration": 1.5,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.4666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.7333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.1666666666666667,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/chip-stack": {
+      "name": "capy.dealer.deal.chip-stack",
+      "duration": 2.2,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6666666666666666,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.0666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.7,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/color-up": {
+      "name": "capy.dealer.deal.color-up",
+      "duration": 2.4,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.1666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.8333333333333333,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/pay-out": {
+      "name": "capy.dealer.deal.pay-out",
+      "duration": 1.7333333333333334,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.8333333333333334,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.3333333333333333,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/sweep": {
+      "name": "capy.dealer.deal.sweep",
+      "duration": 1.8666666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.9,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.4333333333333333,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/riffle": {
+      "name": "capy.dealer.deal.riffle",
+      "duration": 2.3333333333333335,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.1333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.8,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/strip": {
+      "name": "capy.dealer.deal.strip",
+      "duration": 2.066666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.0,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.6,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/box-deck": {
+      "name": "capy.dealer.deal.box-deck",
+      "duration": 1.6333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 0.8,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.2666666666666666,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/rotor-spin": {
+      "name": "capy.dealer.deal.rotor-spin",
+      "duration": 2.066666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.0,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.6,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/ball-launch": {
+      "name": "capy.dealer.deal.ball-launch",
+      "duration": 1.3333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.4,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 0.6666666666666666,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.0333333333333334,
+          "hand": "l"
+        }
+      ]
+    },
+    "dealer/dolly-place": {
+      "name": "capy.dealer.deal.dolly-place",
+      "duration": 1.7,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.8333333333333334,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.3,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/clear-layout": {
+      "name": "capy.dealer.deal.clear-layout",
+      "duration": 2.8333333333333335,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.4,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.1666666666666665,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/stick-push": {
+      "name": "capy.dealer.deal.stick-push",
+      "duration": 2.466666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.2,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.9,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/stick-pull": {
+      "name": "capy.dealer.deal.stick-pull",
+      "duration": 2.6,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.2666666666666666,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.0,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/offer-dice": {
+      "name": "capy.dealer.deal.offer-dice",
+      "duration": 1.9,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 0.9333333333333333,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.4666666666666666,
+          "hand": "l"
+        }
+      ]
+    },
+    "dealer/baccarat-squeeze": {
+      "name": "capy.dealer.deal.baccarat-squeeze",
+      "duration": 3.7333333333333334,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.1333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.8333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.8666666666666667,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/wheel-spin": {
+      "name": "capy.dealer.deal.wheel-spin",
+      "duration": 2.466666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.2,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.9,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/keno-draw": {
+      "name": "capy.dealer.deal.keno-draw",
+      "duration": 2.2666666666666666,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6666666666666666,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.1,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.7333333333333334,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/clear-hands": {
+      "name": "capy.dealer.pose.clear-hands",
+      "duration": 2.8
+    },
+    "dealer/tap-out": {
+      "name": "capy.dealer.deal.tap-out",
+      "duration": 1.5333333333333334,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.4666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 0.7666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.1666666666666667,
+          "hand": "l"
+        }
+      ]
+    },
+    "dealer/step-in": {
+      "name": "capy.dealer.locomotion.step-in",
+      "duration": 1.1,
+      "authoredSpeed": 0.8
+    },
+    "dealer/board-turn": {
+      "name": "capy.dealer.deal.board-turn",
+      "duration": 2.033333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.0,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.5666666666666667,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/muck": {
+      "name": "capy.dealer.deal.muck",
+      "duration": 1.9333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 0.9333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.5,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/split-hands": {
+      "name": "capy.dealer.deal.split-hands",
+      "duration": 2.466666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.2,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.9,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/face-up-reveal": {
+      "name": "capy.dealer.deal.face-up-reveal",
+      "duration": 2.1,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6333333333333333,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.0333333333333334,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.6333333333333333,
+          "hand": "l"
+        }
+      ]
+    },
+    "dealer/war-redeal": {
+      "name": "capy.dealer.deal.war-redeal",
+      "duration": 1.7,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 0.8333333333333334,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.3,
+          "hand": "l"
+        }
+      ]
+    },
+    "dealer/cup-shake": {
+      "name": "capy.dealer.deal.cup-shake",
+      "duration": 2.3,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.1333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.7666666666666666,
+          "hand": "both"
+        }
+      ]
+    },
+    "dealer/cup-uncover": {
+      "name": "capy.dealer.deal.cup-uncover",
+      "duration": 2.3333333333333335,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.1333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.8,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/point": {
+      "name": "capy.dealer.deal.point",
+      "duration": 1.6333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.8,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.2666666666666666,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/ticket-write": {
+      "name": "capy.dealer.deal.ticket-write",
+      "duration": 2.3666666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.1666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.8333333333333333,
+          "hand": "r"
+        }
+      ]
+    },
+    "dealer/ticket-pass": {
+      "name": "capy.dealer.deal.ticket-pass",
+      "duration": 1.6333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 0.8,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.2666666666666666,
+          "hand": "l"
+        }
+      ]
+    },
+    "dealer/collect-commission": {
+      "name": "capy.dealer.deal.collect-commission",
+      "duration": 2.4,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.1666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.8333333333333333,
+          "hand": "r"
+        }
+      ]
+    },
+    "pit-boss/patrol": {
+      "name": "capy.pit-boss.locomotion.patrol",
+      "duration": 1.6333333333333333,
+      "authoredSpeed": 0.58
+    },
+    "pit-boss/arms-crossed": {
+      "name": "capy.pit-boss.action.arms-crossed",
+      "duration": 3.6666666666666665,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.1,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.8,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.8333333333333335,
+          "hand": "both"
+        }
+      ]
+    },
+    "pit-boss/earpiece-touch": {
+      "name": "capy.pit-boss.action.earpiece-touch",
+      "duration": 2.4,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7333333333333333,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.1666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.8333333333333333,
+          "hand": "l"
+        }
+      ]
+    },
+    "pit-boss/stare": {
+      "name": "capy.pit-boss.action.stare",
+      "duration": 4.8,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.4333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 2.3666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 3.7,
+          "hand": "both"
+        }
+      ]
+    },
+    "pit-boss/beckon": {
+      "name": "capy.pit-boss.action.beckon",
+      "duration": 2.533333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.2333333333333334,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.9666666666666666,
+          "hand": "l"
+        }
+      ]
+    },
+    "pit-boss/clipboard-note": {
+      "name": "capy.pit-boss.action.clipboard-note",
+      "duration": 3.1333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.9333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.5333333333333334,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 2.4,
+          "hand": "r"
+        }
+      ]
+    },
+    "guard/in-step-walk": {
+      "name": "capy.guard.locomotion.in-step-walk",
+      "duration": 1.3666666666666667,
+      "authoredSpeed": 0.75
+    },
+    "guard/step-into-ring": {
+      "name": "capy.guard.action.step-into-ring",
+      "duration": 1.7,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 0.8333333333333334,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.3,
+          "hand": "both"
+        }
+      ]
+    },
+    "guard/bark": {
+      "name": "capy.guard.action.bark",
+      "duration": 1.2666666666666666,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.36666666666666664,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 0.6333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 0.9666666666666667,
+          "hand": "both"
+        }
+      ]
+    },
+    "guard/shoulder-escort": {
+      "name": "capy.guard.action.shoulder-escort",
+      "duration": 2.7666666666666666,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8333333333333334,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.3666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 2.1333333333333333,
+          "hand": "l"
+        }
+      ]
+    },
+    "guard/door-point": {
+      "name": "capy.guard.action.door-point",
+      "duration": 2.466666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.2,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.9,
+          "hand": "r"
+        }
+      ]
+    },
+    "server/tray-glide": {
+      "name": "capy.server.locomotion.tray-glide",
+      "duration": 1.2666666666666666,
+      "authoredSpeed": 0.77
+    },
+    "server/take-order": {
+      "name": "capy.server.action.take-order",
+      "duration": 2.6666666666666665,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.3,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 2.066666666666667,
+          "hand": "r"
+        }
+      ]
+    },
+    "server/serve": {
+      "name": "capy.server.action.serve",
+      "duration": 2.6,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.2666666666666666,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 2.0,
+          "hand": "l"
+        }
+      ]
+    },
+    "server/swerve": {
+      "name": "capy.server.action.swerve",
+      "duration": 2.2,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6666666666666666,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.0666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.7,
+          "hand": "l"
+        }
+      ]
+    },
+    "server/tray-spin": {
+      "name": "capy.server.action.tray-spin",
+      "duration": 3.1333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.9333333333333333,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.5333333333333334,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 2.4,
+          "hand": "l"
+        }
+      ]
+    },
+    "whale/strut": {
+      "name": "capy.whale.locomotion.strut",
+      "duration": 1.5333333333333334,
+      "authoredSpeed": 0.63
+    },
+    "whale/cigar-puff": {
+      "name": "capy.whale.action.cigar-puff",
+      "duration": 3.566666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.0666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.7333333333333334,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 2.7333333333333334,
+          "hand": "r"
+        }
+      ]
+    },
+    "whale/smoke-ring": {
+      "name": "capy.whale.action.smoke-ring",
+      "duration": 3.8333333333333335,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.1333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.8666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 2.966666666666667,
+          "hand": "r"
+        }
+      ]
+    },
+    "whale/ash-tap": {
+      "name": "capy.whale.action.ash-tap",
+      "duration": 2.066666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.0,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.6,
+          "hand": "r"
+        }
+      ]
+    },
+    "whale/chip-toss": {
+      "name": "capy.whale.action.chip-toss",
+      "duration": 1.5666666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.4666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.7666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.2,
+          "hand": "r"
+        }
+      ]
+    },
+    "whale/bored-yawn": {
+      "name": "capy.whale.action.bored-yawn",
+      "duration": 4.266666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.2666666666666666,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 2.1,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 3.3,
+          "hand": "l"
+        }
+      ]
+    },
+    "big-cheese/swagger": {
+      "name": "capy.big-cheese.locomotion.swagger",
+      "duration": 1.4,
+      "authoredSpeed": 0.78
+    },
+    "big-cheese/booth-sit": {
+      "name": "capy.big-cheese.pose.booth-sit",
+      "duration": 3.8666666666666667
+    },
+    "big-cheese/count-bills": {
+      "name": "capy.big-cheese.action.count-bills",
+      "duration": 2.966666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.9,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.4666666666666666,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.3,
+          "hand": "both"
+        }
+      ]
+    },
+    "big-cheese/coin-flip": {
+      "name": "capy.big-cheese.action.coin-flip",
+      "duration": 2.0,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.9666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.5333333333333334,
+          "hand": "r"
+        }
+      ]
+    },
+    "big-cheese/cigar-puff": {
+      "name": "capy.big-cheese.action.cigar-puff",
+      "duration": 3.566666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.0666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.7333333333333334,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 2.7333333333333334,
+          "hand": "r"
+        }
+      ]
+    },
+    "big-cheese/slow-beckon": {
+      "name": "capy.big-cheese.action.slow-beckon",
+      "duration": 3.966666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.2,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.9333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 3.066666666666667,
+          "hand": "r"
+        }
+      ]
+    },
+    "big-cheese/envelope-slide": {
+      "name": "capy.big-cheese.action.envelope-slide",
+      "duration": 2.7,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.3333333333333333,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 2.066666666666667,
+          "hand": "l"
+        }
+      ]
+    },
+    "enforcer/swagger": {
+      "name": "capy.enforcer.locomotion.swagger",
+      "duration": 1.4,
+      "authoredSpeed": 0.78
+    },
+    "enforcer/pillar-lean": {
+      "name": "capy.enforcer.action.pillar-lean",
+      "duration": 4.466666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.3333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 2.2,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 3.433333333333333,
+          "hand": "r"
+        }
+      ]
+    },
+    "enforcer/path-block": {
+      "name": "capy.enforcer.action.path-block",
+      "duration": 2.7666666666666666,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8333333333333334,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.3666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.1333333333333333,
+          "hand": "both"
+        }
+      ]
+    },
+    "enforcer/knuckle-crack": {
+      "name": "capy.enforcer.action.knuckle-crack",
+      "duration": 2.3,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.1333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.7666666666666666,
+          "hand": "both"
+        }
+      ]
+    },
+    "enforcer/tie-straighten": {
+      "name": "capy.enforcer.action.tie-straighten",
+      "duration": 2.2,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6666666666666666,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.0666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.7,
+          "hand": "r"
+        }
+      ]
+    },
+    "enforcer/drink-sip": {
+      "name": "capy.enforcer.action.drink-sip",
+      "duration": 2.933333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.4333333333333333,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 2.2666666666666666,
+          "hand": "l"
+        }
+      ]
+    },
+    "enforcer/sleeve-twitch": {
+      "name": "capy.enforcer.action.sleeve-twitch",
+      "duration": 1.4,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.43333333333333335,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 0.7,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.0666666666666667,
+          "hand": "l"
+        }
+      ]
+    },
+    "enforcer/calculator-tap": {
+      "name": "capy.enforcer.action.calculator-tap",
+      "duration": 2.533333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.2333333333333334,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.9666666666666666,
+          "hand": "r"
+        }
+      ]
+    },
+    "enforcer/gloat": {
+      "name": "capy.enforcer.action.gloat",
+      "duration": 2.7333333333333334,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8333333333333334,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.3333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.1,
+          "hand": "both"
+        }
+      ]
+    },
+    "enforcer/sulk": {
+      "name": "capy.enforcer.action.sulk",
+      "duration": 3.2666666666666666,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.9666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.6,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.5,
+          "hand": "both"
+        }
+      ]
+    },
+    "crowd/amble": {
+      "name": "capy.crowd.locomotion.amble",
+      "duration": 1.4,
+      "authoredSpeed": 0.68
+    },
+    "crowd/gawk": {
+      "name": "capy.crowd.action.gawk",
+      "duration": 3.1666666666666665,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.9333333333333333,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.5666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 2.433333333333333,
+          "hand": "l"
+        }
+      ]
+    },
+    "crowd/cheer": {
+      "name": "capy.crowd.action.cheer",
+      "duration": 2.1333333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.0333333333333334,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.6333333333333333,
+          "hand": "both"
+        }
+      ]
+    },
+    "crowd/groan": {
+      "name": "capy.crowd.action.groan",
+      "duration": 2.5,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.2333333333333334,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 1.9333333333333333,
+          "hand": "both"
+        }
+      ]
+    },
+    "crowd/high-five": {
+      "name": "capy.crowd.action.high-five",
+      "duration": 1.6,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.4666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.8,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.2333333333333334,
+          "hand": "r"
+        }
+      ]
+    },
+    "crowd/lever-pull": {
+      "name": "capy.crowd.action.lever-pull",
+      "duration": 2.0,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.9666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.5333333333333334,
+          "hand": "r"
+        }
+      ]
+    },
+    "crowd/button-slap": {
+      "name": "capy.crowd.action.button-slap",
+      "duration": 1.2333333333333334,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.36666666666666664,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.6,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 0.9333333333333333,
+          "hand": "r"
+        }
+      ]
+    },
+    "crowd/ticket-out": {
+      "name": "capy.crowd.action.ticket-out",
+      "duration": 1.7666666666666666,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5333333333333333,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 0.8666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 1.3666666666666667,
+          "hand": "l"
+        }
+      ]
+    },
+    "crowd/chat": {
+      "name": "capy.crowd.action.chat",
+      "duration": 3.2,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.9666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "contact",
+          "time": 1.5666666666666667,
+          "hand": "l"
+        },
+        {
+          "type": "release",
+          "time": 2.466666666666667,
+          "hand": "l"
+        }
+      ]
+    },
+    "crowd/yuzu-soak": {
+      "name": "capy.crowd.pose.yuzu-soak",
+      "duration": 3.8666666666666667
+    },
+    "timeout-guard/read-paper": {
+      "name": "capy.timeout-guard.action.read-paper",
+      "duration": 4.733333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.4333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 2.3333333333333335,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 3.6333333333333333,
+          "hand": "both"
+        }
+      ]
+    },
+    "timeout-guard/nod-off": {
+      "name": "capy.timeout-guard.action.nod-off",
+      "duration": 5.1,
+      "events": [
+        {
+          "type": "grip",
+          "time": 1.5333333333333334,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 2.5,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 3.933333333333333,
+          "hand": "both"
+        }
+      ]
+    },
+    "timeout-guard/door-point": {
+      "name": "capy.timeout-guard.action.door-point",
+      "duration": 2.466666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.7333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.2,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.9,
+          "hand": "r"
+        }
+      ]
+    },
+    "host/welcome": {
+      "name": "capy.host.action.welcome",
+      "duration": 2.933333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8666666666666667,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.4333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.2666666666666666,
+          "hand": "both"
+        }
+      ]
+    },
+    "host/guide-guest": {
+      "name": "capy.host.action.guide-guest",
+      "duration": 3.033333333333333,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.9,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.5,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 2.3333333333333335,
+          "hand": "r"
+        }
+      ]
+    },
+    "cashier/count": {
+      "name": "capy.cashier.action.count",
+      "duration": 2.7333333333333334,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8333333333333334,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.3333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.1,
+          "hand": "both"
+        }
+      ]
+    },
+    "cashier/stamp": {
+      "name": "capy.cashier.action.stamp",
+      "duration": 1.5666666666666667,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.4666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.7666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.2,
+          "hand": "r"
+        }
+      ]
+    },
+    "cashier/slide-rack": {
+      "name": "capy.cashier.action.slide-rack",
+      "duration": 2.7,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.8,
+          "hand": "both"
+        },
+        {
+          "type": "contact",
+          "time": 1.3333333333333333,
+          "hand": "both"
+        },
+        {
+          "type": "release",
+          "time": 2.066666666666667,
+          "hand": "both"
+        }
+      ]
+    },
+    "clerk/clipboard-tap": {
+      "name": "capy.clerk.action.clipboard-tap",
+      "duration": 2.1666666666666665,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.6666666666666666,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 1.0666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.6666666666666667,
+          "hand": "r"
+        }
+      ]
+    },
+    "clerk/stamp-timecard": {
+      "name": "capy.clerk.action.stamp-timecard",
+      "duration": 1.7666666666666666,
+      "events": [
+        {
+          "type": "grip",
+          "time": 0.5333333333333333,
+          "hand": "r"
+        },
+        {
+          "type": "contact",
+          "time": 0.8666666666666667,
+          "hand": "r"
+        },
+        {
+          "type": "release",
+          "time": 1.3666666666666667,
+          "hand": "r"
+        }
+      ]
+    }
+  }
+}
