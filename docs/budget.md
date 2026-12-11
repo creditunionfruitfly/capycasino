@@ -31,3 +31,5 @@ M1-17 covers the Labor board, original gig thumbnails, reusable score bindings a
 M1-18 covers the Labor cap, cooldown, save migration and board verification within the M1 allocation. Engine used GPT-6.2 Astra High. Metered weekly usage is unavailable.
 
 M1-19 through M1-24 cover the cast, resort staffing, rehearsals, VIP dressing, soaking and integrated acceptance within M1’s existing Week A allocation. Artist and Engine use GPT-6.2 Astra High. Metered weekly usage is unavailable.
+
+M2-1 begins the playable-floor delivery with Master, Engine, Artist and Composer role branches. The approved plan spans M2, M5 and M6. Codex session usage is unmetered here.
