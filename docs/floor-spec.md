@@ -33,6 +33,10 @@ For future physical games, frame the player's cards or bet area in the foregroun
 
 ---
 
+## Former shift locations
+
+Reserve the cage-to-pit route, main pit, slot floor, front drive, Yuzu Onsen Spa, back of house, hotel tower, and the staff corridor with Ms. Ledger’s office and service doors for future resort interactions. Labor opens from the HUD. Its eight illustrated workplaces appear inside the arcade modals. [Labor design](../README.md#labor-spec)
+
 ## 1. Main Table Games (Pit Floor)
 Operated by live dealers in burgundy vests across the central gaming pit.
 

@@ -162,35 +162,35 @@
       "enabled": false
     },
     {
-      "id": "chip-runner",
+      "id": "griddle-stack",
       "enabled": false
     },
     {
-      "id": "card-shuffler",
+      "id": "bento-by-bike",
       "enabled": false
     },
     {
-      "id": "cocktail-shift",
+      "id": "mop-sweep",
       "enabled": false
     },
     {
-      "id": "valet-dash",
+      "id": "stem-trim",
       "enabled": false
     },
     {
-      "id": "onsen-attendant",
+      "id": "parcel-post",
       "enabled": false
     },
     {
-      "id": "count-room",
+      "id": "sock-hop",
       "enabled": false
     },
     {
-      "id": "slot-tech",
+      "id": "shelf-shuffle",
       "enabled": false
     },
     {
-      "id": "housekeeping",
+      "id": "seedling-squad",
       "enabled": false
     }
   ]

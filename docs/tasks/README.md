@@ -43,3 +43,7 @@ Total allocation is 5% of Week A.
 - [Seating and future game presentation](M1-14.md) — Master
 - [Two-bar table-game preview](M1-15.md) — Engine Engineer
 - [Recover the seating deployment](M1-16.md) — Engine Engineer
+
+## M1 Labor board
+
+- [Eight-gig arcade board and design briefs](M1-17.md) — Engine with Master, Artist and Composer
