@@ -10,6 +10,7 @@ export interface Station {
   kind: 'table' | 'cabinet' | 'terminal' | 'booth';
   bounds: [number,number,number,number,number,number];
   target: [number,number,number];
+  dealer?: [number,number];
   seats: {position: Point; yaw: number; exit: Point}[];
 }
 type Choice = {station: Station; index: number};
@@ -92,6 +93,10 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     const s=Math.sin(seat.yaw), c=Math.cos(seat.yaw);
     eye.set(seat.position[0]+s*.15,station.kind==='booth'?1.60:1.64,seat.position[1]+c*.15);
     target.fromArray(station.target);
+    if(station.dealer){
+      // Keep the felt in view while bringing the working paws above the near rail.
+      target.sub(eye).normalize().lerp(p.set(station.dealer[0],1.42,station.dealer[1]).sub(eye).normalize(),.32).add(eye);
+    }
     baseAngle.setFromRotationMatrix(lookMatrix.lookAt(eye,target,up));
     sit.reset().play(); leave.hidden=false; stick.hidden=true; canvas.focus({preventScroll:true});
   }

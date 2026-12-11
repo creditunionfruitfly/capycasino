@@ -9,7 +9,7 @@ type Station = { id: string; kind: string; target: Point; seats: Seat[] };
 type Stats = {
   x: number; z: number; yaw: number; camera: Point; cameraQuaternion: [number, number, number, number];
   seatPhase: string; hoveredStation: string | null; station: string | null; seatIndex: number | null;
-  sitClip: string | null; sitTime: number; characterDraws: number; calls: number; triangles: number;
+  sitClip: string | null; sitTime: number; playerDraws:number; floorDraws:number; floorTriangles:number; calls: number; triangles: number;
 };
 
 test.describe.configure({ timeout: 180_000 });
@@ -47,7 +47,7 @@ async function boot(page: Page, tier: string, spawn: Position) {
   });
   const layoutResponse = page.waitForResponse(layoutURL);
   const key = await seedSave(page,{schemaVersion:2,name:'Linden',seed:'seating',ticks:0,balance:81234,heat:0,coolingTicks:0,consecutiveLosses:1});
-  await page.goto('?stats=1&tier='+tier);
+  await page.goto('?flags=resort-cast&stats=1&tier='+tier);
   await enterResort(page);
   await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
   const layout = await (await layoutResponse).json() as {stations: Station[]};
@@ -65,7 +65,7 @@ async function atSeat(page: Page, station: Station, mobile: boolean) {
   await expect.poll(async () => (await stats(page)).seatPhase,{timeout:45_000}).toBe('seated');
   const state = await stats(page);
   expect(state.station).toBe(station.id);
-  expect(state.characterDraws).toBe(0);
+  expect(state.playerDraws).toBe(0);
   expect(state.calls).toBeLessThanOrEqual(mobile?120:250);
   const direction = new Vector3(0,0,-1).applyQuaternion(
     new Quaternion().fromArray(state.cameraQuaternion));
@@ -144,7 +144,7 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   await expect(chip).toHaveValue('25');
   await expect(wager).toHaveText('CB$ 25');
   const after = await stats(page);
-  expect([after.x,after.z,after.yaw,after.calls,after.triangles]).toEqual([before.x,before.z,before.yaw,before.calls,before.triangles]);
+  expect([after.x,after.z,after.yaw,after.floorDraws,after.floorTriangles]).toEqual([before.x,before.z,before.yaw,before.floorDraws,before.floorTriangles]);
   const controls = preview.locator('button,select');
   for (const box of await controls.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()))) {
     expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
