@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { desktopCaptureViewport, enterResort, seedSave } from './guest.ts';
 import type { Spring } from '../../src/floor/resort-springs.ts';
 
@@ -43,6 +43,11 @@ for (const [index,tier] of ['desktop','phone','low'].entries()) {
     const angle=Math.atan2(spring.exit[0]-spring.center[0],spring.exit[1]-spring.center[2]);
     if (Math.abs(angle)>.05) {
       await page.mouse.move(400,150); await page.mouse.down(); await page.mouse.move(400-angle/.005,150); await page.mouse.up();
+      // The pointer handler queues the orbit for the next play tick. A prompt
+      // can already be visible while stats still contain the previous heading.
+      await expect.poll(async ()=>(await stats(page)).yaw,{timeout:30000}).toBeCloseTo(angle,2);
+      const turned=await page.evaluate(()=>Number(document.body.dataset.playTicks));
+      await page.waitForFunction(t=>Number(document.body.dataset.playTicks)>=t+2,turned);
     }
     const prompt=page.getByRole('button',{name:'Soak in '+spring.label,exact:true});
     await expect(prompt).toBeVisible();
@@ -87,6 +92,10 @@ for (const [index,tier] of ['desktop','phone','low'].entries()) {
     const back=await stats(page);
     expect([back.x,back.z]).toEqual(spring.exit);
     expect(back.yaw).toBeCloseTo(before.yaw);
+    if (tier==='low') {
+      expect(new Vector3(...back.camera).distanceTo(new Vector3(...before.camera))).toBeLessThan(.005);
+      expect(new Quaternion(...back.cameraQuaternion).angleTo(new Quaternion(...before.cameraQuaternion))).toBeLessThan(.005);
+    }
     await expect(page.locator('#view')).toBeFocused();
     expect(errors).toEqual([]);
   });
