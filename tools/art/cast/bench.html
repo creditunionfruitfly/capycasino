@@ -1,0 +1,39 @@
+<!doctype html><html><head><title>Cast cost</title></head><body style="margin:0">
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const low=new URLSearchParams(location.search).get('tier')==='low';
+const ids=['clover','spritz','admiral-reed','you','the-big-cheese','officer-doze','fennel','basil','tansy','regulars'].slice(0,low?6:10);
+const renderer=new T.WebGLRenderer({antialias:false});
+renderer.setSize(844,390);renderer.setPixelRatio(low?.70:.80);document.body.appendChild(renderer.domElement);
+const gl=renderer.getContext(),pixel=new Uint8Array(4);
+const scene=new T.Scene(), loader=new GLTFLoader();
+scene.add(new T.HemisphereLight(0xfff1dc,0xeacda4,1.6));
+const camera=new T.PerspectiveCamera(36,844/390,.05,40);
+camera.position.set(0,2.05,5.6);camera.lookAt(0,.8,0);
+const base=import.meta.env.BASE_URL+'assets/art/cast/';
+const manifest=await (await fetch(base+'manifest.json')).json();
+const motion=await loader.loadAsync(base+manifest.motion);
+const actors=await Promise.all(ids.map(async(id,i)=>{
+ const url=manifest.appearances[id].lods[low?2:1];
+ const actor=(await loader.loadAsync(base+url)).scene;
+ actor.position.set((i%5-2)*.77,0,-Math.floor(i/5)*1.25);
+ const mixer=new T.AnimationMixer(actor);mixer.clipAction(motion.animations.find(c=>c.name===manifest.clips['shared/walk'].name)).play();
+ return {actor,mixer};
+}));
+const samples=[];
+for(const visible of [false,true]){
+ if(visible)for(const {actor} of actors)scene.add(actor);
+ const elapsed=[];
+ for(let i=0;i<144;i++){
+  const start=performance.now();
+  if(visible)for(const {mixer} of actors)mixer.update(1/30);
+  renderer.render(scene,camera);gl.readPixels(422,188,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+  if(i>=24)elapsed.push(performance.now()-start);
+  if(i%12===0)await new Promise(resolve=>requestAnimationFrame(resolve));
+ }
+ elapsed.sort((a,b)=>a-b);samples.push({p50:elapsed[60],p95:elapsed[114],triangles:renderer.info.render.triangles,draws:renderer.info.render.calls});
+}
+const info=gl.getExtension('WEBGL_debug_renderer_info');
+document.body.dataset.result=JSON.stringify({tier:low?'low':'phone',actors:ids.length,framebuffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],gpu:info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'',samples});
+</script></body></html>

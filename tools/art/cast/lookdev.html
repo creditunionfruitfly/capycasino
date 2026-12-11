@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cast look-dev</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e1d4be}
+body{font-family:Georgia,serif;color:#332b29}canvas{position:absolute;inset:0}
+header{position:absolute;top:2%;left:3%;right:3%;display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid #a99a85;padding-bottom:6px;z-index:2}
+h1{font-weight:400;font-size:clamp(17px,2.2vw,36px);margin:0}header small,label{font:500 clamp(9px,.94vw,15px) system-ui,sans-serif;letter-spacing:.04em}
+label{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;color:#423832}
+</style></head><body><header><h1>Capy Casino cast</h1><small></small></header>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+const query=new URLSearchParams(location.search);
+const low=query.get('tier')==='low';
+const base=import.meta.env.BASE_URL+'assets/art/cast/';
+const loader=new GLTFLoader();
+const manifest=await (await fetch(base+'manifest.json')).json();
+const motion=await loader.loadAsync(base+manifest.motion);
+const ids=Object.keys(manifest.appearances).filter(id=>!id.startsWith('staff-')&&!id.startsWith('relief-'));
+const poses=[
+ ['clover','dealer/shoe-deal'],['basil','dealer/clear-hands'],['fennel','dealer/stick-push'],
+ ['spritz','server/tray-glide'],['knuckles','enforcer/knuckle-crack'],['the-baroness','whale/cigar-puff'],
+ ['officer-doze','timeout-guard/read-paper'],['the-big-cheese','big-cheese/booth-sit'],['bird','bird/hop']
+];
+const pose=query.get('page')==='poses';
+const shift=query.get('page')==='handoff';
+const shiftIds=['clover','relief-01','basil','relief-02','staff-03','relief-03'];
+const batch=pose?poses:(shift?shiftIds:ids).map(id=>[id,null]);
+const columns=shift?2:pose?3:Math.ceil(Math.sqrt(batch.length*1.7));
+const rows=Math.ceil(batch.length/columns);
+const renderer=new T.WebGLRenderer({antialias:!low,preserveDrawingBuffer:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(low?.72:1);
+document.body.appendChild(renderer.domElement);
+renderer.setScissorTest(true);renderer.outputColorSpace=T.SRGBColorSpace;
+let triangles=0,draws=0;
+await Promise.all(batch.map(async ([id,action],idx)=>{
+ const row=Math.floor(idx/columns), col=idx%columns;
+ const margin=innerHeight*.09, h=(innerHeight-margin)/rows, w=innerWidth/columns;
+ const path=id==='bird'?manifest.bird:manifest.appearances[id].lods[low?2:0];
+ const asset=await loader.loadAsync(base+path);
+ const model=clone(asset.scene),scene=new T.Scene();
+ scene.background=new T.Color('#e1d4be');scene.add(model);
+ const mix=new T.AnimationMixer(model);
+ const clip=id==='bird'?asset.animations[1]:motion.animations.find(c=>c.name===manifest.clips[action??'shared/idle'].name);
+ mix.clipAction(clip).play();
+ mix.setTime(clip.duration*(action==='dealer/clear-hands'?.32:.49));
+ const bird=id==='bird';
+ const size=bird?.285:1.85;
+ const camera=new T.OrthographicCamera(-size*w/h/2,size*w/h/2,size/2,-size/2,.01,20);
+ const focus=bird?.145:.83;
+ camera.position.set(2.61,focus+.55,4.1);camera.lookAt(0,focus,.04);
+ scene.add(new T.HemisphereLight('#fff1d9','#c6b9ab',1.75));
+ const light=new T.DirectionalLight('#fff7e6',2.65);light.position.set(-3.4,5,4.5);scene.add(light);
+ const rim=new T.DirectionalLight('#ffe6b1',1.35);rim.position.set(2.7,3,-2);scene.add(rim);
+ const x=Math.floor(col*w), y=Math.floor(innerHeight-margin-(row+1)*h);
+ renderer.setViewport(x,y+Math.floor(h*.095),Math.ceil(w),Math.floor(h*.91));
+ renderer.setScissor(x,y,Math.ceil(w),Math.ceil(h));renderer.render(scene,camera);
+ triangles+=renderer.info.render.triangles;draws+=renderer.info.render.calls;
+ const label=document.createElement('label');label.style.left=(col+.5)*w+'px';
+ label.style.top=margin+(row+1)*h-h*.105+'px';label.textContent=(action?action.split('/')[1]:id).replaceAll('-',' ');
+ document.body.appendChild(label);
+}));
+document.querySelector('small').textContent=(low?'Low phone · LOD2':'Desktop · LOD0')+' / '+(pose?'Motion studies':shift?'Staff handoffs':'Wardrobe');
+document.body.dataset.triangles=triangles;document.body.dataset.draws=draws;document.body.dataset.ready='true';
+</script></body></html>
