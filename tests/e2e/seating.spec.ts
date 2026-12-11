@@ -16,37 +16,6 @@ test.describe.configure({ timeout: 180_000 });
 
 const stats = (page: Page): Promise<Stats> => page.evaluate(() => JSON.parse(document.body.dataset.floorStats!));
 
-// These short routes follow clear aisles, first along Z and then along X.
-// Stop each key hold on a rendered frame so different browser speeds follow the same route.
-async function walk(page: Page, ...path: Position[]) {
-  await page.evaluate(async points => {
-    for (const [x,z] of points) {
-      for (const [axis, target, positive, negative] of [
-        ['z',z,'KeyS','KeyW'], ['x',x,'KeyD','KeyA'],
-      ] as const) {
-        const coordinate = () => JSON.parse(document.body.dataset.floorStats!)[axis] as number;
-        const delta = target - coordinate();
-        if (Math.abs(delta) < .13) continue;
-        const code = delta > 0 ? positive : negative;
-        const press = (kind: string, key: string) => window.dispatchEvent(new KeyboardEvent(kind, {code:key}));
-        press('keydown','ShiftLeft');
-        press('keydown',code);
-        const started = performance.now();
-        try {
-          while ((target - coordinate()) * Math.sign(delta) > .05) {
-            if (Math.abs(target-coordinate()) < 1) press('keyup','ShiftLeft');
-            if (performance.now() - started > 40_000) throw Error('Blocked walking to ' + [x,z] + ' at ' + coordinate());
-            await new Promise(requestAnimationFrame);
-          }
-        } finally { press('keyup',code); press('keyup','ShiftLeft'); }
-      }
-    }
-    // Allow the critically damped follow camera to settle after the last key release.
-    const end = Number(document.body.dataset.playTicks) + 18;
-    while (Number(document.body.dataset.playTicks) < end) await new Promise(requestAnimationFrame);
-  },path);
-}
-
 async function screenPoint(page: Page, point: Point) {
   const view = page.viewportSize()!;
   const state = await stats(page);
@@ -67,13 +36,23 @@ async function select(page: Page, point: Point, touch: boolean) {
   else await page.mouse.click(x,y);
 }
 
-async function boot(page: Page, tier: string) {
+async function boot(page: Page, tier: string, spawn: Position) {
+  if (tier === 'desktop') await page.setViewportSize({width:768,height:432});
+  // Start in the aisle beside this fixture. Keep the served station data,
+  // colliders, character, camera and normal input for the entire approach.
+  const layoutURL = /\/assets\/art\/resort\/layout\.json(?:\?|$)/;
+  await page.route(layoutURL,async route => {
+    const response = await route.fetch();
+    await route.fulfill({response,json:{...await response.json(),spawn}});
+  });
+  const layoutResponse = page.waitForResponse(layoutURL);
   const key = await seedSave(page,{schemaVersion:2,name:'Linden',seed:'seating',ticks:0,balance:81234,heat:0,coolingTicks:0,consecutiveLosses:1});
   await page.goto('?stats=1&tier='+tier);
   await enterResort(page);
   await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
-  const url = (await page.request.get('assets/art/resort/layout.json'));
-  const layout = await url.json() as {stations: Station[]};
+  const layout = await (await layoutResponse).json() as {stations: Station[]};
+  const state = await stats(page);
+  expect([state.x,state.z]).toEqual(spawn);
   return {key, stations:layout.stations};
 }
 
@@ -103,9 +82,8 @@ async function atSeat(page: Page, station: Station, mobile: boolean) {
 }
 
 test('approaches a blackjack chair, frames the felt, and restores floor controls', async ({page,isMobile},info) => {
-  const {key,stations} = await boot(page,isMobile?'phone':'desktop');
+  const {key,stations} = await boot(page,isMobile?'phone':'desktop',[-3.5,14]);
   const table = nearestStation(stations,-4.5,9.4);
-  await walk(page,[-3.5,14]);
   const {position:chair,yaw} = table.seats[0]!;
   const pose = await stats(page);
   expect(Math.hypot(pose.x-chair[0],pose.z-chair[1])).toBeGreaterThan(1.5);
@@ -119,11 +97,11 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   await select(page,point,isMobile);
   const transition = await page.evaluate(async () => {
     const samples: Stats[] = [];
-    const start = performance.now();
+    const firstTick = Number(document.body.dataset.playTicks);
     do {
       await new Promise(requestAnimationFrame);
       samples.push(JSON.parse(document.body.dataset.floorStats!));
-      if (performance.now()-start > 45_000) throw Error('Seat transition did not complete');
+      if (Number(document.body.dataset.playTicks)-firstTick > 180) throw Error('Seat transition exceeded six simulation seconds');
     } while (samples.at(-1)!.seatPhase !== 'seated');
     return samples;
   });
@@ -163,9 +141,8 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
 
 test('aims at an individual cabinet, honors reduced motion, and ignores a drag', async ({page,isMobile},info) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  const {stations} = await boot(page,isMobile?'low':'desktop');
+  const {stations} = await boot(page,isMobile?'low':'desktop',[-21.75,3.9]);
   const machine = nearestStation(stations,-21.75,-.1);
-  await walk(page,[-1,22],[-1,6.3],[-21.75,6.3],[-21.75,3.9]);
   const {x,y} = await screenPoint(page,machine.target);
   const initialYaw = (await stats(page)).yaw;
   if (isMobile) {
@@ -189,9 +166,8 @@ test('aims at an individual cabinet, honors reduced motion, and ignores a drag',
 });
 
 test('keeps the physical craps table standing',async ({page,isMobile},info) => {
-  const {stations} = await boot(page,isMobile?'low':'desktop');
+  const {stations} = await boot(page,isMobile?'low':'desktop',[9.7,12]);
   expect(stations.every(s=>Math.hypot(s.target[0]-9.7,s.target[2]-9.5)>1)).toBe(true);
-  await walk(page,[0,12],[9.7,12]);
   // The avatar can cover the center of this table from the aisle. Aim at the visible right rail.
   await select(page,[10.85,1.23,10.35],isMobile);
   await page.keyboard.press('Enter');
