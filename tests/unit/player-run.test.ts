@@ -6,7 +6,7 @@ import { SaveStore, migrateSave, type StoragePort } from '../../src/save/store.t
 describe('player run', () => {
   it('names a new run, and resumes both legacy clocks with configured starting values', () => {
     const fresh = freshRun('hotel');
-    expect(fresh).toMatchObject({ name: '', balance: 100_000, heat: 0, consecutiveLosses: 0, ticks: 0 });
+    expect(fresh).toMatchObject({ name: '', balanceCents: 10_000_000, heat: 0, consecutiveLosses: 0, ticks: 0 });
     expect(migrateSave({ schemaVersion: 0, seed: 'hotel', playSeconds: 5 })).toEqual({ ...fresh, ticks: 150 });
     expect(migrateSave({ schemaVersion: 1, seed: 'hotel', ticks: 97 })).toEqual({ ...fresh, ticks: 97 });
     const run = new PlayerRun(fresh);
@@ -21,7 +21,8 @@ describe('player run', () => {
   it('migrates version two with a fresh Labor allowance and preserves every existing player field', () => {
     const player = { seed: 'legacy', name: 'Miso', ticks: 1900, balance: 99210.5,
       heat: 42, coolingTicks: 17, consecutiveLosses: 2 };
-    expect(migrateSave({ ...player, schemaVersion: 2 })).toEqual({ ...player, schemaVersion: 3,
+    const {balance,...stats} = player;
+    expect(migrateSave({ ...player, schemaVersion: 2 })).toEqual({ ...stats, balanceCents:balance*100, wagers:{}, schemaVersion: 4,
       consecutiveLaborGigs: 0, lastLaborCompletionTick: 0 });
   });
 
@@ -99,7 +100,7 @@ describe('player run', () => {
     run.setName('Miso');
     expect(run.changeBalance(500)).toBe(true);
     run.finishBattle('loss');
-    expect(run.data.balance).toBe(90_450);
+    expect(run.data.balanceCents).toBe(9_045_000);
     expect(run.lossesRemaining).toBe(2);
     run.finishBattle('win');
     expect(run.lossesRemaining).toBe(3);
@@ -107,9 +108,9 @@ describe('player run', () => {
     expect(run.changeBalance(Infinity)).toBe(false);
     expect(run.changeBalance(-88_950)).toBe(true);
     run.finishBattle('loss');
-    expect(run.data.balance).toBe(500);
+    expect(run.data.balanceCents).toBe(50_000);
     run.finishBattle('loss');
-    expect(run.data.balance).toBe(0);
+    expect(run.data.balanceCents).toBe(0);
     run.finishBattle('loss');
     const resumed = new PlayerRun(migrateSave(run.data)!);
     expect(resumed.ended).toBe(true);
@@ -123,7 +124,7 @@ describe('player run', () => {
   });
 
   it('rejects malformed player fields before replacing a save', () => {
-    for (const invalid of [{ name: 'a'.repeat(17) }, { name: null }, { balance: -1 }, { balance: Infinity },
+    for (const invalid of [{ name: 'a'.repeat(17) }, { name: null }, { balanceCents: -1 }, { balanceCents: Infinity }, { balanceCents: .5 },
       { heat: -1 }, { heat: 101 }, { coolingTicks: ticksPerMinute }, { consecutiveLosses: 4 },
       { consecutiveLosses: -1 }, { consecutiveLosses: 2.5 }, { consecutiveLaborGigs: 11 },
       { consecutiveLaborGigs: -1 }, { consecutiveLaborGigs: 2.5 }, { consecutiveLaborGigs: 1 }, { lastLaborCompletionTick: 1 },

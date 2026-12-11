@@ -5,6 +5,8 @@ import { createResortAudio } from './audio/resort-audio.ts';
 import { bindResortAudio } from './floor/resort-audio-controls.ts';
 import { browserStorage } from './save/browser-storage.ts';
 import { createRng } from './core/rng.ts';
+import { wagerTransition, type WagerCommand } from './games/station-ledger.ts';
+import type { TableProfile, GameAdapter } from './games/station-types.ts';
 import { SaveStore } from './save/store.ts';
 import buildInfo from 'virtual:build-info';
 import { siteUrl } from './core/assets.ts';
@@ -54,6 +56,7 @@ async function startEngine() {
       const reason = saves.notice || (loaded.status === 'future' ? 'Your newer save is preserved.' : 'Progress could not be saved.');
       showNotice(`${reason} This visit is session only.`);
     }
+    return stored;
   }
   function persist(): void {
     if (committing || (!lightTest && !run.data.name) || savedTicks === clock.ticks) return;
@@ -82,7 +85,19 @@ async function startEngine() {
   return {
     get current() { return run; },
     fresh: () => new PlayerRun(freshRun(runSeed())),
+    async wager(command: WagerCommand, profile: TableProfile, adapter: GameAdapter) {
+      if (committing || !run.data.name || run.ended) throw Error('The station is busy.');
+      committing = true;
+      try {
+        const result = wagerTransition(run.data.seed,run.data.balanceCents,run.data.wagers,command,profile,adapter);
+        const candidate = new PlayerRun({...run.data,balanceCents:result.balanceCents,wagers:result.wagers});
+        if (!await write(candidate)) throw Error(saves.notice || 'Could not save this wager. Try again.');
+        run.applyWager(result);
+        return result.round;
+      } finally { committing = false; }
+    },
     async commit(candidate: PlayerRun) {
+      if (committing) throw Error('A save is in progress.');
       committing = true;
       try {
         await write(candidate);

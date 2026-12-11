@@ -188,7 +188,7 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.getByRole('button',{name:'Enter the casino'}).click();
   await expect.poll(async () => (await stats(page)).seatPhase).toBe('roaming');
-  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key)).toMatchObject({balance:81234,heat:0,consecutiveLosses:1});
+  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key)).toMatchObject({balanceCents:8123400,heat:0,consecutiveLosses:1});
 });
 
 test('aims at an individual cabinet, honors reduced motion, and ignores a drag', async ({page,isMobile},info) => {
