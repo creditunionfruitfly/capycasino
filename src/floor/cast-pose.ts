@@ -31,7 +31,7 @@ export function poseRig(root:Object3D) {
   const ears=['ear_l_01','ear_r_01','cheek_l','cheek_r'].flatMap(n=>nodes.get(n)??[]);
   const base=ears.map(b=>b.quaternion.clone()), up=new Vector3(0,0,1), dest=new Vector3();
   const adjustments=new Map<Object3D,Quaternion>();
-  let angle=0,velocity=0,lastTick=-1;
+  let angle=0,velocity=0,gazeYaw=0,gazePitch=0,lastTick=-1;
   return {
     reset(){for(const [bone,q] of adjustments) bone.quaternion.copy(q);adjustments.clear();},
     update(p:CastPose,tick:number,seconds:number,reduced:boolean,contact?:{marks:CueMark[];point:Vector3}) {
@@ -57,6 +57,15 @@ export function poseRig(root:Object3D) {
         foot.getWorldPosition(dest);const sole=p.height+.025;
         if(dest.y<sole+.025){remember(hip,knee);dest.y=sole;solve(hip,knee,foot,dest,1);}
       }
+      const head=nodes.get('head');
+      if(head && contact && !reduced) {
+        head.getWorldPosition(a);
+        const dx=contact.point.x-a.x,dz=contact.point.z-a.z;
+        const facing=Math.atan2(dx,dz)-p.yaw,blend=1-Math.exp(-10*dt);
+        gazeYaw+=(Math.max(-.34,Math.min(.34,Math.atan2(Math.sin(facing),Math.cos(facing))))-gazeYaw)*blend;
+        gazePitch+=(Math.min(.22,Math.max(-.1,(a.y-contact.point.y)*.55))-gazePitch)*blend;
+        remember(head);head.rotateY(gazeYaw);head.rotateX(gazePitch);
+      } else {gazePitch=gazeYaw=0;}
       if(contact) {
         const hit=contact.marks.find(m=>m.type==='contact');if(!hit)return;
         const weight=Math.max(0,1-Math.abs(seconds-hit.time)/.36);

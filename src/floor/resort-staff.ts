@@ -20,7 +20,7 @@ interface Manifest {
   appearances:Record<string,{role:string;lods:string[];scale:number}>;
   clips:Record<string,{name:string; duration:number; authoredSpeed?:number; events?:CueMark[]}>;
 }
-export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout:Layout&{stations:Station[]},
+export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout:Layout&{stations:Station[];ticketDesks?:Record<string,{pad:number[];slot:number[]}>},
   materials:Awaited<ReturnType<typeof createResortMaterials>>,rehearse:boolean) {
   const loader=new GLTFLoader(), url=(file:string)=>assetUrl('art/cast/'+file);
   const manifest:Manifest=await fetch(url('manifest.json')).then(r=>{if(!r.ok) throw Error('Missing cast manifest');return r.json();});
@@ -155,6 +155,9 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
             target.set(p.position[0]+reach*Math.sin(p.yaw)+side*Math.cos(p.yaw),stick?1.32:p.fixture?1.15:1.16,
               p.position[1]+reach*Math.cos(p.yaw)-side*Math.sin(p.yaw));
             if(p.station==='big-six' && p.action==='wheel-spin')target.set(-3.66,1.46,17.10);
+            const desk=p.station?layout.ticketDesks?.[p.station]:undefined;
+            if(desk && p.action==='ticket-write'){target.fromArray(desk.pad);target.y+=.07;}
+            if(desk && p.action==='ticket-pass')target.fromArray(desk.slot);
             if(chosen)target.fromArray(chosen);
             const contact=(explicit||p.action==='prepare') && ((p.station && role==='dealer') || p.fixture) ? {marks,point:target}:undefined;
             r.pose.update(p,tick,clock,reduced,contact);
@@ -169,7 +172,8 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
                   const event={actor:p.actor,station:p.station,action:p.action,mark,position:grip.getWorldPosition(point).toArray()};
                   stats.events++;for(const listener of listeners) listener(event);
                 }
-                if(!chosen){target.addScaledVector(point.set(Math.sin(p.yaw),0,Math.cos(p.yaw)),.48);target.y=1.057;}
+                if(!chosen && desk && p.action.startsWith('ticket-'))target.fromArray(p.action==='ticket-pass'?desk.slot:desk.pad);
+                else if(!chosen){target.addScaledVector(point.set(Math.sin(p.yaw),0,Math.cos(p.yaw)),.48);target.y=1.057;}
                 props.show(p.action,time,marks,grip,()=>{
                   r.action!.time=marks.find(m=>m.type==='release')!.time;r.mixer.update(0);grip.getWorldPosition(point);
                   r.action!.time=time;r.mixer.update(0);return point;

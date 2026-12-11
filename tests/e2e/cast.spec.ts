@@ -30,6 +30,8 @@ test('rehearses dealer contact and self-service at the selected station without 
   const before=(await read(page)).events;
   await page.getByRole('button',{name:'Replay',exact:true}).click();
   await expect.poll(async()=>(await read(page)).events).toBeGreaterThanOrEqual(before+3);
+  await page.getByRole('button',{name:'Hold contact'}).click();
+  await expect.poll(async()=>(await read(page)).action).toBe('shoe-deal');
   await page.screenshot({path:info.outputPath('dealer-rehearsal.png')});
   await subject.selectOption('video-poker');
   await expect.poll(async()=>(await read(page)).clip).toBe('capy.crowd.action.button-slap');
