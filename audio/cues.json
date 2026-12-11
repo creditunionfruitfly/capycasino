@@ -2010,7 +2010,7 @@
       "id": "net_loss",
       "title": "A Quiet Tick",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "settlement",
       "midi": "public/assets/audio/music/net_loss.mid",
       "fallback": {
         "opus": "audio/music/net_loss.webm",
@@ -2037,7 +2037,7 @@
       "id": "break_even",
       "title": "One Bell",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "settlement",
       "midi": "public/assets/audio/music/break_even.mid",
       "fallback": {
         "opus": "audio/music/break_even.webm",
@@ -2064,7 +2064,7 @@
       "id": "win_small",
       "title": "Pocket Change",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "settlement",
       "midi": "public/assets/audio/music/win_small.mid",
       "fallback": {
         "opus": "audio/music/win_small.webm",
@@ -2091,7 +2091,7 @@
       "id": "win_medium",
       "title": "Silver Rain",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "settlement",
       "midi": "public/assets/audio/music/win_medium.mid",
       "fallback": {
         "opus": "audio/music/win_medium.webm",
@@ -2118,7 +2118,7 @@
       "id": "jackpot",
       "title": "Balcony Ovation",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "settlement",
       "midi": "public/assets/audio/music/jackpot.mid",
       "fallback": {
         "opus": "audio/music/jackpot.webm",

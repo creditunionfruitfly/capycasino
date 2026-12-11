@@ -1,6 +1,8 @@
 import manifest from '../../audio/cues.json' with { type: 'json' };
 import { audioBytes, barSeconds, nextBar, renderedTheme, type Cue, type Deck, type MusicMode, type Theme } from './music.ts';
 
+import { contactCaption, contactClip, settlementCue, type StationContact } from './station-foley.ts';
+
 const buses = ['music', 'effects', 'voices', 'ambience', 'ui'] as const;
 type Bus = typeof buses[number];
 export type ResortVolumes = Record<Bus | 'master', number> & { mono: boolean; muted: boolean };
@@ -142,7 +144,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
 
   let duck: GainNode | undefined, ducking = 0;
   function playSound(buffer: AudioBuffer, bus: Exclude<Bus, 'music'>, options: {
-    position?: [number, number, number]; stinger?: boolean;
+    position?: [number, number, number]; stinger?: boolean; offset?: number; duration?: number; at?: number;
   } = {}) {
     if (disposed || ctx?.state !== 'running' || !mix || hidden()) return;
     const source = ctx.createBufferSource();
@@ -161,15 +163,76 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       source.disconnect(); panner?.disconnect();
       if (shouldDuck && --ducking === 0 && !disposed) duck!.gain.setTargetAtTime(1, ctx!.currentTime, 0.15);
     };
-    source.start();
+    source.start(options.at ?? 0, options.offset ?? 0, options.duration);
     return source;
+  }
+
+  const buffers = new Map<string, Promise<AudioBuffer>>();
+  const contactsPlaying = new Set<AudioBufferSourceNode>();
+  let settlement: AudioBufferSourceNode | undefined;
+  let settlementNumber = 0, soundEpoch = 0;
+  function readSound(path: string) {
+    let buffer = buffers.get(path);
+    if (!buffer) {
+      buffer = audioBytes(path, lifetime.signal).then(bytes => ctx!.decodeAudioData(bytes)).catch(reason => {
+        buffers.delete(path);
+        throw reason;
+      });
+      buffers.set(path, buffer);
+    }
+    return buffer;
+  }
+  function effectsEnabled() {
+    return !disposed && !hidden() && ctx?.state === 'running' && !volumes.muted && volumes.master > 0 && volumes.effects > 0;
+  }
+  function playContact(name: StationContact, position?: [number, number, number]) {
+    if (effectsEnabled()) {
+      const { path, offset, duration } = contactClip(name);
+      const epoch = soundEpoch, deadline = ctx!.currentTime + .35;
+      void readSound(path).then(buffer => {
+        if (!effectsEnabled() || epoch !== soundEpoch || ctx!.currentTime > deadline ||
+          contactsPlaying.size >= (tier === 'desktop' ? 8 : 4)) return;
+        const source = playSound(buffer, 'effects', { position, offset, duration });
+        if (source) {
+          contactsPlaying.add(source);
+          source.addEventListener('ended', () => contactsPlaying.delete(source), { once: true });
+        }
+      }).catch(() => {});
+    }
+    return contactCaption(name);
+  }
+  function playSettlement(stakeCents: number, grossCents: number, jackpot = false, position?: [number, number, number]) {
+    const cue = settlementCue(stakeCents, grossCents, jackpot);
+    if (!cue) return '';
+    const sequence = ++settlementNumber, epoch = soundEpoch;
+    settlement?.stop();
+    settlement = undefined;
+    if (effectsEnabled()) {
+      const deadline = ctx!.currentTime + 1;
+      void readSound(cue.fallback.opus).catch(() => {
+        if (disposed) throw Error('Audio closed');
+        return readSound(cue.fallback.aac);
+      }).then(buffer => {
+        if (!effectsEnabled() || sequence !== settlementNumber || epoch !== soundEpoch || ctx!.currentTime > deadline) return;
+        const now = ctx!.currentTime;
+        const beat = current && 60 / current.cue.tempoBpm;
+        const at = current && beat && current.at <= now ? current.at + Math.ceil((now-current.at) / beat) * beat : now;
+        settlement = playSound(buffer, 'effects', { position, stinger: true, at });
+      }).catch(() => {});
+    }
+    return cue.caption;
   }
 
   const hidden = () => pageHidden || document.hidden;
   function visibility() {
     if (!ctx || disposed) return;
     lastTick = 0;
-    if (hidden()) void ctx.suspend().catch(() => {});
+    if (hidden()) {
+      soundEpoch++;
+      settlement?.stop();
+      for (const source of contactsPlaying) source.stop();
+      void ctx.suspend().catch(() => {});
+    }
     else void ctx.resume().then(() => tick()).catch(() => {});
   }
   function hide() { pageHidden = true; visibility(); }
@@ -201,7 +264,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       await select();
       if (error) throw new Error(error);
     },
-    playSound,
+    playSound, playContact, playSettlement,
     async auditionEffects() {
       if (ctx?.state !== 'running' || !mix || disposed || hidden()) return false;
       try {

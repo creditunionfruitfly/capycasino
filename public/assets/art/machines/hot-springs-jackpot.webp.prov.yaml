@@ -1,0 +1,6 @@
+source: art/machines/sources/hot-springs-jackpot.png
+tool: tools/art/machines/pack.py (Pillow Lanczos and WebP quality 86)
+date: '2026-12-11'
+license: original
+author_role: artist
+source_sha256: 18d29d793ddd733abdc7d89a05e13c3ffc8997a7b9f89a9913cdfbd3a5297b7a

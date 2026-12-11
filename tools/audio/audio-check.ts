@@ -1,4 +1,6 @@
 // Validate the score catalogue, authored MIDI, rendered performances and owner recordings.
+import contacts from '../../audio/station-contacts.json' with { type: 'json' };
+import { settlementCue } from '../../src/audio/station-foley.ts';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 
@@ -44,9 +46,33 @@ for (const layer of cues.layers.filter(layer=>layer.id !== 'surround')) {
 }
 const all = [...cues.cues,...cues.stingers,...cues.layers,...cues.layers.flatMap(layer=>Object.values(layer.variants??{}))];
 for (const cue of all) check(cue.status === 'ready', cue.id+' missing authored performance');
-for (const cue of [...cues.layers,...cues.stingers]) check(cue.trigger === 'deferred', cue.id+' must retain its deferred trigger');
+const settles = new Set(['net_loss','break_even','win_small','win_medium','jackpot']);
+for (const cue of [...cues.layers,...cues.stingers]) {
+  check(cue.trigger === (settles.has(cue.id) ? 'settlement' : 'deferred'), cue.id+' has the wrong event trigger');
+}
 const chip = readFileSync('public/assets/audio/sfx/chip-clack.wav');
 check(chip.toString('ascii',0,4)==='RIFF' && chip.toString('ascii',8,12)==='WAVE' && chip.length<32000 && chip.length>1000,'chip clack preview is missing or exceeds its budget');
+
+const contactBytes = readFileSync('public/assets/' + contacts.path);
+check(contactBytes.toString('ascii', 8, 16) === 'WAVEfmt ' && contactBytes.readUInt16LE(20) === 1 &&
+  contactBytes.readUInt16LE(22) === 1 && contactBytes.readUInt32LE(24) === contacts.sampleRate &&
+  contactBytes.readUInt16LE(34) === 16 && contactBytes.toString('ascii', 36, 40) === 'data',
+  'station contacts must be mono 16-bit PCM at the advertised sample rate');
+let nextFrame = 0;
+for (const [name, clip] of Object.entries(contacts.clips)) {
+  check(clip.startFrame === nextFrame && clip.frames > 0 && /^\[.+\]$/.test(clip.caption), name + ': invalid contact cue');
+  nextFrame += clip.frames;
+  const samples = contactBytes.subarray(44 + 2 * clip.startFrame, 44 + 2 * nextFrame);
+  let peak = 0;
+  for (let i = 0; i + 1 < samples.length; i += 2) peak = Math.max(peak, Math.abs(samples.readInt16LE(i)));
+  check(peak > 50 && peak < 32000 && samples.length === clip.frames * 2, name + ': silent, clipped or truncated');
+}
+check(44 + 2 * nextFrame === contactBytes.length, 'unindexed audio at end of station contacts');
+for (const [gross, jackpot, cue] of [
+  [0, false, 'net_loss'], [99, true, 'net_loss'], [100, true, 'break_even'], [101, false, 'win_small'],
+  [600, false, 'win_small'], [601, false, 'win_medium'], [5100, false, 'win_medium'],
+  [5101, false, 'jackpot'], [101, true, 'jackpot'],
+] as const) check(settlementCue(100, gross, jackpot)?.id === cue, 'wrong settlement sound for ' + gross + ' cents');
 
 const bank = readFileSync(cues.bank.file);
 check(cues.bank.file.startsWith('public/assets/'), 'bank must be covered by CI runtime LFS pull');
