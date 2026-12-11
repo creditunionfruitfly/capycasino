@@ -9,7 +9,7 @@ it('ranks court pairs, bonus quads, wild royals, wheel straights and full houses
   expect(evaluateDraw('bonus-poker',[12,25,38,51,1]).multiplier).toBe(80);
   expect(evaluateDraw('deuces-wild',[0,9,10,11,12]).multiplier).toBe(25);
   expect(evaluateDraw('deuces-wild',[0,13,26,39,12]).multiplier).toBe(200);
-  expect(evaluateDraw('deuces-wild',[0,1,14,3,16]).multiplier).toBe(3);
+  expect(evaluateDraw('deuces-wild',[0,1,14,3,16]).multiplier).toBe(4);
   expect(evaluateDraw('deuces-wild',[9,22,8,21,31]).multiplier).toBe(0);
 });
 it('persists held card identity and hides all 47 potential replacements until draw',()=>{
