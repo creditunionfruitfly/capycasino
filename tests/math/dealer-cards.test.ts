@@ -52,3 +52,14 @@ it('optimizes both stud games over all legal decisions and every five-card hand'
   expect(exactStud(true).edgePerAnte).toBeCloseTo(.035056792,8);
   expect(exactStud(false).edgePerAnte).toBeCloseTo(.049148583,8);
 });
+
+it('accounts for all five-card progressive funding in the stationary return', async()=>{
+  const {categoryCounts,paidReturn}=await import('../../tools/math/carnival.ts');
+  const {default:{studProgressive:terms}}=await import('../../data/floor-sessions.json',{with:{type:'json'}});
+  const freq=categoryCounts(5),combinations=2598960, fixed=paidReturn(freq,terms.fixedCents);
+  expect(Object.values(freq).reduce((a,b)=>a+b,0)).toBe(combinations);
+  expect(freq['Royal flush']).toBe(4);
+  // Royal resets inject a new meter. Secondary straight-flush awards reduce that same meter.
+  const gross=(terms.contributionCents+terms.resetCents*freq['Royal flush']!/combinations+fixed)/terms.stakeCents;
+  expect(gross).toBeCloseTo(.8780389078708407,12);
+});

@@ -133,3 +133,26 @@ it('keeps the stud side wager funded through folds and carries its shared meter 
     }
   }
 });
+
+it('claims one stud progressive ticket against the updated shared meter, even on a fold',()=>{
+  const profile=programs.profiles['pantanal-stud'], game=dealerGames[profile.gameId]!;
+  for(const [ordered,expected,remaining] of [
+    [[8,9,10,11,12],1234647,1000000],[[0,1,2,3,4],123464,1111183],
+    [[0,13,26,39,1],10000,1234647],[[0,13,26,1,14],2000,1234647],[[0,2,5,8,12],500,1234647],
+  ] as const){
+    const deck=Array.from({length:52},(_,i)=>i);
+    let draws=0;
+    const fixed={...rng,int:(_lo:number,i:number)=>{
+      const card=ordered[draws++];
+      const j=card===undefined?i:deck.indexOf(card);
+      [deck[j],deck[i]]=[deck[i]!,deck[j]!];
+      return j;
+    }};
+    const state={sequence:0,memory:{},shared:{studProgressiveCents:1234567},sideBets:{Progressive:100}};
+    const start=game.start(profile,'Ante',500,fixed,state);
+    expect(start.shared!.studProgressiveCents).toBe(remaining);
+    const fold=game.act!(profile,{pieces:start.pieces,privateState:start.privateState,stakeCents:600} as StationRound,'Fold',rng,state);
+    expect(fold.grossCents).toBe(expected);
+    expect(fold.shared).toBeUndefined();
+  }
+});
