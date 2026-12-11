@@ -192,7 +192,8 @@ test('keeps the physical craps table standing',async ({page,isMobile},info) => {
   const {stations} = await boot(page,isMobile?'low':'desktop');
   expect(stations.every(s=>Math.hypot(s.target[0]-9.7,s.target[2]-9.5)>1)).toBe(true);
   await walk(page,[0,12],[9.7,12]);
-  await select(page,[9.7,1.12,9.5],isMobile);
+  // The avatar can cover the center of this table from the aisle. Aim at the visible right rail.
+  await select(page,[10.85,1.23,10.35],isMobile);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button',{name:'Leave',exact:true})).toBeHidden();
   await expect(page.getByRole('button',{name:/sit at/i})).toBeHidden();
