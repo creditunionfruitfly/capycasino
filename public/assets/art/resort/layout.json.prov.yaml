@@ -3,4 +3,4 @@ tool: tools/art/resort/build-floor.mjs
 date: '2026-12-10'
 license: original
 author_role: artist
-notes: Generated from hand-authored metric architectural profiles, fixtures and circulation data.
+notes: Generated from hand-authored metric architectural profiles, fixtures, cushion anchors, station bounds and circulation data.

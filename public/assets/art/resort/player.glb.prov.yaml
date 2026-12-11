@@ -1,4 +1,4 @@
-source: art/rig/skeleton.json and art/palette.json; original sculpt and keyframes
+source: art/rig/skeleton.json and art/palette.json; original sculpt, locomotion and seated keyframes
 tool: tools/art/resort/player.mjs
 date: '2026-12-10'
 license: original

@@ -4,14 +4,21 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { Model, F, inscription } from './model.mjs';
 import { stool, slot, plaque, chandelier, palm, table, moneyWheel } from './furnishings.mjs';
 
+import { startStation, placeStation, setExits } from './stations.mjs';
+
 const output='public/assets/art/resort', root=new Group(), m=new Model();
-const layout={spawn:[0,22],bounds:[-50,-26,50,26],colliders:[],lights:[],zones:[]};
+const layout={spawn:[0,22],bounds:[-50,-26,50,26],colliders:[],lights:[],zones:[],stations:[]};
 const block=(x,z,w,d)=>layout.colliders.push([x-w/2,z-d/2,x+w/2,z+d/2].map(v=>+v.toFixed(3)));
 const light=(x,y,z,color,intensity,range)=>layout.lights.push({position:[x,y,z],color,intensity,range});
 const zone=(name,x,z)=>layout.zones.push({name,x,z});
 const lamp=(x,z,h,big=false,color=0xffcb87)=>{chandelier(m,x,z,h,big);light(x,h-.8,z,color,2,10);};
 const plant=(x,z,h)=>{palm(m,x,z,h);block(x,z,.83,.83);};
-const gaming=(x,z,type,v=0,yaw=0)=>{table(m,x,z,type,v,yaw);const long=['poker','roulette','craps','baccarat'].includes(type);block(x,z,yaw?3.25:long?4.15:3.1,yaw?long?4.15:3.1:3.25);};
+function gaming(x,z,type,v=0,label=type[0].toUpperCase()+type.slice(1)) {
+  const station=table(m,x,z,type,v);
+  if(station) layout.stations.push(placeStation(station,label,'table-'+x+'_'+z));
+  const long=['poker','roulette','craps','baccarat'].includes(type);
+  block(x,z,long?4.15:3.1,3.25);
+}
 function surface(x1,z1,x2,z2,y,finish,step=1.35){
   for(let x=x1;x<x2;x+=step)for(let z=z1;z<z2;z+=step){
     const r=Math.min(x2,x+step),b=Math.min(z2,z+step);
@@ -70,11 +77,17 @@ function counter(x,z,w,theme=F.dark){
   m.box(x,.52,z,w,1.04,.84,theme);m.box(x,1.055,z,w+.1,.12,.99,F.ivory);
   m.box(x,.14,z,w+.04,.13,.89,F.gold);block(x,z,w+.1,.99);
 }
-function booth(x,z,w,yaw=0){
+function booth(x,z,w,yaw=0,game){
   m.at(x,0,z,yaw,()=>{
+    const station=game && startStation(m,'booth',[0,0,0]);
     m.layeredBoxes(w,[[.23,0,.46,.82,F.dark],[.51,0,.16,.84,F.berry],[.90,-.35,.76,.16,F.berry]]);
     for(let i=-w/2+.15;i<w/2;i+=.33)m.box(i,.92,-.25,.025,.58,.018,F.trim);
     m.box(0,1.31,-.35,w,.04,.18,F.gold);
+    if(station){
+      station.target=game.target;
+      for(const i of [-1,0,1])station.seat(i*w*.30,.06,0);
+      layout.stations.push(placeStation(station,game.label,game.id));
+    }
   });block(x,z,yaw?.86:w,yaw?w:.86);
 }
 
@@ -138,10 +151,11 @@ function display(x,y,z,w,h,kind){
     else inscription(m,String([12,26,14,16,24][(k+r)%5]),dx,dy,z+.12,h/rows*.62,F.celadon);
   }
 }
-display(11.8,2.3,13.76,5.8,1.35,'book');plaque(m,'LILY POND BOOK',11.8,3.42,13.6,6);
-booth(12.8,18.8,4.9,Math.PI);zone('Sportsbook and Racebook',10,17.5);
-display(12,2.3,20.55,4.8,1.6,'keno');plaque(m,'KENO',12,3.52,20.40,3.7);
-booth(13,24.65,4.8,Math.PI);zone('Keno Lounge',10,22.7);
+const bookBoard=[11.8,2.3,13.76],kenoBoard=[12,2.3,20.55];
+display(...bookBoard,5.8,1.35,'book');plaque(m,'LILY POND BOOK',11.8,3.42,13.6,6);
+booth(12.8,18.8,4.9,Math.PI,{id:'book-booth',label:'Sportsbook and Racebook',target:bookBoard});zone('Sportsbook and Racebook',10,17.5);
+display(...kenoBoard,4.8,1.6,'keno');plaque(m,'KENO',12,3.52,20.40,3.7);
+booth(13,24.65,4.8,Math.PI,{id:'keno-booth',label:'Keno',target:kenoBoard});zone('Keno Lounge',10,22.7);
 // At the Poker Room corner, the return wall at z=12.7 already owns the
 // back half of this wood end. Its front and the end are flush at z=12.85.
 wall(-8.2,10.9,3.9,3.65,Math.PI/2,{[F.dark]:0});
@@ -167,7 +181,7 @@ const pits=[
 const carnivalNames=["TRI-PAW POKER","HOT SPRING HOLD'EM",'LET IT SOAK','PANTANAL STUD','OPEN PAI GOW','PAI GOW POKER','CAPY WAR'];
 let named=0;
 for(const [x,z,t,v] of pits){
-  gaming(x,z,t,v);light(x,3,z,0xffc583,1.35,6);
+  gaming(x,z,t,v,t==='carnival'?carnivalNames[named]:t==='sic bo'?'Sic Bo':undefined);light(x,3,z,0xffc583,1.35,6);
   if(t==='carnival'){
     const title=carnivalNames[named++],height=Math.min(.165,1.72/title.length);
     m.box(x,1.18,z-.66,1.94,.25,.09,F.gold);m.panel(x,1.18,z-.609,1.87,.212,F.midnight);
@@ -196,7 +210,9 @@ for(const x of [-13.3,-10.2,-8.3]){
 m.rod([-10.2,.93,-10],[-9.25,.72,-10],.050,F.berry,8);m.rod([-9.25,.72,-10],[-8.3,.93,-10],.050,F.berry,8);
 block(-9.25,-10,2.04,.27);
 gaming(-12,-15.25,'baccarat',0);gaming(-7.15,-18.4,'blackjack',2);gaming(-12,-22,'roulette');
-counter(-6.18,-24.0,3.2);m.at(-6.75,0,-13.1,Math.PI,()=>slot(m,0,2));block(-6.75,-13.55,1.5,2.1);
+counter(-6.18,-24.0,3.2);m.at(-6.75,0,-13.1,Math.PI,()=>{
+  layout.stations.push(placeStation(slot(m,0,2),'VIP Video Slot','vip-slot'));
+});block(-6.75,-13.55,1.5,2.1);
 lamp(-10,-18,3.80,false,0xffb371);zone('Hot Spring VIP Lounge',-11.7,-11.5);
 counter(0,-22.25,6.1);
 for(let i=0;i<7;i++){
@@ -235,16 +251,18 @@ plaque(m,'GRAZING GARDEN',11.9,2.55,-25.65,6);zone('Yuzu Onsen Spa',9.05,-14.12)
 
 // Craft ten distinct cabinets per bank. Share their geometry across thirty island placements.
 const families=new Map();
-function placeBank(family,x,z){
+function placeBank(family,x,z,label){
   if(!families.has(family)){
-    const bank=new Model();bank.section=family+' island';
+    const bank=new Model(),stations=[];bank.section=family+' island';
     for(let i=0;i<5;i++){
-      slot(bank,(i-2)*1.49,i,family);
-      bank.at((i-2)*1.49,0,-.79,Math.PI,()=>slot(bank,0,4-i,family));
+      stations.push(slot(bank,(i-2)*1.49,i,family));
+      bank.at((i-2)*1.49,0,-.79,Math.PI,()=>stations.push(slot(bank,0,4-i,family)));
     }
-    families.set(family,{bank,placements:[]});
+    families.set(family,{bank,stations,placements:[]});
   }
-  families.get(family).placements.push([x,z,0]);
+  const bank=families.get(family);
+  bank.placements.push([x,z,0]);
+  bank.stations.forEach((station,i)=>layout.stations.push(placeStation(station,label,'bank-'+x+'_'+z.toFixed(1)+'-'+i,x,z)));
 }
 for(const s of [-1,1]){
   m.section=s<0?'West Gallery':'East Gallery';
@@ -263,13 +281,14 @@ for(const s of [-1,1]){
     fan(s*49.59,1.37,z,2.45,-s*Math.PI/2);
     pier(s*49.35,z,5.16);light(s*47.5,2.8,z,0xf4b579,1.6,8);
   }
+  const labels=s<0?['Yuzu Fever','Watermelon Sevens','Video Poker']:['Lily Pad Link','Grand Capybara','Electronic Tables'];
   for(const [j,x] of [21.75,32.65,43.55].entries())for(let k=0;k<5;k++){
     const z=-19.3+k*9.6+(j%2)*1.7;
-    placeBank((s<0?['stepper','video','poker']:['link','video','terminal'])[j],s*x,z);block(s*x,z-.40,7.52,3.60);
+    placeBank((s<0?['stepper','video','poker']:['link','video','terminal'])[j],s*x,z,labels[j]);block(s*x,z-.40,7.52,3.60);
     m.box(s*x,.014,z-.40,8.0,.018,4.12,F.black);
     light(s*x,2.75,z+1.15,k%2?0xff9b78:0x8edabd,1.3,7.2);
   }
-  const captions=s<0?['YUZU FEVER','WATERMELON SEVENS','VIDEO POKER']:['LILY PAD LINK','GRAND CAPYBARA','ELECTRONIC TABLES'];
+  const captions=labels.map(label=>label.toUpperCase());
   for(const [i,text] of captions.entries()){
     const x=s*(21.75+i*10.9),z=-8.2;
     plaque(m,text,x,3.23,z,7.3);m.rod([x-2.5,3.64,z],[x-2.5,5.35,z],.036,F.gold);
@@ -284,13 +303,17 @@ root.name='Capy Casino Resort';
 const glb=await new GLTFExporter().parseAsync(root,{binary:true,onlyVisible:true});
 mkdirSync(output,{recursive:true});
 writeFileSync(output+'/floor.glb',Buffer.from(glb));
-writeFileSync(output+'/layout.json',JSON.stringify(layout,null,2)+'\n');
+setExits(layout);
+const {stations,...architecture}=layout;
+// One compact line per station keeps the generated layout readable and small.
+const json=JSON.stringify(architecture,null,2).slice(0,-2)+',\n  "stations": [\n    '+stations.map(s=>JSON.stringify(s)).join(',\n    ')+'\n  ]\n}\n';
+writeFileSync(output+'/layout.json',json);
 for(const file of ['floor.glb','layout.json'])writeFileSync(output+'/'+file+'.prov.yaml',[
   'source: original resort design derived from docs/floor-spec.md and art/STYLE.md',
   'tool: tools/art/resort/build-floor.mjs', "date: '2026-12-10'", 'license: original', 'author_role: artist',
   file==='floor.glb'
     ? 'notes: Hand-authored metric profiles and fixtures from model.mjs, furnishings.mjs and build-floor.mjs.'
-    : 'notes: Generated from hand-authored metric architectural profiles, fixtures and circulation data.', ''
+    : 'notes: Generated from hand-authored metric architectural profiles, fixtures, cushion anchors, station bounds and circulation data.', ''
 ].join('\n'));
 const triangles=root.children.reduce((sum,obj)=>sum+obj.geometry.index.count/3*(obj.isInstancedMesh?obj.count:1),0);
 console.log(`Resort: ${root.children.length} material batches, ${triangles.toLocaleString()} instanced triangles, ${(glb.byteLength/1024/1024).toFixed(2)} MiB.`);
