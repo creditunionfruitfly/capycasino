@@ -20,6 +20,25 @@ describe('staff clock',()=>{
       previous=current;
     }
   });
+  it('brings relief from the corridor and walks the previous worker back after the handoff',()=>{
+    const incumbent=sample(0).filter(p=>p.station);
+    const support=/^(staff|relief)-/;
+    for(let shift=1;shift<20;shift++){
+      const tick=shift*9000, current=sample(tick).filter(p=>p.station);
+      const replaced=current.findIndex((p,i)=>p.actor!==incumbent[i]!.actor);
+      const index=data.stations.findIndex(post=>post.id===current[replaced]!.station);
+      const before=sample(tick-180).find(p=>p.actor===current[replaced]!.actor);
+      if(support.test(current[replaced]!.actor)) {
+        expect(before?.action).toBe('brisk-walk');
+        expect(before!.position).not.toEqual(data.stations[index]!.approach);
+      }
+      if(support.test(incumbent[replaced]!.actor)){
+        const after=sample(tick+180).find(p=>p.actor===incumbent[replaced]!.actor);
+        expect(after?.action).toBe('brisk-walk');expect(after!.station).toBeUndefined();
+      }
+      incumbent.splice(0,incumbent.length,...current);
+    }
+  });
   it('walks both bosses through the shift change and sends Tansy to the other post with cover',()=>{
     const sample=staffSchedule({...data,bossShiftSeconds:600},'boss shift');
     for(const id of ['mrs-tusk','mr-marlowe']){
