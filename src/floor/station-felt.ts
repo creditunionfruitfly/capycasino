@@ -33,6 +33,7 @@ function cardsOnFelt(group:Group,pieces:Piece[],art:HTMLImageElement|undefined,o
     });g++;
   }
   const attribute=new Float32BufferAttribute(positions,3);geom.setAttribute('position',attribute);geom.setAttribute('uv',new Float32BufferAttribute(uv,2));geom.setIndex(indices);
+  const normals=new Float32Array(cards.length*12);for(let i=1;i<normals.length;i+=3)normals[i]=1;geom.setAttribute('normal',new Float32BufferAttribute(normals,3));
   const mesh=new Mesh(geom,painted(atlas));mesh.frustumCulled=false;group.add(mesh);
   return (age:number)=>{
     info.forEach((p,i)=>{
@@ -111,5 +112,5 @@ export function board(group:Group,station:Station,pieces:Piece[],opt:ShowOptions
   if(balls.length)balls.forEach((p,i)=>{const x=90+i%10*94,y=125+Math.floor(i/10)*82;ctx.beginPath();ctx.arc(x,y,31,0,Math.PI*2);ctx.fillStyle='#e6d1a3';ctx.fill();ctx.fillStyle='#242534';ctx.font='bold 31px sans-serif';ctx.fillText(p.value,x,y+11);});
   else for(const [i,p] of text.slice(-5).entries()){ctx.fillStyle='#e0ded4';ctx.font='30px sans-serif';ctx.fillText(p.label+'   '+p.value,512,123+i*43,920);}
   ctx.font='bold 27px sans-serif';ctx.fillStyle='#dec385';ctx.fillText(opt.grossCents===undefined?'Open tickets':'Return CB$ '+(opt.grossCents/100).toFixed(2),512,349);
-  const panel=new Mesh(new PlaneGeometry(5.72,1.32),painted(ctx));panel.position.set(0,station.target[1],.04);group.add(panel);
+  const panel=new Mesh(new PlaneGeometry(5.72,1.32),painted(ctx));panel.position.set(0,station.target[1],.04);panel.userData.display=true;group.add(panel);
 }

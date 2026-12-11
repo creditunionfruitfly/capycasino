@@ -13,7 +13,7 @@ function label(ctx:CanvasRenderingContext2D,text:string,x:number,y:number,size:n
   ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+size+'px sans-serif';ctx.fillText(text,x,y,max);
 }
 function plane(parent:Group,w:number,h:number,x:number,y:number,z:number,mat:MeshBasicMaterial) {
-  const mesh=new Mesh(new PlaneGeometry(w,h),mat);mesh.position.set(x,y,z);parent.add(mesh);return mesh;
+  const mesh=new Mesh(new PlaneGeometry(w,h),mat);mesh.position.set(x,y,z);mesh.userData.display=true;parent.add(mesh);return mesh;
 }
 function drum(group:Group,art:HTMLImageElement,strip:number[],x:number) {
   const ctx=surface(80,80*strip.length);
@@ -27,7 +27,7 @@ function drum(group:Group,art:HTMLImageElement,strip:number[],x:number) {
     uv.setY(i,(v-.5)*3/strip.length);
   }
   geom.computeVertexNormals();
-  const mesh=new Mesh(geom,mat);mesh.position.set(x,1.57,.213);group.add(mesh);
+  const mesh=new Mesh(geom,mat);mesh.position.set(x,1.57,.213);mesh.userData.display=true;group.add(mesh);
   return (index:number)=>{map.offset.y=1-(index+.5)/strip.length;};
 }
 

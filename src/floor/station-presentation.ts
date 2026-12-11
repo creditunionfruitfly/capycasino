@@ -1,8 +1,10 @@
-import { Group, Mesh, Raycaster, Vector2, type Material, type MeshBasicMaterial, type Object3D, type PerspectiveCamera, type Scene } from 'three';
+import { Group, Mesh, Raycaster, Vector2, type Camera, type Material, type MeshBasicMaterial, type Object3D, type PerspectiveCamera, type Scene } from 'three';
 import titles from '../../data/machine-rules.json' with {type:'json'};
 import type { Piece } from '../games/station-types.ts';
 import type { GripEvent } from './cast-props.ts';
 import type { Station } from './resort-seating.ts';
+import { lightPhysicalPieces } from './piece-light.ts';
+import type { LightRanker } from '../render/lights.ts';
 import { artSheet } from './piece-paint.ts';
 import { cabinet, type ShowOptions } from './station-cabinet.ts';
 import { clearTableIllustrations } from './station-decor.ts';
@@ -25,10 +27,11 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
   let active:Station|undefined,index=0,version=0,stamp=0,reduce=false;
   let stage:Group|undefined,handle:Mesh|undefined,frame:((tick:number,reduced:boolean)=>void)|undefined;
   let release:((pos:number[])=>void)|undefined,stopTick=0,previous=new Set<string>(),latestProfile='';
+  let physical:ReturnType<typeof lightPhysicalPieces>=[];
   let lastFaces:number[]=[],restoreIllustrations:(()=>void)|undefined;
   function clear(){
     if(stage)dispose(stage);
-    stage=undefined;frame=undefined;release=undefined;handle=undefined;
+    stage=undefined;physical=[];frame=undefined;release=undefined;handle=undefined;
   }
   function seat(s?:Station,i=0){
     if(active?.id===s?.id&&index===i)return;
@@ -56,15 +59,18 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
         const view=felt(stage,s,index,pieces,o,faces,old);frame=view.step;release=view.release;
         stopTick=o.tick+Math.max(96,pieces.length*2+20);
       }
+      physical=lightPhysicalPieces(stage,tier);
       frame?.(Math.max(o.tick,stamp),reduce);
     };
     const art=usesTitle?artSheet(o.profileId):undefined,courts=usesCourts?artSheet('court-faces'):undefined;
     if(art||courts){
+      build();
       void Promise.all([art,courts]).then(([a,c])=>build(a,c)).catch(()=>build());
     }else build();
   }
   const ray=new Raycaster(),pointer=new Vector2();
   return {seat,show,
+    light(ranker:LightRanker,camera:Camera){for(const material of physical)material.upload(ranker,camera.matrixWorldInverse);},
     step(ticks:number,reduced:boolean){const moving=stamp<=stopTick||reduced!==reduce;stamp=ticks;reduce=reduced;if(moving)frame?.(ticks,reduced);},
     contact(e:GripEvent){if(e.station===active?.id&&e.mark.type==='release')release?.(e.position);},
     lever(x:number,y:number,camera:PerspectiveCamera,canvas:HTMLCanvasElement) {
