@@ -194,6 +194,10 @@ The owner's *Master Game & Floor Specification* (`docs/floor-spec.md`) sets the 
 
 **VIP access.** The velvet rope opens for any capybara holding 250,000 CB$ or more at the cage, or one Primrose invites after a single win of 50,000 CB$.
 
+**The view from a seat.** At a dealer-led table the player's eyes are just above the rail. The felt, cards, chips, dice and wheel occupy the same 3D space as the other seats. Frame the dealer across the table and let players look up to 60° to either side toward their neighbors. Keep any breathing sway gentle and honor reduced motion. Future games should make a deal readable from the dealer's paw to the landing spot and a dice throw readable from release through bounces to rest. The rules engine draws the outcome first. Physics and dealer animations present that result with believable contact, weight and timing.
+
+At slots, video poker and electronic table terminals, the player faces their own cabinet head-on. The bezel stays in view around the reels or screen. For video displays, use the feel of an arcade CRT: a restrained glow and readable artwork at Phone resolution. Mechanical steppers retain physical reels. A terminal may open a focused modal HUD for dense selections or text, with focus returning to the same seat on dismissal. These are directions for future playable games. The seating phase ends at the first-person view and **Leave**.
+
 **Games.** Targets for `data/games.json`. Limits are seed values in CB$; the floor spec's limits replace them where they differ. Several carnival games carry trademarked names, so the game shows a working display name until names are cleared (see [Legal](#legal)).
 
 | Game | Rules in the game | Target house edge | Seed limits | Display name (working) | Milestone |
@@ -400,7 +404,9 @@ A perfect shift buys exactly one time-out skip, and flawless work tops out near 
 - **On the floor (third person):** a follow camera 3.2 m behind and 1.7 m above the player, looking over the shoulder, spring-damped. Collision with walls, pillars and slot banks pulls it in. Mouse drag or the right side of a touch screen orbits it; walking re-centers it behind you.
 - **Moving:** WASD moves relative to the camera. The left and right arrow keys turn the view, and up and down tilt it. Hold Shift to trot. On touch, a virtual stick under the left thumb, tap-to-walk on the floor, and a double tap to trot.
 - **Interacting:** within 1.5 m of a seat, machine, character, booth or door, a prompt bubble appears. Press E or Enter, or tap the bubble.
-- **Sitting down (first person):** the capybara walks to the seat marker and sits, and the camera dollies into the seat camera over 0.6 seconds, eased. At a table you see the felt, the dealer and your neighbors, with gentle breathing sway and up to 60° of look to each side. At a machine the reels fill the view. The betting rail and action buttons slide in. Esc or Back stands you up and returns the follow camera.
+- **Choosing a seat.** Hover over a game with a chair or stool to give that station a slight, steady glow. Click or tap the station to take a seat. At a bank, each cabinet has its own stool and highlight. In the Keno Lounge and Sportsbook, select the gaming booth to face the board. A camera drag keeps its usual look control. The nearby interaction also supports E or Enter.
+- **Sitting down.** The capy approaches the seat, turns to face the game and lowers into the chair. An eased 0.6-second camera move carries the view from behind the capy to seated eye height. At a physical table the felt fills the foreground. At a cabinet the player's own screen or reels face the camera. Reduced motion uses a direct camera cut.
+- **Leaving.** While seated, **Leave** sits in the bottom-right corner, on the same side as **Menu**. Leave or Escape returns the player to the aisle and restores the third-person camera and walking controls. The seating interaction places no bet and starts no round.
 - **Shortcuts at tables:** number keys pick chip denominations; H, S, D, P and R are hit, stand, double, split and surrender at blackjack; Space spins or deals.
 - **Scripted moments:** the surround switches to the security-camera angle for the escort; the time-out room is a fixed wide shot; enforcer approaches frame the enforcer over your shoulder before the battle screen.
 - **Phones:** landscape only, with the orientation guard from [Platforms and tiers](#platforms-and-tiers). Every control has a touch target of at least 44 by 44 CSS pixels.
@@ -598,7 +604,7 @@ That is 35 prompts and 77 files, about 2.4 minutes of audio in all.
   - **CB$ balance:** a brass chip-stack counter that rolls down as readily as up.
   - **The Heat eye:** closed below 25, half open at 25, open at 50, wide at 75, red at 100. Its shape changes at each step, not only its color. Settings can show Heat as a number.
   - **The debt tab:** what you owe, the next juice and spot timers, and the ashtray of straight losses.
-  - **At a seat:** the betting rail (5, 25, 100, 500, 1,000, 5,000 and 25,000 CB$ chips), the game's action buttons, a result banner that always states the net result, a hand-history drawer, and the Rules & Odds card.
+  - **At a seat.** Keep the playing surface or terminal readable and **Leave** reachable with the right thumb. When a game becomes playable, its betting rail can offer 5, 25, 100, 500, 1,000, 5,000 and 25,000 CB$ chips alongside the game's actions. The result banner states the net result. Hand history and Rules & Odds open on demand.
   - **The cage:** buy chips, cash out, repay the Big Cheese.
   - **The ledger:** the Big Cheese's black notebook, listing every spot, the vig and the juice.
   - **Poker battle:** both Nerve bars, the community cards, action buttons, items, *Call it* during Lefty's fights, and an optional hand-strength helper.
