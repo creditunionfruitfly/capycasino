@@ -7,7 +7,8 @@ import { seatPaths, type Point } from './seat-path.ts';
 export interface Station {
   id: string;
   label: string;
-  kind: 'table' | 'cabinet' | 'terminal' | 'booth';
+  zone?: string;
+  kind: 'table' | 'cabinet' | 'terminal' | 'booth' | 'spring';
   bounds: [number,number,number,number,number,number];
   target: [number,number,number];
   dealer?: [number,number];
@@ -20,7 +21,7 @@ const clamp = (x: number,n: number) => Math.min(n,Math.max(-n,x));
 
 export function resortSeating(stations: Station[], walker: Walker, floor: Object3D, player: Object3D,
   canvas: HTMLCanvasElement, camera: PerspectiveCamera, sit: AnimationAction,
-  highlight: (bounds?: number[], position?: Point, yaw?: number) => void) {
+  highlight: (bounds?: number[], position?: Point, yaw?: number) => void, soak?: AnimationAction) {
   const prompt=document.getElementById('sit-prompt')!, leave=document.getElementById('leave-seat')!, stick=document.getElementById('stick')!;
   const preview = bindTablePreview();
   const paths=seatPaths(walker.layout), ray=new Raycaster(), screen=new Vector2(), p=new Vector3();
@@ -30,7 +31,10 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
   let selected: Choice | undefined, hovered: Choice | undefined, nearby: Choice | undefined;
   let phase: Phase='roaming', path: Point[] = [], pointer: Point | undefined;
   let time=0, look=0, playerY=0, cursorDirty=false, refresh=0;
-  sit.setLoop(LoopOnce,1); sit.clampWhenFinished=true;
+  let entryYaw=0, entryPitch=0, entryFacing=0, action=sit;
+  for (const clip of soak ? [sit,soak] : [sit]) {
+    clip.setLoop(LoopOnce,1); clip.clampWhenFinished=true;
+  }
   const position = (): Point => [walker.x,walker.z];
   function closest(station: Station, x=walker.x, z=walker.z) {
     return station.seats.reduce((best,seat,i) => {
@@ -42,12 +46,12 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     screen.set(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight);
     ray.setFromCamera(screen,camera);
     // The nearest rendered triangle decides occlusion, including other games and the avatar.
-    const hit=ray.intersectObjects([floor,player],true)[0];
+    const hit=ray.intersectObjects([floor,player],true).find(h=>h.object.visible);
     if (!hit || player.getObjectById(hit.object.id)) return;
     for (let j=0;j<stations.length;j++) {
       const station=stations[j]!;
       if (bounds[j]!.containsPoint(hit.point)) return {station,index:station.kind==='booth'?closest(station,hit.point.x,hit.point.z):closest(station)};
-      if (station.kind==='booth' || hit.point.y < .03 || hit.point.y > 1.115) continue;
+      if (station.kind==='booth' || station.kind==='spring' || hit.point.y < .03 || hit.point.y > 1.115) continue;
       for (const [index,seat] of station.seats.entries()) {
         const dx=hit.point.x-seat.position[0], dz=hit.point.z-seat.position[1];
         const u=dx*Math.cos(seat.yaw)-dz*Math.sin(seat.yaw), v=dx*Math.sin(seat.yaw)+dz*Math.cos(seat.yaw);
@@ -76,13 +80,15 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
   function reset() {
     preview.seat();
     phase='roaming'; selected=undefined; time=look=playerY=0; path=[]; walker.target=undefined;
-    walker.speed=0; sit.stop(); player.visible=true;
+    walker.speed=0; action.stop(); action=sit; player.visible=true;
     leave.hidden=true; stick.hidden=false; clearPointer(); clearPrompt();
   }
   function stand() {
     if (selected && phase!=='approaching') {
       [walker.x,walker.z]=selected.station.seats[selected.index]!.exit;
-      walker.yaw=walker.facing+Math.PI; walker.pitch=.18;
+      if (selected.station.kind==='spring') {
+        walker.yaw=entryYaw; walker.pitch=entryPitch; walker.facing=entryFacing;
+      } else { walker.yaw=walker.facing+Math.PI; walker.pitch=.18; }
     }
     reset(); canvas.focus({preventScroll:true});
   }
@@ -97,15 +103,25 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       // Keep the felt in view while bringing the working paws above the near rail.
       target.sub(eye).normalize().lerp(p.set(station.dealer[0],1.42,station.dealer[1]).sub(eye).normalize(),.32).add(eye);
     }
+    if (station.kind==='spring') {
+      entryYaw=walker.yaw; entryPitch=walker.pitch; entryFacing=walker.facing;
+      const water=target.y;
+      // Frame the muzzle from just above the rim, offset to retain both eyes and the profile.
+      eye.set(seat.position[0]+1.36*s+.82*c,water+.57,seat.position[1]+1.36*c-.82*s);
+      target.set(seat.position[0]+.12*s,water+.10,seat.position[1]+.12*c);
+    }
     baseAngle.setFromRotationMatrix(lookMatrix.lookAt(eye,target,up));
-    sit.reset().play(); leave.hidden=false; stick.hidden=true; canvas.focus({preventScroll:true});
+    action=station.kind==='spring' && soak ? soak : sit;
+    action.reset().play(); leave.hidden=false; stick.hidden=true; canvas.focus({preventScroll:true});
   }
   return {
     get approaching() { return phase==='approaching'; },
     get playerY() { return playerY; },
+    get seatZone() { return phase==='seated' ? selected?.station.zone : undefined; },
+    get soaking() { return phase==='seated' && selected?.station.kind==='spring'; },
     get mounted() { return phase==='seated' || phase==='sitting'; },
     get info() { return {seatPhase:phase,station:selected?.station.id??null,seatIndex:selected?.index??null,
-      hoveredStation:hovered?.station.id??null,sitTime:sit.time,sitClip:sit.isRunning()||phase==='seated'?sit.getClip().name:null}; },
+      hoveredStation:hovered?.station.id??null,sitTime:action.time,sitClip:action.isRunning()||phase==='seated'?action.getClip().name:null}; },
     reset, stand, clearPrompt, previewShortcut: preview.shortcut,
     pointer(at?: Point) { pointer=at; cursorDirty=true; if (!at) setHover(); },
     tap(x: number,y: number) {
@@ -126,7 +142,8 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       let nearest=1.5;
       nearby=undefined;
       for (const station of stations) for (const [index,seat] of station.seats.entries()) {
-        const d=Math.hypot(walker.x-seat.position[0],walker.z-seat.position[1]);
+        const approach=station.kind==='spring' ? seat.exit : seat.position;
+        const d=Math.hypot(walker.x-approach[0],walker.z-approach[1]);
         if (d>nearest || !paths.clear(position(),seat.exit)) continue;
         p.set(seat.position[0],1.1,seat.position[1]).project(camera);
         if (p.z < -1 || p.z>1 || Math.abs(p.x)>.94 || Math.abs(p.y)>.90) continue;
@@ -136,7 +153,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       if (nearby) {
         const seat=nearby.station.seats[nearby.index]!;
         p.set(seat.position[0],1.1,seat.position[1]).project(camera);
-        const text='Sit at '+nearby.station.label;
+        const text=(nearby.station.kind==='spring'?'Soak in ':'Sit at ')+nearby.station.label;
         if (prompt.textContent!==text) prompt.textContent=text;
         prompt.style.left=(p.x+1)*50+'%'; prompt.style.top=(1-p.y)*50+'%';
       }
@@ -152,6 +169,8 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       const seat=selected!.station.seats[selected!.index]!;
       time+=dt;
       const slide=smooth(Math.min(1,time/.36));
+      const spring=selected!.station.kind==='spring';
+      if (spring) playerY=(selected!.station.target[1]-1.43)*slide;
       if (selected!.station.kind==='booth') playerY=-.04*slide;
       walker.x=seat.exit[0]+(seat.position[0]-seat.exit[0])*slide;
       walker.z=seat.exit[1]+(seat.position[1]-seat.exit[1])*slide;
@@ -165,7 +184,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
         phase='seated'; camera.rotateOnWorldAxis(up,look);
         if (!reduced && selected!.station.kind==='table') camera.position.y+=.006*Math.sin((time-1.2)*1.8);
       }
-      player.visible=camera.position.distanceToSquared(eye)>.55**2;
+      player.visible=spring || camera.position.distanceToSquared(eye)>.55**2;
     },
   };
 }

@@ -23,7 +23,7 @@ const resort = document.querySelector<HTMLElement>('#resort')!;
 let playing = false;
 let interpolation = 1;
 let advanceFrame = (_time: number): void => { void _time; };
-let stepScene: (dt: number) => string | void = () => {};
+let stepScene: (dt: number) => boolean | void = () => {};
 const storage = listenTest ? undefined : browserStorage(buildInfo.channel);
 function runSeed(): string {
   const requested = query.get('seed');
@@ -63,8 +63,8 @@ async function startEngine() {
   function frame(timestamp: number): void {
     if (!document.hidden && (lightTest || playing) && previous !== undefined) {
       clock.advance((timestamp - previous) / 1000, dt => {
-        const zone = stepScene(dt);
-        run.advanceTo(clock.ticks, zone === 'Yuzu Onsen Spa');
+        const inOnsen = stepScene(dt);
+        run.advanceTo(clock.ticks, inOnsen === true);
       });
       interpolation = clock.interpolation;
       body.dataset.playTicks = String(clock.ticks);
