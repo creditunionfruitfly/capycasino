@@ -37,6 +37,16 @@ export function setExits({ stations, colliders, bounds }) {
   const clear = (x, z) => x > bounds[0]+margin && z > bounds[1]+margin
     && x < bounds[2]-margin && z < bounds[3]-margin
     && colliders.every(([x0,z0,x1,z1]) => x < x0-margin || x > x1+margin || z < z0-margin || z > z1+margin);
+  // A lobby pier meets the outer end of the Keno bench. Keep the pick/glow box
+  // inside the unobstructed upholstery, including a centimetre for the pier rim.
+  for (const station of stations.filter(s => s.kind === 'booth')) {
+    const b = station.bounds;
+    for (const [x0,z0,x1,z1] of colliders) {
+      if (z0 >= b[5] || z1 <= b[2]) continue;
+      if (x0 > b[0] && x0 < b[3] && x1 >= b[3]) b[3] = round(x0-.015);
+      if (x1 > b[0] && x1 < b[3] && x0 <= b[0]) b[0] = round(x1+.015);
+    }
+  }
   for (const { id, seats, kind } of stations) for (const seat of seats) {
     const [x,z] = seat.position;
     for (const angle of [0,.3,-.3,.6,-.6,.95,-.95,1.25,-1.25]) {
