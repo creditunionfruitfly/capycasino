@@ -1,0 +1,162 @@
+import { Box3, LoopOnce, Matrix4, Quaternion, Raycaster, Vector2, Vector3,
+  type AnimationAction, type Object3D, type PerspectiveCamera } from 'three';
+import type { Walker } from './navigation.ts';
+import { seatPaths, type Point } from './seat-path.ts';
+
+export interface Station {
+  id: string;
+  label: string;
+  kind: 'table' | 'cabinet' | 'terminal' | 'booth';
+  bounds: [number,number,number,number,number,number];
+  target: [number,number,number];
+  seats: {position: Point; yaw: number; exit: Point}[];
+}
+type Choice = {station: Station; index: number};
+type Phase = 'roaming' | 'approaching' | 'sitting' | 'seated';
+const smooth = (v: number) => v*v*(3-2*v);
+const clamp = (x: number,n: number) => Math.min(n,Math.max(-n,x));
+
+export function resortSeating(stations: Station[], walker: Walker, floor: Object3D, player: Object3D,
+  canvas: HTMLCanvasElement, camera: PerspectiveCamera, sit: AnimationAction,
+  highlight: (bounds?: number[], position?: Point, yaw?: number) => void) {
+  const prompt=document.getElementById('sit-prompt')!, leave=document.getElementById('leave-seat')!, stick=document.getElementById('stick')!;
+  const paths=seatPaths(walker.layout), ray=new Raycaster(), screen=new Vector2(), p=new Vector3();
+  const bounds=stations.map(station=>new Box3(new Vector3().fromArray(station.bounds),new Vector3().fromArray(station.bounds,3)).expandByScalar(.005));
+  const origin=new Vector3(), startAngle=new Quaternion(), eye=new Vector3(), target=new Vector3();
+  const up=new Vector3(0,1,0), baseAngle=new Quaternion(), lookMatrix=new Matrix4();
+  let selected: Choice | undefined, hovered: Choice | undefined, nearby: Choice | undefined;
+  let phase: Phase='roaming', path: Point[] = [], pointer: Point | undefined;
+  let time=0, look=0, playerY=0, cursorDirty=false, refresh=0;
+  sit.setLoop(LoopOnce,1); sit.clampWhenFinished=true;
+  const position = (): Point => [walker.x,walker.z];
+  function closest(station: Station, x=walker.x, z=walker.z) {
+    return station.seats.reduce((best,seat,i) => {
+      const other=station.seats[best]!;
+      return Math.hypot(x-seat.exit[0],z-seat.exit[1]) < Math.hypot(x-other.exit[0],z-other.exit[1]) ? i : best;
+    },0);
+  }
+  function pick(x: number,y: number): Choice | undefined {
+    screen.set(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight);
+    ray.setFromCamera(screen,camera);
+    // The nearest rendered triangle decides occlusion, including other games and the avatar.
+    const hit=ray.intersectObjects([floor,player],true)[0];
+    if (!hit || player.getObjectById(hit.object.id)) return;
+    for (let j=0;j<stations.length;j++) {
+      const station=stations[j]!;
+      if (bounds[j]!.containsPoint(hit.point)) return {station,index:station.kind==='booth'?closest(station,hit.point.x,hit.point.z):closest(station)};
+      if (station.kind==='booth' || hit.point.y < .03 || hit.point.y > 1.115) continue;
+      for (const [index,seat] of station.seats.entries()) {
+        const dx=hit.point.x-seat.position[0], dz=hit.point.z-seat.position[1];
+        const u=dx*Math.cos(seat.yaw)-dz*Math.sin(seat.yaw), v=dx*Math.sin(seat.yaw)+dz*Math.cos(seat.yaw);
+        const cushion=hit.point.y >= .47 && hit.point.y <= .635 && (u/.326)**2+(v/.306)**2 <= 1;
+        const back=station.kind==='table' && hit.point.y>=.79 && Math.abs(u)<=.32 && v>=-.39 && v<=-.25;
+        const pedestal=hit.point.y<=.475 && u*u+v*v <= (hit.point.y<.09 ? .31 : .098)**2;
+        if (cushion || back || pedestal) return {station,index};
+      }
+    }
+  }
+  function setHover(choice?: Choice) {
+    if (hovered?.station===choice?.station && hovered?.index===choice?.index) return;
+    hovered=choice;
+    const seat=choice?.station.seats[choice.index];
+    highlight(choice?.station.bounds,seat?.position,seat?.yaw);
+    canvas.style.cursor=choice?'pointer':'';
+  }
+  function clearPrompt() { nearby=undefined; prompt.hidden=true; }
+  function clearPointer() { pointer=undefined; setHover(); }
+  function select(choice: Choice) {
+    const route=paths.route(position(),choice.station.seats[choice.index]!.exit);
+    if (!route) return false;
+    selected=choice; phase='approaching'; path=route; walker.target=path.shift();
+    clearPrompt(); clearPointer(); return true;
+  }
+  function reset() {
+    phase='roaming'; selected=undefined; time=look=playerY=0; path=[]; walker.target=undefined;
+    walker.speed=0; sit.stop(); player.visible=true;
+    leave.hidden=true; stick.hidden=false; clearPointer(); clearPrompt();
+  }
+  function stand() {
+    if (selected && phase!=='approaching') {
+      [walker.x,walker.z]=selected.station.seats[selected.index]!.exit;
+      walker.yaw=walker.facing+Math.PI; walker.pitch=.18;
+    }
+    reset(); canvas.focus({preventScroll:true});
+  }
+  function beginSit() {
+    const station=selected!.station, seat=station.seats[selected!.index]!;
+    phase='sitting'; walker.speed=0; time=look=0;
+    origin.copy(camera.position); startAngle.copy(camera.quaternion);
+    const s=Math.sin(seat.yaw), c=Math.cos(seat.yaw);
+    eye.set(seat.position[0]+s*.15,station.kind==='booth'?1.60:1.64,seat.position[1]+c*.15);
+    target.fromArray(station.target);
+    baseAngle.setFromRotationMatrix(lookMatrix.lookAt(eye,target,up));
+    sit.reset().play(); leave.hidden=false; stick.hidden=true; canvas.focus({preventScroll:true});
+  }
+  return {
+    get approaching() { return phase==='approaching'; },
+    get playerY() { return playerY; },
+    get mounted() { return phase==='seated' || phase==='sitting'; },
+    get info() { return {seatPhase:phase,station:selected?.station.id??null,seatIndex:selected?.index??null,
+      hoveredStation:hovered?.station.id??null,sitTime:sit.time,sitClip:sit.isRunning()||phase==='seated'?sit.getClip().name:null}; },
+    reset, stand, clearPrompt,
+    pointer(at?: Point) { pointer=at; cursorDirty=true; if (!at) setHover(); },
+    tap(x: number,y: number) {
+      if (phase==='sitting'||phase==='seated') return true;
+      const choice=pick(x,y);
+      return choice ? select(choice) : false;
+    },
+    usePrompt() { return nearby && select(nearby); },
+    cancelApproach() { if (phase==='approaching') reset(); },
+    look(delta: number) { if (phase==='seated' && selected?.station.kind==='table') look=clamp(look+delta,Math.PI/3); },
+    updateTargets(dt: number, moved: boolean) {
+      if (phase!=='roaming') return;
+      refresh-=dt;
+      if (moved) cursorDirty=true;
+      if (pointer && cursorDirty && refresh<=0) {
+        setHover(pick(...pointer)); cursorDirty=false; refresh=.1;
+      }
+      let nearest=1.5;
+      nearby=undefined;
+      for (const station of stations) for (const [index,seat] of station.seats.entries()) {
+        const d=Math.hypot(walker.x-seat.position[0],walker.z-seat.position[1]);
+        if (d>nearest || !paths.clear(position(),seat.exit)) continue;
+        p.set(seat.position[0],1.1,seat.position[1]).project(camera);
+        if (p.z < -1 || p.z>1 || Math.abs(p.x)>.94 || Math.abs(p.y)>.90) continue;
+        nearby={station,index}; nearest=d;
+      }
+      prompt.hidden=!nearby;
+      if (nearby) {
+        const seat=nearby.station.seats[nearby.index]!;
+        p.set(seat.position[0],1.1,seat.position[1]).project(camera);
+        const text='Sit at '+nearby.station.label;
+        if (prompt.textContent!==text) prompt.textContent=text;
+        prompt.style.left=(p.x+1)*50+'%'; prompt.style.top=(1-p.y)*50+'%';
+      }
+    },
+    step(dt: number,reduced: boolean) {
+      if (phase==='approaching' && !walker.target) {
+        const seat=selected!.station.seats[selected!.index]!;
+        if (path.length) walker.target=path.shift();
+        else if (Math.hypot(walker.x-seat.exit[0],walker.z-seat.exit[1])<.04) beginSit();
+        else reset();
+      }
+      if (phase!=='sitting' && phase!=='seated') return;
+      const seat=selected!.station.seats[selected!.index]!;
+      time+=dt;
+      const slide=smooth(Math.min(1,time/.36));
+      if (selected!.station.kind==='booth') playerY=-.04*slide;
+      walker.x=seat.exit[0]+(seat.position[0]-seat.exit[0])*slide;
+      walker.z=seat.exit[1]+(seat.position[1]-seat.exit[1])*slide;
+      walker.facing+=Math.atan2(Math.sin(seat.yaw-walker.facing),Math.cos(seat.yaw-walker.facing))*Math.min(1,dt*14);
+      const travel = reduced ? Number(time>=.6) : smooth(Math.max(0,Math.min(1,(time-.6)/.6)));
+      const dolly = phase==='seated' ? 1 : travel;
+      camera.position.lerpVectors(origin,eye,dolly);
+      camera.quaternion.slerpQuaternions(startAngle,baseAngle,dolly);
+      if (dolly===1) {
+        phase='seated'; camera.rotateOnWorldAxis(up,look);
+        if (!reduced && selected!.station.kind==='table') camera.position.y+=.006*Math.sin((time-1.2)*1.8);
+      }
+      player.visible=camera.position.distanceToSquared(eye)>.55**2;
+    },
+  };
+}

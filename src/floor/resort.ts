@@ -5,6 +5,7 @@ import { assetUrl } from '../core/assets.ts';
 import { LightRanker, tiers } from '../render/lights.ts';
 import { createResortMaterials } from '../render/shaders/resort-material.ts';
 import { bindFloorInput } from './resort-input.ts';
+import { resortSeating, type Station } from './resort-seating.ts';
 import { Walker, type Layout } from './navigation.ts';
 import type { RunSession } from '../main.ts';
 import { bindPlayerHud, bindWelcome } from './player-interface.ts';
@@ -23,7 +24,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const loader = new GLTFLoader();
   const [floor, avatar, layout, materials] = await Promise.all([
     loader.loadAsync(asset('floor.glb')), loader.loadAsync(asset('player.glb')),
-    fetch(asset('layout.json')).then(async r => { if (!r.ok) throw Error('Missing layout'); return await r.json() as Layout; }),
+    fetch(asset('layout.json')).then(async r => { if (!r.ok) throw Error('Missing layout'); return await r.json() as Layout & {stations: Station[]}; }),
     createResortMaterials(tier),
   ]);
   const player = avatar.scene;
@@ -43,6 +44,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const idleClip = avatar.animations.find(a => a.name.endsWith('.idle'));
   const walking = walkClip && mixer.clipAction(walkClip).play();
   const idle = idleClip && mixer.clipAction(idleClip).play();
+  const sit=mixer.clipAction(avatar.animations.find(a=>a.name==='capy.player.shared.sit')!);
+  const seating=resortSeating(layout.stations,walker,floor.scene,player,canvas,camera,sit,materials.highlight);
   const clockPreference = matchMedia('(prefers-reduced-motion:reduce)');
   const reduce = element<HTMLInputElement>('reduce-motion');
   reduce.checked = clockPreference.matches;
@@ -55,14 +58,17 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   function active() { return arrival.hidden === true && !welcome.open && !guide.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
-    input.reset(); setPlaying(active());
+    input.reset(); seating.clearPrompt(); setPlaying(active());
   }
   portrait.addEventListener('change',orientation);
   const ray = new Raycaster(), floorPlane = new Plane(new Vector3(0,1,0),0), hit = new Vector3();
-  const input = bindFloorInput(canvas,element('stick'),walker,active,(x,y) => {
+  const input = bindFloorInput(canvas,element('stick'),walker,active,(x,y,touch) => {
+    if (seating.tap(x,y)) return;
+    if (!touch || seating.mounted) return;
+    seating.cancelApproach();
     ray.setFromCamera(new Vector2(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2),camera);
     if (ray.ray.intersectPlane(floorPlane,hit)) return [hit.x,hit.z];
-  });
+  },seating.pointer,seating.cancelApproach,()=>seating.approaching);
   const aim = new Vector3(), desired = new Vector3();
   const velocity = new Vector3();
   const cameraAt = new Vector3(), cameraFrom = new Vector3();
@@ -92,11 +98,12 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     camera.lookAt(aim.x - s * 0.85, aim.y - Math.sin(walker.pitch) * 0.85, aim.z - c * 0.85);
   }
   function syncPlayer() {
-    player.position.set(walker.x,0,walker.z); player.rotation.y = walker.facing;
+    player.position.set(walker.x,seating.playerY,walker.z); player.rotation.y = walker.facing;
     shadow.position.x = walker.x; shadow.position.z = walker.z;
   }
   let dirty = true, seconds = 0;
   function titleView() {
+    seating.reset(); shadow.visible=true;
     audio?.setTitle(true);
     element('new-game').hidden = !session.current.data.name || session.current.ended;
     element('ended-note').hidden = !session.current.ended;
@@ -137,14 +144,27 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   enter.onclick = enterRun;
   element('new-game').onclick = () => register(true);
   function openGuide() {
-    input.reset(); setPlaying(false); element('title-return').hidden = !arrival.hidden;
+    input.reset(); seating.clearPrompt(); setPlaying(false); element('title-return').hidden = !arrival.hidden;
     guide.showModal();
   }
   element('intro-guide').onclick = element('floor-menu').onclick = openGuide;
   element('close-guide').onclick = () => guide.close();
   element('title-return').onclick = () => { titleView(); guide.close(); enter.focus(); };
-  guide.onclose = () => { setPlaying(active()); if (active()) canvas.focus(); };
-  window.addEventListener('keydown', e => { if (e.key === 'Escape' && active()) { e.preventDefault(); openGuide(); } });
+  guide.onclose = () => { setPlaying(active()); if (active()) (seating.mounted ? element('leave-seat') : canvas).focus(); };
+  function leaveSeat() {
+    input.reset(); seating.stand(); shadow.visible=true;
+    syncPlayer(); playerFrom.copy(player.position); facingFrom=walker.facing;
+    cameraPose(true,0); captureCamera(); cameraFrom.copy(cameraAt); angleFrom.copy(angleAt);
+  }
+  element('leave-seat').onclick = () => { if (active()) leaveSeat(); };
+  element('sit-prompt').onclick = () => { if (active() && seating.usePrompt()) canvas.focus(); };
+  window.addEventListener('keydown', e => {
+    if (!active() || e.repeat) return;
+    if (e.key === 'Escape' || (e.key==='Backspace' && seating.mounted)) {
+      e.preventDefault();
+      if (seating.mounted) leaveSeat(); else openGuide();
+    } else if (e.target===canvas && (e.code==='KeyE' || e.key==='Enter') && seating.usePrompt()) e.preventDefault();
+  });
   function resize() {
     renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
     camera.aspect = canvas.clientWidth / Math.max(1,canvas.clientHeight); camera.updateProjectionMatrix(); dirty = true;
@@ -191,7 +211,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (!active() && !dirty) return;
     if (active()) {
       updateHud(session.current);
-      player.position.lerpVectors(playerFrom, candidate.set(walker.x,0,walker.z),blend);
+      player.position.lerpVectors(playerFrom, candidate.set(walker.x,seating.playerY,walker.z),blend);
       player.rotation.y = facingFrom + (walker.facing-facingFrom) * blend;
       shadow.position.x = player.position.x; shadow.position.z = player.position.z;
       camera.position.lerpVectors(cameraFrom,cameraAt,blend); camera.quaternion.slerpQuaternions(angleFrom,angleAt,blend);
@@ -209,19 +229,26 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics) {
       samples.push(frameMs); if (samples.length > 120) samples.shift();
       document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
-        gpu,characterDraws,characterTriangles,camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        ...seating.info,cameraQuaternion:camera.quaternion.toArray(),gpu,characterDraws,characterTriangles,camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
         frameMs, meanFrameMs:samples.reduce((a,b)=>a+b,0)/samples.length });
     }
   });
   return (dt: number) => {
     if (!active()) return;
     cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); camera.position.copy(cameraAt); camera.quaternion.copy(angleAt);
-    playerFrom.set(walker.x,0,walker.z); facingFrom = walker.facing;
-    input.step(dt); seconds += dt; syncPlayer();
+    playerFrom.set(walker.x,seating.playerY,walker.z); facingFrom = walker.facing;
+    input.step(dt,seating.mounted ? seating.look : undefined);
+    seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
+    shadow.visible=player.visible;
     if (walking) { walking.weight = Math.min(1,walker.speed / 0.5); walking.timeScale = walker.speed / 1.6; }
-    if (idle) idle.weight = 1 - (walking?.weight ?? 0);
+    if (idle) idle.weight = seating.mounted ? 0 : 1 - (walking?.weight ?? 0);
     mixer.update(dt);
-    cameraPose(reduce.checked,dt); captureCamera(); ranker.update(lights,player.position,dt); findZone();
+    if (!seating.mounted) cameraPose(reduce.checked,dt);
+    captureCamera();
+    if (reduce.checked && seating.mounted) { cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); }
+    camera.updateMatrixWorld();
+    seating.updateTargets(dt, camera.position.distanceToSquared(cameraFrom)>1e-10 || camera.quaternion.angleTo(angleFrom)>.00001);
+    ranker.update(lights,player.position,dt); findZone();
     return zone.textContent ?? undefined;
   };
 }
