@@ -196,7 +196,7 @@ The owner's *Master Game & Floor Specification* (`docs/floor-spec.md`) sets the 
 
 **The view from a seat.** At a dealer-led table the player's eyes are just above the rail. The felt, cards, chips, dice and wheel occupy the same 3D space as the other seats. Frame the dealer across the table and let players look up to 60° to either side toward their neighbors. Keep any breathing sway gentle and honor reduced motion. Future games should make a deal readable from the dealer's paw to the landing spot and a dice throw readable from release through bounces to rest. The rules engine draws the outcome first. Physics and dealer animations present that result with believable contact, weight and timing.
 
-At slots, video poker and electronic table terminals, the player faces their own cabinet head-on. The bezel stays in view around the reels or screen. For video displays, use the feel of an arcade CRT: a restrained glow and readable artwork at Phone resolution. Mechanical steppers retain physical reels. A terminal may open a focused modal HUD for dense selections or text, with focus returning to the same seat on dismissal. These are directions for future playable games. The seating phase ends at the first-person view and **Leave**.
+At slots, video poker and electronic table terminals, the player faces their own cabinet head-on. The bezel stays in view around the reels or screen. For video displays, use a restrained arcade CRT glow and keep artwork readable at Phone resolution. Mechanical steppers retain physical reels. A terminal may open a focused modal HUD for dense selections or text, with focus returning to the same seat on dismissal. The current electronic table terminals demonstrate the two-bar interface using baccarat.
 
 **Games.** Targets for `data/games.json`. Limits are seed values in CB$; the floor spec's limits replace them where they differ. Several carnival games carry trademarked names, so the game shows a working display name until names are cleared (see [Legal](#legal)).
 
@@ -407,7 +407,7 @@ A perfect shift buys exactly one time-out skip, and flawless work tops out near 
 - **Choosing a seat.** Hover over a game with a chair or stool to give that station a slight, steady glow. Click or tap the station to take a seat. At a bank, each cabinet has its own stool and highlight. In the Keno Lounge and Sportsbook, select the gaming booth to face the board. A camera drag keeps its usual look control. The nearby interaction also supports E or Enter.
 - **Sitting down.** The capy approaches the seat, turns to face the game and lowers into the chair. An eased 0.6-second camera move carries the view from behind the capy to seated eye height. At a physical table the felt fills the foreground. At a cabinet the player's own screen or reels face the camera. Reduced motion uses a direct camera cut.
 - **Leaving.** While seated, **Leave** sits in the bottom-right corner, on the same side as **Menu**. Leave or Escape returns the player to the aisle and restores the third-person camera and walking controls. The seating interaction places no bet and starts no round.
-- **Shortcuts at tables:** number keys pick chip denominations; H, S, D, P and R are hit, stand, double, split and surrender at blackjack; Space spins or deals.
+- **Table controls.** The preview supports pointer, touch and keyboard. Number keys 1–7 select chip denominations. At blackjack, H and S select Hit and Stand. Future playable games can add D, P and R for double, split and surrender at blackjack, and Space to spin or deal where appropriate.
 - **Scripted moments:** the surround switches to the security-camera angle for the escort; the time-out room is a fixed wide shot; enforcer approaches frame the enforcer over your shoulder before the battle screen.
 - **Phones:** landscape only, with the orientation guard from [Platforms and tiers](#platforms-and-tiers). Every control has a touch target of at least 44 by 44 CSS pixels.
 
@@ -604,7 +604,7 @@ That is 35 prompts and 77 files, about 2.4 minutes of audio in all.
   - **CB$ balance:** a brass chip-stack counter that rolls down as readily as up.
   - **The Heat eye:** closed below 25, half open at 25, open at 50, wide at 75, red at 100. Its shape changes at each step, not only its color. Settings can show Heat as a number.
   - **The debt tab:** what you owe, the next juice and spot timers, and the ashtray of straight losses.
-  - **At a seat.** Keep the playing surface or terminal readable and **Leave** reachable with the right thumb. When a game becomes playable, its betting rail can offer 5, 25, 100, 500, 1,000, 5,000 and 25,000 CB$ chips alongside the game's actions. The result banner states the net result. Hand history and Rules & Odds open on demand.
+  - **At a table seat.** Two rectangular bars sit below the felt or terminal display, with **Leave** at the lower right on the Menu side. The table, its pieces and the dealer's hands stay the focal point. Future playable games add a net-result banner, hand history and Rules & Odds.
   - **The cage:** buy chips, cash out, repay the Big Cheese.
   - **The ledger:** the Big Cheese's black notebook, listing every spot, the vig and the juice.
   - **Poker battle:** both Nerve bars, the community cards, action buttons, items, *Call it* during Lefty's fights, and an optional hand-strength helper.
@@ -613,6 +613,14 @@ That is 35 prompts and 77 files, about 2.4 minutes of audio in all.
   - **Settings:** tier, volumes, controls, accessibility, reality check, and About with the build stamp and a feedback link.
 - **Reality check:** every 60 minutes of play (on by default, adjustable or off), a card shows time played and the session's net result, with Continue and Cash out.
 - **Accessibility:** captions for every important sound; reduced motion (no flicker, light sweeps or camera sway); a four-color deck; Heat as a number; hold-to-toggle options; a left-handed layout; text at 100% to 150%; labor assists; poker battles with no timers; labels on every DOM control for screen readers.
+
+### Table-game design language
+
+The **upper bar** answers “What is on the table?” Place the player's visible hand and total beside the dealer's exposed cards and showing total. In blackjack, for example, a ten and a six read as 16 and the dealer's exposed nine reads as 9 showing. Keep the hole card face down. Baccarat names the two sides Player and Banker. The poker room shows private cards and the board. A wheel or dice table can show its previous result with a label. Live games will read this bar from the same public state as the objects rendered on the felt.
+
+The **lower bar** answers “What can I choose?” Group the game's decisions together, then show the selected chip denomination and the accumulated wager as separate values. The rail carries 5, 25, 100, 500, 1,000, 5,000 and 25,000 CB$ chips. Selecting a denomination sets the value of the next chip. Each added chip increases the preview wager. Clear returns it to zero. At blackjack the player can select Hit or Stand. At baccarat they choose a side. Wheel and dice tables offer bet selections appropriate to their layouts.
+
+Both bars share a straight edge, a restrained brass border and the resort's high-contrast type. Use ranks and suit glyphs as well as color. Give touch controls at least 44 × 44 CSS pixels and keep **Leave** accessible at phone widths. In the current **Preview**, hands and scores are authored examples. Highlighting a decision leaves the example in place. Leaving the seat clears the choices and the preview wager. The guest's saved CB$ balance is independent.
 
 ## Asset pipeline spec
 

@@ -124,6 +124,19 @@
         </section>
         <button type="button" class="menu-button" id="floor-menu">Menu</button>
         <button type="button" class="menu-button" id="sit-prompt" hidden>Sit</button>
+        <section id="table-preview" aria-label="Table preview" hidden>
+          <div class="preview-readout">
+            <header><small>Preview</small><h2></h2></header>
+            <div id="preview-fields"></div>
+          </div>
+          <div class="preview-rail" role="group" aria-label="Preview controls">
+            <div id="preview-decisions" role="group" aria-label="Table decisions"></div>
+            <label class="preview-chip"><i aria-hidden="true"></i><select aria-label="Chip denomination in CB$" title="Chip denomination · keys 1–7"></select></label>
+            <button type="button" id="preview-add">Add chip</button>
+            <button type="button" id="preview-clear" aria-label="Clear preview wager">Clear</button>
+            <div class="preview-wager"><small id="preview-wager-label">Preview wager</small><output aria-labelledby="preview-wager-label"></output></div>
+          </div>
+        </section>
         <button type="button" class="menu-button" id="leave-seat" hidden>Leave</button>
         <button type="button" id="stick" aria-label="Movement joystick"><i></i></button>
       </div>

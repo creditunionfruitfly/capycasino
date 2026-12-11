@@ -16,6 +16,19 @@ A comprehensive overview of all traditional gaming offerings, floor zones, betti
 
 Hover feedback belongs to the selected station. Selecting it starts an approach to the chair or stool, followed by the capy's sit animation and a first-person view. **Leave**, at the lower right beneath **Menu**, returns the player to the aisle. A seated guest can inspect the setup before any playable round is available.
 
+### What appears at a table seat
+
+Two rectangular bottom bars share an edge alignment below the first-person view. The upper bar repeats the information a player could read at that table. The lower bar presents the legal kinds of choice for the displayed example alongside the chip selector, an add/clear control and the proposed CB$ stake. The seating preview uses fixed public examples and starts a fresh selection at each seat.
+
+| Station | Upper readout | Lower decisions |
+| --- | --- | --- |
+| Blackjack | Player cards and total, dealer upcard and showing total | Hit or Stand |
+| Baccarat, including the electronic table example | Player and Banker, with the completed example hand labeled | Select a wagering side |
+| Poker Room and house-banked card variants | The guest's cards and the available board, dealer cards or hand ranks for that variant | Use that game's decision, such as checking, folding or arranging hands |
+| Roulette and Sic Bo | Selected bet alongside a labeled example wheel result or dice total | Choose a bet from that game's layout |
+
+Regular reel and video poker cabinets retain their screen view. Gaming lounge booths retain their board view. See the [table-game design language](../README.md#table-game-design-language) for chip denominations, placement and accessibility.
+
 For future physical games, frame the player's cards or bet area in the foreground and the dealer's side across the table. Model the travel of cards, dice and chips on the felt. Time the dealer's reach, release and collection to the motion of those objects. For electronic games, keep the screen centered in the cabinet, retain its original artwork, and keep CRT glow subtle enough to read every rank, suit and number. Use a focused modal where a terminal page needs larger text or touch targets. Closing it returns to the cabinet view.
 
 ---

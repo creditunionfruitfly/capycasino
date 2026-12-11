@@ -103,3 +103,52 @@
 @media(max-height:520px) { #welcome { width:min(390px,75vw); padding:15px 24px } #welcome h2 { margin-bottom:.3em }
   #welcome .overline { margin-bottom:.25em }.run-seed { margin:6px 0; padding-top:4px }.run-seed code { display:inline }
   .place { padding:4px 9px }.place strong { font-size:17px }.place .player-card { margin-top:3px; padding-top:3px; gap:1px 9px } }
+
+#table-preview {
+  position:fixed; left:max(14px,env(safe-area-inset-left)); right:calc(max(14px,env(safe-area-inset-right)) + 74px);
+  bottom:max(14px,env(safe-area-inset-bottom)); max-width:840px; margin-inline:auto;
+  display:grid; gap:4px; font-variant-numeric:tabular-nums;
+}
+.preview-readout,.preview-rail {
+  display:flex; align-items:center; gap:8px; padding:5px 10px;
+  color:#fff1d8; background:#102d28f7; border:1px solid #ae905d; box-shadow:0 2px 7px #100e0a50;
+}
+.preview-readout { border-top:3px double #d4b37a; padding-block:6px }
+#table-preview small { display:block; color:#e6c89a; font:650 10px/1.25 system-ui,sans-serif; letter-spacing:.09em; text-transform:uppercase }
+.preview-readout header { flex:0 0 26%; min-width:0; box-sizing:border-box; padding-left:3px }
+#table-preview h2 { font-size:clamp(16px,2vw,22px); line-height:1.05; margin:2px 0 0; }
+#preview-fields { display:grid; grid-template-columns:1fr 1fr; flex:1; }
+#preview-fields > div { border-left:1px solid #b99d6b77; padding-left:clamp(6px,2vw,20px); }
+#preview-fields strong { display:flex; align-items:center; gap:4px; margin-top:2px; font:600 15px/1.2 Georgia,serif }
+.preview-card { display:inline-grid; place-items:center; box-sizing:border-box; min-width:26px; height:23px; border-radius:2px; padding-inline:3px; background:#faf2df; color:#202b32; font:bold 15px/1 Georgia,serif; }
+.preview-card[data-suit="hearts"] { color:#992d41 }.preview-card[data-suit="diamonds"] { color:#21557c }.preview-card[data-suit="clubs"] { color:#28623e }
+.preview-card[data-suit="hidden"] { color:#d0af78; background:repeating-linear-gradient(45deg,#492229 0 2px,#713b40 2px 4px); border:1px solid #bfa67a; box-shadow:inset 0 0 0 2px #54282d; font-size:0 }
+.preview-rail { background:#321f20f7; gap:5px; }
+#preview-decisions { display:flex; gap:4px; flex:1 }
+#table-preview button,.preview-chip { box-sizing:border-box; min-width:44px; min-height:44px; border:1px solid #b59a72; border-radius:1px; background:#452b2d; color:#fff1d8; font-size:13px; font-weight:650 }
+#table-preview button { padding:3px 10px }
+#preview-decisions button { min-width:clamp(44px,6vw,76px); background:#25463b }
+#table-preview button[aria-pressed="true"] { color:#1f2e25; background:#ebce96; box-shadow:inset 0 -3px #80643e }
+#table-preview button:disabled { color:#c1afa6; background:transparent; border-color:#796661; cursor:default }
+.preview-chip { display:flex; align-items:center; position:relative; background:#1e2f2a }
+.preview-chip i { position:absolute; pointer-events:none; left:7px; width:17px; height:17px; border:3px dashed #ead2a2; border-radius:50%; background:#954a45; box-shadow:inset 0 0 0 2px #954a45,inset 0 0 0 3px #f3ddae }
+#resort .preview-chip select { appearance:none; height:44px; min-width:94px; border:0; color:inherit; background:transparent; cursor:pointer; padding:0 16px 0 34px; font:inherit; }
+.preview-chip::after { content:''; position:absolute; right:7px; width:5px; height:5px; border:solid #edcf9b; border-width:0 1px 1px 0; transform:rotate(45deg); pointer-events:none; }
+.preview-chip option { color:#152a23; background:#f8ecd4 }
+.preview-wager { padding-left:8px; border-left:1px solid #b99d6b77; min-width:85px }
+.preview-wager output { display:block; font:600 17px/1.3 Georgia,serif; white-space:nowrap }
+#floor-hud:has(#table-preview:not([hidden])) + #save-notice {
+  bottom:auto; top:calc(max(14px,env(safe-area-inset-top)) + 51px); right:max(14px,env(safe-area-inset-right)); max-width:min(310px,40vw);
+}
+@media(max-width:680px) {
+  #table-preview { left:max(6px,env(safe-area-inset-left)); right:calc(max(14px,env(safe-area-inset-right)) + 70px); }
+  .preview-readout,.preview-rail { padding-inline:4px; gap:3px }
+  #preview-decisions { gap:2px }
+  #table-preview button { padding-inline:4px; font-size:12px }
+  #resort .preview-chip select { min-width:78px; padding-left:24px; padding-right:12px; font-size:12px }
+  .preview-chip i { width:12px; height:12px; left:4px; border-width:2px }
+  .preview-wager { padding-left:4px; min-width:66px; }
+  #table-preview small { font-size:9px; letter-spacing:.035em }
+  .preview-wager output { font-size:14px }
+}
+#resort:has(#guide[open]) #table-preview,#resort:has(#rotate:not([hidden])) #table-preview { visibility:hidden }

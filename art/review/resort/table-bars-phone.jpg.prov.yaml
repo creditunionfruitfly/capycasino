@@ -1,0 +1,6 @@
+source: Original in-game seated table preview with example cards or public wheel state
+tool: tools/art/resort/capture-table-bars.mjs using Chromium SwiftShader
+date: '2026-12-11'
+license: original
+author_role: artist
+settings: phone tier, 844x390, seat 0 at table-2.3_6.1, reduced motion

@@ -1,5 +1,6 @@
 import { Box3, LoopOnce, Matrix4, Quaternion, Raycaster, Vector2, Vector3,
   type AnimationAction, type Object3D, type PerspectiveCamera } from 'three';
+import { bindTablePreview } from './table-preview.ts';
 import type { Walker } from './navigation.ts';
 import { seatPaths, type Point } from './seat-path.ts';
 
@@ -20,6 +21,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
   canvas: HTMLCanvasElement, camera: PerspectiveCamera, sit: AnimationAction,
   highlight: (bounds?: number[], position?: Point, yaw?: number) => void) {
   const prompt=document.getElementById('sit-prompt')!, leave=document.getElementById('leave-seat')!, stick=document.getElementById('stick')!;
+  const preview = bindTablePreview();
   const paths=seatPaths(walker.layout), ray=new Raycaster(), screen=new Vector2(), p=new Vector3();
   const bounds=stations.map(station=>new Box3(new Vector3().fromArray(station.bounds),new Vector3().fromArray(station.bounds,3)).expandByScalar(.001));
   const origin=new Vector3(), startAngle=new Quaternion(), eye=new Vector3(), target=new Vector3();
@@ -71,6 +73,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     clearPrompt(); clearPointer(); return true;
   }
   function reset() {
+    preview.seat();
     phase='roaming'; selected=undefined; time=look=playerY=0; path=[]; walker.target=undefined;
     walker.speed=0; sit.stop(); player.visible=true;
     leave.hidden=true; stick.hidden=false; clearPointer(); clearPrompt();
@@ -98,7 +101,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     get mounted() { return phase==='seated' || phase==='sitting'; },
     get info() { return {seatPhase:phase,station:selected?.station.id??null,seatIndex:selected?.index??null,
       hoveredStation:hovered?.station.id??null,sitTime:sit.time,sitClip:sit.isRunning()||phase==='seated'?sit.getClip().name:null}; },
-    reset, stand, clearPrompt,
+    reset, stand, clearPrompt, previewShortcut: preview.shortcut,
     pointer(at?: Point) { pointer=at; cursorDirty=true; if (!at) setHover(); },
     tap(x: number,y: number) {
       if (phase==='sitting'||phase==='seated') return true;
@@ -153,6 +156,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       camera.position.lerpVectors(origin,eye,dolly);
       camera.quaternion.slerpQuaternions(startAngle,baseAngle,dolly);
       if (dolly===1) {
+        if (phase !== 'seated') preview.seat(selected!.station);
         phase='seated'; camera.rotateOnWorldAxis(up,look);
         if (!reduced && selected!.station.kind==='table') camera.position.y+=.006*Math.sin((time-1.2)*1.8);
       }
