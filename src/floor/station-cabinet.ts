@@ -124,6 +124,7 @@ export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLIm
     if(opt.boardAt)paintBoard(ctx,opt.boardAt(ticks));
     mat.map!.needsUpdate=true;
   }
+  let probeStamp='',probeResult:{kind:string;values:string[]}[]=[];
   if(title&&art)group.userData.readback=()=>{
     if(mechanical){
       return group.children.filter(m=>m.userData.reelStop).map((m,i)=>{
@@ -133,10 +134,12 @@ export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLIm
     }
     // Match samples of the material's actual CRT canvas against the authored
     // icon atlas. This also checks scaling and row orientation of the composite.
+    if(last===probeStamp)return probeResult;
+    probeStamp=last;
     const original=surface(512,512);original.drawImage(art,0,0);
     const source=original.getImageData(0,0,512,512).data,rendered=canvas.getImageData(0,0,768,480).data;
     const w=(768-46)/count,h=79;
-    return title.strips.map((_,i)=>({kind:'reel',values:[0,1,2].map(row=>{
+    probeResult=title.strips.map((_,i)=>({kind:'reel',values:[0,1,2].map(row=>{
       let best=0,smallest=Infinity;
       for(let symbol=0;symbol<title.symbols.length;symbol++){
         let error=0;
@@ -149,6 +152,7 @@ export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLIm
       }
       return title.symbols[best]!;
     })}));
+    return probeResult;
   };
   draw(opt.tick,!opt.fresh);
   return {step:draw,handle,finalStops};

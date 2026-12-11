@@ -1,9 +1,19 @@
 import { InstancedMesh, Mesh, Vector3, type Scene } from 'three';
 import type { Station } from './resort-seating.ts';
 
+const hidden=new WeakMap<Scene,Map<string,{count:number;restore:()=>void}>>();
+
 // The floor GLB batches its illustrative cards and dice with other furniture.
 // Degenerate just the affected triangles in-place and restore on departure.
 export function clearTableIllustrations(scene:Scene,station:Station) {
+  const stations=hidden.get(scene)??new Map<string,{count:number;restore:()=>void}>();
+  hidden.set(scene,stations);
+  function release(){
+    const entry=stations.get(station.id);
+    if(entry&&--entry.count===0){entry.restore();stations.delete(station.id);}
+  }
+  const active=stations.get(station.id);
+  if(active){active.count++;return release;}
   const [x,,z]=station.target,restore:(()=>void)[]=[],point=new Vector3();
   scene.traverse(obj=>{
     if(!(obj instanceof Mesh)||obj instanceof InstancedMesh)return;
@@ -28,5 +38,6 @@ export function clearTableIllustrations(scene:Scene,station:Station) {
       restore.push(()=>{for(const e of changed)idx.setX(e.at,e.value);idx.needsUpdate=true;});
     }
   });
-  return ()=>restore.forEach(f=>f());
+  stations.set(station.id,{count:1,restore:()=>restore.forEach(f=>f())});
+  return release;
 }
