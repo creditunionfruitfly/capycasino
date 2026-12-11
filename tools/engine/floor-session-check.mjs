@@ -30,6 +30,7 @@ async function run(id){
     await route.fulfill({response,json:layout});
   });
   await page.goto(url+'?stats=1'+flags);
+  await page.bringToFront();
   await page.waitForFunction(()=>document.body.dataset.ready==='true');
   if(await page.locator('#welcome').isVisible()){await page.getByLabel('Name your capybara').fill('Arden');await page.getByRole('button',{name:'Enter the resort'}).click();}
   if(await page.locator('#enter').isVisible())await page.locator('#enter').click();
@@ -113,7 +114,11 @@ async function run(id){
       if(profile.gameId==='video-poker' && !held){held=r.pieces[0].value;action='Hold 1';}
       else action=['Draw','Cash out','Next hand','Check','Call','Roll','Reveal','Collect','Stand','House way','Play','Let ride','War','Fold'].find(a=>offered.includes(a))??offered[0];
       const old=r.step;
-      if(action==='Reveal' && r.privateState.dueTick)await page.waitForFunction(d=>Number(document.body.dataset.playTicks)>=d,r.privateState.dueTick,{timeout:55000});
+      if(action==='Reveal' && r.privateState.dueTick){
+        await page.waitForFunction(d=>Number(document.body.dataset.playTicks)>=d,r.privateState.dueTick,{timeout:180000});
+        ({data,r}=await waitRound(next=>next.id===r.id&&next.grossCents!==undefined));
+        continue;
+      }
       const afterWait=(await save()).wagers[station].round;
       if(afterWait.grossCents===undefined)await click(action);
       ({data,r}=await waitRound(r=>r.step>old||r.grossCents!==undefined));
@@ -134,7 +139,13 @@ async function run(id){
     await page.screenshot({path:dir+'/'+id+'.png'});
     console.log(id,output.label);receipts.push(output);
     await page.locator('#leave-seat').click();
-  }catch(e){errors.push(id+' '+e);console.error(id,e);await page.screenshot({path:dir+'/'+id+'-failed.png'});}
+  }catch(e){
+    const state=await page.evaluate(()=>({ticks:document.body.dataset.playTicks,
+      floor:JSON.parse(document.body.dataset.floorStats??'{}'),visibility:document.visibilityState,
+      notice:document.getElementById('station-notice')?.textContent,directory:document.querySelector('#floor-directory p')?.textContent}));
+    await writeFile(dir+'/'+id+'-failure.json',JSON.stringify(state,null,2));
+    errors.push(id+' '+e);console.error(id,e);await page.screenshot({path:dir+'/'+id+'-failed.png'});
+  }
   finally{await page.close();await writeFile(dir+'/receipts.json',JSON.stringify({receipts,routes,errors},null,2));}
 }
 try{for(const id of ids)await run(id);}finally{await context.close();await browser.close();}
