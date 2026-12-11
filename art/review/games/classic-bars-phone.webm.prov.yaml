@@ -1,0 +1,6 @@
+source: Original Capy Casino gameplay video
+tool: tools/engine/station-render-capture.mjs using Chromium SwiftShader, trimmed with Playwright FFmpeg
+date: '2026-12-11'
+license: original
+author_role: artist
+settings: Phone, 800x400 source, continuous excerpt of the last steps of the normal entry walk, seat entry and spin with its committed Cherries, Plum, Cherries result. encoded at 640x320, 20fps
