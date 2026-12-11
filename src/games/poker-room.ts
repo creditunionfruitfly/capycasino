@@ -1,6 +1,7 @@
 import config from '../../data/poker-room.json' with {type:'json'};
 import catalog from '../../data/floor-programs.json' with {type:'json'};
-import type {Rng} from '../core/rng.ts';
+import {createRng,type Rng} from '../core/rng.ts';
+import {nextPokerEvent,pokerEventKey,pokerStartLabel} from './poker-schedule.ts';
 import type {GameAdapter,GameStep,JsonObject,Piece,StationState,TableProfile} from './station-types.ts';
 import {cardGlyph,categoryOf,showdown,type Discipline} from './poker-hands.ts';
 import {splitPots} from './poker-pots.ts';
@@ -11,10 +12,12 @@ interface Room {
   hand:number; street:number; blind:number; small:number; highBet:number; lastRaise:number; raises:number;
   game:Discipline; baseBlind:number; limit:number; phase:'bet'|'draw'|'between'; discards:number;
   tournament:boolean; entry:number; event:number; levelHands:number; timeDrop:number;
-  receipts:Piece[]; lastTick:number; nextDrop:number;
+  receipts:Piece[]; lastTick:number; nextDrop:number; eventTick?:number;
+  teaServed?:boolean; actionSeed?:number; actionNumber?:number;
 }
 type PokerProfile=TableProfile & {stakes?:number[][];timeDropCents?:number;rakeBps?:number;rakeCapCents?:number;entryCents?:number;startingChips?:number;levelHands?:number};
 const cfg=(p:TableProfile):PokerProfile=>({...catalog.profiles[p.id as keyof typeof catalog.profiles],...p});
+const tea='Order citrus tea';
 const text=(label:string,value:string):Piece=>({kind:'message',label,value});
 const chips=(label:string,value:number):Piece=>({kind:'chips',label,value:String(value)});
 const stud=(g:Discipline)=>['razz','stud','stud-eight'].includes(g);
@@ -90,7 +93,9 @@ function takeAction(r:Room,i:number,action:string) {
 }
 function tableView(r:Room):Piece[] {
   const cards=(label:string,hand:number[])=>hand.map((card,i):Piece=>({kind:'card',label:label+' '+(i+1),value:cardGlyph(card)}));
-  return [text('Game',r.game+' · hand '+r.hand),...cards('Your card',r.seats[0]!.hole),...cards('Board',r.board),
+  return [text('Game',r.game+' · hand '+r.hand),
+    ...(r.tournament?[text('Tournament','Event '+r.event+(r.eventTick===undefined?'':' · '+pokerStartLabel(r.eventTick)))]:[]),
+    ...(r.teaServed?[text('Citrus tea','Complimentary cup served')]:[]),...cards('Your card',r.seats[0]!.hole),...cards('Board',r.board),
     ...r.seats.slice(1).flatMap((p,i)=>stud(r.game)&&!p.folded?cards(config.seats[i+1]!,p.hole.slice(2,6)):[]),
     ...r.seats.map((p,i)=>chips(config.seats[i]!,p.stack)),chips('Pot',pot(r)),...r.receipts];
 }
@@ -198,6 +203,7 @@ function result(r:Room,p:PokerProfile,rng:Rng,state:JsonObject,shared:JsonObject
   }
   const actions=r.phase==='between'?(r.tournament?['Next hand']:['Next hand','Cash out']):r.phase==='draw'?
     [...r.seats[0]!.hole.map((_,i)=>(r.discards&(1<<i)?'Keep ':'Discard ')+(i+1)),'Draw']:legal(r,0).actions;
+  if(!r.teaServed)actions.push(tea);
   return {pieces:tableView(r),actions,privateState:{room:r as unknown as JsonObject},state,shared};
 }
 export const pokerRoomAdapter:GameAdapter={
@@ -207,15 +213,27 @@ export const pokerRoomAdapter:GameAdapter={
     const blind=tournament?config.tournamentFirstBlind:(limits?.[mixed?0:1]??0)*100;
     if(!tournament&&(stake<blind*config.minBuyInBlinds||stake>blind*config.maxBuyInBlinds))throw Error('Buy in for 20 to 100 big blinds.');
     const state={...station.memory},shared={...station.shared};
-    const number=Number(state['event-'+p.id]??0)+1;
-    if(tournament)state['event-'+p.id]=number;
+    const key=pokerEventKey(p.id!);
+    const last=Math.max(Number(state['event-'+p.id]??0),Number(shared[key]??0));
+    const event=tournament?nextPokerEvent(p.id!,tick,last):undefined;
+    if(tournament&&!event)throw Error('This tournament has no posted schedule.');
+    if(event){state['event-'+p.id]=event.number;shared[key]=event.number;}
     const r:Room={seats:config.seats.map((_,i)=>({stack:tournament?p.startingChips!:i===0?stake:blind*config.houseStackBlinds[i-1]!,hole:[],folded:false,street:0,paid:0})),deck:[],board:[],muck:[],
       button:2,actor:0,todo:[],hand:0,street:0,blind,small:0,highBet:0,lastRaise:blind,raises:0,game:'holdem',baseBlind:blind,limit:mixed?1:0,phase:'bet',discards:0,
-      tournament,entry:stake,event:number,levelHands:p.levelHands??1,timeDrop:p.timeDropCents??0,receipts:[],lastTick:tick,nextDrop:tick+config.timeDropTicks};
+      tournament,entry:stake,event:event?.number??0,...(event?{eventTick:event.tick}:{}),actionSeed:rng.seed,actionNumber:0,levelHands:p.levelHands??1,timeDrop:p.timeDropCents??0,receipts:[],lastTick:tick,nextDrop:tick+config.timeDropTicks};
     beginHand(r,p,rng);clearHour(r,shared,tick);return result(r,p,rng,state,shared);
   },
-  act(profile,round,action,rng,station){
+  act(profile,round,action,commandRng,station){
     const r=round.privateState.room as unknown as Room,p=cfg(profile),shared={...station.shared},state={...station.memory};
+    // A service request changes the receipt revision but cannot shift shuffles or opponent decisions.
+    // Unsaved stream fields on earlier rooms inherit the first post-upgrade command seed.
+    r.actionSeed??=commandRng.seed;r.actionNumber??=0;
+    if(action===tea){
+      if(r.teaServed)throw Error('Your citrus tea has already been served.');
+      r.teaServed=true;
+      return {pieces:tableView(r),actions:round.actions.filter(a=>a!==tea),privateState:{room:r as unknown as JsonObject},state,shared};
+    }
+    const rng=createRng(r.actionSeed).fork('poker decision '+r.actionNumber++);
     r.lastTick=now(station);clearHour(r,shared,r.lastTick);
     if(r.phase==='between'){
       chargeTime(r);
