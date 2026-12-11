@@ -3,4 +3,4 @@ tool: tools/art/machines/pack.py (Pillow Lanczos and WebP quality 86)
 date: '2026-12-11'
 license: original
 author_role: artist
-source_sha256: c7a3cd81dae7f0dcdf0c9821586e3fe24b22c10a3b3e873a2f2a5d0e809f15f5
+source_sha256: aebd38fb08178407e369b8b8aff472cedb1ce20024872af78b720f154a0be040
