@@ -1,0 +1,11 @@
+source: Original illustration generated for Capy Casino, M1-17
+tool: OpenAI built-in image generation
+date: '2026-12-10'
+license: original
+author_role: artist
+generation_file: exec-76fafa62-28bf-4b9e-a8e0-bd8902b404b4.png
+source_sha256: db4898fbb0eedf0f8d37f19d9cefc55680bcceefb7c9680463ea5c3584972e49
+settings: Full-bleed 4:3 illustration, Lanczos resize to 384x288, WebP quality 64, method 6
+prompt: |-
+  Use case: illustration-story. One original illustration for a 1990s arcade work minigame cartridge gallery. Landscape 4:3, full bleed, single uninterrupted scene, no frames, absolutely no text, letters, numbers, logos or branding. Hand-pulled screenprint look: broad flat color blocks, bold dark plum ink outlines, slight paper tooth and one or two offset shadow shapes. Sunny and expressive, dynamic confident drawing, deliver a legible silhouette and job tool at phone thumbnail sizes. Upright honey-brown CAPYBARA, barrel body, distinct long blunt rectangular muzzle, tiny round ears high on its head, widely spaced dark eyes and dark paws. Keep character face and job props in the central 80% so crop survives.
+  Scene: A gentle capybara nursery worker in a straw sunhat leans in from one side to tip a big golden watering can, its clearly visible arcing water streams landing on a neat row of sprouting seedlings in terracotta pots. Ground-level view and grassy green greenhouse shapes, golden sunlight.
