@@ -1,4 +1,4 @@
-import { Group, Mesh, Raycaster, Vector2, type Camera, type Material, type MeshBasicMaterial, type Object3D, type PerspectiveCamera, type Scene } from 'three';
+import { Group, InstancedMesh, Mesh, Raycaster, Vector2, type Camera, type Material, type MeshBasicMaterial, type Object3D, type PerspectiveCamera, type Scene } from 'three';
 import titles from '../../data/machine-rules.json' with {type:'json'};
 import type { Piece } from '../games/station-types.ts';
 import type { GripEvent } from './cast-props.ts';
@@ -16,6 +16,7 @@ function dispose(root:Group) {
   const mats=new Set<Material>(),geometries=new Set<Mesh['geometry']>();
   root.traverse((p:Object3D)=>{
     if(p instanceof Mesh){
+      if(p instanceof InstancedMesh)p.dispose();
       geometries.add(p.geometry);
       for(const m of Array.isArray(p.material)?p.material:[p.material])mats.add(m);
     }
