@@ -27,3 +27,5 @@ M1-12 through M1-14 cover the player sit clip, seat locations, floor interaction
 M1-15 covers the two-bar table-game preview, design documentation and desktop and phone review. In M1-16, Engine repaired the hosted walkthrough and smoke tests for the seating deployment. Engine and Artist use GPT-6.2 Astra at high within the existing M1 share. Metered weekly usage is unavailable.
 
 M1-17 covers the Labor board, original gig thumbnails, reusable score bindings and eight arcade design briefs. Master, Engine, Artist and Composer used the existing M1 allocation with GPT-6.2 Astra High for the role agents. Metered weekly usage is unavailable.
+
+M1-18 covers the Labor cap, cooldown, save migration and board verification within the M1 allocation. Engine used GPT-6.2 Astra High. Metered weekly usage is unavailable.

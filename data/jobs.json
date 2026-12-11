@@ -1,4 +1,9 @@
 {
+  "shiftSeconds": 120,
+  "workLimit": {
+    "maxConsecutiveGigs": 10,
+    "cooldownMinutes": 60
+  },
   "wages": {
     "S": 1000,
     "A": 750,

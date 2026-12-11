@@ -47,3 +47,4 @@ Total allocation is 5% of Week A.
 ## M1 Labor board
 
 - [Eight-gig arcade board and design briefs](M1-17.md) — Engine with Master, Artist and Composer
+- [Labor limit and cooldown](M1-18.md) — Engine with Master

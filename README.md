@@ -386,6 +386,10 @@ A small **Labor** button below the left player HUD opens a centered arcade board
 
 **Future playable shifts.** Each gig plays inside its own modal with an original Canvas 2D stage, props and capybara work sprites. A shift lasts 120 seconds of play time. Twelve ten-second rounds each give a short verb prompt, a few seconds to act, and a readable result before the next prompt. Later rounds vary the work order within that gig. Sprite poses run at 12 fps over the fixed 30 Hz simulation. Each gig supports touch and keyboard, gives visual cues for sounds, and offers an assist at full wage. Reduced motion keeps targets and timing cues legible.
 
+**Work limit.** Complete up to **10 gigs** back to back across the whole Labor board. Each finished two-minute shift counts once, including when you repeat the same gig. The tenth pays its usual wage and starts a **one-hour cooldown** before another shift can begin. Taking a full hour of active play between gigs also clears a partial streak. Switching jobs, closing the board or reloading preserves the count. You can browse the previews throughout the break. An unfinished shift or a preview uses no allowance.
+
+The board shows how much of the break remains. The cooldown follows the resort play clock and pauses in the Labor picker, in menus, or while the game is closed. Return to the floor to advance it. The limit and duration live in `data/jobs.json`.
+
 **Wages.** Each round has two visible scoring goals, worth one mark each. At the end of the shift, take the whole percentage of marks earned out of 24 and apply the thresholds in `data/jobs.json`. Pay once for the completed shift. A single round, a preview or an abandoned shift pays nothing. All eight gigs use the same table and are open from the outset.
 
 | Rank | Minimum score | Wage per completed shift |
@@ -396,7 +400,7 @@ A small **Labor** button below the left player HUD opens a centered arcade board
 | C | 50% | 300 CB$ |
 | D | 0% | 150 CB$ |
 
-A perfect shift still pays for one time-out skip. Thirty perfect shifts in one hour pay 30,000 CB$. Shift rank depends on the work performed. Heat, debt, stakes and luck play no part. The shared wage and rank data apply equally when assists are on.
+A perfect shift pays for one time-out skip. Ten perfect shifts earn 10,000 CB$ in 20 minutes of work, followed by the one-hour break. Shift rank depends on the work performed. Heat, debt, stakes and luck play no part. The shared wage and rank data apply equally when assists are on.
 
 **Resort continuity.** The cage-to-pit route, main pit, slot floor, front drive, Yuzu Onsen Spa, back of house, hotel tower and staff corridor with Ms. Ledger’s office and service doors remain in the resort for future use. The HUD button is the entrance to the arcade. Future playable shifts keep enforcers outside the work scene and return the guest to their original floor or seat context.
 
