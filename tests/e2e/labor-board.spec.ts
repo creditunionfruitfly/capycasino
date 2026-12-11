@@ -84,7 +84,7 @@ test('browses all eight Labor previews and resumes the same run', async ({ page,
   await launcher.click();
   await expect(board).toHaveAccessibleDescription('After 10 shifts, take a 60-minute break in play time.');
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key))
-    .toMatchObject({ name: 'Cedar', seed: 'labor-board', balance: 64321, consecutiveLosses: 1,
+    .toMatchObject({ name: 'Cedar', seed: 'labor-board', balanceCents: 6432100, consecutiveLosses: 1,
       consecutiveLaborGigs: 9, lastLaborCompletionTick: 32_400 });
 });
 
@@ -110,5 +110,5 @@ test('shows the saved Labor break while every Coming soon preview stays browsabl
   await page.getByRole('button', { name: 'Labor', exact: true }).click();
   await expect(board).toHaveAccessibleDescription(/30 min remaining/);
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key)).toMatchObject({
-    consecutiveLaborGigs: 10, lastLaborCompletionTick: 36_000, balance: 64321 });
+    consecutiveLaborGigs: 10, lastLaborCompletionTick: 36_000, balanceCents: 6432100 });
 });
