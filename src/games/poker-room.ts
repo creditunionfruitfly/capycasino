@@ -1,20 +1,23 @@
 import config from '../../data/poker-room.json' with {type:'json'};
 import catalog from '../../data/floor-programs.json' with {type:'json'};
-import type {Rng} from '../core/rng.ts';
+import {createRng,type Rng} from '../core/rng.ts';
+import {nextPokerEvent,pokerEventKey,pokerStartLabel} from './poker-schedule.ts';
 import type {GameAdapter,GameStep,JsonObject,Piece,StationState,TableProfile} from './station-types.ts';
-import {cardGlyph,categoryOf,showdown,type Discipline} from './poker-hands.ts';
+import {cardGlyph,categoryOf,showdown,studBringIn,type Discipline} from './poker-hands.ts';
 import {splitPots} from './poker-pots.ts';
 
-type Seat={stack:number,paid:number,street:number,hole:number[],folded:boolean};
+type Seat={stack:number,paid:number,street:number,hole:number[],folded:boolean,reopenAt?:number};
 interface Room {
   seats:Seat[]; board:number[]; deck:number[]; muck:number[]; button:number; actor:number; todo:number[];
   hand:number; street:number; blind:number; small:number; highBet:number; lastRaise:number; raises:number;
   game:Discipline; baseBlind:number; limit:number; phase:'bet'|'draw'|'between'; discards:number;
   tournament:boolean; entry:number; event:number; levelHands:number; timeDrop:number;
-  receipts:Piece[]; lastTick:number; nextDrop:number;
+  receipts:Piece[]; lastTick:number; nextDrop:number; eventTick?:number;
+  teaServed?:boolean; actionSeed?:number; actionNumber?:number;
 }
 type PokerProfile=TableProfile & {stakes?:number[][];timeDropCents?:number;rakeBps?:number;rakeCapCents?:number;entryCents?:number;startingChips?:number;levelHands?:number};
 const cfg=(p:TableProfile):PokerProfile=>({...catalog.profiles[p.id as keyof typeof catalog.profiles],...p});
+const tea='Order citrus tea';
 const text=(label:string,value:string):Piece=>({kind:'message',label,value});
 const chips=(label:string,value:number):Piece=>({kind:'chips',label,value:String(value)});
 const stud=(g:Discipline)=>['razz','stud','stud-eight'].includes(g);
@@ -48,15 +51,14 @@ function beginHand(r:Room,p:PokerProfile,rng:Rng) {
   r.game=(rotation?.[Math.floor((r.hand-1)/config.mixedOrbitHands)%rotation.length]??(r.tournament?'holdem':p.id)) as Discipline;
   r.blind=r.baseBlind*(r.tournament?2**Math.min(12,Math.floor((r.hand-1)/r.levelHands)):1);
   r.small=Math.max(1,Math.floor(r.blind/2));r.lastRaise=r.blind;r.highBet=0;
-  for(const seat of r.seats){seat.folded=seat.stack===0;seat.hole=[];seat.street=0;seat.paid=0;}
+  for(const seat of r.seats){seat.folded=seat.stack===0;seat.hole=[];seat.street=0;seat.paid=0;delete seat.reopenAt;}
   r.button=clockwise(r.button).find(i=>!r.seats[i]!.folded)!;
   const active=clockwise(r.button).filter(i=>!r.seats[i]!.folded);
   const cards=stud(r.game)?3:r.game==='triple-draw'?5:r.game.startsWith('omaha')?4:2;
   for(let j=0;j<cards;j++)for(const i of active)r.seats[i]!.hole.push(draw(r));
   if(stud(r.game)){
     for(const i of active){pay(r.seats[i]!,Math.max(1,Math.floor(r.blind/8)));r.seats[i]!.street=0;}
-    const door=(i:number)=>{const card=r.seats[i]!.hole[2]!;return (card%13)*4+Math.floor(card/13);};
-    const bring=active.slice().sort((a,b)=>(r.game==='razz'?-1:1)*(door(a)-door(b)))[0]!;
+    const bring=studBringIn(r.game,active.map(i=>({seat:i,door:r.seats[i]!.hole[2]!})));
     pay(r.seats[bring]!,r.small);r.highBet=r.seats[bring]!.street;r.todo=clockwise(bring);
   }else{
     const sb=active.length===2?r.button:active[0]!,bb=clockwise(sb).find(i=>active.includes(i))!;
@@ -71,26 +73,33 @@ function legal(r:Room,i:number) {
   const min=r.highBet+(fixed(r)?unit:r.lastRaise);
   const max= Math.min(seat.stack+seat.street,(r.game==='omaha'||r.game==='omaha-eight'&&!fixed(r))?r.highBet+pot(r)+due:fixed(r)?min:Infinity);
   const amounts:number[]=[];
-  if(max>r.highBet && able(r).length>1 && (!fixed(r)||r.raises<config.limitRaiseCap)){
+  if(r.highBet>=(seat.reopenAt??0) && max>r.highBet && able(r).length>1 && (!fixed(r)||r.raises<config.limitRaiseCap)){
     amounts.push(Math.min(min,max));
     if(!fixed(r))amounts.push(Math.min(max,Math.max(min,r.highBet+pot(r)+due)),max);
   }
-  return {due,amounts:[...new Set(amounts)],actions:[due?'Call':'Check',...(due?['Fold']:[]),...[...new Set(amounts)].map(v=>'Raise to '+v)]};
+  return {due,unit,amounts:[...new Set(amounts)],actions:[due?'Call':'Check',...(due?['Fold']:[]),...[...new Set(amounts)].map(v=>'Raise to '+v)]};
 }
 function takeAction(r:Room,i:number,action:string) {
-  const seat=r.seats[i]!,{due,actions}=legal(r,i);
+  const seat=r.seats[i]!,{due,unit,actions}=legal(r,i);
   if(!actions.includes(action))throw Error('Illegal poker action');
   if(action==='Fold')seat.folded=true;
   else if(action==='Call')pay(seat,due);
   else if(action.startsWith('Raise to ')){
     const target=Number(action.slice(9));pay(seat,target-seat.street);
-    const delta=target-r.highBet;r.lastRaise=Math.max(r.lastRaise,delta);r.highBet=target;r.raises++;
+    const delta=target-r.highBet;
+    if(delta>=(fixed(r)?Math.ceil(unit/2):r.lastRaise))r.raises++;
+    r.lastRaise=Math.max(r.lastRaise,delta);r.highBet=target;
     r.todo=clockwise(i).filter(n=>n!==i&&!r.seats[n]!.folded && r.seats[n]!.stack>0);
   }
+  // A caller or raiser owes chips after a short all-in, but can only raise when the
+  // cumulative new action reaches a full raise (half a bet in fixed-limit play).
+  if(r.highBet>0)seat.reopenAt=r.highBet+(fixed(r)?Math.ceil(unit/2):r.lastRaise);
 }
 function tableView(r:Room):Piece[] {
   const cards=(label:string,hand:number[])=>hand.map((card,i):Piece=>({kind:'card',label:label+' '+(i+1),value:cardGlyph(card)}));
-  return [text('Game',r.game+' · hand '+r.hand),...cards('Your card',r.seats[0]!.hole),...cards('Board',r.board),
+  return [text('Game',r.game+' · hand '+r.hand),
+    ...(r.tournament?[text('Tournament','Event '+r.event+(r.eventTick===undefined?'':' · '+pokerStartLabel(r.eventTick)))]:[]),
+    ...(r.teaServed?[text('Citrus tea','Complimentary cup served')]:[]),...cards('Your card',r.seats[0]!.hole),...cards('Board',r.board),
     ...r.seats.slice(1).flatMap((p,i)=>stud(r.game)&&!p.folded?cards(config.seats[i+1]!,p.hole.slice(2,6)):[]),
     ...r.seats.map((p,i)=>chips(config.seats[i]!,p.stack)),chips('Pot',pot(r)),...r.receipts];
 }
@@ -113,7 +122,7 @@ function npcDraw(r:Room,p:Seat,rng:Rng){
 }
 function street(r:Room,rng:Rng){
   r.street++;r.highBet=0;r.raises=0;r.lastRaise=r.blind;
-  for(const seat of r.seats)seat.street=0;
+  for(const seat of r.seats){seat.street=0;delete seat.reopenAt;}
   if(stud(r.game))for(const i of live(r))r.seats[i]!.hole.push(draw(r));
   else if(r.game==='triple-draw'){
     for(const i of live(r))if(i!==0)npcDraw(r,r.seats[i]!,rng);
@@ -198,6 +207,7 @@ function result(r:Room,p:PokerProfile,rng:Rng,state:JsonObject,shared:JsonObject
   }
   const actions=r.phase==='between'?(r.tournament?['Next hand']:['Next hand','Cash out']):r.phase==='draw'?
     [...r.seats[0]!.hole.map((_,i)=>(r.discards&(1<<i)?'Keep ':'Discard ')+(i+1)),'Draw']:legal(r,0).actions;
+  if(!r.teaServed)actions.push(tea);
   return {pieces:tableView(r),actions,privateState:{room:r as unknown as JsonObject},state,shared};
 }
 export const pokerRoomAdapter:GameAdapter={
@@ -207,15 +217,27 @@ export const pokerRoomAdapter:GameAdapter={
     const blind=tournament?config.tournamentFirstBlind:(limits?.[mixed?0:1]??0)*100;
     if(!tournament&&(stake<blind*config.minBuyInBlinds||stake>blind*config.maxBuyInBlinds))throw Error('Buy in for 20 to 100 big blinds.');
     const state={...station.memory},shared={...station.shared};
-    const number=Number(state['event-'+p.id]??0)+1;
-    if(tournament)state['event-'+p.id]=number;
+    const key=pokerEventKey(p.id!);
+    const last=Math.max(Number(state['event-'+p.id]??0),Number(shared[key]??0));
+    const event=tournament?nextPokerEvent(p.id!,tick,last):undefined;
+    if(tournament&&!event)throw Error('This tournament has no posted schedule.');
+    if(event){state['event-'+p.id]=event.number;shared[key]=event.number;}
     const r:Room={seats:config.seats.map((_,i)=>({stack:tournament?p.startingChips!:i===0?stake:blind*config.houseStackBlinds[i-1]!,hole:[],folded:false,street:0,paid:0})),deck:[],board:[],muck:[],
       button:2,actor:0,todo:[],hand:0,street:0,blind,small:0,highBet:0,lastRaise:blind,raises:0,game:'holdem',baseBlind:blind,limit:mixed?1:0,phase:'bet',discards:0,
-      tournament,entry:stake,event:number,levelHands:p.levelHands??1,timeDrop:p.timeDropCents??0,receipts:[],lastTick:tick,nextDrop:tick+config.timeDropTicks};
+      tournament,entry:stake,event:event?.number??0,...(event?{eventTick:event.tick}:{}),actionSeed:rng.seed,actionNumber:0,levelHands:p.levelHands??1,timeDrop:p.timeDropCents??0,receipts:[],lastTick:tick,nextDrop:tick+config.timeDropTicks};
     beginHand(r,p,rng);clearHour(r,shared,tick);return result(r,p,rng,state,shared);
   },
-  act(profile,round,action,rng,station){
+  act(profile,round,action,commandRng,station){
     const r=round.privateState.room as unknown as Room,p=cfg(profile),shared={...station.shared},state={...station.memory};
+    // A service request changes the receipt revision but cannot shift shuffles or opponent decisions.
+    // Unsaved stream fields on earlier rooms inherit the first post-upgrade command seed.
+    r.actionSeed??=commandRng.seed;r.actionNumber??=0;
+    if(action===tea){
+      if(r.teaServed)throw Error('Your citrus tea has already been served.');
+      r.teaServed=true;
+      return {pieces:tableView(r),actions:round.actions.filter(a=>a!==tea),privateState:{room:r as unknown as JsonObject},state,shared};
+    }
+    const rng=createRng(r.actionSeed).fork('poker decision '+r.actionNumber++);
     r.lastTick=now(station);clearHour(r,shared,r.lastTick);
     if(r.phase==='between'){
       chargeTime(r);
