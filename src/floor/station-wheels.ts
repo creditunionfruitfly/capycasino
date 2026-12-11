@@ -30,10 +30,16 @@ export function physicalWheel(group:Group,piece:Piece,profileId:string) {
   const angle=Math.max(0,chosen)*turn/labels.length;
   const ball=upright?undefined:new Mesh(new SphereGeometry(.028,12,8),new MeshBasicMaterial({color:0xfff1c8}));
   if(ball)group.add(ball);
+  face.userData.readback=()=>{
+    const a=ball?Math.atan2(ball.position.x-face.position.x,-ball.position.z)+face.rotation.z:face.rotation.z;
+    const n=((Math.round(a*labels.length/turn)%labels.length)+labels.length)%labels.length;
+    return [{kind:upright?'wheel':'pocket',value:labels[n],stop:n}];
+  };
   return (age:number)=>{
     const t=clamp01(age/(upright?65:78)),rot=easeOut(t)*(turn*2+(upright?angle:.67));
     face.rotation.z=rot;
     if(ball){
+      ball.visible=age>=0;
       // Clockwise orbit opposes the rotor; the final contact follows its winning pocket.
       const a=angle-rot+turn*3*easeOut(t),r=.596+.09*(1-easeOut(t));
       ball.position.set(face.position.x+Math.sin(a)*r,1.245+.045*(1-t)+.013*Math.sin(t*turn*11)**2*(1-t),-Math.cos(a)*r);

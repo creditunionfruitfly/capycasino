@@ -22,14 +22,20 @@ function drum(group:Group,art:HTMLImageElement,strip:number[],x:number) {
   const mat=painted(ctx),map=mat.map!;map.wrapT=RepeatWrapping;
   // Only the visible arc between the cabinet's upper and lower masks is tessellated.
   const geom=new PlaneGeometry(.285,.48,1,24),pos=geom.getAttribute('position'),uv=geom.getAttribute('uv');
+  const arcUv:number[]=[];
   for(let i=0;i<pos.count;i++) {
     const v=uv.getY(i),angle=(v-.5)*1.64;
     pos.setY(i,Math.sin(angle)*.33);pos.setZ(i,.33*(Math.cos(angle)-1));
-    uv.setY(i,(v-.5)*3/strip.length);
+    arcUv.push((v-.5)*3/strip.length);
   }
   geom.computeVertexNormals();
-  const mesh=new Mesh(geom,mat);mesh.position.set(x,1.57,.213);mesh.userData.display=true;group.add(mesh);
-  return (index:number)=>{map.offset.y=1-(index+.5)/strip.length;};
+  const mesh=new Mesh(geom,mat);mesh.position.set(x,1.57,.213);group.add(mesh);
+  mesh.userData.reelStop=()=>((Math.round((1-uv.getY(24))*strip.length-.5)%strip.length)+strip.length)%strip.length;
+  return (index:number)=>{
+    const offset=1-(index+.5)/strip.length;
+    for(let i=0;i<uv.count;i++)uv.setY(i,arcUv[i]!+offset);
+    uv.needsUpdate=true;
+  };
 }
 
 export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLImageElement|undefined,
@@ -77,7 +83,12 @@ export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLIm
     const settled=age>=21+count*3||!spinSets.length,stamp=[boardPeriod,spin,settled,...offsets.map(x=>Math.round(x*32))].join('/');
     if(last===stamp)return;last=stamp;
     const ctx=canvas;ctx.fillStyle='#1a1921';ctx.fillRect(0,0,768,480);
-    if(art)ctx.drawImage(art,0,0,512,128,0,0,768,105);
+    if(art&&title){
+      ctx.drawImage(art,0,384,512,128,0,0,768,103);
+      for(const [i,pay] of title.triplePays.entries()){
+        const x=20+i*149;tile(ctx,art,i+4,x,24,55,55);label(ctx,pay+'×',x+92,51,31,74);
+      }
+    }else if(art)label(ctx,'DEAL  ·  HOLD  ·  DRAW',384,51,35,720);
     else label(ctx,program?.title??id,384,51,42,730);
     if(title&&art&&!mechanical) {
       const left=23,top=112,h=79,w=(768-2*left)/count;
@@ -113,6 +124,32 @@ export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLIm
     if(opt.boardAt)paintBoard(ctx,opt.boardAt(ticks));
     mat.map!.needsUpdate=true;
   }
+  if(title&&art)group.userData.readback=()=>{
+    if(mechanical){
+      return group.children.filter(m=>m.userData.reelStop).map((m,i)=>{
+        const strip=title.strips[i]!,stop=Number(m.userData.reelStop());
+        return {kind:'reel',values:[-1,0,1].map(d=>title.symbols[strip[(stop+d+strip.length)%strip.length]!]!),stop};
+      });
+    }
+    // Match samples of the material's actual CRT canvas against the authored
+    // icon atlas. This also checks scaling and row orientation of the composite.
+    const original=surface(512,512);original.drawImage(art,0,0);
+    const source=original.getImageData(0,0,512,512).data,rendered=canvas.getImageData(0,0,768,480).data;
+    const w=(768-46)/count,h=79;
+    return title.strips.map((_,i)=>({kind:'reel',values:[0,1,2].map(row=>{
+      let best=0,smallest=Infinity;
+      for(let symbol=0;symbol<title.symbols.length;symbol++){
+        let error=0;
+        for(const u of [.22,.38,.61,.77])for(const v of [.23,.39,.66,.79]){
+          const to=4*(Math.floor(112+row*h+(h-1)*v)*768+Math.floor(23+i*w+(w-3)*u));
+          const from=4*((128*(1+Math.floor(symbol/4))+Math.floor(128*v))*512+128*(symbol%4)+Math.floor(128*u));
+          for(let rgb=0;rgb<3;rgb++)error+=(rendered[to+rgb]!-source[from+rgb]!)**2;
+        }
+        if(error<smallest){smallest=error;best=symbol;}
+      }
+      return title.symbols[best]!;
+    })}));
+  };
   draw(opt.tick,!opt.fresh);
   return {step:draw,handle,finalStops};
 }
