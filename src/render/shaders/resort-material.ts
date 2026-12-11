@@ -1,6 +1,6 @@
 import {
   Camera, CubeTexture, DoubleSide, ImageLoader, Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, SkinnedMesh,
-  Object3D, SRGBColorSpace, TextureLoader, Vector2,
+  Object3D, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4,
 } from 'three';
 import { assetUrl } from '../../core/assets.ts';
 import { GouraudMaterial } from '../gouraud-material.ts';
@@ -17,12 +17,18 @@ const bakedVertex = `
 #include <fog_pars_vertex>
 varying vec3 illumination, surfaceNormal, surfaceView;
 varying vec2 paletteUv;
+varying vec3 floorPoint;
 void main() {
   #include <color_vertex>
   #include <beginnormal_vertex>
   #include <defaultnormal_vertex>
   #include <begin_vertex>
   #include <project_vertex>
+  #ifdef USE_INSTANCING
+  floorPoint = (modelMatrix * instanceMatrix * vec4(transformed,1.)).xyz;
+  #else
+  floorPoint = (modelMatrix * vec4(transformed,1.)).xyz;
+  #endif
   paletteUv = uv;
   surfaceNormal = normalize(transformedNormal);
   surfaceView = -mvPosition.xyz;
@@ -33,6 +39,11 @@ const fragment = `
 #include <common>
 #include <color_pars_fragment>
 #include <fog_pars_fragment>
+#ifdef STATIC_FLOOR
+varying vec3 floorPoint;
+uniform vec3 hoverMin, hoverMax;
+uniform vec4 hoverSeat;
+#endif
 uniform vec3 albedo, ambient, emissive;
 uniform sampler2D atlas;
 uniform samplerCube probe;
@@ -87,6 +98,17 @@ void main() {
     float fade = 1.-smoothstep(.2,1.,length(edge));
     diffuseColor.a *= .33*surface.a*fade;
   }
+  #ifdef STATIC_FLOOR
+  if (hoverMin.y < hoverMax.y) {
+    vec2 d = floorPoint.xz - hoverSeat.xy;
+    vec2 local = vec2(dot(d, vec2(hoverSeat.w,-hoverSeat.z)),dot(d,hoverSeat.zw));
+    bool body = all(greaterThanEqual(floorPoint,hoverMin)) && all(lessThanEqual(floorPoint,hoverMax));
+    bool chair = abs(local.x) < .33 && abs(local.y) < .39 && floorPoint.y > .47 && floorPoint.y < 1.115;
+    float radius = floorPoint.y < .09 ? .31 : .098;
+    bool pedestal = floorPoint.y > .03 && floorPoint.y < .475 && dot(local,local) < radius*radius;
+    if (body || chair || pedestal) rgb += vec3(.072,.048,.019);
+  }
+  #endif
   gl_FragColor = vec4(rgb,diffuseColor.a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -119,6 +141,7 @@ export async function createResortMaterials(tier: Tier) {
   ]);
   atlas.flipY = false;
   atlas.colorSpace = SRGBColorSpace;
+  const hoverMin = new Vector3(), hoverMax = new Vector3(), hoverSeat = new Vector4();
   const cache = new Map<string,GouraudMaterial>();
   const replaced = new Set<Material>();
   const count = tiers[tier].lights;
@@ -136,6 +159,8 @@ export async function createResortMaterials(tier: Tier) {
       for (const name of ['lightPosition','lightColor','lightRange']) mat.uniforms[name] = lighting.uniforms[name]!;
     } else {
       mat.vertexShader = bakedVertex;
+      mat.defines.STATIC_FLOOR = 1;
+      Object.assign(mat.uniforms,{hoverMin:{value:hoverMin},hoverMax:{value:hoverMax},hoverSeat:{value:hoverSeat}});
     }
     mat.name = source.name;
     const index = tiles.indexOf(source.name);
@@ -162,6 +187,11 @@ export async function createResortMaterials(tier: Tier) {
     return mat;
   }
   return {
+    highlight(bounds?: number[], position?: [number,number], yaw = 0) {
+      if (!bounds || !position) { hoverMax.y=hoverMin.y; return; }
+      hoverMin.fromArray(bounds).addScalar(-.001); hoverMax.fromArray(bounds,3).addScalar(.001);
+      hoverSeat.set(...position,Math.sin(yaw),Math.cos(yaw));
+    },
     apply(root: Object3D, moving = false) {
       root.traverse(obj => {
         if (!(obj instanceof Mesh)) return;

@@ -25,6 +25,8 @@
 #floor-hud .place,.menu-button { position:fixed; top:max(14px,env(safe-area-inset-top)); color:var(--paper); border:1px solid #b89560; background:#0b2924ed }
 .place { left:max(14px,env(safe-area-inset-left)); padding:6px 14px; border-left:3px solid var(--gold) !important }.place span { font-size:9px; color:#e9c589 }.place strong { font-size:20px; line-height:1.2 }
 .menu-button { right:max(14px,env(safe-area-inset-right)); min-height:44px; min-width:66px }
+#leave-seat { top:auto; bottom:max(14px,env(safe-area-inset-bottom)) }
+#sit-prompt { right:auto; transform:translate(-50%,-100%); padding:5px 10px; max-width:55vw }
 #stick { position:fixed; left:max(20px,env(safe-area-inset-left)); bottom:max(19px,env(safe-area-inset-bottom)); border-radius:50%; border:1px solid #ddc18f; background:#16291d77; width:90px; height:90px; touch-action:none!important; display:none; }
 #stick i { display:block; width:36px; height:36px; border-radius:50%; margin:auto; background:#e1c89b99; border:1px solid #f5ecd8; transform:translate(var(--thumb-x,0px),var(--thumb-y,0px)) }
 @media(pointer:coarse) { #stick { display:block } }
@@ -95,6 +97,7 @@
 #ashtray { display:flex; gap:2px; border-bottom:1px solid #cbb083; padding:0 1px 1px }
 #ashtray i { height:4px; width:3px; transform:skew(-14deg); border:1px solid #cbb08380 }
 #ashtray .spent { background:#e0ab73; border-color:#e0ab73 }
+#floor-hud:has(#leave-seat:not([hidden])) + #save-notice { bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px) }
 #save-notice { position:fixed; bottom:max(12px,env(safe-area-inset-bottom)); right:12px; max-width:min(350px,65vw);
   margin:0; background:#102c26ed; border:1px solid var(--gold); padding:6px 10px; font-size:12px }
 @media(max-height:520px) { #welcome { width:min(390px,75vw); padding:15px 24px } #welcome h2 { margin-bottom:.3em }
