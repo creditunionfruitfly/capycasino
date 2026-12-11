@@ -6,11 +6,24 @@ function exclusive<T>(channel: string, operation: () => T | Promise<T>): Promise
     : Promise.resolve().then(operation);
 }
 
+// IndexedDB serializes its own read/write transactions. The local fallback needs
+// a cross-tab lock before it can change or replace a run with a recorded wager.
+function requireWagerLock(previous:string|null,next:string) {
+  if(globalThis.navigator?.locks)return;
+  const wagered=(raw:string|null)=>{
+    try {return Object.keys(JSON.parse(raw??'null')?.wagers??{}).length>0;} catch {return false;}
+  };
+  if(wagered(previous)||wagered(next)){
+    const error=new Error('This browser needs IndexedDB or Web Locks to save wagers across tabs.');
+    error.name='WagerLockRequired';throw error;
+  }
+}
 function localPort(storage: Storage, channel: string): StoragePort {
   return {
     getItem: key => storage.getItem(key),
     setItem: (key, value) => storage.setItem(key, value),
     replaceItem: (key, previous, next) => exclusive(channel, () => {
+      requireWagerLock(previous,next);
       if (storage.getItem(key) !== previous) return false;
       storage.setItem(key, next);
       return true;
@@ -56,14 +69,8 @@ export async function browserStorage(channel: string): Promise<StoragePort | und
     }
     // Check the channel marker on every operation, including in ports opened before a failover.
     async function access(key: string, value?: string): Promise<string | null> {
-      if (!useLocal()) {
-        try { return await transaction(key, value); }
-        catch {
-          if (!local) throw new Error('Save storage unavailable');
-          const destination = local;
-          await exclusive(channel, () => destination.setItem(marker, '1'));
-        }
-      }
+      // A read error gives no evidence that the source is empty. Leave it selected.
+      if (!useLocal()) return transaction(key,value);
       if (!local) throw new Error('Save storage unavailable');
       if (value === undefined) return local.getItem(key);
       local.setItem(key, value);
@@ -76,6 +83,7 @@ export async function browserStorage(channel: string): Promise<StoragePort | und
           if (!local) throw new Error('Save storage unavailable');
           // Verify the source again after an aborted transaction before handing off to localStorage.
           if (await transaction(key) !== previous) return false;
+          requireWagerLock(previous,next);
           const destination = local.getItem(key);
           if (destination !== null && destination !== previous) return false;
           // Write the successor first. A quota failure leaves the old IDB save selected.
@@ -84,6 +92,7 @@ export async function browserStorage(channel: string): Promise<StoragePort | und
           return true;
         }
       }
+      requireWagerLock(previous,next);
       if (!local || local.getItem(key) !== previous) return false;
       local.setItem(key, next);
       return true;

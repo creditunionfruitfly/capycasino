@@ -2,7 +2,7 @@ import {expect,it} from 'vitest';
 import {freshRun} from '../../src/core/player-run.ts';
 import {SaveStore,migrateSave} from '../../src/save/store.ts';
 import {wagerTransition} from '../../src/games/station-ledger.ts';
-import type {TableProfile,GameAdapter} from '../../src/games/station-types.ts';
+import {visibleRound,type TableProfile,type GameAdapter} from '../../src/games/station-types.ts';
 
 const profile:TableProfile={gameId:'test',title:'Test',minCents:1,maxCents:10000,stepCents:1,bets:['Hand'],decisions:['Draw']};
 const command={station:'test-station',profileId:'test',sequence:0,step:0,stakeCents:15,bet:'Hand'};
@@ -17,6 +17,9 @@ it('migrates fractional balances and retains the reserved stake, hidden draw and
   expect(old.balanceCents).toBe(10005);
   const dealt=wagerTransition(old.seed,old.balanceCents,old.wagers,command,profile,game);
   expect(dealt.balanceCents).toBe(9990);
+  const visible=visibleRound(dealt.round);
+  expect(visible).not.toHaveProperty('privateState');
+  visible.pieces[0]!.value='Changed by presentation';
   expect(dealt.round.pieces).toEqual([{kind:'card',value:'Back',label:'Dealer'}]);
   const loaded=migrateSave(JSON.parse(JSON.stringify({...old,balanceCents:dealt.balanceCents,wagers:dealt.wagers})))!;
   expect(()=>wagerTransition(loaded.seed,loaded.balanceCents,loaded.wagers,command,profile,game)).toThrow();

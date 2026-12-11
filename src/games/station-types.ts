@@ -4,7 +4,9 @@ export type Json = string | number | boolean | null | JsonObject | Json[];
 export interface JsonObject { [key: string]: Json }
 export interface TableProfile {
   id?: string;
+  version?: number;
   gameId: string;
+  sideBets?:Record<string,{minCents:number;maxCents:number;stepCents:number}>;
   title: string;
   minCents: number;
   maxCents: number;
@@ -30,6 +32,7 @@ export interface GameStep {
 export interface StationRound {
   id: number;
   profileId: string;
+  profileVersion?: number;
   bet: string;
   stakeCents: number;
   step: number;
@@ -39,6 +42,10 @@ export interface StationRound {
   grossCents?: number;
 }
 export interface StationState {
+  tick?: number;
+  runSeed?: string;
+  selection?: string[];
+  sideBets?: Record<string, number>;
   sequence: number;
   memory: JsonObject;
   shared?: JsonObject;
@@ -47,4 +54,12 @@ export interface StationState {
 export interface GameAdapter {
   start(profile:TableProfile, bet:string, stakeCents:number, rng:Rng, state:StationState):GameStep;
   act?(profile:TableProfile, round:StationRound, action:string, rng:Rng, state:StationState):GameStep;
+}
+
+export type PublicRound = Omit<StationRound,'privateState'>;
+/** Build a detached presentation payload. Shoe order and pending receipts stay with the ledger. */
+export function visibleRound(r:PublicRound):PublicRound {
+  const {id,profileId,profileVersion,bet,stakeCents,step,grossCents}=r;
+  return {id,profileId,profileVersion,bet,stakeCents,step,grossCents,
+    pieces:r.pieces.map(p=>({...p,...(p.values?{values:[...p.values]}:{})})),actions:[...r.actions]};
 }
