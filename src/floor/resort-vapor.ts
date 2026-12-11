@@ -60,8 +60,9 @@ export function resortVapor(layout: SpringLayout, tier: keyof typeof tiers) {
   const matrix=new Matrix4(), color=new Color(), point=new Vector3();
   const rings: {at: number; origin: Vector3; forward: Vector3}[]=[];
   const activeMouths=new Set<Object3D>(), drift=new Vector3();
+  const stats={steam:0,ashtrays:0,cigars:0,rings:0};
   return {
-    batch,
+    batch,stats,
     update(camera: Camera, seconds: number, reduced: boolean, cigarTips: readonly Object3D[] = [], mouths: readonly Object3D[] = []) {
       let count=0;
       function add(origin: Vector3, height: number, smoke: boolean, seed: number, ring=0) {
@@ -72,8 +73,11 @@ export function resortVapor(layout: SpringLayout, tier: keyof typeof tiers) {
         count++;
       }
       steam.forEach((origin,i) => add(origin,.68+.18*(i%3),false,i));
+      stats.steam=count;
       ash.forEach((origin,i) => add(origin,.70,true,i+1));
+      stats.ashtrays=count-stats.steam;
       cigarTips.forEach((tip,i) => add(tip.getWorldPosition(point),.48,true,i+3));
+      stats.cigars=count-stats.steam-stats.ashtrays;
       if (!reduced) {
         // Latch the contact edge. A ring detaches and drifts from the mouth pose at exhale.
         for (const mouth of mouths) if (!activeMouths.has(mouth)) {
@@ -89,6 +93,7 @@ export function resortVapor(layout: SpringLayout, tier: keyof typeof tiers) {
       } else rings.length=0;
       activeMouths.clear();
       for (const mouth of mouths) activeMouths.add(mouth);
+      stats.rings=count-stats.steam-stats.ashtrays-stats.cigars;
       batch.count=count;
       batch.visible=count>0;
       batch.instanceMatrix.needsUpdate=true;

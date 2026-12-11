@@ -274,7 +274,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics) {
       samples.push(frameMs); if (samples.length > 120) samples.shift();
       document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
-        ...seating.info,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        ...seating.info,vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
         frameMs, meanFrameMs:samples.reduce((a,b)=>a+b,0)/samples.length });
     }
   });

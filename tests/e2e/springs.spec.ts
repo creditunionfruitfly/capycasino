@@ -6,6 +6,7 @@ import type { Spring } from '../../src/floor/resort-springs.ts';
 type XYZ = [number,number,number];
 const stats = (page: Page) => page.evaluate(() => JSON.parse(document.body.dataset.floorStats!) as {
   camera: XYZ; cameraQuaternion: [number,number,number,number]; x: number; z: number; yaw: number;
+  vapor:{steam:number;ashtrays:number;cigars:number;rings:number};
   seatPhase: string; station: string | null; playerDraws: number; sitClip: string; calls: number;
 });
 
@@ -66,6 +67,7 @@ for (const [index,tier] of ['desktop','phone','low'].entries()) {
     const bath=await stats(page);
     expect(bath.station).toBe(spring.id);
     expect(bath.sitClip).toBe('capy.player.onsen.soak');
+    expect(bath.vapor.steam).toBeGreaterThan(0);
     expect(bath.playerDraws).toBeGreaterThan(0);
     expect(bath.calls).toBeLessThanOrEqual(isMobile?120:250);
     const bounds=(await leave.boundingBox())!;
@@ -89,3 +91,19 @@ for (const [index,tier] of ['desktop','phone','low'].entries()) {
     expect(errors).toEqual([]);
   });
 }
+
+test('rises from held cigars and ashtrays and releases a ring from the whale',async ({page,isMobile},info)=>{
+  test.skip(isMobile,'The spring cases exercise mobile vapor on Phone and Low.');
+  test.setTimeout(90_000);
+  await page.setViewportSize(desktopCaptureViewport);
+  await page.goto('?flags=resort-cast&tier=desktop&stats=1&lookdev=cast');
+  await enterResort(page);
+  await page.getByLabel('Station or actor').selectOption('the-baroness');
+  await page.getByLabel('Action',{exact:true}).selectOption('smoke-ring');
+  await page.getByRole('button',{name:'Hold contact',exact:true}).click();
+  await expect.poll(async ()=>(await stats(page)).vapor.rings,{timeout:30000}).toBeGreaterThan(0);
+  const visible=(await stats(page)).vapor;
+  expect(visible.cigars).toBeGreaterThan(0);
+  expect(visible.ashtrays).toBeGreaterThan(0);
+  await page.screenshot({path:info.outputPath('vip-cigar-smoke.png')});
+});
