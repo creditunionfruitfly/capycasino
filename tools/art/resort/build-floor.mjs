@@ -4,10 +4,12 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { Model, F, inscription } from './model.mjs';
 import { stool, slot, plaque, chandelier, palm, table, moneyWheel } from './furnishings.mjs';
 
+import { springs, makeSpringTile, buildCastEnvironment } from './cast-environment.mjs';
 import { startStation, placeStation, setExits } from './stations.mjs';
 
 const output='public/assets/art/resort', root=new Group(), m=new Model();
 const layout={spawn:[0,22],bounds:[-50,-26,50,26],colliders:[],lights:[],zones:[],stations:[]};
+const castModel=new Model();
 const block=(x,z,w,d)=>layout.colliders.push([x-w/2,z-d/2,x+w/2,z+d/2].map(v=>+v.toFixed(3)));
 const light=(x,y,z,color,intensity,range)=>layout.lights.push({position:[x,y,z],color,intensity,range});
 const zone=(name,x,z)=>layout.zones.push({name,x,z});
@@ -22,7 +24,9 @@ function gaming(x,z,type,v=0,label=type[0].toUpperCase()+type.slice(1)) {
 function surface(x1,z1,x2,z2,y,finish,step=1.35){
   for(let x=x1;x<x2;x+=step)for(let z=z1;z<z2;z+=step){
     const r=Math.min(x2,x+step),b=Math.min(z2,z+step);
+    m.legacyPool=makeSpringTile(castModel,x,z,r,b,y,finish);
     m.face([[x,y,b],[r,y,b],[r,y,z],[x,y,z]],finish);
+    m.legacyPool=false;
   }
 }
 function wall(x,z,width,height,yaw=0,leftEndBack){
@@ -239,7 +243,9 @@ function pool(x,z,rx,rz){
   }
   block(x,z,2*rx,2*rz);light(x,2.1,z,0x9bd9c9,1.55,6);
 }
-pool(11.65,-18.2,2.65,2);pool(6.4,-22.4,1.38,1.5);pool(-6.05,-21.6,1.24,1.18);
+m.legacyPool=true;
+for(const {center:[x,,z],radii:[rx,rz]} of springs)pool(x,z,rx,rz);
+m.legacyPool=false;
 plant(14.65,-24.18,3.45);plant(5.15,-11.8,2.64);
 counter(11.8,-24.25,5.6,F.turquoise);
 for(let i=0;i<9;i++){
@@ -303,6 +309,7 @@ root.name='Capy Casino Resort';
 const glb=await new GLTFExporter().parseAsync(root,{binary:true,onlyVisible:true});
 mkdirSync(output,{recursive:true});
 writeFileSync(output+'/floor.glb',Buffer.from(glb));
+await buildCastEnvironment(castModel,layout,output);
 setExits(layout);
 const {stations,...architecture}=layout;
 // One compact line per station keeps the generated layout readable and small.
@@ -310,10 +317,10 @@ const json=JSON.stringify(architecture,null,2).slice(0,-2)+',\n  "stations": [\n
 writeFileSync(output+'/layout.json',json);
 for(const file of ['floor.glb','layout.json'])writeFileSync(output+'/'+file+'.prov.yaml',[
   'source: original resort design derived from docs/floor-spec.md and art/STYLE.md',
-  'tool: tools/art/resort/build-floor.mjs', "date: '2026-12-10'", 'license: original', 'author_role: artist',
+  'tool: tools/art/resort/build-floor.mjs', "date: '2026-12-11'", 'license: original', 'author_role: artist',
   file==='floor.glb'
-    ? 'notes: Hand-authored metric profiles and fixtures from model.mjs, furnishings.mjs and build-floor.mjs.'
-    : 'notes: Generated from hand-authored metric architectural profiles, fixtures, cushion anchors, station bounds and circulation data.', ''
+    ? 'notes: Hand-authored metric profiles and fixtures with optional replacement ranges for the original spring silhouettes.'
+    : 'notes: Generated from hand-authored metric architectural profiles, furniture collision bounds, soak stations and cigar ember anchors.', ''
 ].join('\n'));
 const triangles=root.children.reduce((sum,obj)=>sum+obj.geometry.index.count/3*(obj.isInstancedMesh?obj.count:1),0);
 console.log(`Resort: ${root.children.length} material batches, ${triangles.toLocaleString()} instanced triangles, ${(glb.byteLength/1024/1024).toFixed(2)} MiB.`);
