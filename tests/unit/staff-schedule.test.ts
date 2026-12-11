@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import data from '../../data/resort-staff.json' with { type:'json' };
 import specs from '../../data/games.json' with { type:'json' };
@@ -45,6 +46,22 @@ describe('staff clock',()=>{
     const end=data.cheeseRoute.at(-1)!.position;
     expect(shark(1300).position).toEqual(end); expect(shark(2399).position).toEqual(end);
     expect(shark(2600).position).toEqual(data.cheeseRoute[0]!.position);
+  });
+  it('resolves every scheduled appearance and rehearsal clip against the shipped GLBs',()=>{
+    const root=new URL('../../public/assets/art/cast/',import.meta.url);
+    const manifest=JSON.parse(readFileSync(new URL('manifest.json',root),'utf8'));
+    const clipNames=(file:string):Set<string>=>{
+      const glb=readFileSync(new URL(file,root));
+      const json=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)));
+      return new Set(json.animations.map((a:{name:string})=>a.name));
+    };
+    const clips=clipNames(manifest.motion),bird=clipNames(manifest.bird);
+    const ids=[...data.stations.flatMap(s=>[s.actor,s.relief]),...data.residents.map(r=>'appearance' in r?r.appearance:r.actor)];
+    for(const id of ids){if(id && id!=='bird') expect(manifest.appearances[id].lods).toHaveLength(3);}
+    for(const [role,actions] of Object.entries(roles)) for(const action of actions){
+      if(role==='bird')expect(bird.has('bird.garden.action.'+action)).toBe(true);
+      else expect(clips.has(manifest.clips[role+'/'+action].name)).toBe(true);
+    }
   });
   it('provides a station-bound presentation vocabulary for every supported game',()=>{
     expect(Object.keys(games).sort()).toEqual(specs.games.map(g=>g.id).sort());
