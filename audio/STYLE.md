@@ -10,7 +10,7 @@ The slot floor's *Citrine Cascade* is in C. The motor vibraphone, dry nylon-guit
 
 Every scored location has four aligned performances. Heat 25 interjects a sparse muted-trumpet dyad and closed hats. Heat 50 replaces the theme with its parallel minor arrangement. Cues already in minor gain harmonic-minor leading tones, minor-major sevenths and minor-sixth voicings. Heat 75 adds a walking semitone approach to each downbeat, rendered at 106 percent of the base tempo. At that threshold the other playing parts must also run at 106 percent. The debt part states a three-note baritone figure and leaves space between answers. The surround begins with one clipped brass chord followed by a separate looping fluorescent hum.
 
-The catalogue separates authored readiness from trigger availability. Each event, labor loop, adaptive performance and stinger has a playable file and a deferred trigger. The active game can use the menu and location themes. `zoneCues` names every floor destination.
+The catalogue separates authored readiness from trigger availability. The menu and location themes follow the guest through the resort. Five settlement stingers follow the guest’s net return. Labor loops, adaptive performances and the remaining event stingers have playable files and deferred triggers. `zoneCues` names every floor destination.
 
 A loss gets one subdued wooden tick. A push gets one bell. Positive results build from a brief mallet line to coins, vibes and bell tree, then a full brass tag with crowd applause. The jackpot crowd uses handclaps. Event integrations quantize stingers to the beat and choose wins by net result. The cash-out score is a two-bar closing button.
 
