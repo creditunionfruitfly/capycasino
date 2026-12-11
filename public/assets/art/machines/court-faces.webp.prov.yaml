@@ -1,0 +1,6 @@
+source: art/machines/sources/court-faces.png
+tool: tools/art/machines/pack.py (Pillow Lanczos and WebP quality 86)
+date: '2026-12-11'
+license: original
+author_role: artist
+source_sha256: 0203529f50fcd1853ecde1bda951ec8d72bd2e8ab825619f4db8f20ca2053d67

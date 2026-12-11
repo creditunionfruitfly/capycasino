@@ -1,0 +1,6 @@
+source: art/machines/sources/hot-spring-riches.png
+tool: tools/art/machines/pack.py (Pillow Lanczos and WebP quality 86)
+date: '2026-12-11'
+license: original
+author_role: artist
+source_sha256: 0c88da431942cfd6d58e1a88c683f732001380832b9ff5f98c22fde175390d0b

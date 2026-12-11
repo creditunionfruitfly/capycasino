@@ -1,0 +1,6 @@
+source: art/machines/sources/bonus-poker.png
+tool: tools/art/machines/pack.py (Pillow Lanczos and WebP quality 86)
+date: '2026-12-11'
+license: original
+author_role: artist
+source_sha256: def91a4930d86ebaf96b74fac61034d874254c751308eb21bda6a9077ca14565
