@@ -16,7 +16,7 @@ The casino floor is the hub. Heat sends you to time out and back, labor and the 
 | Starting balance | 100,000 CB$ (CapyBara Bucks), never sold for real money |
 | Camera | Third person on the floor; first person at tables and slot machines |
 | Look | Low-poly capybaras in a fully modeled luxury resort casino, lit per vertex by point lights over baked shadows |
-| Sound | Ritzy, upbeat casino jazz and lounge with tropical bossa, plus capybara voices |
+| Sound | Ritzy, upbeat casino jazz and lounge with tropical bossa, plus synthesized character speech |
 | Engine and roles | Lifted from Tuxedo Cafe: three.js, Vite and TypeScript; Master, Engine Engineer, Artist and Composer |
 | Playtest build | `creditunionfruitfly.github.io/capycasino/`, redeployed on every merge to main |
 
@@ -146,10 +146,7 @@ The resort's amenities come straight from what capybaras actually do: soak, swim
 | Superb swimming | **Capy swim racing** on the racebook's simulcast, and a lily-pond lounge bar |
 | Groups of 10 to 20 | Crowds move as small social groups: tour parties, regulars, a whale's entourage |
 | Birds perching on calm capybaras | Birds land on calm NPCs in the garden and the onsen. A bird on your own head is a cosmetic, never an odds change |
-| Barking when threatened | Guards bark once when they spot advantage play, the cue for the surround |
-| Purring | Content purrs from players who are winning or soaking |
 
-**Voices.** Capybaras communicate with barks, chirps, whistles, huffs and purrs; adults bark when threatened, and pups' whistles work as isolation calls that adults answer within seconds ([Wikipedia](https://en.wikipedia.org/wiki/Capybara), [Brazilian Journal of Biology](https://scielo.br/j/bjb/a/BQDG6LSCb7GtZ8XsybVpZjv/abstract/?lang=en)). The sound section turns these into the cast's voices.
 
 ## Floor and game math
 
@@ -243,7 +240,7 @@ The NPC slot players are what make scouting possible: each has a bankroll, a ses
 | 25, noticed | The pit boss drifts over; the dealer calls "checks play" when your bet jumps; deck penetration at your table drops |
 | 50, watched | Shuffles when you raise, no mid-shoe entry for you, comps stop |
 | 75, backed off | The pit boss asks you to flat-bet or leave the game; at slots, a host moves you along |
-| 100, surrounded | A guard barks, two to four guards and the pit boss close in, and they escort you to time out |
+| 100, surrounded | A radio chimes, two to four guards and the pit boss close in, and they escort you to time out |
 
 **Cooling off.** Heat falls one point per minute of play without signals, three times faster in the onsen. Tipping the dealer and playing games with no advantage shave a little more, because never tipping is itself a tell.
 
@@ -265,7 +262,7 @@ Real loan sharks charged "vig" or "juice" that could be exorbitant: mob cash adv
 | Repaying | At his booth or the cashier cage, any amount, any time |
 | Getting clear | Paying below the threshold stops new enforcers; paying in full restores his trust |
 
-**The enforcers.** While you are in the red, an enforcer finds you every 8 to 15 minutes, steps into your path and sits you down for a hand. There is no running; the only way out is to win. Names are nicknames and the voices are capybara huffs with text bubbles, so no character leans on an ethnic accent or stereotype.
+**The enforcers.** While you are in the red, an enforcer finds you every 8 to 15 minutes, steps into your path and sits you down for a hand. There is no running; the only way out is to win. Names are nicknames and the dialogue pairs original synthesized syllables with readable text, so no character leans on an ethnic accent or stereotype.
 
 | Enforcer | Style | Tell |
 | --- | --- | --- |
@@ -300,7 +297,7 @@ All eight gigs share one allowance of ten completed shifts. The tenth pays in fu
 
 ## Sound and music
 
-The ear should know where you are with your eyes closed: chiming slots, clacking chips, a band down the hall, water and birdsong by the onsen, and a guard's bark when you've pushed too far.
+The ear should know where you are with your eyes closed: chiming slots, clacking chips, a band down the hall, water and birdsong by the onsen, and a guard’s radio chime when you've pushed too far.
 
 **The slot chorus.** The legend that slot machines all play in C is half true. IGT told a writer its original sounds "were centered in the key of C", and once theme-specific content arrived, "that went away" ([Skeptics Stack Exchange](https://kiwix.lema.org/skeptics.stackexchange.com_en_all_2023-11/questions/6041/do-slot-machines-play-in-the-key-of-c)). Capy Casino keeps the legend on purpose: idle slot chimes sit in C major pentatonic, and the score favors keys that blend with it (C, F, G, A minor, D minor).
 
@@ -316,15 +313,7 @@ The ear should know where you are with your eyes closed: chiming slots, clacking
 
 **Foley.** Chips: clay clacks, stacking, cutting, a riffle in the paw. Cards: the shoe slide, a pitch across the felt, a flip, a baccarat squeeze. Roulette: the ball launch, its orbit, the rattle through the frets, the drop. Craps: dice off the back wall, the stick. Big Six: the leather clapper ticking past the pegs. Keno: the ball blower. Slots: reel spin, stop clunks, the bill acceptor's whir, the ticket printer. The onsen adds water, steam and a bamboo water fountain; the lounge adds ice, shakers and glass clinks; cigars add the lighter, the draw and the exhale.
 
-**Capybara voices.** Capybaras bark, chirp, whistle, huff and purr; adults bark when threatened, and pups whistle when separated, a call adults answer within seconds ([Wikipedia](https://en.wikipedia.org/wiki/Capybara), [Brazilian Journal of Biology](https://scielo.br/j/bjb/a/BQDG6LSCb7GtZ8XsybVpZjv/abstract/?lang=en)). Characters speak in text bubbles over these sounds, never words. The project owner generates the voice set with ElevenLabs, and the README lists the prompts and filenames.
-
-| Call | In the game |
-| --- | --- |
-| Bark | The guard who starts the surround; the pit boss's warning |
-| Whistle | Calling a cocktail server; a lost tourist; a dealer calling the pit |
-| Chirp | Small talk in NPC groups; a dealer's "good luck" |
-| Huff | The loan shark and enforcers talking; a bad beat at the table |
-| Purr | Winners, onsen guests, a full Nerve bar |
+**Cast dialogue.** Composer generates short, rhythmic syllables for each speaker. Written dialogue appears in a cloud at the bottom of the screen. The pie menu offers conversation topics, the floor directory and an exit. The Voices control is independent of effects.
 
 **The score.** Ritzy, upbeat casino jazz and lounge, warmed with tropical and bossa colors. That tropical lounge sound has a lineage: exotica, popular in the US from the 1950s to the mid-1960s. Martin Denny's 1957 album *Exotica* named the genre, and his cover of Les Baxter's "Quiet Village" used "exotic bird calls and a vibraphone instead of strings"; conga, bongos, vibes, gongs, boo bams and bell tree were its staples ([Wikipedia](https://en.wikipedia.org/wiki/Exotica)). The score borrows the instruments and the birdsong and leaves out the genre's faux-tribal chants and "savage" imagery.
 
@@ -349,7 +338,7 @@ The ear should know where you are with your eyes closed: chiming slots, clacking
 - **The surround:** a brass sting on the downbeat, then the band cuts out to fluorescent hum.
 - **In the red:** the enforcers' baritone-sax motif creeps into every zone theme, louder as one draws near.
 
-Every important sound also has a caption ("\[guard barks\]"), and the mixer offers music, effects, voices and ambience sliders plus a mono option.
+Every important sound also has a caption ("\[radio chimes\]"), and the mixer offers music, effects, voices and ambience sliders plus a mono option.
 
 ## Ratings, stores and real-money lines
 
@@ -393,7 +382,7 @@ Capy Casino starts from the Tuxedo Cafe M0 baseline (commit `bf99bd6`), not from
 | Rendering | Lightmaps on the second UV set, light probes, contact-shadow decals, tier probe, dynamic resolution | `GouraudMaterial` with per-vertex point lights; felt, metal and neon terms; crowds as vertex animation textures. Fur shells and outlines are dropped |
 | Camera and input | Pointer Events, touch, WASD, landscape guard | A third-person follow camera; first-person seat transitions at tables and slots |
 | Game systems | Cat AI, chores and perks (dropped) | A rules engine per game, Heat, debt and enforcers, poker battles, labor minigames, NPC gamblers |
-| Audio | SpessaSynth MIDI on an SF3 bank with Opus fallbacks; owner-supplied ElevenLabs effects | Adaptive layers driven by Heat and debt; the capybara voice set |
+| Audio | SpessaSynth MIDI on an SF3 bank with Opus fallbacks; generated interaction effects | Adaptive layers driven by Heat and debt; per-character syllable banks |
 | Pipeline | `ci.yml`, `pages.yml`, `release.yml`, site assembly, `version.json`, flags, channel storage, SHA-pinned actions, Git LFS rules | Base `/capycasino/`, storage `capycasino-<channel>`, decoy base `/capycasino/base-check/`, and a nightly `math.yml` |
 | Roles | Master, Engine Engineer, Artist, Composer; Codex on Pro | Same four; the Master also owns the game-math data |
 
@@ -419,7 +408,6 @@ Every page this sheet cites, read in December 2026. The dealer concept sheet is 
 - [Capybara](https://en.wikipedia.org/wiki/Capybara), Wikipedia
 - [Izu Shaboten Zoo](https://en.wikipedia.org/wiki/Izu_Shaboten_Zoo) and [Yuzu bath](https://en.wikipedia.org/wiki/Yuzu_bath), Wikipedia
 - [Capybara hot bath, 40th anniversary](https://spoon-tamago.com/capybara-hot-bath-40-year-anniversary/), Spoon & Tamago
-- [The effects of unrelated offspring whistle calls on capybaras](https://scielo.br/j/bjb/a/BQDG6LSCb7GtZ8XsybVpZjv/abstract/?lang=en), Brazilian Journal of Biology (abstract)
 
 **Casino math**
 
