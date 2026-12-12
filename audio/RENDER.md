@@ -1,6 +1,6 @@
 # M0 authored fallback verification
 
-The fallback is the actual eight-bar MIDI played through the recorded CC0 placeholder SF3, using SpessaSynth offline processing at 48 kHz. No notes are reconstructed and no capybara samples are generated. The result is 15 seconds; output is mono 48 kbps, Opus and AAC at 48 kHz. Integrated normalization targets -20 LUFS and -1 dBTP, with a 20 ms end fade for the loop seam. Owner-voice maximum-momentary loudness targets apply separately to future owner imports.
+The fallback is the actual eight-bar MIDI played through the recorded CC0 placeholder SF3, using SpessaSynth offline processing at 48 kHz. The result is 15 seconds; output is mono 48 kbps, Opus and AAC at 48 kHz. Integrated normalization targets -20 LUFS and -1 dBTP, with a 20 ms end fade for the loop seam.
 
 Reproduce from repository root without changing project dependencies:
 
@@ -36,4 +36,4 @@ node tools/audio/render-score.mjs node_modules/spessasynth_core/dist/index.js ff
 
 The runtime bank and MIDI supply all musical audio in both formats. The renderer respects authored leading rests, note lengths and free-time tempo changes. It applies a fixed gain per performance after measuring integrated loudness and true peak, and a short endpoint ramp. This preserves the original dynamics. The renderer logs the peak number of active synth voices, including note releases. The committed ledger records hashes for each MIDI and both encodings, plus measured duration and decoded RMS. The validator checks the worst-case voice sum of the minor theme plus all three simultaneous overlays. Asset verification compares each build to its committed ledger; FFmpeg mux metadata can differ between releases.
 
-Each new production MIDI, bank, render and standalone effect has a provenance sidecar. The production music and all bank samples originate in the sources above. The M0 placeholder bank has a separate CC0 sidecar. All capybara recordings remain owner supplied.
+Each new production MIDI, bank, render and standalone effect has a provenance sidecar. The production music and all bank samples originate in the sources above. The M0 placeholder bank has a separate CC0 sidecar.

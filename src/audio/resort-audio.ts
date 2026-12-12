@@ -1,6 +1,7 @@
 import manifest from '../../audio/cues.json' with { type: 'json' };
 import { audioBytes, barSeconds, nextBar, renderedTheme, type Cue, type Deck, type MusicMode, type Theme } from './music.ts';
 
+import { renderVoiceLine, voiceLineTiming, voiceSpeaker } from './dialogue.ts';
 import { contactCaption, contactClip, settlementCue, type StationContact } from './station-foley.ts';
 
 const buses = ['music', 'effects', 'voices', 'ambience', 'ui'] as const;
@@ -26,6 +27,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
 
   function setVolumes(value: ResortVolumes) {
     volumes = { ...value };
+    if (value.muted || value.master <= 0 || value.voices <= 0) silenceVoice();
     if (!mix || !ctx) return;
     mix.master.channelCountMode = 'explicit';
     mix.master.channelCount = value.mono ? 1 : 2;
@@ -182,6 +184,49 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     }
     return buffer;
   }
+  let voice: AudioBufferSourceNode | undefined, voiceNumber = 0;
+  let beginReveal: (() => void) | undefined, revealTimer: number | undefined;
+  function beginVoiceLine() {
+    if (revealTimer !== undefined) window.clearTimeout(revealTimer);
+    revealTimer = undefined;
+    const begin = beginReveal;
+    beginReveal = undefined;
+    begin?.();
+  }
+  function stopVoice() {
+    voiceNumber++;
+    voice?.stop();
+    voice = undefined;
+    beginReveal = undefined;
+    beginVoiceLine();
+  }
+  function silenceVoice() {
+    const begin = beginReveal;
+    stopVoice();
+    begin?.();
+  }
+  function playVoice(speakerId: string, line: string, onStart?: () => void) {
+    stopVoice();
+    const speaker = voiceSpeaker(speakerId), timing = voiceLineTiming(speakerId, line);
+    if (!speaker || !timing.reveals.length || ctx?.state !== 'running' || disposed || hidden() ||
+        volumes.muted || volumes.voices <= 0 || volumes.master <= 0) {
+      onStart?.();
+      return speaker?.caption ?? '';
+    }
+    const sequence = voiceNumber, context = ctx;
+    let startedAt: number | undefined;
+    beginReveal = () => { startedAt = performance.now(); onStart?.(); };
+    // A slow first download must never hold the written conversation hostage.
+    revealTimer = window.setTimeout(beginVoiceLine, 180);
+    void readSound(speaker.path).then(sheet => {
+      if (sequence !== voiceNumber || disposed || hidden()) return;
+      const buffer = renderVoiceLine(context, sheet, timing);
+      const elapsed = startedAt === undefined ? 0 : (performance.now() - startedAt) / 1000;
+      if (elapsed < buffer.duration) voice = playSound(buffer, 'voices', {offset: elapsed});
+      beginVoiceLine();
+    }).catch(() => { if (sequence === voiceNumber) beginVoiceLine(); });
+    return speaker.caption;
+  }
   function effectsEnabled() {
     return !disposed && !hidden() && ctx?.state === 'running' && !volumes.muted && volumes.master > 0 && volumes.effects > 0;
   }
@@ -229,6 +274,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     lastTick = 0;
     if (hidden()) {
       soundEpoch++;
+      silenceVoice();
       settlement?.stop();
       for (const source of contactsPlaying) source.stop();
       void ctx.suspend().catch(() => {});
@@ -264,7 +310,8 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       await select();
       if (error) throw new Error(error);
     },
-    playSound, playContact, playSettlement,
+    playSound, playContact, playSettlement, playVoice, stopVoice,
+    playInteraction(kind: 'pie-open' | 'pie-choose' | 'chip') { return playContact(kind); },
     async auditionEffects() {
       if (ctx?.state !== 'running' || !mix || disposed || hidden()) return false;
       try {
@@ -289,6 +336,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     dispose() {
       if (disposed) return;
       disposed = true;
+      stopVoice();
       request.abort();
       lifetime.abort();
       window.clearInterval(timer);

@@ -128,6 +128,19 @@ rub(.018, .26, 3220, 5, 102)
 impact(.286, .13, [388, 1120], 95)
 record("ticket-print", "ticket printer cuts the paper", .38)
 
+# Paper paddles unfolding, brass detent, then a single clay chip meeting felt.
+rub(0, .31, 1800, 26, 28)
+rub(.027, .17, 3550, 37)
+impact(.070, .105, [530, 1570, 2740], 88)
+record("pie-open", "menu unfolds with a soft rustle", .156)
+impact(0, .145, [688, 1420, 2780], 108)
+impact(.026, .083, [478, 1290], 132)
+record("pie-choose", "menu choice clicks into place", .094)
+rub(0, .13, 2100, 80)
+impact(.017, .21, [640, 1385, 3210], 105)
+impact(.039, .083, [510, 1610], 135)
+record("chip", "chip taps the betting spot", .130)
+
 target = ROOT / "public/assets/audio/sfx/station-contacts.wav"
 if sys.byteorder != "little":
     pcm.byteswap()
@@ -137,7 +150,7 @@ with wave.open(str(target), "wb") as wav:
 manifest = {"path": "audio/sfx/station-contacts.wav", "sampleRate": RATE, "clips": clips}
 (ROOT / "audio/station-contacts.json").write_text(json.dumps(manifest, indent=2) + "\n")
 target.with_suffix(".wav.prov.yaml").write_text(
-    'source: Original synthesized card, chip, dice, wheel, blower and cabinet contacts\n'
+    'source: Original synthesized card, chip, dice, wheel, blower, menu and cabinet contacts\n'
     'tool: tools/audio/make-station-foley.py\ndate: "2026-12-11"\nlicense: original\n'
     'author_role: composer\nnotes: Friction, resonant impacts and geared motors rendered as mono 24 kHz PCM.\n'
 )

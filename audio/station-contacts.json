@@ -101,6 +101,21 @@
       "startFrame": 116352,
       "frames": 9120,
       "caption": "[ticket printer cuts the paper]"
+    },
+    "pie-open": {
+      "startFrame": 125472,
+      "frames": 3744,
+      "caption": "[menu unfolds with a soft rustle]"
+    },
+    "pie-choose": {
+      "startFrame": 129216,
+      "frames": 2256,
+      "caption": "[menu choice clicks into place]"
+    },
+    "chip": {
+      "startFrame": 131472,
+      "frames": 3120,
+      "caption": "[chip taps the betting spot]"
     }
   }
 }
