@@ -1,4 +1,5 @@
 import catalog from '../../data/floor-programs.json' with {type:'json'};
+import {spotReturns} from './spot-returns.ts';
 import type { GameAdapter, TableProfile } from './station-types.ts';
 
 const red = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
@@ -67,19 +68,21 @@ export function sicGross(bet:string,faces:number[]) {
   return total===n?1+sic.totalProfitPays[n-4]!:0;
 }
 export const wheelAdapter:GameAdapter={
-  start(p,bet,stake,rng) {
+  spotBets:p=>p.bets,
+  start(p,bet,stake,rng,state) {
     if(p.gameId==='big-six') {
       const index=rng.int(0,moneySegments.length-1),value=moneySegments[index]!;
-      return {pieces:[{kind:'wheel',label:'Wheel stop',value,values:[String(index)]}],
-        grossCents:value===bet?stake*(1+wheel.profitPays[wheel.bets.indexOf(bet)]!):0};
+      return spotReturns([{kind:'wheel',label:'Wheel stop',value,values:[String(index)]}],bet,stake,state.spots,
+        (name,amount)=>value===name?amount*(1+wheel.profitPays[wheel.bets.indexOf(name)]!):0);
     }
     if(p.gameId==='sic-bo'){
       const faces=Array.from({length:3},()=>rng.int(1,6));
-      return {pieces:faces.map((n,i)=>({kind:'die',label:'Die '+(i+1),value:String(n)})),grossCents:sicGross(bet,faces)*stake};
+      return spotReturns(faces.map((n,i)=>({kind:'die',label:'Die '+(i+1),value:String(n)})),bet,stake,state.spots,
+        (name,amount)=>sicGross(name,faces)*amount);
     }
     const pocket=rng.int(0,p.gameId==='roulette-double-zero'?37:36);
     const color=pocket===0||pocket===37?'Green':red.includes(pocket)?'Red':'Black';
-    return {pieces:[{kind:'pocket',label:'Pocket · '+color,value:pocket===37?'00':String(pocket)}],
-      grossCents:rouletteGross(p.gameId,bet,stake,pocket)};
+    return spotReturns([{kind:'pocket',label:'Pocket · '+color,value:pocket===37?'00':String(pocket)}],bet,stake,state.spots,
+      (name,amount)=>rouletteGross(p.gameId,name,amount,pocket));
   },
 };
