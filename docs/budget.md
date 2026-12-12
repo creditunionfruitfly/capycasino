@@ -35,3 +35,5 @@ M1-19 through M1-24 cover the cast, resort staffing, rehearsals, VIP dressing, s
 M2-1 begins the playable-floor delivery with Master, Engine, Artist and Composer role branches. The approved plan spans M2, M5 and M6. Codex session usage is unmetered here.
 
 M2-UX covers chip wagering, branded idle machines, and generated speech with NPC dialogue. GPT-6, Week A, existing M2 allocation. Metered usage unavailable.
+
+M2 stake editing covers Backspace behavior at slots and electronic tables. GPT-6, Week A, existing M2 allocation. Metered usage unavailable.

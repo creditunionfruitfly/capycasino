@@ -237,6 +237,14 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   expect(stored).toMatchObject({heat:0,consecutiveLosses:1});
 });
 
+async function editStake(page: Page) {
+  const stake = page.getByLabel('Stake CB$', {exact:true});
+  await stake.fill('30');
+  await page.keyboard.press('Backspace');
+  await expect(stake).toHaveValue('3');
+  await expect(stake).toBeFocused();
+}
+
 test('aims at an individual cabinet, honors reduced motion, and ignores a drag', async ({page,isMobile},info) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   const {stations,live} = await boot(page,isMobile?'low':'desktop',[-21.75,3.9]);
@@ -259,14 +267,18 @@ test('aims at an individual cabinet, honors reduced motion, and ignores a drag',
   await expect(page.getByRole('region',{name:'Table preview'})).toBeHidden();
   if(live){
     const game=page.locator('#station-game');await expect(game).toBeVisible();
+    await editStake(page);
     await game.getByRole('button',{name:'Spin',exact:true}).click();
-    await expect(page.locator('#station-receipt')).toContainText('Gross');
+    await expect(page.locator('#station-receipt')).toContainText('Stake CB$ 3 · Gross');
     await expect(page.locator('#station-result')).toContainText('Reel 1');
   }
   const fixed = (await stats(page)).camera;
   await page.screenshot({path:info.outputPath('cabinet-seat.png')});
   expect((await stats(page)).camera).toEqual(fixed);
-  await leave.click();
+  if (live) {
+    await page.locator('#station-rules-button').focus();
+    await page.keyboard.press('Backspace');
+  } else await leave.click();
   await expect.poll(async () => (await stats(page)).seatPhase).toBe('roaming');
 });
 
@@ -325,7 +337,7 @@ test('uses the posted game at the selected electronic terminal',async ({page,isM
   if(live){
     await expect(page.locator('#station-title')).toHaveText(program.title);
     await expect(page.locator('#chip-tray')).toBeHidden();
-    await page.locator('#station-stake').fill('3');
+    await editStake(page);
     const action=program.gameId.startsWith('roulette-')?'Spin':'Deal';
     await page.locator('#station-actions').getByRole('button',{name:action,exact:true}).tap();
     await expect(page.locator('#station-receipt')).toContainText('Stake');
