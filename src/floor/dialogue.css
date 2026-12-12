@@ -1,0 +1,25 @@
+#resort:has(#conversation[open]) #floor-hud { visibility:hidden }
+#talk-prompt { top:auto; bottom:max(16px,env(safe-area-inset-bottom)); left:50%; right:auto; transform:translateX(-50%); border-radius:30px; padding:8px 18px; color:#ffe7b1 }
+#conversation { position:fixed; inset:0; width:100%; height:100dvh; max-height:none; max-width:none; border:0; margin:0; padding:0; background:transparent; color:var(--ink); overflow:auto }
+#conversation::backdrop { background:linear-gradient(#180e161c,#2311267a) }
+#conversation[open] { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:clamp(12px,3vh,32px); padding-bottom:max(env(safe-area-inset-bottom),3vh); box-sizing:border-box }
+#pie-menu { margin-left:43vw; --size:min(310px,47vw,calc(90dvh - 125px)); flex:none; position:relative; width:var(--size); height:var(--size); border-radius:50%; background:conic-gradient(from 45deg,#b48d50 0 1deg,#103832f5 1deg 90deg,#b48d50 90deg 91deg,#103832f5 91deg 180deg,#b48d50 180deg 181deg,#103832f5 181deg 270deg,#b48d50 270deg 271deg,#103832f5 271deg); border:3px double #f1cc84; box-shadow:0 8px 20px #1e0d1670; isolation:isolate; overflow:hidden }
+#pie-menu:after { content:'◆'; display:grid; place-items:center; position:absolute; inset:42%; color:#ffdf98; background:#852e3a; border-radius:50%; border:1px solid #cda766; pointer-events:none }
+#resort #pie-menu button { position:absolute; width:100%; height:100%; left:0; top:0; background:transparent; border:none; border-radius:0; color:#fae7c4; font:650 clamp(12px,2.4vh,16px)/1 system-ui; padding:0 }
+
+#resort #pie-menu button:nth-child(1) { height:50%; clip-path:polygon(0 0,100% 0,50% 100%); padding-bottom:12% }
+#resort #pie-menu button:nth-child(2) { width:50%; left:50%; clip-path:polygon(100% 0,100% 100%,0 50%); padding-left:12% }
+#resort #pie-menu button:nth-child(3) { height:50%; top:50%; clip-path:polygon(0 100%,100% 100%,50% 0); padding-top:12% }
+#resort #pie-menu button:nth-child(4) { width:50%; clip-path:polygon(0 0,0 100%,100% 50%); padding-right:12% }
+#resort #pie-menu button:is(:hover,:focus-visible) { background:#f6d38e; color:#12352f; outline:none }
+.dialogue-cloud { position:relative; display:grid; place-items:center; width:min(760px,96vw); min-height:clamp(105px,21dvh,175px); background:var(--cloud) center / 100% 146% no-repeat; filter:drop-shadow(0 5px 5px #3319094d) }
+#resort #speaker { position:absolute; left:12%; top:2%; transform:translateY(-35%) rotate(-3deg); margin:0; color:#ffeab5; background:#843044; border:2px solid #e6bf73; box-shadow:0 2px 3px #48141560; font:bold clamp(15px,2.5vh,21px)/1.2 Georgia,serif; border-radius:30px; padding:.3em 1.2em }
+#resort #dialogue-next { position:relative; background:none; color:#472f27; border:none; text-align:left; width:82%; min-height:80px; box-sizing:border-box; padding:26px 2% 22px; font:600 clamp(15px,2.5vh,21px)/1.35 system-ui,sans-serif; overflow-wrap:anywhere }
+#dialogue-next i { position:absolute; bottom:4px; left:50%; color:#924733; font-size:.75em; font-style:normal }
+#dialogue-transcript { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media(max-height:400px) {
+  #conversation[open] { gap:9px; padding-bottom:4px }
+  #pie-menu { --size:clamp(178px,56dvh,222px) }
+  #resort #pie-menu button { font-size:11px }
+  #resort #dialogue-next { padding:18px 0 16px; font-size:14px }
+}

@@ -1,0 +1,50 @@
+{
+  "mrs-tusk": {
+    "greeting": "Welcome to the pit. I’m Mrs. Tusk. Have you found a table you like?",
+    "topic": "Table tips",
+    "reply": "Pick a chip, then touch a spot on the felt. Tap the chip again to take it back before the deal.",
+    "aside": "The crew changes shifts, but your seat keeps its rules until you finish the round."
+  },
+  "mr-marlowe": {
+    "greeting": "Marlowe, night shift. I keep the pit running while the orchestra takes five.",
+    "topic": "The wheel",
+    "reply": "One wheel can cover a lot of bets. Check the total before you spin. Every spot rides the same ball.",
+    "aside": "Look for the single zero in the VIP room. The posted rules explain what happens when it lands."
+  },
+  "knuckles": {
+    "greeting": "Hear that? The dice just kissed the far wall. Best sound in the house.",
+    "topic": "Craps",
+    "reply": "See the point? That’s the number a pass bet needs before a seven. The dice have short memories.",
+    "aside": "I used to play percussion. The stick dealer still borrows my spare mallets."
+  },
+  "pinstripe": {
+    "greeting": "Sharp outfit. A good tailor knows when to leave a little room.",
+    "topic": "Side bets",
+    "reply": "Side bets have their own limits. Look at Rules & Odds before you put anything on the smaller spots.",
+    "aside": "There’s a tiny gold yuzu stitched inside my lapel. Nobody notices until I point it out."
+  },
+  "mudslide": {
+    "greeting": "You caught me on a break. Pull up a little patch of carpet.",
+    "topic": "The spa",
+    "reply": "Head for the Yuzu Onsen Spa. Find a free place in the water and settle in for a soak.",
+    "aside": "The bartender calls this a citrus cloud. Orange peel, crushed ice and a truly ambitious umbrella."
+  },
+  "lefty": {
+    "greeting": "Lefty here. Yes, I deal with my right paw. Long story.",
+    "topic": "Poker",
+    "reply": "At a draw machine, tap each card you want to hold. The gold border tells you which ones stay.",
+    "aside": "A good poker face starts with a good nap. That’s why I take two."
+  },
+  "accountant": {
+    "greeting": "The Accountant. I like a receipt that tells the whole story.",
+    "topic": "My balance",
+    "reply": "You have {balance}. Your gross return includes money you put in. Net tells you what changed.",
+    "aside": "I carry a spare pencil behind each ear. The second one is for checking the first."
+  },
+  "the-big-cheese": {
+    "greeting": "Come a little closer. The band always plays my favorite tune when I have company.",
+    "topic": "The books",
+    "reply": "You have {balance} in play money. Keep an eye on your balance and take a break whenever you like.",
+    "aside": "Look for me here or at my other booth. I like a change of scenery between sets."
+  }
+}

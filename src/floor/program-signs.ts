@@ -1,4 +1,6 @@
-import {BufferGeometry,CanvasTexture,Float32BufferAttribute,LinearFilter,Mesh,MeshBasicMaterial,SRGBColorSpace,type Scene} from 'three';
+import {BufferGeometry,CanvasTexture,Float32BufferAttribute,LinearFilter,Mesh,MeshBasicMaterial,SRGBColorSpace,TextureLoader,type Scene} from 'three';
+import {assetUrl} from '../core/assets.ts';
+import {idleCabinets,isCabinetTitle} from './idle-cabinets.ts';
 import type {ResolvedProfile} from '../games/floor-catalog.ts';
 import type {Station} from './resort-seating.ts';
 
@@ -10,6 +12,11 @@ export function programSigns(scene:Scene,stations:Station[],profile:(s:Station)=
   geometry.setAttribute('position',pos);geometry.setAttribute('uv',uv);geometry.setDrawRange(0,0);
   const mesh=new Mesh(geometry,new MeshBasicMaterial({map}));mesh.name='Posted floor programs';mesh.frustumCulled=false;scene.add(mesh);
   let prior='';
+  let cover:ReturnType<typeof idleCabinets>|undefined;
+  const ready=new TextureLoader().loadAsync(assetUrl('art/machines/idle-cabinets.webp')).then(texture=>{
+    cover=idleCabinets(scene,stations,s=>profile(s)?.id,texture);
+    prior='';
+  }).catch(()=>{}); // Existing posted placards still work when a texture is unavailable.
   function tile(p:ResolvedProfile) {
     let index=cards.get(p.id);if(index!==undefined)return index;
     index=cards.size;cards.set(p.id,index);
@@ -18,14 +25,15 @@ export function programSigns(scene:Scene,stations:Station[],profile:(s:Station)=
     ctx.fillStyle='#fff0b8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 24px Georgia';
     ctx.fillText(p.title,x+tileW/2,y+tileH/2+1,tileW-12);map.needsUpdate=true;return index;
   }
-  return (x:number,z:number,ticks:number,active?:string|null)=>{
+  function update(x:number,z:number,ticks:number,active?:string|null,npc?:string|null){
+    cover?.(active,npc);
     const key=[Math.round(x),Math.round(z),Math.floor(ticks/30),active].join();
     if(key===prior)return;prior=key;
     let count=0;
     for(const s of stations){
       const [sx,,sz]=s.target;
       if(count===capacity || s.id===active || Math.abs(sx-x)>8 || Math.abs(sz-z)>8)continue;
-      const p=profile(s);if(!p)continue;
+      const p=profile(s);if(!p || cover&&s.kind==='cabinet'&&isCabinetTitle(p.id))continue;
       const index=tile(p),left=index%columns/columns,right=left+1/columns,top=1-Math.floor(index/columns)/16,bottom=top-1/16;
       const machine=s.kind==='cabinet'||s.kind==='terminal',seat=s.seats[0]!;
       const length=machine?.86:1.20,h=machine?.15:.19;
@@ -41,5 +49,6 @@ export function programSigns(scene:Scene,stations:Station[],profile:(s:Station)=
       uv.set([...face,...face],count*24);count++;
     }
     mesh.visible=count>0;geometry.setDrawRange(0,count*12);pos.needsUpdate=true;uv.needsUpdate=true;
-  };
+  }
+  return Object.assign(update,{ready});
 }

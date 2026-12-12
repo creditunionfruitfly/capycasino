@@ -1,4 +1,5 @@
 import { backs, cards, count, draw, shoe, type DealerProfile } from './dealer-shoe.ts';
+import {spotReturns} from './spot-returns.ts';
 import type { GameAdapter, Piece } from './station-types.ts';
 
 export function bankerDraws(b: number, p3?: number) {
@@ -19,19 +20,19 @@ export function baccaratDeal(deck: number[]) {
   return { player, banker, playerTotal: baccaratPoints(player), bankerTotal: baccaratPoints(banker) };
 }
 export const baccarat: GameAdapter = {
+  spotBets:profile=>profile.bets,
   start(profile: DealerProfile, bet, stake, rng, state) {
     const { player, banker, playerTotal, bankerTotal } = baccaratDeal(shoe(profile, state, rng));
     const winner = playerTotal === bankerTotal ? 'Tie' : playerTotal > bankerTotal ? 'Player' : 'Banker';
     const pieces: Piece[] = [...cards('Player',player), ...cards('Banker',banker),
       {kind:'message',label:'Table result',value:winner + ' · ' + playerTotal + ' / ' + bankerTotal}];
-    let gross = 0;
-    if (winner === 'Tie') gross = bet === 'Tie' ? stake * 9 : stake;
-    else if (bet === winner) {
-      if (bet === 'Player') gross = stake * 2;
-      else if (profile.gameId === 'ez-baccarat' && banker.length === 3 && bankerTotal === 7) gross = stake;
-      else gross = stake + Math.floor(stake * (10000 - (profile.commissionBps ?? 500)) / 10000);
-    }
-    return { pieces, grossCents: gross };
+    return spotReturns(pieces,bet,stake,state.spots,(name,amount)=>{
+      if(winner==='Tie')return name==='Tie'?9*amount:amount;
+      if(name!==winner)return 0;
+      if(name==='Player')return amount*2;
+      if(profile.gameId==='ez-baccarat'&&banker.length===3&&bankerTotal===7)return amount;
+      return amount+Math.floor(amount*(10000-(profile.commissionBps??500))/10000);
+    });
   },
 };
 export const war: GameAdapter = {

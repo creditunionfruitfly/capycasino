@@ -1,5 +1,5 @@
 import { createRng } from '../core/rng.ts';
-import type { GameAdapter, StationRound, StationState, TableProfile } from './station-types.ts';
+import type { GameAdapter, SpotStake, StationRound, StationState, TableProfile } from './station-types.ts';
 
 export type StationLedger = Record<string, StationState>;
 export interface WagerCommand {
@@ -9,6 +9,7 @@ export interface WagerCommand {
   step: number;
   action?: string;
   selection?: string[];
+  spots?: SpotStake[];
   sideBets?: Record<string,number>;
   bet: string;
   stakeCents: number;
@@ -18,6 +19,26 @@ const record = (v:unknown): v is Record<string, unknown> => !!v && typeof v === 
 const strings = (v:unknown): v is string[] => Array.isArray(v) && v.every(s => typeof s === 'string');
 const kind = new Set(['card','die','pocket','wheel','reel','ball','ticket','chips','message']);
 const stationId = (id:string) => /^[a-z][a-z0-9._-]{0,95}$/.test(id) && !Object.hasOwn(Object.prototype,id);
+function validSpots(spots:unknown,total:number):spots is SpotStake[] {
+  if(!Array.isArray(spots) || !spots.length)return false;
+  const names=new Set<string>();
+  let sum=0;
+  for(const spot of spots){
+    if(!record(spot)||typeof spot.bet!=='string'||!spot.bet||names.has(spot.bet)||!cents(spot.stakeCents)||spot.stakeCents===0)return false;
+    names.add(spot.bet);sum+=spot.stakeCents;
+  }
+  return cents(sum)&&sum===total;
+}
+function placedSpots(previous:StationRound|undefined, additions:SpotStake[]) {
+  const amounts=new Map<string,number>();
+  if(previous){
+    // Older rolls may have several already-resolved contracts without a saved breakdown.
+    const fallback=previous.step>0 && previous.privateState.unit!==previous.stakeCents?'Earlier wagers':previous.bet;
+    for(const s of previous.spots??[{bet:fallback,stakeCents:previous.stakeCents}])amounts.set(s.bet,s.stakeCents);
+  }
+  for(const s of additions)amounts.set(s.bet,(amounts.get(s.bet)??0)+s.stakeCents);
+  return Array.from(amounts,([bet,stakeCents])=>({bet,stakeCents}));
+}
 export function validLedger(value:unknown): value is StationLedger {
   if (!record(value)) return false;
   return Object.entries(value).every(([id,s]) => {
@@ -26,6 +47,7 @@ export function validLedger(value:unknown): value is StationLedger {
     if (!r) return s.sequence === 0 && r === undefined;
     return record(r) && typeof r.profileId === 'string' && typeof r.bet === 'string'
       && cents(r.id) && r.id === s.sequence && r.id > 0 && cents(r.stakeCents) && r.stakeCents > 0
+      && (r.spots===undefined || validSpots(r.spots,r.stakeCents))
       && (r.profileVersion === undefined || cents(r.profileVersion) && r.profileVersion > 0) && cents(r.step) && strings(r.actions) && record(r.privateState)
       && (r.grossCents === undefined ? r.actions.length > 0 : cents(r.grossCents) && !r.actions.length)
       && Array.isArray(r.pieces) && r.pieces.every(p => record(p) && kind.has(String(p.kind))
@@ -45,11 +67,19 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
   const pending = previous && previous.grossCents === undefined;
   if (decision && (!pending || previous.profileId !== cmd.profileId || (previous.profileVersion ?? 1) !== (profile.version ?? 1) || !previous.actions.includes(cmd.action!) || !adapter.act))
     throw Error('That decision is unavailable.');
-  if (!decision && (pending || !profile.bets.includes(cmd.bet) || (profile.sideBets && Object.hasOwn(profile.sideBets,cmd.bet)) || !cents(cmd.stakeCents) || cmd.stakeCents < profile.minCents
+  if(!decision && pending)throw Error('Finish the current round first.');
+  if(cmd.spots!==undefined){
+    const allowed=adapter.spotBets?.(profile,station);
+    const continuing=decision && cmd.action==='Roll' && (profile.gameId==='craps'||profile.gameId==='crapless-craps');
+    if(!allowed || (decision&&!continuing) || !validSpots(cmd.spots,cmd.stakeCents) || cmd.bet!==cmd.spots[0]!.bet ||
+      cmd.stakeCents>profile.maxCents || cmd.spots.some(s=>!allowed.includes(s.bet)||s.stakeCents<profile.minCents||
+        s.stakeCents>profile.maxCents||(s.stakeCents-profile.minCents)%profile.stepCents!==0))throw Error('Choose legal spots and stakes.');
+  }
+  if (!decision && cmd.spots===undefined && (!profile.bets.includes(cmd.bet) || (profile.sideBets && Object.hasOwn(profile.sideBets,cmd.bet)) || !cents(cmd.stakeCents) || cmd.stakeCents < profile.minCents
     || cmd.stakeCents > profile.maxCents || (cmd.stakeCents-profile.minCents)%profile.stepCents !== 0)) throw Error('Choose a legal wager.');
   const id = decision ? previous!.id : station.sequence+1;
   const step = decision ? previous!.step+1 : 0;
-  const reserve = decision ? 0 : cmd.stakeCents;
+  const reserve = decision && !cmd.spots ? 0 : cmd.stakeCents;
   if (reserve > balanceCents) throw Error('Insufficient CB$.');
   const rng = createRng(seed).fork('station:'+cmd.station).fork('round:'+id).fork('step:'+step);
   // Adapters may update private shoe or meter arrays. Their work stays isolated until the save succeeds.
@@ -63,6 +93,7 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
     if (decision || invalid) throw Error('Choose a legal side wager.');
     working.sideBets={...cmd.sideBets};
   }
+  working.spots=cmd.spots?.map(s=>({...s}));
   working.tick = tick; working.runSeed = seed; working.selection = cmd.selection?.slice();
   working.shared = structuredClone(ledger['floor-meters']?.memory ?? {});
   const result = decision ? adapter.act!(profile,working.round!,cmd.action!,rng,working)
@@ -70,11 +101,12 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
   const extra = result.extraStakeCents ?? 0;
   if (!cents(extra) || reserve + extra > balanceCents) throw Error('Insufficient CB$.');
   const gross = result.grossCents;
-  const stake = (decision ? previous!.stakeCents : reserve) + extra;
+  const stake = (decision ? previous!.stakeCents : 0) + reserve + extra;
   if (!cents(stake) || (gross !== undefined && !cents(gross))) throw Error('Invalid return.');
   const next = balanceCents-reserve-extra+(gross ?? 0);
   if (!cents(next)) throw Error('Balance exceeds the supported limit.');
   const round: StationRound = {id,step,profileId:cmd.profileId,profileVersion:profile.version ?? 1,bet:decision?previous!.bet:cmd.bet,stakeCents:stake,
+    ...(cmd.spots?{spots:placedSpots(decision?previous:undefined,cmd.spots)}:decision&&previous!.spots?{spots:previous!.spots}:{}),
     pieces:result.pieces,actions:result.actions ?? [],privateState:result.privateState ?? {},
     ...(gross === undefined ? {} : {grossCents:gross})};
   const updated = {sequence:id,memory:result.state ?? working.memory,round};

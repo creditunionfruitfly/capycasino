@@ -1,27 +1,26 @@
-// Validate the score catalogue, authored MIDI, rendered performances and owner recordings.
+// Validate the score catalogue, authored MIDI, rendered performances and synthesized dialogue.
+import voices from '../../audio/dialogue.json' with { type: 'json' };
 import contacts from '../../audio/station-contacts.json' with { type: 'json' };
 import { settlementCue } from '../../src/audio/station-foley.ts';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 type Cue = {
   id: string; status: string; trigger: string; midi: string; bars: number; meter: number[]; loop: boolean;
   tempoBpm: number; seconds: number; peakVoices: number; fallback: { opus: string; aac: string };
 };
 type Layer = Cue & { variants?: Record<string, Cue> };
-type Sound = { id: string; files: string[]; expectedTakes: number; loop: boolean; loopStart: number | null; loopEnd: number | null; status: string; prompt: string; caption: string; events: string[] };
 const problems: string[] = [];
 const cues = JSON.parse(readFileSync('audio/cues.json', 'utf8')) as {
   schemaVersion: number; bank: { file: string; maxBytes: number }; voiceCaps: Record<string, number>; cues: Cue[]; layers: Layer[]; stingers: Cue[]; zoneCues: Record<string, string>;
 };
-const manifest = JSON.parse(readFileSync('audio/sfx/capy/manifest.json', 'utf8')) as { schemaVersion: number; sounds: Sound[] };
 function check(ok: boolean, message: string): void { if (!ok) problems.push(message); }
 
 const render = JSON.parse(readFileSync('audio/lounge-render.json', 'utf8')) as { sha256: Record<string, string> };
 for (const [path, expected] of Object.entries(render.sha256)) {
   check(createHash('sha256').update(readFileSync(path)).digest('hex') === expected, `${path}: source/render hash mismatch; rerender and record artifacts`);
 }
-check(cues.schemaVersion === 1 && manifest.schemaVersion === 1, 'unknown audio schema version');
+check(cues.schemaVersion === 1, 'unknown audio schema version');
 check(cues.voiceCaps.desktop === 64 && cues.voiceCaps.phone === 32 && cues.voiceCaps.lowPhone === 24, 'tier voice caps differ from README');
 check(cues.layers.map((layer) => layer.id).join(',') === 'heat_25,heat_50,heat_75,surround,debt_red', 'Heat/debt layers missing');
 check(cues.stingers.some((s) => s.id === 'net_loss') && cues.stingers.some((s) => s.id === 'jackpot'), 'net-result stingers missing');
@@ -190,26 +189,33 @@ for (const zone of zoneIds) {
   const combined = tracks.reduce((a,b)=>a+b,0);
   check(combined<=24,zone+': adaptive arrangement could require '+combined+' voices');
 }
-const expected = new Set<string>();
-for (const sound of manifest.sounds) {
-  check(sound.files.length === sound.expectedTakes && sound.expectedTakes >= 1, `${sound.id}: take count mismatch`);
-  check(sound.status === 'pending' || sound.status === 'ready', `${sound.id}: invalid status`);
-  check(Boolean(sound.prompt && sound.caption && sound.events.length), `${sound.id}: prompt, event or caption missing`);
-  for (const file of sound.files) {
-    check(/^sfx_capy_[a-z0-9_]+_\d\d\.(wav|mp3)$/.test(file) && (sound.loop ? /\.(mp3|wav)$/.test(file) : file.endsWith('.wav')), `${file}: invalid filename or format`);
-    check(!expected.has(file), `${file}: duplicate`);
-    expected.add(file);
+const roster = ['mrs-tusk','mr-marlowe','the-big-cheese','mudslide','pinstripe','knuckles','lefty','accountant'];
+check(Object.keys(voices.speakers).sort().join() === roster.sort().join(), 'dialogue cast differs from the floor roster');
+check(voices.frames.length === 12 && voices.frames.every(n => Number.isSafeInteger(n) && n > 0), 'invalid syllable lengths');
+check(new Set(Object.values(voices.speakers).map(v => v.sha256)).size === roster.length, 'duplicate speaker instrument');
+for (const [id, voice] of Object.entries(voices.speakers)) {
+  const file = 'public/assets/' + voice.path, bytes = readFileSync(file);
+  check(hash(file) === voice.sha256 && existsSync(file + '.prov.yaml'), id + ': dialogue hash or provenance missing');
+  check(voice.caption.startsWith('[' + voice.name + ': ') && voice.caption.endsWith(']') && voice.speed > .5 && voice.speed < 2,
+    id + ': invalid caption or tempo');
+  check(bytes.toString('ascii', 8, 16) === 'WAVEfmt ' && bytes.readUInt16LE(20) === 1 &&
+    bytes.readUInt16LE(22) === 1 && bytes.readUInt16LE(34) === 16 && bytes.readUInt32LE(24) === voices.sampleRate &&
+    bytes.toString('ascii',36,40) === 'data', id + ': invalid mono PCM format');
+  let at = 44;
+  for (const count of voices.frames) {
+    const unit = bytes.subarray(at, at + 2 * count);
+    let peak = 0, energy = 0;
+    for (let i = 0; i + 1 < unit.length; i += 2) {
+      const v = unit.readInt16LE(i) / 32768;
+      peak = Math.max(peak, Math.abs(v)); energy += v*v;
+    }
+    check(unit.length === 2 * count && peak < .7 && Math.sqrt(energy / count) > .035 &&
+      unit.readInt16LE(0) === 0 && unit.readInt16LE(unit.length-2) === 0, id + ': silent, truncated or clipped syllable');
+    at += 2 * count;
   }
-  if (sound.status === 'ready') check(sound.loop ? sound.loopStart !== null && sound.loopEnd !== null : true, `${sound.id}: loop points missing`);
+  check(at === bytes.length && bytes.length < 110_000, id + ': unindexed samples or oversized voice sheet');
 }
-check(manifest.sounds.length === 35 && expected.size === 77, 'owner inventory must contain 35 prompts and 77 takes');
-const delivered = readdirSync('audio/sfx/capy/src').filter((name) => !name.startsWith('.') && !name.endsWith('.prov.yaml'));
-for (const file of delivered) {
-  check(expected.has(file), `${file}: unrecognized owner recording`);
-  check(statSync(`audio/sfx/capy/src/${file}`).isFile(), `${file}: expected a file`);
-  check(existsSync(`audio/sfx/capy/src/${file}.prov.yaml`), `${file}: recording provenance missing`);
-}
-const missing = [...expected].filter((file) => !delivered.includes(file));
-console.log(`Owner recordings: ${delivered.length}/77 delivered; ${missing.length} pending (warning until M7).`);
+for (const name of ['pie-open','pie-choose','chip']) check(Object.hasOwn(contacts.clips,name), name + ': missing interaction foley');
+console.log('Dialogue: ' + roster.length + ' original speakers, ' + voices.frames.length + ' articulations per speaker.');
 if (problems.length) { console.error(problems.map((item) => `- ${item}`).join('\n')); process.exitCode = 1; }
 else console.log(`Audio check passed. SF3 ${bank.length} bytes; authored fallback renders ready for flag-gated listen audition.`);

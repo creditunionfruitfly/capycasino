@@ -17,6 +17,7 @@ export function liveTableBoard(shared:JsonObject,source:string,tick:number):Piec
  * The committed receipt stays private while that draw is open for betting. */
 export function linkedTableAdapter(source:string,resolve:(ticks:number,lockedProfileId?:string)=>{profile:TableProfile,adapter:GameAdapter}):GameAdapter {
   return {
+    spotBets:p=>p.bets,
     start(_profile,bet,stake,_rng,station:ClockState):GameStep {
       if(station.tick===undefined||!station.runSeed)throw Error('Table clock is unavailable.');
       const tick=station.tick,event=Math.floor(tick/sessions.linkedDrawTicks)+1,dueTick=event*sessions.linkedDrawTicks;
@@ -25,8 +26,10 @@ export function linkedTableAdapter(source:string,resolve:(ticks:number,lockedPro
       const sourceGame=resolve((event-1)*sessions.linkedDrawTicks,active?.profileId);
       const base=active?.sourceMemory??previous?.nextMemory??{};
       const rng=createRng(station.runSeed).fork('dealer:'+source).fork('shared:'+event);
-      if(!sourceGame.profile.bets.includes(bet))throw Error('That bet is unavailable on the source table.');
-      const working={sequence:event-1,memory:structuredClone(base)};
+      const allowed=sourceGame.profile.bets;
+      if(!allowed.includes(bet)||station.spots?.some(s=>!allowed.includes(s.bet)) || (station.spots&&!sourceGame.adapter.spotBets))
+        throw Error('That bet is unavailable on the source table.');
+      const working:StationState={sequence:event-1,memory:structuredClone(base),spots:station.spots};
       const result=sourceGame.adapter.start(sourceGame.profile,bet,stake,rng,working);
       if(result.grossCents===undefined||result.extraStakeCents||result.shared)throw Error('The source is unavailable for a linked wager.');
       if(!active){
@@ -35,7 +38,7 @@ export function linkedTableAdapter(source:string,resolve:(ticks:number,lockedPro
         const next:SourceDraw={event,dueTick,profileId:sourceGame.profile.id!,sourceMemory:base,nextMemory:result.state??working.memory,pieces};
         shared[key(source)]=next as unknown as JsonObject;
       }
-      const slip={kind:'ticket' as const,label:sourceGame.profile.title+' · draw '+event,value:bet};
+      const slip={kind:'ticket' as const,label:sourceGame.profile.title+' · draw '+event,value:station.spots?.map(s=>s.bet).join(' · ')??bet};
       return {pieces:[slip],actions:['Reveal'],shared,privateState:{event,dueTick,source,sourceProfileId:sourceGame.profile.id!,receipt:result.pieces as unknown as JsonObject[],gross:result.grossCents}};
     },
     act(_profile,round:StationRound,action,_rng,station:ClockState){

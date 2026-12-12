@@ -1,0 +1,75 @@
+{
+  "sampleRate": 22050,
+  "frames": [
+    3771,
+    3947,
+    3131,
+    4212,
+    3484,
+    3704,
+    4101,
+    3462,
+    3726,
+    3859,
+    3241,
+    3837
+  ],
+  "speakers": {
+    "mrs-tusk": {
+      "name": "Mrs. Tusk",
+      "caption": "[Mrs. Tusk: measured, rounded murmurs]",
+      "speed": 0.95,
+      "path": "audio/voices/mrs-tusk.wav",
+      "sha256": "115746bdf729d3a00ca42b0d94f1d9531705f2e73c869446ecb3313758241278"
+    },
+    "mr-marlowe": {
+      "name": "Mr. Marlowe",
+      "caption": "[Mr. Marlowe: smooth, gently slipping syllables]",
+      "speed": 0.91,
+      "path": "audio/voices/mr-marlowe.wav",
+      "sha256": "e15ecd71aef513203fccc2ce5f31e174338b21d6bfb0e09892dc2896b6eb74a5"
+    },
+    "the-big-cheese": {
+      "name": "The Big Cheese",
+      "caption": "[The Big Cheese: resonant, unhurried rumbles]",
+      "speed": 0.78,
+      "path": "audio/voices/the-big-cheese.wav",
+      "sha256": "a7a8739b44270cd714a0a9e8b153e714fe9a5d1f20d602703e8155974f0975f3"
+    },
+    "mudslide": {
+      "name": "Mudslide",
+      "caption": "[Mudslide: low, breathy burbles]",
+      "speed": 0.86,
+      "path": "audio/voices/mudslide.wav",
+      "sha256": "4c2e2699692717bba2971caedcacdbd2f89c2502070184a951c4414e3f6d2ecb"
+    },
+    "pinstripe": {
+      "name": "Pinstripe",
+      "caption": "[Pinstripe: neat, clipped trills]",
+      "speed": 1.15,
+      "path": "audio/voices/pinstripe.wav",
+      "sha256": "8d27afa774abbd5d7f0016e1a0a88a09784f47df87823c2a49744176c54482da"
+    },
+    "knuckles": {
+      "name": "Knuckles",
+      "caption": "[Knuckles: grainy, emphatic grunts]",
+      "speed": 0.93,
+      "path": "audio/voices/knuckles.wav",
+      "sha256": "18695d51ace870e82fcc0cf0f6942fee81363a3a8d500d3e8e4504d43b51958c"
+    },
+    "lefty": {
+      "name": "Lefty",
+      "caption": "[Lefty: lilting, quick chirrs]",
+      "speed": 1.13,
+      "path": "audio/voices/lefty.wav",
+      "sha256": "9fa074fb1b5657140fb8938385a3c8eb684d7c6d74d250567ab3070c6a343b35"
+    },
+    "accountant": {
+      "name": "Accountant",
+      "caption": "[Accountant: soft, precisely spaced notes]",
+      "speed": 1.02,
+      "path": "audio/voices/accountant.wav",
+      "sha256": "fadc2ccdd43b9aeba21e6e4393ff1886784e96693d02ff5acafeb189cb216e6d"
+    }
+  }
+}

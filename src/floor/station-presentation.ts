@@ -9,7 +9,7 @@ import { artSheet } from './piece-paint.ts';
 import { setPublicBoard,refreshPublicBoards,ticketSlip } from './station-board.ts';
 import { cabinet, type ShowOptions } from './station-cabinet.ts';
 import { clearTableIllustrations } from './station-decor.ts';
-import { board, felt } from './station-felt.ts';
+import { board, felt, chipStacks } from './station-felt.ts';
 
 function dispose(root:Group) {
   root.removeFromParent();
@@ -32,13 +32,39 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
   let physical:ReturnType<typeof lightPhysicalPieces>=[];
   let lastProbe=-Infinity,observed:unknown[]=[];
   let lastFaces:number[]=[],restoreIllustrations:(()=>void)|undefined;
+  let draft:Group|undefined,draftMaterials:typeof physical=[];
+  function preview(stacks?:ReadonlyMap<string,number[]>,take?:(name:string,chip:number)=>void){
+    if(draft)dispose(draft);
+    draft=undefined;draftMaterials=[];
+    if(!active||!stacks?.size||active.kind!=='table'&&active.id!=='craps-rail')return;
+    const seat=active.seats[index]!,[x,,z]=active.target;
+    // Split tall stacks without changing their denomination. Large spreads use
+    // the counted betting layout alone so a partial 3D preview never understates a bet.
+    const piles:{name:string;value:number;count:number}[]=[];
+    for(const [name,chips] of stacks){
+      for(const value of new Set(chips)){
+        for(let n=chips.filter(v=>v===value).length;n>0;n-=20){
+          if(piles.length===10)return;
+          piles.push({name,value,count:Math.min(20,n)});
+        }
+      }
+    }
+    draft=new Group();
+    draft.position.set(x,0,z);draft.rotation.y=Math.atan2(seat.position[0]-x,seat.position[1]-z);
+    scene.add(draft);
+    piles.forEach(({name,value,count},i)=>{
+      const mesh=chipStacks(draft!,count*value,(i-(piles.length-1)/2)*.116,.19,name,value)!;
+      mesh.userData.take=()=>take?.(name,value);
+    });
+    draftMaterials=lightPhysicalPieces(draft,tier);
+  }
   function clear(){
     if(stage)dispose(stage);
     stage=undefined;lastProbe=-Infinity;observed=[];physical=[];frame=undefined;release=undefined;handle=undefined;
   }
   function seat(s?:Station,i=0){
     if(active?.id===s?.id&&index===i)return;
-    clear();restoreIllustrations?.();restoreIllustrations=undefined;version++;active=s;index=i;lastFaces=[];previous=new Set();latestProfile='';
+    preview();clear();restoreIllustrations?.();restoreIllustrations=undefined;version++;active=s;index=i;lastFaces=[];previous=new Set();latestProfile='';
   }
   function show(s:Station,pieces:Piece[],o:ShowOptions) {
     if(s.id!==active?.id)return;
@@ -79,7 +105,14 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
     }else build();
   }
   const ray=new Raycaster(),pointer=new Vector2();
-  return {seat,show,
+  return {seat,show,preview,
+    takeChip(x:number,y:number,camera:PerspectiveCamera,canvas:HTMLCanvasElement){
+      if(!draft)return false;
+      pointer.set(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight);ray.setFromCamera(pointer,camera);
+      const chip=ray.intersectObject(draft,true)[0]?.object;
+      if(!chip)return false;
+      chip.userData.take();return true;
+    },
     readback(){
       if(!stage)return [];
       if(stamp-lastProbe>=15){
@@ -87,7 +120,7 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
       }
       return observed;
     },
-    light(ranker:LightRanker,camera:Camera){for(const material of physical)material.upload(ranker,camera.matrixWorldInverse);},
+    light(ranker:LightRanker,camera:Camera){for(const material of physical)material.upload(ranker,camera.matrixWorldInverse);for(const material of draftMaterials)material.upload(ranker,camera.matrixWorldInverse);},
     step(ticks:number,reduced:boolean){refreshPublicBoards(scene,ticks);const moving=stamp<=stopTick||reduced!==reduce;stamp=ticks;reduce=reduced;if(moving)frame?.(ticks,reduced);},
     contact(e:GripEvent){if((e.station===active?.id||active?.id==='craps-rail'&&e.station==='craps-stick')&&e.mark.type==='release')release?.(e.position,stamp,e.mark.time);},
     lever(x:number,y:number,camera:PerspectiveCamera,canvas:HTMLCanvasElement) {

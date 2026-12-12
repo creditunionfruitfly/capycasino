@@ -82,25 +82,25 @@ Seed roster; tune freely in `data/cast.json`. The dealer concept sheet in `art/c
 
 | Character | Role | Look | Signature moves | Voice |
 | --- | --- | --- | --- | --- |
-| You | The player | Your fur shade, hat and outfit | Chip shuffle in the paw, fist pump, slump, cash-in at the cage | Chirps and purrs; a huff on a bad beat |
-| Clover, Basil, Fennel, Sorrel, Truffle and Tansy | Dealers: blackjack, roulette, craps, VIP baccarat, carnival games, and the wheel and keno | The concept sheet: red-and-white striped visor, burgundy vest with gold buttons and a *Capy Casino* badge, white shirt, sleeve garters, black bow tie | Shoe deal, pitch, chip cutting, roulette spin, stick work, baccarat squeeze, clearing hands at every rotation | Polite chirps |
-| Mrs. Tusk and Mr. Marlowe | Pit bosses, day and night | Charcoal suit, gold name bar, earpiece | Slow patrol with paws behind the back, the long stare, the beckon | One deep bark |
-| Boulder, Brick, Gravel and Pebble | Security guards | Black blazers, radios, heavy build | Heavy in-step walk, the surround, the escort with a paw on your shoulder | Loud alarm barks |
-| Officer Doze | The time-out room's guard | Uniform, newspaper | Reads, nods off, points at the door | Sleepy sighs |
-| Primrose | Casino host | Gold-trimmed jacket | Moves backed-off players along with a smile | Bright whistles |
-| Spritz, Fizz and Lime | Cocktail servers | Trays, bow ties, a yuzu garnish on everything | Tray glide, swerve, tray spin | Chirps |
-| Penny | Cashier | Green visor behind brass bars | Counting, stamping, sliding chip racks | Teeth clicks |
-| Ms. Ledger | Staff office, keeps the resort’s work records | Cardigan and clipboard | Clipboard tap, stamping a time card | Chirps |
-| The Baroness and Admiral Reed | VIP whales | A fur stole and a cigarillo; a blazer and a cigar | Cigar puff, smoke ring, ash tap, chip toss to the dealer | Deep purrs |
-| The Big Cheese | Loan shark with booths in the Citrus Bar and VIP lounge | Grey double-breasted suit, pinky ring, the biggest capybara in the building | Counting bills, coin flip, the slow beckon, the envelope slide | Gravelly huff-laughs |
-| Knuckles, Pinstripe, Mudslide, Lefty and The Accountant | Enforcers | Fedoras and two-tone shoes, each in a signature suit | Swagger, pillar lean, path block, and each one's tell | A voice set each |
-| Regulars, tour groups and onsen guests | NPC gamblers and guests | Loud shirts, sun hats, matching tour caps, bathrobes | Cheer, groan, high-five, lever pull, soak with a yuzu on the head | Group chirps, cheers and groans |
+| You | The player | Your fur shade, hat and outfit | Chip shuffle in the paw, fist pump, slump, cash-in at the cage | Chip shuffle |
+| Clover, Basil, Fennel, Sorrel, Truffle and Tansy | Dealers: blackjack, roulette, craps, VIP baccarat, carnival games, and the wheel and keno | The concept sheet: red-and-white striped visor, burgundy vest with gold buttons and a *Capy Casino* badge, white shirt, sleeve garters, black bow tie | Shoe deal, pitch, chip cutting, roulette spin, stick work, baccarat squeeze, clearing hands at every rotation | Card and shoe foley |
+| Mrs. Tusk and Mr. Marlowe | Pit bosses, day and night | Charcoal suit, gold name bar, earpiece | Slow patrol with paws behind the back, the long stare, the beckon | Distinct rhythmic voices |
+| Boulder, Brick, Gravel and Pebble | Security guards | Black blazers, radios, heavy build | Heavy in-step walk, the surround, the escort with a paw on your shoulder | Radio chime |
+| Officer Doze | The time-out room's guard | Uniform, newspaper | Reads, nods off, points at the door | Newspaper rustle |
+| Primrose | Casino host | Gold-trimmed jacket | Moves backed-off players along with a smile | Greeting cue |
+| Spritz, Fizz and Lime | Cocktail servers | Trays, bow ties, a yuzu garnish on everything | Tray glide, swerve, tray spin | Tray and glass foley |
+| Penny | Cashier | Green visor behind brass bars | Counting, stamping, sliding chip racks | Chip clicks |
+| Ms. Ledger | Staff office, keeps the resort’s work records | Cardigan and clipboard | Clipboard tap, stamping a time card | Stamp and paper foley |
+| The Baroness and Admiral Reed | VIP whales | A fur stole and a cigarillo; a blazer and a cigar | Cigar puff, smoke ring, ash tap, chip toss to the dealer | Room ambience |
+| The Big Cheese | Loan shark with booths in the Citrus Bar and VIP lounge | Grey double-breasted suit, pinky ring, the biggest capybara in the building | Counting bills, coin flip, the slow beckon, the envelope slide | Low, measured syllables |
+| Knuckles, Pinstripe, Mudslide, Lefty and The Accountant | Enforcers | Fedoras and two-tone shoes, each in a signature suit | Swagger, pillar lean, path block, and each one's tell | A distinct voice for each |
+| Regulars, tour groups and onsen guests | NPC gamblers and guests | Loud shirts, sun hats, matching tour caps, bathrobes | Cheer, groan, high-five, lever pull, soak with a yuzu on the head | Crowd ambience |
 
 **Working floor.** Clover starts at blackjack, Basil at roulette, Fennel on the craps stick, Sorrel at VIP baccarat, Truffle at the carnival tables and Tansy at Big Six. Tansy also works Keno. Supporting dealers and relief crews cover each live table and staffed counter. Craps has a stick dealer, two base dealers and a box person. A guest can watch a relief dealer approach, show empty paws and take over before the outgoing dealer steps away. About one post changes hands every five minutes of active resort time. A pause stops the schedule.
 
 The Big Cheese spends about twenty active minutes in each booth and walks between them through the two room entrances. The Baroness and Admiral Reed have a cigarillo and a cigar in the VIP lounge, with ashtrays on the tables. Staff actions on the public floor include greeting, scanning and preparing. Open the [cast rehearsal](https://creditunionfruitfly.github.io/capycasino/?lookdev=cast) to inspect a station or actor. Choose a repertoire and action, then use **Replay** to watch the sequence or **Hold contact** to inspect a grip. The handoff and booth controls advance the rehearsal clock independently of the saved run. Card, dice and wheel rehearsals use neutral props. Future game engines will supply their seeded result before the animation begins.
 
-Characters speak in text bubbles over capybara sounds, never in words. Names are nicknames; no character uses an ethnic accent or stereotype.
+Mrs. Tusk, Mr. Marlowe, the five enforcers and the Big Cheese offer conversations at their current floor positions. Approach and choose **Talk** or press T. Pick a topic, chat, open the Directory or say goodbye from the pie menu. The arrow keys focus a wedge and Enter selects it. Tap the dialogue cloud to finish a line or press Escape to leave. Dialogue pauses the floor and never changes a wager, Heat or debt.
 
 **NPC gamblers.** Each one has a bankroll, a favorite game or machine family, a session length, a bet style and a superstition or two. They walk in small groups of three to eight, a nod to the social groups real capybaras live in, sit down, play by the same rules engines you do, tip, cheer, groan and leave. Because they really play, must-hit-by meters really climb while you watch, which is what makes slot scouting possible.
 
@@ -294,11 +294,11 @@ You can count however you like, in your head or on paper. The detector only sees
 | 25, noticed | The pit boss drifts over, head turning to follow you; the dealer calls "checks play" when your bet jumps; penetration at your table drops from 75% to 65% |
 | 50, watched | The dealer shuffles whenever you raise; no mid-shoe entry for you; comps stop |
 | 75, backed off | The pit boss asks you to flat-bet or leave the game; at slots, Primrose moves you along |
-| 100, surrounded | A guard barks, two to four guards and the pit boss close in, and they escort you to time out |
+| 100, surrounded | A radio chimes, two to four guards and the pit boss close in, and they escort you to time out |
 
 **Cooling off.** Heat falls one point per minute of play without signals, three times faster in the onsen. Tipping a dealer takes off 2 (at most once every five minutes), and five minutes at a game with no advantage path (plain slots, keno, Big Six) takes off 3.
 
-**The surround.** One guard barks. Two to four guards walk to a ring 1.2 m around you, the pit boss steps in front and beckons, and your controls lock. The camera cuts to a grainy security-camera angle for the escort, then to a wide shot of the time-out room.
+**The surround.** One radio chimes. Two to four guards walk to a ring 1.2 m around you, the pit boss steps in front and beckons, and your controls lock. The camera cuts to a grainy security-camera angle for the escort, then to a wide shot of the time-out room.
 
 **Time out.** The first time out lasts 5 minutes; each later one in the same run adds 5 (5, 10, 15 and so on). Paying 1,000 CB$ skips it at any point, if you have it. The timer runs on the play-time clock, so it pauses with the game. The room holds the only clock in the building, a bench, CCTV monitors showing the floor live, and Officer Doze with his paper. On release, Heat drops to 25 and he points you to the door.
 
@@ -418,7 +418,7 @@ A perfect shift pays for one time-out skip. Ten perfect shifts earn 10,000 CB$ i
 - **Choosing a seat.** Hover over a game with a chair or stool to give that station a slight, steady glow. Click or tap the station to take a seat. At a bank, each cabinet has its own stool and highlight. In the Keno Lounge and Sportsbook, select the gaming booth to face the board. A camera drag keeps its usual look control. The nearby interaction also supports E or Enter.
 - **Sitting down.** The capy approaches the seat, turns to face the game and lowers into the chair. An eased 0.6-second camera move carries the view from behind the capy to seated eye height. At a physical table the felt fills the foreground. At a cabinet the player's own screen or reels face the camera. Reduced motion uses a direct camera cut.
 - **Leaving.** While seated, **Leave** sits in the bottom-right corner, on the same side as **Menu**. Leave or Escape returns the player to the aisle and restores the third-person camera and walking controls. The seating interaction places no bet and starts no round.
-- **Table controls.** The preview supports pointer, touch and keyboard. Number keys 1–7 select chip denominations. At blackjack, H and S select Hit and Stand. Future playable games can add D, P and R for double, split and surrender at blackjack, and Space to spin or deal where appropriate.
+- **Table controls.** Use touch, pointer or keyboard. Number keys select the visible chip denominations in order. H, S and D select Hit, Stand and Double when available.
 - **Scripted moments:** the surround switches to the security-camera angle for the escort; the time-out room is a fixed wide shot; enforcer approaches frame the enforcer over your shoulder before the battle screen.
 - **Phones:** landscape only, with the orientation guard from [Platforms and tiers](#platforms-and-tiers). Every control has a touch target of at least 44 by 44 CSS pixels.
 
@@ -472,7 +472,7 @@ A perfect shift pays for one time-out skip. Ten perfect shifts earn 10,000 CB$ i
   - **Player (16):** chip shuffle, phone check, yawn, small win, big win, groan, slump, tip the dealer, cash in at the cage, eat watermelon, soak, paws up at the surround, escorted walk, bench sit, stretch on release, put on uniform.
   - **Dealers (20):** shoe deal, single-deck pitch, burn card, peek for blackjack, flip hole card, chip cut and stack, color-up, pay out, sweep, riffle, strip, box the deck, roulette spin and ball launch, place the dolly, clear the layout, stick push and pull, baccarat squeeze, wheel spin, keno draw, clearing hands, tap out and step in.
   - **Pit bosses (6):** patrol, arms crossed, earpiece touch, stare, beckon, clipboard note.
-  - **Guards (5):** in-step walk, step into the ring, bark, shoulder escort, door point.
+  - **Guards (5):** in-step walk, step into the ring, radio signal, shoulder escort, door point.
   - **Servers (5):** tray glide, take an order, serve, swerve, tray spin.
   - **Whales (6):** strut, cigar puff, smoke ring, ash tap, chip toss, bored yawn.
   - **The Big Cheese (6):** booth sit, count bills, coin flip, cigar puff, slow beckon, envelope slide.
@@ -486,7 +486,7 @@ A perfect shift pays for one time-out skip. Ten perfect shifts earn 10,000 CB$ i
 
 ## Audio and music spec
 
-**The room.** The ear should know where you are with your eyes closed: chiming slots, clacking chips, a band down the hall, water and birdsong by the onsen, and a guard's bark when you've pushed too far.
+**The room.** The ear should know where you are with your eyes closed: chiming slots, clacking chips, a band down the hall, water and birdsong by the onsen, and a guard’s radio chime when you've pushed too far.
 
 **The slot chorus.** The legend that every slot machine plays in C is half true: IGT has said its original sounds "were centered in the key of C", and that this went away with themed content. Capy Casino keeps the legend on purpose. Idle slot chimes sit in C major pentatonic, each machine family has its own three-to-five-note motif in C, and the score favors keys that blend with it (C, F, G, A minor, D minor).
 
@@ -531,78 +531,15 @@ A perfect shift pays for one time-out skip. Ten perfect shifts earn 10,000 CB$ i
 
 **Foley (Composer).** Chips: clay clacks, stacking, cutting, a riffle in the paw. Cards: the shoe slide, a pitch across the felt, a flip, a baccarat squeeze. Roulette: the ball launch, its orbit, the rattle through the frets, the drop. Craps: dice off the back wall, the stick. Big Six: the leather clapper ticking past the pegs. Keno: the ball blower. Slots: reel spin, stop clunks, the bill acceptor's whir, the ticket printer. The cage: the bill counter and the stamp. The onsen: water, steam and a bamboo water fountain. The lounge: ice, shakers and glass clinks. Cigars: the lighter, the draw and the exhale. Plus room tone per zone, chairs, doors, an elevator chime and a wordless PA chime.
 
-**Mix.** Buses for music, effects, voices, ambience and UI, with sliders for each and a mono option. Music ducks a little under voices and stingers. Sounds follow their source through a `PannerNode` (HRTF on desktop, equal-power on phones). Every important sound has a caption, such as "[guard barks]" or "[enforcer approaching]".
+**Mix.** Buses for music, effects, voices, ambience and UI, with sliders for each and a mono option. Music ducks a little under voices and stingers. Sounds follow their source through a `PannerNode` (HRTF on desktop, equal-power on phones). Every important sound has a caption, such as "[radio chimes]" or "[enforcer approaching]".
 
-### Capybara sounds from ElevenLabs
+### Generated speech and interaction sounds
 
-The project owner makes every capybara sound with [ElevenLabs Sound Effects](https://elevenlabs.io/docs/eleven-creative/playground/sound-effects) and drops the downloads into `audio/sfx/capy/src/` under the names below. The Composer prepares them for the game; agents never generate, replace or re-synthesize them.
+Composer synthesizes original nonverbal syllables for each speaker. The authored dialogue in `data/conversations.json` and the voice profiles in `audio/dialogue.json` share speaker IDs with the cast. Each phrase uses that character’s pitch, rhythm and articulation. A common schedule times the visible text and sound, including punctuation and breath pauses.
 
-Capybaras bark, chirp, whistle, huff and purr. Adults bark when threatened, and pups whistle when separated, a call adults answer within seconds. The set below covers those calls, the cast's personal voices, and the sounds capybara bodies make: chewing, footsteps and water.
+Voices have their own volume control and gently duck the music. Skipping, changing topic or leaving stops the previous phrase immediately. The written line remains available with audio muted, blocked or still loading. Reduced motion reveals it immediately. Screen readers receive the complete line once. Use an original, illustrated cream cloud at the bottom of the screen with a speaker nameplate and live text.
 
-**Making them (owner).** ElevenLabs settings as of October 2026:
-
-1. Use a paid plan. ElevenLabs says free-plan output has no commercial license and must credit ElevenLabs.
-2. Paste a prompt and set its duration from the table. Turn on **Looping** only for names ending in `_loop`.
-3. Start with **Prompt influence** at its 30% default. If takes drift (music, voices, a dog, a pig or a guinea pig), raise it toward 80%; if all four takes sound alike, lower it.
-4. Each generation returns four takes. Keep as many as the Takes column says, named `_01`, `_02` and `_03`. For a character's own voice, keep takes that sound like the same animal.
-5. Download one-shots as WAV (48 kHz). ElevenLabs offers looping effects as MP3 only, so loops arrive as `.mp3`. If a loop's seam is audible, generate the same prompt without Looping, download it as WAV under the same `_loop` name, and the Composer will cut the loop.
-6. Every prompt follows one pattern: the recording style, the source and its action, then what you should hear. If you write your own, describe sounds literally. Avoid "no music" or "no noise" (naming a sound can invite it) and comparisons such as "like a dog". Never name real people, films or games.
-
-**Names:** `sfx_capy_[<who>_]<sound>[_<detail>][_loop]_<nn>.<wav|mp3>`, lowercase with underscores. `<who>` is a character's id in `data/cast.json` and marks that character's own voice; `<nn>` is the take number. The tables show take `_01`.
-
-**Core set** (needed by M1)
-
-| File | Seconds | Takes | Prompt |
-| --- | --- | --- | --- |
-| `sfx_capy_bark_alarm_01.wav` | 1 | 3 | Close-mic recording of an adult capybara giving one short, sharp, gruff alarm bark, isolated. |
-| `sfx_capy_bark_double_01.wav` | 1.5 | 2 | Close-mic recording of an adult capybara giving two quick, gruff barks in a row, alert and annoyed, isolated. |
-| `sfx_capy_whistle_call_01.wav` | 1 | 3 | Close-mic recording of a capybara giving a high, thin, nasal whistle that rises at the end, isolated. |
-| `sfx_capy_whistle_pup_01.wav` | 1.5 | 3 | Close-mic recording of a young capybara pup giving a series of short, high, plaintive whistles, isolated. |
-| `sfx_capy_chirp_contact_01.wav` | 1 | 3 | Close-mic recording of a capybara making soft, quick chirps and clicks while grazing calmly with others, isolated. |
-| `sfx_capy_chirp_happy_01.wav` | 1 | 3 | Close-mic recording of a capybara giving a bright little run of chirps, curious and friendly, isolated. |
-| `sfx_capy_huff_short_01.wav` | 0.5 | 3 | Close-mic recording of a capybara giving one short, breathy huff through its nose, isolated. |
-| `sfx_capy_huff_grumble_01.wav` | 1.5 | 3 | Close-mic recording of a capybara giving a low run of grumbling nasal huffs and grunts, irritated, isolated. |
-| `sfx_capy_purr_loop_01.mp3` | 8 | 1 | Close-mic recording of a relaxed capybara purring: a soft, low, rhythmic clicking purr from the throat, steady, isolated. |
-| `sfx_capy_purr_short_01.wav` | 1.5 | 2 | Close-mic recording of a content capybara giving a short burst of soft, clicking purrs, isolated. |
-| `sfx_capy_sniff_01.wav` | 1 | 2 | Close-mic recording of a capybara sniffing curiously: quick, short sniffs through a broad nose, isolated. |
-| `sfx_capy_yawn_01.wav` | 2 | 2 | Close-mic recording of a sleepy capybara yawning wide, ending with a soft squeak, isolated. |
-| `sfx_capy_sigh_01.wav` | 1.5 | 2 | Close-mic recording of a capybara letting out a long, slow, contented sigh through its nose, isolated. |
-| `sfx_capy_chew_grass_loop_01.mp3` | 6 | 1 | Close-mic recording of a capybara chewing fresh grass: steady, crisp munching and the soft tearing of blades, isolated. |
-| `sfx_capy_chew_watermelon_01.wav` | 3 | 2 | Close-mic recording of a capybara biting into a slice of watermelon: wet, juicy crunching and small slurps, isolated. |
-| `sfx_capy_steps_tile_loop_01.mp3` | 4 | 1 | Close-mic recording of a heavy, short-legged animal walking slowly across polished stone tiles: soft padded footfalls with faint claw taps, isolated. |
-| `sfx_capy_steps_carpet_loop_01.mp3` | 4 | 1 | Close-mic recording of a heavy, short-legged animal walking slowly across thick carpet: soft, muffled padded footfalls, isolated. |
-| `sfx_capy_water_enter_01.wav` | 2 | 2 | Close-mic recording of a capybara slipping slowly into a warm pool: a gentle splash and water lapping at the edge, isolated. |
-| `sfx_capy_water_paddle_loop_01.mp3` | 6 | 1 | Close-mic recording of a capybara swimming slowly: soft, steady paddling and small ripples, isolated. |
-| `sfx_capy_water_shake_01.wav` | 1.5 | 2 | Close-mic recording of a wet capybara shaking water from its coat: a quick spray of droplets, isolated. |
-| `sfx_capy_bubbles_01.wav` | 2 | 2 | Close-mic recording of a capybara breathing out underwater: a short stream of bubbles rising to the surface, isolated. |
-
-**The cast and the crowd** (needed by M3)
-
-| File | Seconds | Takes | Prompt |
-| --- | --- | --- | --- |
-| `sfx_capy_bigcheese_huff_laugh_01.wav` | 2 | 3 | Close-mic recording of a large old capybara giving a slow, deep, gravelly run of huffs that rise and fall like a low chuckle, isolated. |
-| `sfx_capy_bigcheese_grunt_01.wav` | 1 | 2 | Close-mic recording of a large old capybara giving one deep, satisfied grunt, isolated. |
-| `sfx_capy_knuckles_grunt_01.wav` | 1.5 | 3 | Close-mic recording of a big, heavy capybara giving a low, rumbling grunt and a gruff huff, menacing, isolated. |
-| `sfx_capy_pinstripe_chirp_smug_01.wav` | 1 | 3 | Close-mic recording of a sleek capybara giving a smug, rising double chirp, isolated. |
-| `sfx_capy_mudslide_huff_slow_01.wav` | 1.5 | 2 | Close-mic recording of a sluggish capybara giving a slow, lazy huff and a sleepy grunt, isolated. |
-| `sfx_capy_lefty_chatter_01.wav` | 1.5 | 3 | Close-mic recording of a nervous capybara chattering its teeth with rapid, quiet clicks, isolated. |
-| `sfx_capy_accountant_click_01.wav` | 1 | 2 | Close-mic recording of a small capybara giving three precise, dry clicks of its teeth, evenly spaced, isolated. |
-| `sfx_capy_pitboss_bark_low_01.wav` | 1 | 3 | Close-mic recording of an older capybara giving one deep, stern, low bark, isolated. |
-| `sfx_capy_guard_bark_loud_01.wav` | 1 | 3 | Close-mic recording of a big capybara giving one loud, booming alarm bark, isolated. |
-| `sfx_capy_dealer_chirp_polite_01.wav` | 0.5 | 3 | Close-mic recording of a capybara giving one short, polite, bright chirp, isolated. |
-| `sfx_capy_whale_purr_deep_loop_01.mp3` | 8 | 1 | Close-mic recording of a very large, contented capybara purring deeply and slowly, isolated. |
-| `sfx_capy_crowd_rest_loop_01.mp3` | 10 | 1 | Field recording of a small group of capybaras resting together: scattered soft chirps, clicks, whistles and huffs, relaxed, isolated. |
-| `sfx_capy_crowd_cheer_01.wav` | 2 | 2 | Close recording of a small group of capybaras reacting excitedly: a burst of rapid chirps, whistles and squeaks, isolated. |
-| `sfx_capy_crowd_groan_01.wav` | 2 | 2 | Close recording of a small group of capybaras reacting with disappointment: falling huffs and low grunts together, isolated. |
-
-That is 35 prompts and 77 files, about 2.4 minutes of audio in all.
-
-**Preparing them (Composer, then Engine Engineer)**
-
-- **Import:** `tools/audio/import-sfx.ts` trims silence to a 10 ms pre-roll and removes DC and rumble below 20 Hz. For MP3 loops it trims MP3 padding and crossfades the seam over 20 ms if it clicks. It levels every file to the same loudness (−20 LUFS maximum momentary, true peak at most −1 dBTP) so the mix, not the files, sets levels, and it writes each `.prov.yaml` sidecar (prompt, settings, date, plan).
-- **Encode:** mono Opus at 48 kbps (`.webm`) plus an AAC copy (`.m4a`) in `public/assets/audio/sfx/capy/`. The loader decodes a tiny Opus probe at boot and switches to AAC if it fails, since WebM Opus support in older Safari is patchy.
-- **Manifest:** `audio/sfx/capy/manifest.json` maps each sound to its events, caption, loop points and takes. `npm run audio:check` fails on misnamed files and missing sidecars and lists files not yet delivered as pending (a warning until M7, then a failure), so it doubles as the owner's to-do list. Missing sounds play as silence, so the game runs before every file arrives.
-- **Playback:** sounds play from decoded `AudioBuffer`s; loops use the manifest's `loopStart` and `loopEnd`. Each trigger picks a take with the audio system's seeded RNG (never the same take twice in a row) and varies playback rate by ±4% and gain by ±1.5 dB. Characters without a voice of their own share the core set at their `voicePitch` from `data/cast.json`.
+Rebuild the voice banks with `python3 tools/audio/make-dialogue.py` and the casino and interaction foley with `python3 tools/audio/make-station-foley.py`. Use the Effects bus for chip placement, menu selection and physical contacts. Validate assets, cues, captions and provenance with `npm run audio:check` and audition the speakers in the development listen room.
 
 ## UI spec
 
@@ -627,11 +564,15 @@ That is 35 prompts and 77 files, about 2.4 minutes of audio in all.
 
 ### Table-game design language
 
-The **upper bar** answers “What is on the table?” Place the player's visible hand and total beside the dealer's exposed cards and showing total. In blackjack, for example, a ten and a six read as 16 and the dealer's exposed nine reads as 9 showing. Keep the hole card face down. Baccarat names the two sides Player and Banker. The poker room shows private cards and the board. A wheel or dice table can show its previous result with a label. Live games will read this bar from the same public state as the objects rendered on the felt.
+**Physical tables and poker.** Choose a chip on the rail, then click or tap a betting spot. Repeated taps add chips. Tap a placed denomination to remove one chip of that value. Removing the last chip cancels the draft. A draft spends nothing and draws nothing. Deal, Roll, Spin or Buy in locks the wager. Leave discards only uncommitted chips. Committed rounds resume at the same seat.
 
-The **lower bar** answers “What can I choose?” Group the game's decisions together, then show the selected chip denomination and the accumulated wager as separate values. The rail carries 5, 25, 100, 500, 1,000, 5,000 and 25,000 CB$ chips. Selecting a denomination sets the value of the next chip. Each added chip increases the preview wager. Clear returns it to zero. At blackjack the player can select Hit or Stand. At baccarat they choose a side. Wheel and dice tables offer bet selections appropriate to their layouts.
+Each spot must meet its own limits. Compatible positions share one draw, one reservation and one net result. The posted maximum applies across main positions. The preview includes required matching stakes and side wagers. Craps carries working contracts and lets the guest add chips before the next roll, with odds capped at the underlying stake.
 
-Both bars share a straight edge, a restrained brass border and the resort's high-contrast type. Use ranks and suit glyphs as well as color. Give touch controls at least 44 × 44 CSS pixels and keep **Leave** accessible at phone widths. In the current **Preview**, hands and scores are authored examples. Highlighting a decision leaves the example in place. Leaving the seat clears the choices and the preview wager. The guest's saved CB$ balance is independent.
+**Electronic tables.** Stadium Baccarat, Stadium Roulette, Rapid Roulette and Bubble Craps retain editable numeric stakes. Reel slots and ticket games keep their existing controls. Video poker uses denomination chips.
+
+**Hands.** Show miniature cards grouped by player, dealer, Banker or board. Highlight the active split hand. Keep hidden cards face down. Cards themselves control holds, discards and the low hand in Pai Gow. Show only the available decisions and a compact stake, gross and net receipt. Keep four-color suits, keyboard and screen-reader controls, 44 × 44 CSS pixel touch targets and Leave available.
+
+**Cabinets.** Preload branded marquees and still screens for all eleven reel titles and three video poker titles before guests walk onto the floor. Show idle mechanical strips at rest or a representative video screen. Live play takes over when ready. The idle image never advances an RNG, changes a meter or signals a payout.
 
 ## Asset pipeline spec
 
@@ -642,7 +583,7 @@ Both bars share a straight edge, a restrained brass border and the resort's high
 - **Textures:** lightmaps at 2048² per zone on desktop and 1024² on phones (KTX2 UASTC, RGBM); felt fiber noise at 256², tiling; the card atlas at 2048² on desktop and 1024² on phones; zone cubemaps at 256². Neon signs are tube meshes, not textures.
 - **Optimization:** `gltf-transform` (weld, dedup, prune, quantize, meshopt, KTX2), then the Khronos glTF-Validator with zero errors allowed.
 - **Test pages (behind flags):** `/?lookdev=<asset>` renders any asset under the game's lights; `/?listen=<cue>` auditions any music cue; `/?table=<game>` seats you straight at a game; `/?heat=<n>` and `/?owe=<CB$>` start a run already hot or in debt.
-- **Provenance:** every asset carries a `<asset>.prov.yaml` sidecar (source, tool, date, license, author role). CI rejects missing sidecars and licenses outside `tools/provenance/allowlist.yaml` (for example `original`, `CC0-1.0`, `OFL-1.1` and `elevenlabs-paid`).
+- **Provenance:** every asset carries a `<asset>.prov.yaml` sidecar (source, tool, date, license, author role). CI rejects missing sidecars and licenses outside `tools/provenance/allowlist.yaml` (for example `original`, `CC0-1.0`, and `OFL-1.1`).
 
 ## Performance budgets
 
@@ -701,7 +642,7 @@ capycasino/
 ├── data/                   # games.json, heat.json, debt.json, jobs.json, cast.json, economy.json, flags.json (Master)
 ├── art/                    # Blender sources, concepts, palette, rig, clips, bakes, sprites (Artist; Git LFS)
 ├── audio/                  # MIDI cues, SF3 bank sources, foley, cues.json (Composer)
-│   └── sfx/capy/           # owner's ElevenLabs capybara sounds (src/) and manifest.json
+│   └── dialogue.json       # speaker timbres, syllables and timing
 ├── public/assets/          # built, engine-ready output of the pipelines (Git LFS)
 ├── tools/
 │   ├── engine/             # Vite plugins, economy simulation
@@ -732,7 +673,7 @@ npm run math:nightly  # the nightly run: 20,000,000 rounds per game
 npm run test:e2e      # Playwright smoke test with screenshots
 npm run test:live     # the same smoke test against the live Pages build
 npm run assets        # art/ -> public/assets/ (needs Blender, KTX-Software)
-npm run audio:check   # validate MIDI cues, the SoundFont and the capybara sounds; render Opus fallbacks
+npm run audio:check   # validate MIDI cues, the SoundFont and generated speech and interaction foley
 npm run sim:economy   # replay runs against data/*.json: loans, labor, time outs, comps
 ```
 
@@ -828,7 +769,7 @@ The build spends two banked weekly Codex allowances (A and B), each split by mil
 | M0 Bootstrap | A | 5% | Repo seeded from the tuxedocafe baseline and renamed; CI/CD and `math.yml` live; the light-test room (a felt table, a brass rail, a neon sign, 12 point lights and a walking capsule) runs at 60 fps on desktop and phone with `GouraudMaterial`, live on Pages with `/m0/` frozen |
 | M1 Opening night | A | 25% | Name entry and run seeds; the main pit, cage and lobby blocked out; third-person walk and seat transitions; blackjack and single-zero roulette on tested rules engines with Rules & Odds cards; CB$, cash-out and saves; placeholder capybaras on the shared rig |
 | M2 Slot floor | A | 25% | Video slots, steppers, *Lily Pad Link*, *Yuzu Collector* and Jacks or Better; NPC gamblers playing real sessions; Heat with every blackjack and slot signal; the surround and the time-out room |
-| M3 The Big Cheese | A | 25% | The booth, spots, vig and juice; enforcers on schedule; the 2D poker battle with tells, items and Lefty's palm; the kill screen; capybara voices in |
+| M3 The Big Cheese | A | 25% | The booth, spots, vig and juice; enforcers on schedule; the 2D poker battle with tells, items and Lefty's palm; the kill screen; character dialogue |
 | Reserve | A | 20% | Fixes and spill-over |
 | M4 Shift work | B | 15% | Eight modal arcade gigs with two-minute shifts, ranks, wages and assists |
 | M5 Full pit | B | 25% | Craps and crapless craps; baccarat and EZ Baccarat with the edge-sort deck; Spanish 21 and Free Bet; the carnival games; both Pai Gows; Casino War; double-zero and la partage roulette; the VIP lounge; every edge green nightly |
@@ -849,8 +790,8 @@ Modeling, animation and composing happen in Blender and a DAW. Codex builds and 
 - Rendering: [Gouraud shading](https://en.wikipedia.org/wiki/Gouraud_shading); [three.js MeshLambertMaterial](https://threejs.org/docs/pages/MeshLambertMaterial.html); [three.js WebGPURenderer manual](https://threejs.org/manual/en/webgpurenderer); [Neon sign](https://en.wikipedia.org/wiki/Neon_sign)
 - Casino math: Wizard of Odds [house edge table](https://wizardofodds.com/gambling/house-edge/), [blackjack](https://wizardofodds.com/games/blackjack/), [baccarat](https://wizardofodds.com/games/baccarat/), [roulette](https://wizardofodds.com/games/roulette/), [Mississippi Stud](https://wizardofodds.com/games/mississippi-stud/), [Face Up Pai Gow Poker](https://wizardofodds.com/games/face-up-pai-gow-poker/), [Sic Bo](https://wizardofodds.com/games/sic-bo/), [Big Six](https://wizardofodds.com/games/big-six/); Las Vegas Advisor on [crapless craps](https://www.lasvegasadvisor.com/question/crapless-craps/)
 - Dealers and heat: [Ohio Adm. Code 3772-11-05, hand clearing](https://codes.ohio.gov/ohio-administrative-code/rule-3772-11-05); [Casino.org on spotting counters](https://www.casino.org/blog/how-do-casinos-spot-and-catch-card-counters/); [Card counting](https://en.wikipedia.org/wiki/Card_counting); [CDC Gaming on persistence and slot vultures](https://cdcgaming.com/commentary/frank-floor-talk-persistence-and-slot-vultures/); [Vital Vegas on vultures](https://www.casino.org/vitalvegas/?p=41698); [Loan shark](https://en.wikipedia.org/wiki/Loan_shark)
-- Capybaras: [Capybara](https://en.wikipedia.org/wiki/Capybara); [Izu Shaboten Zoo](https://en.wikipedia.org/wiki/Izu_Shaboten_Zoo); [Yuzu bath](https://en.wikipedia.org/wiki/Yuzu_bath); [Spoon & Tamago on the capybara bath](https://spoon-tamago.com/capybara-hot-bath-40-year-anniversary/); [capybara whistle calls (Brazilian Journal of Biology)](https://scielo.br/j/bjb/a/BQDG6LSCb7GtZ8XsybVpZjv/abstract/?lang=en)
-- Sound: [slot machines and the key of C](https://kiwix.lema.org/skeptics.stackexchange.com_en_all_2023-11/questions/6041/do-slot-machines-play-in-the-key-of-c); [University of Waterloo on winning sounds](https://uwaterloo.ca/news/what-does-winning-sound-you); [Exotica](https://en.wikipedia.org/wiki/Exotica); [spessasynth_core](https://cdn.jsdelivr.net/npm/spessasynth_core@4.3.5/README.md); [MuseScore General SoundFont](https://musescore.org/en/handbook/soundfonts); ElevenLabs [Sound Effects guide](https://elevenlabs.io/docs/eleven-creative/playground/sound-effects), [capabilities](https://elevenlabs.io/docs/overview/capabilities/sound-effects) and [commercial-use FAQ](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform); [WebKit bug 238546: WebM Opus in Safari](https://bugs.webkit.org/show_bug.cgi?id=238546)
+- Capybaras: [Capybara](https://en.wikipedia.org/wiki/Capybara); [Izu Shaboten Zoo](https://en.wikipedia.org/wiki/Izu_Shaboten_Zoo); [Yuzu bath](https://en.wikipedia.org/wiki/Yuzu_bath); [Spoon & Tamago on the capybara bath](https://spoon-tamago.com/capybara-hot-bath-40-year-anniversary/)
+- Sound: [slot machines and the key of C](https://kiwix.lema.org/skeptics.stackexchange.com_en_all_2023-11/questions/6041/do-slot-machines-play-in-the-key-of-c); [University of Waterloo on winning sounds](https://uwaterloo.ca/news/what-does-winning-sound-you); [Exotica](https://en.wikipedia.org/wiki/Exotica); [spessasynth_core](https://cdn.jsdelivr.net/npm/spessasynth_core@4.3.5/README.md); [MuseScore General SoundFont](https://musescore.org/en/handbook/soundfonts); [WebKit bug 238546: WebM Opus in Safari](https://bugs.webkit.org/show_bug.cgi?id=238546)
 - Ratings and law: [ESRB ratings guide](https://www.esrb.org/ratings-guide/); [Game Developer on Balatro's PEGI rating](https://www.gamedeveloper.com/business/balatro-s-contentious-pegi-18-rating-has-been-amended-thanks-to-mitigating-fantastical-elements-); [PC Gamer on the same](https://pcgamer.com/games/card-games/balatro-finally-escapes-its-silly-18-age-rating-pegi-promises-a-more-granular-set-of-classification-criteria-for-gambling-themed-games-in-the-future); [Google Play real-money gambling policy](https://support.google.com/googleplay/android-developer/answer/9877032); [Kater v. Churchill Downs (Justia)](https://law.justia.com/cases/federal/appellate-courts/ca9/16-35010/16-35010-2018-03-28.html)
 - Platform and pipeline: [WebKit bug 257695: orientation lock](https://bugs.webkit.org/show_bug.cgi?id=257695); [Codex pricing and usage](https://learn.chatgpt.com/docs/pricing.md); [Codex AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md.md); GitHub Pages [limits and terms](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) and [public-site warning](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site); [GITHUB_TOKEN and dispatch](https://docs.github.com/en/actions/concepts/security/github_token); [Git LFS billing](https://docs.github.com/billing/managing-billing-for-git-large-file-storage/about-billing-for-git-large-file-storage); [Vite static deploy](https://vite.dev/guide/static-deploy)
 
@@ -862,9 +803,9 @@ Modeling, animation and composing happen in Blender and a DAW. Codex builds and 
 
 **Game names.** Several carnival games on the floor spec (for example Three Card Poker, Ultimate Texas Hold'em, Let It Ride, Mississippi Stud, Spanish 21, Free Bet Blackjack and EZ Baccarat) are trademarked names held by casino-game companies, and some of their rules may still be patented. The game uses its own working display names, and the owner should check names and rules with counsel before commercial release. This README is not legal advice.
 
-**Originality.** Capy Casino, its characters, art, music and writing are original. No real casinos, resorts, zoos, brands or people are depicted; the onsen and the yuzu bath are a tribute to a real capybara tradition, not a depiction of any real place. House-edge figures come from the published sources above. The capybara sounds are made by the project owner with ElevenLabs on a paid plan, which ElevenLabs says includes a commercial license.
+**Originality.** Capy Casino, its characters, art, music and writing are original. No real casinos, resorts, zoos, brands or people are depicted; the onsen and the yuzu bath are a tribute to a real capybara tradition, not a depiction of any real place. House-edge figures come from the published sources above. Composer generates the character voices and interaction sounds from original models.
 
-**Tone.** Enforcers loom and the kill screen is a newspaper joke; no weapons, injuries or bodies are shown. Characters speak through capybara sounds and text, with no ethnic accents or stereotypes.
+**Tone.** Enforcers loom and the kill screen is a newspaper joke; no weapons, injuries or bodies are shown. Characters use synthesized syllables and readable text, with no ethnic accents or stereotypes.
 
 If gambling stops being fun for you or someone you know, a local problem-gambling helpline can help.
 

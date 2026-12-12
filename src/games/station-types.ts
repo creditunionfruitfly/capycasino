@@ -20,6 +20,10 @@ export interface Piece {
   value: string;
   values?: string[];
 }
+export interface SpotStake {
+  bet: string;
+  stakeCents: number;
+}
 export interface GameStep {
   pieces: Piece[];
   grossCents?: number;
@@ -35,6 +39,7 @@ export interface StationRound {
   profileVersion?: number;
   bet: string;
   stakeCents: number;
+  spots?: SpotStake[];
   step: number;
   pieces: Piece[];
   actions: string[];
@@ -45,6 +50,7 @@ export interface StationState {
   tick?: number;
   runSeed?: string;
   selection?: string[];
+  spots?: SpotStake[];
   sideBets?: Record<string, number>;
   sequence: number;
   memory: JsonObject;
@@ -52,6 +58,7 @@ export interface StationState {
   round?: StationRound;
 }
 export interface GameAdapter {
+  spotBets?(profile:TableProfile, station:StationState): readonly string[];
   start(profile:TableProfile, bet:string, stakeCents:number, rng:Rng, state:StationState):GameStep;
   act?(profile:TableProfile, round:StationRound, action:string, rng:Rng, state:StationState):GameStep;
 }
@@ -61,5 +68,6 @@ export type PublicRound = Omit<StationRound,'privateState'>;
 export function visibleRound(r:PublicRound):PublicRound {
   const {id,profileId,profileVersion,bet,stakeCents,step,grossCents}=r;
   return {id,profileId,profileVersion,bet,stakeCents,step,grossCents,
+    ...(r.spots?{spots:r.spots.map(spot=>({...spot}))}:{}),
     pieces:r.pieces.map(p=>({...p,...(p.values?{values:[...p.values]}:{})})),actions:[...r.actions]};
 }

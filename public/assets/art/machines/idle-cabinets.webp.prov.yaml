@@ -1,0 +1,6 @@
+source: Original Capy Casino cabinet and court-face illustrations in art/machines/sources
+tool: tools/art/machines/idle.py using Pillow and the authored title sheets
+date: '2026-12-11'
+license: original
+author_role: artist
+settings: Fourteen fitted marquees and idle screens. Reels show virtual strip stop zero. Video poker displays five unplayed backs.

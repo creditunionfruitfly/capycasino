@@ -1,0 +1,6 @@
+source: Original glottal pulse and moving formant models for Knuckles
+tool: tools/audio/make-dialogue.py
+date: "2026-12-11"
+license: original
+author_role: composer
+notes: Twelve synthesized mono syllables with original consonant envelopes and seeded breaths.

@@ -96,13 +96,14 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
     cues.set(cue.station,cue);return true;
   }
   let activeGameStation:string|undefined;
-  const state={setGameStation(id?:string){activeGameStation=id==='craps-rail'?'craps-stick':id;},present,stats,lightAt,cigarTips:tips,smokeRings:rings,
+  const state={poses:[] as CastPose[],setGameStation(id?:string){activeGameStation=id==='craps-rail'?'craps-stick':id;},present,stats,lightAt,cigarTips:tips,smokeRings:rings,
     onContact(listener:(e:GripEvent)=>void){listeners.add(listener);return ()=>listeners.delete(listener);},
     update(runSeed:string,ticks:number,camera:PerspectiveCamera,reduced:boolean,diagnostics:boolean,guests:CastPose[] = []) {
       const frameStart=diagnostics?performance.now():0;
       if(seed!==runSeed){seed=runSeed;schedule=staffSchedule(roster,seed,layout);cues.clear();seen.clear();retryAfter.clear();}
       const tick=rehearsal?.tick(ticks)??ticks, poses=schedule(tick);
       if(!rehearsal)poses.push(...guests);
+      state.poses=poses;
       for(const p of poses) {
         const cue=p.station && cues.get(p.station);
         if(!cue || cue.tick>tick || (cue.actor && cue.actor!==p.actor)) continue;

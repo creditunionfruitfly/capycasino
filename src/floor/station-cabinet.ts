@@ -40,6 +40,7 @@ function drum(group:Group,art:HTMLImageElement,strip:number[],x:number) {
 
 export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLImageElement|undefined,
   pieces:Piece[],opt:ShowOptions,previous:number[],terminal=false) {
+  group.userData.cabinetArtReady=!!art;
   const id=opt.profileId,title=rules.titles[id as keyof typeof rules.titles],program=profiles.profiles[id as Program];
   const count=title?.strips.length??0,mechanical=count===3&&!terminal;
   const canvas=surface(768,480),mat=painted(canvas);
@@ -47,7 +48,7 @@ export function cabinet(group:Group,art:HTMLImageElement|undefined,courts:HTMLIm
   screen.rotation.x=terminal?-1.02:-.074;
   if (art&&!terminal) {
     const marquee=surface(512,128);marquee.drawImage(art,0,0,512,128,0,0,512,128);
-    plane(group,1.15,.255,0,1.994,.046,painted(marquee));
+    plane(group,1.17,.216,0,2.08,-.047,painted(marquee));
   }
   let handle:Mesh|undefined;
   const lever=new Group();

@@ -1,3 +1,5 @@
+import {buildChipLayout,chipGame,isCraps} from './chip-layout.ts';
+import {miniHands} from './mini-hands.ts';
 import flags from '../../data/flags.json' with {type:'json'};
 import returns from '../../data/floor-returns.json' with {type:'json'};
 import machines from '../../data/machine-rules.json' with {type:'json'};
@@ -87,10 +89,14 @@ function pieceLine(piece:Piece,tournament=false) {
   return span;
 }
 export interface TableView {
+  preview(stacks?:ReadonlyMap<string,number[]>,take?:(name:string,value:number)=>void):void;
   seat(station?:Station,index?:number):void;
   show(station:Station,p:ResolvedProfile,round:PublicRound|undefined,fresh:boolean,board:Piece[],lever:boolean):string|undefined;
 }
-export function bindStationPlay(session:RunSession, overrides:string[], view:TableView) {
+export function bindStationPlay(session:RunSession, overrides:string[], view:TableView, chipSound?:()=>void) {
+  let focusedCard:string|undefined;
+  let layout:ReturnType<typeof buildChipLayout>|undefined;
+  const pads=el('chip-board'),tray=el('chip-tray'),total=el('chip-total');
   const panel=el('station-game'),heading=el('station-title'),readout=el('station-result'),receipt=el('station-receipt');
   const actions=el('station-actions'),controls=el('station-betting'),stake=el<HTMLInputElement>('station-stake');
   const bet=el<HTMLSelectElement>('station-bet'),side=el('station-sides'),extras=el('station-extra'),notice=el('station-notice');
@@ -106,7 +112,15 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   function syncActions(){
     const remaining=Math.max(0,Math.ceil((dueTick-data().ticks)/30));
     countdown.textContent=remaining?' · Draw in '+remaining+'s':'';
-    actions.querySelectorAll('button').forEach(b=>b.disabled=busy || data().ticks<readyTick || remaining>0);
+    const locked=busy||data().ticks<readyTick||remaining>0;
+    actions.inert=locked;
+    actions.querySelectorAll<HTMLButtonElement>('button:not([data-low-hand])').forEach(b=>b.disabled=locked||!!layout?.problem());
+    pads.inert=tray.inert=busy;
+    readout.inert=locked;
+    if(!locked&&focusedCard){
+      if(document.activeElement===document.body&&!panel.hidden)readout.querySelector<HTMLButtonElement>('[data-card-index="'+focusedCard+'"]')?.focus();
+      focusedCard=undefined;
+    }
   }
   function display(round?:PublicRound,fresh=false,lever=false) {
     if(!station||!profile)return;
@@ -114,18 +128,47 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     const source=sourceFor(profile);
     const board=source?liveTableBoard(data().wagers['floor-meters']?.memory??{},source,data().ticks):[];
     const pieces=round?.pieces??board;
-    readout.replaceChildren(...pieces.map(piece=>pieceLine(piece,!!profile?.entryCents)));
-    if(!round&&!pieces.length)readout.textContent='Place your wager.';
+    panel.classList.toggle('empty-layout',chipGame(station,profile)&&!round&&!pieces.length);
+    const hasCards=pieces.some(piece=>piece.kind==='card');
+    readout.classList.toggle('has-hands',hasCards);
+    if(!hasCards)readout.replaceChildren(...pieces.map(piece=>pieceLine(piece,!!profile?.entryCents)));
+    if(!round&&!pieces.length&&!panel.classList.contains('empty-layout'))readout.textContent='Place your wager.';
     receipt.textContent=round?'Stake '+money(round.stakeCents)+(pending?' · In play':' · Gross '+money(round.grossCents!)+' · Net '+money(round.grossCents!-round.stakeCents)):'';
     dueTick=pending?Number(data().wagers[station.id]?.round?.privateState.dueTick??0):0;
     if(dueTick)receipt.append(countdown);
     receipt.dataset.result=pending?'pending':!round?'':round.grossCents!>round.stakeCents?'win':round.grossCents===round.stakeCents?'push':'loss';
     const label=profile.entryCents?'Start next session':profile.gameId==='poker-room'?'Buy in':profile.decisions.includes('Roll')?'Roll':profile.decisions.includes('Spin')?'Spin':ticket?'Buy ticket':'Deal';
-    controls.hidden=Boolean(pending);
     const revision=data().wagers[station.id];
+    const physical=chipGame(station,profile);
+    const editable=physical&&(!pending||isCraps(profile));
+    controls.hidden=physical||Boolean(pending);
+    pads.hidden=tray.hidden=total.hidden=!editable;
+    if(!editable||fresh||!layout)view.preview();
+    if(!editable)layout=undefined;
+    else if(!layout||fresh||lastDraw!==(round?round.id+'/'+round.step:'')){
+      layout=buildChipLayout(profile,revision,()=>data().balanceCents,(error,play)=>{
+        if(play){
+          chipSound?.();
+          view.preview(layout?.stacks,(name,n)=>{if(!busy)layout?.take(name,n);});
+        }
+        notice.textContent=error||(layout?.cost()?layout.problem():'');
+        syncActions();
+      });
+    }
     const choose=(name:string)=>void command(pending?name:undefined,revision?.sequence??0,revision?.round?.step??0);
-    const available=pending?round.actions:[label],compact=available.length>6;
+    const offered=pending?(editable?['Roll']:round.actions):[label];
+    const hands=hasCards?miniHands(readout,pieces,offered,choose,el<HTMLInputElement>('four-color-deck').checked):undefined;
+    const available=hands?.remaining??offered;
+    if(hasCards){
+      const chips=pieces.filter(p=>p.kind==='chips');
+      if(chips.length)readout.append(...chips.map(v=>pieceLine(v,!!profile?.entryCents)));
+    }
+    const compact=available.length>6;
     actions.replaceChildren(...(compact?available.slice(0,2):available).map(name=>button(name,()=>choose(name))));
+    if(hands?.confirm){
+      hands.confirm.dataset.lowHand='';
+      actions.append(hands.confirm);
+    }
     if(compact){
       const other=document.createElement('select');other.setAttribute('aria-label','Additional decisions');
       for(const name of available.slice(2))other.add(new Option(name,name));
@@ -149,7 +192,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     el('station-side-options').hidden=options.length===0;
   }
   function setProgram(p:ResolvedProfile){
-    ticket?.destroy();ticket=undefined;el<HTMLDetailsElement>('station-side-options').open=false;profile=p;panel.hidden=false;heading.textContent=p.title;
+    layout=undefined;ticket?.destroy();ticket=undefined;el<HTMLDetailsElement>('station-side-options').open=false;profile=p;panel.hidden=false;heading.textContent=p.title;
     stake.min=String(p.minCents/100);stake.max=String(p.maxCents/100);stake.step=String(p.stepCents/100);stake.value=stake.min;
     const main=p.bets.filter(b=>!p.sideBets || !Object.hasOwn(p.sideBets,b));
     bet.replaceChildren(...main.map(b=>new Option(b,b)));bet.parentElement!.hidden=main.length<=1;
@@ -168,13 +211,16 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
       const live=selected(currentStation);
       if(live && live.id!==p.id){setProgram(live);notice.textContent='The posted program has changed.';return;}
     }
-    if(!action && !stake.reportValidity())return;
-    if(!action && Array.from(side.querySelectorAll('input')).some(input=>!input.reportValidity()))return;
+    if(layout?.problem())return;
+    if(!layout&&!action && !stake.reportValidity())return;
+    if(!layout&&!action && Array.from(side.querySelectorAll('input')).some(input=>!input.reportValidity()))return;
     const sideBets=Object.fromEntries(Array.from(side.querySelectorAll('input')).filter(i=>i.valueAsNumber>0).map(i=>[i.dataset.side!,Math.round(i.valueAsNumber*100)]));
-    busy=true;notice.textContent='';actions.querySelectorAll('button').forEach(b=>b.disabled=true);
+    focusedCard=(document.activeElement as HTMLElement|null)?.dataset.cardIndex;
+    const draft=layout?.wager();
+    busy=true;notice.textContent='';syncActions();
     try{
       const round=await session.wager({station:station.id,profileId:p.id,bet:ticket?.bet??bet.value,selection:ticket?.selection,
-        sideBets:action?undefined:sideBets,stakeCents:Math.round(stake.valueAsNumber*100),sequence,step,action},p,adapter,(_station,_ticks,pinned)=>{
+        sideBets:action?undefined:sideBets,stakeCents:Math.round(stake.valueAsNumber*100),...draft,sequence,step,action},p,adapter,(_station,_ticks,pinned)=>{
         const source=pinned&&resolveProfile(pinned),dealer=source&&rawAdapterFor(source);
         return source&&dealer?{profile:source,adapter:dealer}:undefined;
       });
@@ -188,7 +234,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     finally{busy=false;syncActions();}
   }
   function seat(s?:Station,index?:number,request?:string){
-    ticket?.destroy();ticket=undefined;el<HTMLDetailsElement>('station-side-options').open=false;requested=request;dueTick=0;readyTick=0;station=s;profile=undefined;panel.hidden=true;
+    focusedCard=undefined;ticket?.destroy();ticket=undefined;el<HTMLDetailsElement>('station-side-options').open=false;requested=request;dueTick=0;readyTick=0;station=s;profile=undefined;panel.hidden=true;
     view.seat(s,index);if(!s)return false;
     const p=selected(s);
     if(!p||!open(p))return false;
@@ -238,6 +284,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   };
   function shortcut(e:KeyboardEvent){
     if(!profile||!station||busy||e.altKey||e.ctrlKey||e.metaKey||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return false;
+    if(layout?.shortcut(e.key))return true;
     const label=({h:'Hit',s:'Stand',d:'Double'} as Record<string,string>)[e.key.toLowerCase()];
     const control=Array.from(actions.querySelectorAll('button')).find(b=>b.textContent===label && !b.disabled);
     if(control){control.click();return true;}return false;

@@ -1,3 +1,5 @@
+import cast from '../../audio/dialogue.json' with { type: 'json' };
+import { isVoiceSpeaker, renderVoiceLine, voiceLineTiming } from './dialogue.ts';
 import cues from '../../audio/cues.json' with { type: 'json' };
 import flags from '../../data/flags.json' with { type: 'json' };
 import { contactClip, contactCaption, isStationContact, type StationContact } from './station-foley.ts';
@@ -23,6 +25,14 @@ export function mountListen(params = new URLSearchParams(location.search)): void
   const catalogue: Audition[] = [
     ...cues.cues, ...layers, ...layers.flatMap(layer => Object.values(layer.variants ?? {})), ...cues.stingers,
   ];
+  const speaker = requested.replace(/^voice-/, '');
+  if (!requested || requested === 'voices' || isVoiceSpeaker(speaker)) {
+    title.textContent = 'Dialogue voice audition';
+    panel.setAttribute('aria-label', title.textContent);
+    auditionVoice(panel, isVoiceSpeaker(speaker) ? speaker : 'mrs-tusk');
+    document.body.append(panel);
+    return;
+  }
   if (isStationContact(requested)) {
     title.textContent = 'Station sound audition';
     panel.setAttribute('aria-label', title.textContent);
@@ -91,6 +101,61 @@ function auditionContact(panel: HTMLElement, name: StationContact) {
     } catch {
       status.textContent = 'Sound unavailable.';
       button.disabled = false;
+    }
+  };
+}
+
+function auditionVoice(panel: HTMLElement, initial: keyof typeof cast.speakers) {
+  const speaker = document.createElement('select'), line = document.createElement('input');
+  const play = document.createElement('button'), stop = document.createElement('button'), status = document.createElement('p');
+  speaker.setAttribute('aria-label', 'Speaker');
+  for (const [id, voice] of Object.entries(cast.speakers)) speaker.add(new Option(voice.name, id));
+  speaker.value = initial;
+  line.setAttribute('aria-label', 'Line to audition');
+  line.maxLength = 240;
+  line.value = 'One moment, please. Have you seen the floor tonight?';
+  play.textContent = 'Play voice';
+  stop.textContent = 'Stop';
+  status.setAttribute('role', 'status');
+  panel.append(speaker, line, play, stop, status);
+  const life = new AbortController();
+  let ctx: AudioContext | undefined, source: AudioBufferSourceNode | undefined, request = 0;
+  const buffers = new Map<string, AudioBuffer>();
+  function silence() {
+    request++;
+    source?.stop();
+    source = undefined;
+    status.textContent = '';
+  }
+  stop.onclick = silence;
+  speaker.onchange = silence;
+  window.addEventListener('pagehide', event => {
+    silence();
+    if (!event.persisted) {
+      life.abort();
+      if (ctx) void ctx.close();
+    }
+  }, {signal: life.signal});
+  play.onclick = async () => {
+    silence();
+    const id = speaker.value, seq = request;
+    if (!isVoiceSpeaker(id) || !line.value.trim()) return;
+    const voice = cast.speakers[id], timing = voiceLineTiming(id, line.value);
+    try {
+      ctx ??= new AudioContext();
+      await ctx.resume();
+      const sheet = buffers.get(id) ?? await ctx.decodeAudioData(await audioBytes(voice.path, life.signal));
+      buffers.set(id, sheet);
+      if (seq !== request) return;
+      source = ctx.createBufferSource();
+      source.buffer = renderVoiceLine(ctx, sheet, timing);
+      source.connect(ctx.destination);
+      const playing = source;
+      source.onended = () => { playing.disconnect(); if (source === playing) source = undefined; };
+      source.start();
+      status.textContent = voice.caption;
+    } catch {
+      if (seq === request) status.textContent = 'Voice unavailable.';
     }
   };
 }

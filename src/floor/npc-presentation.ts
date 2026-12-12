@@ -12,7 +12,7 @@ export function npcPresentation(scene:Scene,tier:'desktop'|'phone'|'low',station
     return station?[{station,index:ref.seat}]:[];
   });
   let last='',active:string|undefined;
-  return {light:presenter.light,update(wagers:StationLedger,ticks:number,camera:PerspectiveCamera,player:string|undefined,reduced:boolean,fourColor:boolean){
+  return {get stationId(){return active;},light:presenter.light,update(wagers:StationLedger,ticks:number,camera:PerspectiveCamera,player:string|undefined,reduced:boolean,fourColor:boolean){
     if(ticks%10===0||active===player){
       let best=64,which:typeof sites[number]|undefined;
       for(const site of sites){

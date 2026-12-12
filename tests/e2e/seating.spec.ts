@@ -130,8 +130,12 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
   if(live){
     const game=page.locator('#station-game'),panel=page.locator('#station-result');
     await expect(game).toBeVisible();await expect(page.locator('#station-title')).toHaveText('Shoe Blackjack');
-    await expect(preview).toBeHidden();await expect(panel).toHaveText('Place your wager.');
-    await page.locator('#station-stake').fill('25');
+    await expect(preview).toBeHidden();await expect(page.locator('#chip-total')).toContainText('Min');
+    await expect(page.locator('#station-stake')).toBeHidden();
+    await page.locator('#chip-tray [data-cents="2500"]').click();
+    await page.locator('[data-spot="Main"]').click();
+    await expect(page.locator('#chip-total')).toHaveText('CB$ 25');
+    await page.screenshot({path:info.outputPath('blackjack-draft.png')});
     await game.getByRole('button',{name:'Deal',exact:true}).click();
     await expect(page.locator('#station-receipt')).toContainText('Stake CB$ 25');
     await expect(panel.locator('.station-card').first()).toBeVisible();
@@ -275,6 +279,7 @@ test('keeps the physical craps table standing',async ({page,isMobile},info) => {
   if(live){
     await expect(page.locator('#station-game')).toBeVisible({timeout:45000});
     expect((await stats(page)).station).toBe('craps-rail');expect((await stats(page)).sitClip).toBeNull();
+    await page.locator('[data-spot="Pass"]').click();
     await page.locator('#station-actions').getByRole('button',{name:'Roll',exact:true}).click();
     await expect(page.locator('#station-result')).toContainText('Die 1');
     await page.screenshot({path:info.outputPath('standing-craps.png')});
@@ -292,7 +297,10 @@ test('leaves the VIP blackjack table and takes the adjacent slot stool',async ({
   const table = nearestStation(stations,-7.15,-18.4), slot = nearestStation(stations,-6.75,-13.41);
   await page.getByRole('button',{name:live?/Sit at Salon (Double Deck|Shoe)/:'Sit at Blackjack'}).click();
   const {leave} = await atSeat(page,table,false);
-  if(live)await page.getByRole('button',{name:'Deal',exact:true}).click();
+  if(live){
+    await page.locator('[data-spot="Main"]').click();
+    await page.getByRole('button',{name:'Deal',exact:true}).click();
+  }
   else await page.getByRole('button',{name:'Add chip'}).click();
   await leave.click();
   // Turn in place in the aisle between the table and the cabinet.
@@ -316,9 +324,12 @@ test('uses the posted game at the selected electronic terminal',async ({page,isM
   const preview = page.getByRole('region',{name:'Table preview'});
   if(live){
     await expect(page.locator('#station-title')).toHaveText(program.title);
+    await expect(page.locator('#chip-tray')).toBeHidden();
+    await page.locator('#station-stake').fill('3');
     const action=program.gameId.startsWith('roulette-')?'Spin':'Deal';
     await page.locator('#station-actions').getByRole('button',{name:action,exact:true}).tap();
     await expect(page.locator('#station-receipt')).toContainText('Stake');
+    await expect(page.locator('#station-receipt')).toContainText('Stake CB$ 3');
     await page.screenshot({path:info.outputPath('electronic-table.png')});return;
   }
   await expect(preview.getByRole('heading')).toHaveText('Electronic Baccarat');

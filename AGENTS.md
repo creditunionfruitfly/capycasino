@@ -18,7 +18,7 @@ Codex loads this file on every run, so it stays under 12 KiB. The spec is README
 5. **Engines decide, scenes perform.** Rules engines in `src/games/` draw every outcome from their RNG fork before anything animates, and import no three.js or DOM. Physics never decides a result.
 6. **Deterministic simulation.** Fixed 30 Hz step, the play-time clock and seeded RNG forks; no `Math.random` or wall-clock time in simulation code.
 7. **Data over code.** Limits, pay tables, Heat, debt, wages and cast traits live in `data/*.json`.
-8. **Original and respectful.** No real casinos, brands or people; only game names README allows; capybara sounds and text, never ethnic accents or stereotypes; menace implied, with no weapons, injuries or bodies.
+8. **Original and respectful.** No real casinos, brands or people; only game names README allows; original synthesized speech and readable dialogue, never ethnic accents or stereotypes; menace implied, with no weapons, injuries or bodies.
 9. **Small pull requests behind flags.** About 400 hand-written lines at most, one role each, tests with code. Unfinished work merges behind a flag in `data/flags.json`, off by default, on with `?flags=`.
 10. **Provenance and secrets.** Every asset has a `.prov.yaml` sidecar; keys stay in environment variables and CI secrets.
 11. **Accessibility.** Keep captions, reduced motion, the four-color deck, Heat as a number and assists working.
@@ -78,14 +78,14 @@ Owns how the casino and its capybaras look and move.
 
 ### Composer
 
-Owns the score and every sound except the capybaras' own, which the owner supplies.
+Owns the score, generated character voices, interaction sounds and casino foley.
 
 - Ritzy casino jazz and lounge with bossa and exotica colors, no faux-tribal chants or imagery, every melody original.
 - MIDI cues: type 1, at most 16 channels, loop markers, polyphony within 64, 32 and 24 voices by tier; Heat and debt layers and stingers in `audio/cues.json`.
 - An SF3 bank of 12 MB at most, casino foley, the slot chorus in C, honest win tiers, loudness targets, Opus fallbacks.
-- The owner's ElevenLabs capybara sounds arrive in `audio/sfx/capy/src/`: import, trim, loop, level, encode and log them per README; keep `manifest.json` in step with its tables.
+- Generate original syllables and interaction cues. Synchronize voices, dialogue reveal, skip and captions. Keep sources, cue metadata and provenance together.
 - Done when `npm run audio:check` passes, every cue plays on `/?listen=`, and every sample's license is logged.
-- Never uses an unlicensed sample, or generates, replaces or re-synthesizes a capybara sound.
+- Never uses an unlicensed sample or imitates a real person’s voice.
 
 ## Task flow
 
@@ -120,7 +120,7 @@ Task files `docs/tasks/M0-*.md` break this down.
 - [ ] **Master:** `git clone -b main tuxedocafe-baseline.bundle capycasino` (history kept) and point `origin` at the new repo. Rename every `tuxedocafe`/`tuxedo` (config, workflows, tests, `package.json`, `index.html`, plugin names, templates, allowlist). Swap in this README and AGENTS.md; replace `cats.json` and `chores.json` with `games.json`, `heat.json`, `debt.json`, `jobs.json` and `cast.json`; add `math.yml`, `math` and `math:nightly`; record the copy in ADR 0001. Done when `git grep -il tuxedo` lists only README.md, AGENTS.md, docs/knowledge-sheet.md and ADR 0001.
 - [ ] **Engine Engineer:** play-time clock, RNG forks, `capycasino-<channel>` storage; `GouraudMaterial` with light ranking; the light-test room (felt table, brass rail, neon sign, 12 point lights, a walking capsule) at 60 fps on desktop and phone, checked live; the math harness, with single-zero roulette as its first exact test.
 - [ ] **Artist:** `art/STYLE.md` v0 (proportions, facet rules, palette, Deco lounge UI); `skeleton.json`; `palette.json`; a capsule placeholder capybara for M1.
-- [ ] **Composer:** `audio/STYLE.md` v0; an 8-bar lounge loop on a placeholder SF3; the `cues.json` schema with Heat and debt layers; `audio/sfx/capy/manifest.json` from README's tables; an `audio:check` stub.
+- [ ] **Composer:** `audio/STYLE.md` v0; an 8-bar lounge loop on a placeholder SF3; the `cues.json` schema with Heat and debt layers; the generated dialogue and foley cue manifests; an `audio:check` stub.
 - [ ] **Master:** nested `AGENTS.md` files in `src/`, `art/` and `audio/`; tag `v0.0.0` to freeze `/m0/`. M1 starts once `/m0/` is live.
 
 ## Commands
@@ -135,7 +135,7 @@ npm run math:nightly  # 20M rounds per game
 npm run test:e2e      # Playwright smoke test with screenshots
 npm run test:live     # the same smoke test against the live build
 npm run assets        # build art into public/assets/
-npm run audio:check   # validate MIDI, SoundFont and capybara sounds
+npm run audio:check   # validate MIDI, SoundFont and generated voices and foley
 npm run sim:economy   # replay runs against data/*.json
 ```
 

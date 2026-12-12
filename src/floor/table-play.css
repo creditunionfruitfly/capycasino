@@ -1,0 +1,74 @@
+/* Single betting rail with a felt layout just above it. */
+#station-game { width:auto; max-width:900px; filter:drop-shadow(0 4px 7px #1307065c); }
+#station-game .station-strip { border-radius:12px 12px 0 0; gap:14px; padding:5px 12px; background:#0b302bee }
+#station-game .station-strip header { flex:0 1 auto; display:flex; align-items:center; gap:10px; min-width:105px }
+#station-game .station-strip h2 { color:#f5deae; line-height:1.1; font-size:clamp(16px,2vw,20px); margin:0 }
+#station-game #station-rules-button { font-size:12px; flex-shrink:0 }
+#station-game .station-strip>div { display:flex; align-items:center; justify-content:space-between; gap:10px; flex:1 }
+#station-game #station-receipt { margin:0; font-size:13px; line-height:1.25 }
+#station-game #station-receipt:empty { display:none }
+#station-game .station-controls { flex-wrap:nowrap; border-radius:0 0 10px 10px; padding:5px 10px; gap:12px }
+#station-game #station-actions { flex-wrap:nowrap; overflow-x:auto; flex-shrink:1; scrollbar-width:thin }
+#station-game #station-actions>button { border-radius:7px; flex-shrink:0; padding-inline:17px }
+#station-game #station-actions>button:first-child { background:#edca87; border-color:#ffdf9e; color:#192c24 }
+#station-game #station-actions>button:disabled { opacity:.55 }
+#station-game #station-actions select { max-width:165px }
+#station-game #station-notice:not(:empty) { position:absolute; bottom:calc(100% + 3px); right:0; background:#10221ff0; border-radius:6px; font-size:13px }
+#station-game #chip-board { display:flex; align-items:center; justify-content:center; gap:8px; background:radial-gradient(ellipse at center,#225847,#163c30); border-inline:1px solid #ad9061; padding:4px 9px }
+#chip-board select { max-width:27% }
+.felt-spots,.felt-spot,#chip-tray { display:flex; gap:6px; align-items:center }
+.felt-spots,#chip-tray { overflow-x:auto; scrollbar-width:thin; padding:4px; scrollbar-color:#bd9759 transparent; overscroll-behavior:contain }
+#chip-tray { flex:1; gap:10px }
+#chip-total { color:#ffdda0; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:650 }
+.felt-spot { border:1px solid #e3c489b0; border-radius:40px; padding:0 3px }
+#station-game .felt-spot [data-spot] { min-width:64px; white-space:nowrap; background:none; border:0; color:#f9edcf; border-radius:40px }
+#station-game .felt-spot [data-spot=Red] { background:#852b36 }
+#station-game .felt-spot [data-spot=Black] { background:#171519 }
+#station-game .felt-spot [data-spot]:hover { background:#d2b47844 }
+#station-game button.clay-chip { display:grid; place-items:center; width:44px; height:44px; flex:none; position:relative; border:0; padding:0; border-radius:50%; background:repeating-conic-gradient(var(--clay) 0 28deg,#f9e6c2 28deg 45deg); color:white; font:750 12px/1 system-ui; isolation:isolate; box-shadow:0 2px #100909 }
+#station-game .clay-chip:before { content:''; z-index:-1; position:absolute; inset:5px; background:color-mix(in srgb,var(--clay) 62%,#120e19); border:1px solid #f8d69b; border-radius:50%; box-shadow:0 0 0 1px var(--clay) }
+#station-game .clay-chip[aria-pressed=true] { box-shadow:0 0 0 2px #2b2018,0 0 0 4px #ffd589 }
+.clay-chip[data-count]:after { content:attr(data-count); position:absolute; top:-2px; right:-3px; border-radius:10px; min-width:13px; padding:2px; background:#f9e5bc; color:#40251d }
+#station-game .clay-chip[data-remove]:hover { outline:2px solid #ffc285 }
+#station-game #station-result.has-hands { max-height:none; flex-wrap:nowrap; gap:12px; padding:3px; scrollbar-width:thin }
+.has-hands>span { white-space:nowrap }
+.mini-hand { display:flex; gap:1px; align-items:center; padding:2px; border-radius:5px }
+.mini-hand small { color:#f9e3b9; margin-right:5px; line-height:1.05 }
+.mini-hand.acting { outline:2px solid #ffce7b; background:#87683070 }
+#station-game .station-card { display:block; width:clamp(36px,4.1vw,49px); padding:0; height:auto; border-radius:4px; box-shadow:0 1px 3px #0006 }
+.mini-hand>.station-card+.station-card { margin-left:-11px }
+#station-game .mini-hand button { border:0; background:transparent; padding:3px 2px; display:grid; place-items:center }
+#station-game .mini-hand button[aria-pressed=true] canvas { box-shadow:0 0 0 3px #fdbc51; transform:translateY(-3px) }
+#station-game .mini-hand button[aria-label^=Keep] canvas { filter:brightness(.6) }
+@media(max-height:540px),(max-width:820px) {
+  #station-game .station-strip,#station-game .station-controls,#station-game #chip-board { gap:5px; padding:2px 5px }
+  #station-game .station-strip header { flex-direction:column; gap:0; align-items:flex-start; min-width:104px; max-width:112px; position:relative }
+  #station-game .station-strip h2 { font-size:clamp(11px,1.65vw,14px); pointer-events:none; position:absolute; top:2px; white-space:nowrap; max-width:110px; overflow:hidden; text-overflow:ellipsis }
+  #station-game #station-rules-button { padding:16px 0 0; min-width:85px; text-align:left }
+  #station-game #station-receipt { font-size:11px }
+  #station-game #station-actions>button { padding-inline:9px }
+  #chip-tray,.felt-spots { gap:5px }
+  #station-game #station-result.has-hands { gap:6px }
+  .mini-hand small { font-size:10px; margin-right:2px }
+}
+
+/* Put the clickable betting spots over the table. Leave just one rail before the deal. */
+#station-game #chip-board {
+  width:fit-content; max-width:100%; box-sizing:border-box; margin:0 auto clamp(7px,4vh,42px);
+  border:1px solid #d4b57585; border-radius:30px; background:#13362ee6; padding:3px 4px;
+}
+#station-game #chip-board select { border-radius:22px }
+#station-game .felt-spot { background:#20554485; border-color:#f4d398; gap:3px }
+#station-game .felt-spot [data-spot] { min-width:52px; padding:5px 13px }
+#station-game.empty-layout { display:grid; grid-template-columns:auto minmax(0,1fr) }
+.empty-layout #chip-board { grid-column:1/-1 }
+#station-game.empty-layout .station-strip { border-radius:10px 0 0 10px; border-right:none; padding-left:10px; gap:0 }
+#station-game.empty-layout .station-controls { border-radius:0 10px 10px 0; border-top:1px solid #a88e60; border-left:none }
+#station-game.empty-layout .station-strip header { min-width:0 }
+#station-game #chip-board + .station-strip { min-width:0 }
+#station-game.empty-layout #station-actions { flex-shrink:0 }
+@media(max-height:540px),(max-width:820px) {
+  #station-game.empty-layout .station-strip header { min-width:104px }
+  #station-game #chip-board { padding:1px 2px }
+  #station-game .felt-spot [data-spot] { padding:3px 8px }
+}

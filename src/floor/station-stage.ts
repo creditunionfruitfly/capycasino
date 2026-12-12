@@ -19,6 +19,7 @@ export function stationStage(scene:Scene,tier:'desktop'|'phone'|'low',staff:Staf
   let formerCards=new Set<string>();
   let queued:{at:number;play:()=>void}[]=[];
   const view:TableView={
+    preview:stage.preview,
     seat(s,index){stage.seat(s,index);staff?.setGameStation(undefined);queued=[];formerCards.clear();},
     show(s,p,r,fresh,board,lever){
       staff?.setGameStation(s.id);
@@ -80,7 +81,7 @@ export function stationStage(scene:Scene,tier:'desktop'|'phone'|'low',staff:Staf
       return caption;
     },
   };
-  return {view,lever:stage.lever,light:stage.light,readback:stage.readback,step(ticks:number,reduced:boolean){
+  return {view,takeChip:stage.takeChip,lever:stage.lever,light:stage.light,readback:stage.readback,step(ticks:number,reduced:boolean){
     stage.step(ticks,reduced);
     while(queued.length && queued[0]!.at<=ticks)queued.shift()!.play();
   }};
