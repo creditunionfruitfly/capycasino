@@ -12,6 +12,8 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle fill='%238F2932' cx='32' cy='32' r='30'/%3E%3Ccircle fill='none' stroke='%23C8A050' stroke-width='4' cx='32' cy='32' r='22'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="/src/floor/resort.css" />
+    <link rel="stylesheet" href="/src/floor/table-play.css" />
+    <link rel="stylesheet" href="/src/floor/dialogue.css" />
     <style>
       :root {
         --sky: #4d1d1e;
@@ -127,6 +129,7 @@
         <button type="button" id="floor-directory-button" aria-haspopup="dialog" hidden>Directory</button>
         </div>
         <button type="button" class="menu-button" id="floor-menu">Menu</button>
+        <button type="button" class="menu-button" id="talk-prompt" aria-haspopup="dialog" hidden></button>
         <button type="button" class="menu-button" id="sit-prompt" hidden>Sit</button>
         <section id="table-preview" aria-label="Table preview" hidden>
           <div class="preview-readout">
@@ -142,9 +145,10 @@
           </div>
         </section>
         <section id="station-game" aria-label="Station game" hidden>
+          <div id="chip-board" aria-label="Betting spots" role="group" hidden></div>
           <div class="station-strip"><header><h2 id="station-title"></h2><button type="button" id="station-rules-button">Rules &amp; Odds</button></header>
             <div><div id="station-result" role="log"></div><output id="station-receipt"></output></div></div>
-          <div class="station-controls"><div id="station-betting"><label>Bet <select id="station-bet"></select></label>
+          <div class="station-controls"><div id="chip-tray" role="group" aria-label="Chip denominations" hidden></div><output id="chip-total" hidden></output><div id="station-betting"><label>Bet <select id="station-bet"></select></label>
             <label>Stake CB$ <input type="number" id="station-stake" inputmode="decimal"></label>
             <details id="station-side-options" hidden><summary>Side bets</summary><div id="station-sides"></div></details>
             <div id="station-extra"></div></div><div id="station-actions"></div></div>
@@ -167,6 +171,14 @@
         <h2 id="directory-title">Floor directory</h2><label>Game <select id="directory-game"></select></label>
         <p id="directory-post"></p><div><button type="button" id="directory-go">Go to station</button>
         <button type="button" id="directory-close">Close</button></div>
+      </dialog>
+      <dialog id="conversation" aria-labelledby="speaker">
+        <div id="pie-menu" role="group" aria-label="Conversation choices"></div>
+        <section class="dialogue-cloud">
+          <h2 id="speaker"></h2>
+          <button id="dialogue-next" type="button"><span id="dialogue-line" aria-hidden="true"></span><i aria-hidden="true">▼</i></button>
+          <span id="dialogue-transcript" role="status"></span>
+        </section>
       </dialog>
       <dialog id="station-rules" class="station-dialog" aria-label="Rules and odds"></dialog>
       <dialog id="guide" aria-labelledby="guide-title">

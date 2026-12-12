@@ -16,6 +16,7 @@ import {bindStationPlay} from './station-play.ts';
 import {stationStage} from './station-stage.ts';
 import {standingStations} from './standing-stations.ts';
 import {programSigns} from './program-signs.ts';
+import {conversations} from './conversation.ts';
 import {bindGameDirectory} from './game-directory.ts';
 import { bindLaborBoard } from './labor-board.ts';
 import { resortSeating, type Station } from './resort-seating.ts';
@@ -73,9 +74,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const idle = idleClip && mixer.clipAction(idleClip).play();
   const sit=mixer.clipAction(avatar.animations.find(a=>a.name==='capy.player.shared.sit')!);
   const stage=stationStage(scene,tier,staff,audio,()=>session.current.data.ticks,()=>session.current.data.seed);
-  const game=bindStationPlay(session,query.get('flags')?.split(',')??[],stage.view);
+  const game=bindStationPlay(session,query.get('flags')?.split(',')??[],stage.view,()=>audio?.playInteraction('chip'));
   const tables=[...layout.stations,...standingStations.filter(s=>game.posted(s)),...springs];
   const signs=game.enabled?programSigns(scene,tables,game.posted):undefined;
+  await signs?.ready;
   const seating=resortSeating(tables,walker,floor.scene,player,canvas,camera,sit,game,
     materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined);
   const byStation=new Map(tables.map(s=>[s.id,s]));
@@ -98,15 +100,24 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
   const directory=bindGameDirectory(tables,session,game.open,seating.go,()=>{input.reset();setPlaying(active());},()=>[walker.x,walker.z]);
-  function active() { return !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  const talk=conversations(session,audio,reduce,()=>{
+    input.reset();seating.clearPrompt();setPlaying(active());dirty=true;
+    if(!talk.dialog.open){
+      camera.clearViewOffset();player.visible=shadow.visible=true;
+      camera.position.copy(cameraAt);camera.quaternion.copy(angleAt);
+    }
+  });
+  function active() { return !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
+    if (!rotate.hidden)talk.close();
     if (!rotate.hidden && labor.dialog.open) { labor.dialog.close(); element('rotate-return').focus(); }
     input.reset(); seating.clearPrompt(); setPlaying(active());
   }
   portrait.addEventListener('change',orientation);
   const ray = new Raycaster(), floorPlane = new Plane(new Vector3(0,1,0),0), hit = new Vector3();
   const input = bindFloorInput(canvas,element('stick'),walker,active,(x,y,touch) => {
+    if(game.visible&&stage.takeChip(x,y,camera,canvas))return;
     if (game.visible && stage.lever(x,y,camera,canvas)){game.spin();return;}
     if (seating.tap(x,y)) return;
     if (!touch || seating.mounted) return;
@@ -215,6 +226,9 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   element('sit-prompt').onclick = () => { if (active() && seating.usePrompt()) canvas.focus(); };
   window.addEventListener('keydown', e => {
     if (!active() || e.repeat || document.querySelector('dialog[open]')) return;
+    if(!seating.mounted&&(e.code==='KeyT'||(e.target===canvas&&(e.code==='KeyE'||e.key==='Enter')&&element('sit-prompt').hidden))&&talk.open()){
+      e.preventDefault();return;
+    }
     if (game.shortcut(e) || seating.previewShortcut(e)) { e.preventDefault(); return; }
     if (e.key === 'Escape' || (e.key==='Backspace' && seating.mounted)) {
       e.preventDefault();
@@ -272,7 +286,19 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics && audio) document.body.dataset.audioStats = JSON.stringify(audio.getPlaybackState());
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
-    if (!active() && !dirty) return;
+    if (!active() && !dirty && !talk.dialog.open) return;
+    if(talk.dialog.open){
+      const actor=staff?.poses.find(p=>p.actor===talk.speaker);
+      if(actor){
+        const [x,z]=actor.position;
+        const y=actor.height+(actor.actor==='the-big-cheese'?1.30:1.25);
+        camera.position.set(x+1.65*Math.sin(actor.yaw),y+.22,z+1.65*Math.cos(actor.yaw));
+        camera.lookAt(x,y,z);
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        camera.setViewOffset(w,h,w*.19,h*.12,w,h);
+        player.visible=shadow.visible=false;
+      }
+    }
     if (active()) {
       updateHud(session.current);
       player.position.lerpVectors(playerFrom, candidate.set(walker.x,seating.playerY,walker.z),blend);
@@ -282,6 +308,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     }
     camera.updateMatrixWorld();
     staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics,traffic?.poses(seating.stationId));
+    talk.update(staff?.poses??[],walker.x,walker.z,!seating.mounted&&!seating.approaching);
     showRooms?.(camera.position);
     vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips,staff?.smokeRings);
     materials.update(ranker,camera,seconds,reduce.checked);
@@ -308,10 +335,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     playerFrom.set(walker.x,seating.playerY,walker.z); facingFrom = walker.facing;
     input.step(dt,seating.mounted ? seating.look : undefined);
     seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
-    signs?.(walker.x,walker.z,session.current.data.ticks,seating.stationId);
     game.step(session.current.data.ticks);
     void traffic?.step(seating.stationId).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});
     npcPieces?.update(session.current.data.wagers,session.current.data.ticks,camera,seating.stationId,reduce.checked,fourColor.checked);
+    signs?.(walker.x,walker.z,session.current.data.ticks,seating.stationId,npcPieces?.stationId);
     stage.step(session.current.data.ticks,reduce.checked);
     shadow.visible=player.visible && !seating.soaking && seating.playerY>-.1;
     if (walking) { walking.weight = Math.min(1,walker.speed / 0.5); walking.timeScale = walker.speed / 1.6; }
