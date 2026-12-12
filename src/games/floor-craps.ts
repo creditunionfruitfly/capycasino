@@ -16,6 +16,17 @@ function contracts(r:StationRound) {
 }
 const atRisk=(bets:Contract[])=>bets.reduce((n,b)=>n+b.unit+b.odds,0);
 
+/** Public exposure remaining on this roll and on a particular odds position. */
+export function crapsRoom(p:TableProfile,s?:StationState){
+  const r=s?.round,live=r&&r.grossCents===undefined?contracts(r):[];
+  const available=p.maxCents-atRisk(live);
+  return {available,limit(name:string){
+    if(!name.startsWith('Odds '))return available;
+    const b=live[Number(name.slice(5))-1];
+    return b?Math.min(available,b.unit-b.odds):0;
+  }};
+}
+
 /** The table point governs new line bets; each existing contract has its own odds limit. */
 export function crapsSpotOptions(p:TableProfile,s?:StationState):string[] {
   const r=s?.round,live=r&&r.grossCents===undefined?contracts(r):[];

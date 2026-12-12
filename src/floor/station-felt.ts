@@ -1,7 +1,7 @@
 import { BoxGeometry, BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, Vector2, Vector3 } from 'three';
 import type { Piece } from '../games/station-types.ts';
 import type { Station } from './resort-seating.ts';
-import { chipCounts, chipDenominations, clamp01, dieFaces, dieHeight, dieOrientation, easeOut } from './piece-motion.ts';
+import { chipCounts, chipDenominations, chipPalette, clamp01, dieFaces, dieHeight, dieOrientation, easeOut } from './piece-motion.ts';
 import { cardFace, diePaint, painted, surface } from './piece-paint.ts';
 import type { ShowOptions } from './station-cabinet.ts';
 import { physicalWheel } from './station-wheels.ts';
@@ -108,10 +108,11 @@ function serveTea(group:Group,x:number,z:number){
   const cup=new Mesh(shape,new MeshBasicMaterial({vertexColors:true}));cup.name='Citrus tea';cup.position.set(x,1.057,z);group.add(cup);
 }
 
-const chipColors=['#cca25e','#8f5492','#586c99','#8d5374','#4b575a','#5c9e68','#bd5d52','#e8ddc0','#74a5a3','#b39082','#dca774'].map(c=>new Color(c));
+const chipColors=chipPalette.map(c=>new Color(c));
 const centsByInk=new Map(chipColors.map((c,i)=>[c.getHex(),chipDenominations[i]!]));
-function chipStacks(group:Group,amount:number,x:number,z:number,label:string) {
-  const stacks=chipCounts(amount),all=stacks.reduce((n,s)=>n+s.count,0);
+export function chipStacks(group:Group,amount:number,x:number,z:number,label:string,denomination?:number) {
+  const stacks=denomination?[{index:chipDenominations.indexOf(denomination),count:amount/denomination}]:chipCounts(amount);
+  const all=stacks.reduce((n,s)=>n+s.count,0);
   if(!all)return;
   const geo=new CylinderGeometry(.038,.038,.009,12),surfaceColors=new Float32Array(geo.getAttribute('position').count*3).fill(1);
   for(let i=0;i<26;i++){const c=(i%13)%3===0?.35:.95;surfaceColors.fill(c,i*3,i*3+3);}
