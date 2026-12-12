@@ -77,14 +77,18 @@ test('video poker uses quarter chips and keeps the focused card through a hold a
   await expect(page.locator('#chip-total')).toHaveText('CB$ 0.25');
   await page.locator('#station-actions').getByText('Deal',{exact:true}).click();
   const first=page.locator('[data-card-index="1"]');
+  // Both Deal and Hold lock controls for 14 play ticks. Software WebGL can
+  // need more than the default five seconds to render those ticks in CI.
+  const draw=page.locator('#station-actions').getByRole('button',{name:'Draw',exact:true});
   await expect(first).toHaveAttribute('aria-pressed','false');
-  await expect(page.locator('#station-actions button')).toBeEnabled();
+  await expect(draw).toBeEnabled({timeout:30000});
   const card=await first.locator('canvas').getAttribute('aria-label');
   if(isMobile)await first.tap();else{await first.focus();await page.keyboard.press('Enter');}
   await expect(first).toHaveAttribute('aria-pressed','true');
+  await expect(draw).toBeEnabled({timeout:30000});
   if(!isMobile)await expect(first).toBeFocused();
   await page.screenshot({path:info.outputPath('video-poker-hold.png')});
-  await page.locator('#station-actions').getByText('Draw',{exact:true}).click();
+  await draw.click();
   await expect(page.locator('#station-receipt')).toContainText('Gross');
   await expect(page.locator('.station-card').first()).toHaveAttribute('aria-label',card!);
 });
