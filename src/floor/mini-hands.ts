@@ -60,7 +60,6 @@ export function miniHands(root:HTMLElement,pieces:Piece[],actions:string[],choos
     }
     root.append(group);
   }
-  if(settings.length)root.append(confirm);
   for(const message of pieces.filter(p=>p.kind==='message'&&['Game','Tournament','Citrus tea'].includes(p.label))){
     const detail=document.createElement('span');
     detail.title=message.value;
@@ -72,5 +71,5 @@ export function miniHands(root:HTMLElement,pieces:Piece[],actions:string[],choos
     const winner=document.createElement('span');winner.textContent=result.value.split(' ·')[0]!;
     winner.setAttribute('aria-label',result.value);root.append(winner);
   }
-  return remaining;
+  return {remaining,confirm:settings.length?confirm:undefined};
 }

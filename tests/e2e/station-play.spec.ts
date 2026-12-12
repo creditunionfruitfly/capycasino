@@ -65,6 +65,8 @@ test('video poker uses quarter chips and keeps the focused card through a hold a
     const response=await route.fetch();
     await route.fulfill({response,json:{...await response.json(),spawn:[-46.53,-17.33]}});
   });
+  await seedSave(page,{schemaVersion:3,name:'Clover',seed:'draw-hold',balance:500,ticks:30,heat:0,coolingTicks:0,
+    consecutiveLosses:0,consecutiveLaborGigs:0,lastLaborCompletionTick:0});
   await page.goto('?stats=1&tier='+(isMobile?'phone':'desktop'));await enterResort(page);
   await page.locator('#floor-directory-button').click();
   await page.locator('#directory-game').selectOption('jacks-or-better');
@@ -85,4 +87,32 @@ test('video poker uses quarter chips and keeps the focused card through a hold a
   await page.locator('#station-actions').getByText('Draw',{exact:true}).click();
   await expect(page.locator('#station-receipt')).toContainText('Gross');
   await expect(page.locator('.station-card').first()).toHaveAttribute('aria-label',card!);
+});
+
+test('Pai Gow keeps the low-hand action visible outside the scrollable card row',async({page,isMobile},info)=>{
+  test.skip(!isMobile,'Exercise the narrowest card layout.');
+  test.setTimeout(120000);
+  await page.route(/\/assets\/art\/resort\/layout\.json(?:\?|$)/,async route=>{
+    const response=await route.fetch();
+    await route.fulfill({response,json:{...await response.json(),spawn:[-2.091,2.5542]}});
+  });
+  const key=await seedSave(page,{schemaVersion:3,name:'Fern',seed:'table-inputs',balance:500,ticks:30,heat:0,coolingTicks:0,
+    consecutiveLosses:0,consecutiveLaborGigs:0,lastLaborCompletionTick:0});
+  await page.goto('?tier=phone');await enterResort(page);
+  await page.locator('#floor-directory-button').tap();await page.locator('#directory-game').selectOption('pai-gow');
+  await page.locator('#directory-go').tap();
+  const spot=page.locator('[data-spot=Main]');
+  await spot.tap();await spot.tap();
+  await page.getByRole('button',{name:'Deal',exact:true}).tap();
+  await page.getByRole('button',{name:'Set hands',exact:true}).tap();
+  const set=page.locator('#station-actions').getByRole('button',{name:'Set low hand'});
+  await expect(set).toBeInViewport();await expect(set).toBeDisabled();
+  const actions:string[]=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).wagers['table--0.73_0.41'].round.actions,key);
+  const pair=actions.find(a=>a.startsWith('Low '))!.match(/^Low (\d+) \+ (\d+)/)!;
+  const cards=page.locator('[data-card-index]');
+  await expect(cards).toHaveCount(7);
+  await cards.nth(Number(pair[1])-1).tap();await cards.nth(Number(pair[2])-1).tap();
+  await expect(set).toBeEnabled();await expect(set).toBeInViewport();
+  await page.screenshot({path:info.outputPath('set-low-hand.png')});
+  await set.tap();await expect(page.locator('#station-receipt')).toContainText('Gross');
 });

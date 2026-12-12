@@ -113,7 +113,8 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     const remaining=Math.max(0,Math.ceil((dueTick-data().ticks)/30));
     countdown.textContent=remaining?' · Draw in '+remaining+'s':'';
     const locked=busy||data().ticks<readyTick||remaining>0;
-    actions.querySelectorAll('button').forEach(b=>b.disabled=locked||!!layout?.problem());
+    actions.inert=locked;
+    actions.querySelectorAll<HTMLButtonElement>('button:not([data-low-hand])').forEach(b=>b.disabled=locked||!!layout?.problem());
     pads.inert=tray.inert=busy;
     readout.inert=locked;
     if(!locked&&focusedCard){
@@ -156,13 +157,18 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     }
     const choose=(name:string)=>void command(pending?name:undefined,revision?.sequence??0,revision?.round?.step??0);
     const offered=pending?(editable?['Roll']:round.actions):[label];
-    const available=hasCards?miniHands(readout,pieces,offered,choose,el<HTMLInputElement>('four-color-deck').checked):offered;
+    const hands=hasCards?miniHands(readout,pieces,offered,choose,el<HTMLInputElement>('four-color-deck').checked):undefined;
+    const available=hands?.remaining??offered;
     if(hasCards){
       const chips=pieces.filter(p=>p.kind==='chips');
       if(chips.length)readout.append(...chips.map(v=>pieceLine(v,!!profile?.entryCents)));
     }
     const compact=available.length>6;
     actions.replaceChildren(...(compact?available.slice(0,2):available).map(name=>button(name,()=>choose(name))));
+    if(hands?.confirm){
+      hands.confirm.dataset.lowHand='';
+      actions.append(hands.confirm);
+    }
     if(compact){
       const other=document.createElement('select');other.setAttribute('aria-label','Additional decisions');
       for(const name of available.slice(2))other.add(new Option(name,name));
