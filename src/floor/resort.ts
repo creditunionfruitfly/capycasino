@@ -226,6 +226,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   element('sit-prompt').onclick = () => { if (active() && seating.usePrompt()) canvas.focus(); };
   window.addEventListener('keydown', e => {
     if (!active() || e.repeat || document.querySelector('dialog[open]')) return;
+    if (e.key === 'Backspace' && e.target instanceof HTMLInputElement) return;
     if(!seating.mounted&&(e.code==='KeyT'||(e.target===canvas&&(e.code==='KeyE'||e.key==='Enter')&&element('sit-prompt').hidden))&&talk.open()){
       e.preventDefault();return;
     }
