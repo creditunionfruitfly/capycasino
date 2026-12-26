@@ -6,10 +6,12 @@ import { stool, slot, plaque, chandelier, palm, table, moneyWheel } from './furn
 
 import { springs, makeSpringTile, buildCastEnvironment } from './cast-environment.mjs';
 import { startStation, placeStation, setExits } from './stations.mjs';
+import { buildFiligree } from './filigree.mjs';
 
 const output='public/assets/art/resort', root=new Group(), m=new Model();
 const layout={spawn:[0,22],bounds:[-50,-26,50,26],colliders:[],lights:[],zones:[],stations:[]};
 const castModel=new Model();
+const sconces=[];
 const block=(x,z,w,d)=>layout.colliders.push([x-w/2,z-d/2,x+w/2,z+d/2].map(v=>+v.toFixed(3)));
 const light=(x,y,z,color,intensity,range)=>layout.lights.push({position:[x,y,z],color,intensity,range});
 const zone=(name,x,z)=>layout.zones.push({name,x,z});
@@ -45,6 +47,7 @@ function wall(x,z,width,height,yaw=0,leftEndBack){
         m.box(0,0,.192,pw*.85,ph*.84,.025,F.trim);
         m.box(0,0,.208,pw*.85-.043,ph*.84-.065,.021,i%3===0?'enamel/335859':'plaster/c19e86');
         if(i%2===0){
+          if(pw>1.68)sconces.push([m.matrix.elements[12],m.matrix.elements[14],yaw+face,cy]);
           m.box(0,-.11,.24,.20,.47,.15,F.gold);
           m.drum(0,-.06,.35,.1,.1,.36,.18,.17,6,'neon/ffdda2');
           for(const side of [-1,1])m.rod([0,-.35,.23],[side*pw*.29,.22,.23],.021,F.gold);
@@ -317,10 +320,11 @@ const json=JSON.stringify(architecture,null,2).slice(0,-2)+',\n  "stations": [\n
 writeFileSync(output+'/layout.json',json);
 for(const file of ['floor.glb','layout.json'])writeFileSync(output+'/'+file+'.prov.yaml',[
   'source: original resort design derived from docs/floor-spec.md and art/STYLE.md',
-  'tool: tools/art/resort/build-floor.mjs', "date: '2026-12-11'", 'license: original', 'author_role: artist',
+  'tool: tools/art/resort/build-floor.mjs', file==='floor.glb'?"date: '2026-12-26'":"date: '2026-12-11'", 'license: original', 'author_role: artist',
   file==='floor.glb'
     ? 'notes: Hand-authored metric profiles and fixtures with optional replacement ranges for the original spring silhouettes.'
     : 'notes: Generated from hand-authored metric architectural profiles, furniture collision bounds, soak stations and cigar ember anchors.', ''
 ].join('\n'));
 const triangles=root.children.reduce((sum,obj)=>sum+obj.geometry.index.count/3*(obj.isInstancedMesh?obj.count:1),0);
 console.log(`Resort: ${root.children.length} material batches, ${triangles.toLocaleString()} instanced triangles, ${(glb.byteLength/1024/1024).toFixed(2)} MiB.`);
+await buildFiligree(layout, families, vault, sconces);

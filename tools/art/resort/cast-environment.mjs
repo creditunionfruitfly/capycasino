@@ -261,7 +261,7 @@ export async function buildCastEnvironment(m,layout,output){
   writeFileSync(output+'/cast-environment.glb',Buffer.from(bytes));
   writeFileSync(output+'/cast-environment.glb.prov.yaml',[
     'source: Original cut-stone spring baths, Deco salon furniture, cigar still lifes and ticket desks',
-    'tool: tools/art/resort/cast-environment.mjs', "date: '2026-12-11'", 'license: original','author_role: artist','',
+    'tool: tools/art/resort/cast-environment.mjs', "date: '2026-12-26'", 'license: original','author_role: artist','',
   ].join('\n'));
   console.log('Cast environment:',root.children.length,'material batches,',bytes.byteLength,'bytes.');
 }

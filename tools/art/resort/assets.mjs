@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 
-export function writeAsset(name, data, source, tool) {
+export function writeAsset(name, data, source, tool, date = '2026-12-10') {
   const dir = 'public/assets/art/resort';
   mkdirSync(dir, { recursive: true });
   writeFileSync(dir + '/' + name, data);
   writeFileSync(dir + '/' + name + '.prov.yaml',
-    `source: ${source}\ntool: ${tool}\ndate: '2026-12-10'\nlicense: original\nauthor_role: artist\n`);
+    `source: ${source}\ntool: ${tool}\ndate: '${date}'\nlicense: original\nauthor_role: artist\n`);
 }
 
 // RGBA PNG with a horizontal predictor for the linework and height fields.
