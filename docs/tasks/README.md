@@ -57,3 +57,10 @@ Total allocation is 5% of Week A.
 - [Soaking, steam and cigar smoke](M1-22.md) — Engine Engineer
 - [VIP furnishing and spring assets](M1-23.md) — Artist
 - [Integrated resort acceptance and activation](M1-24.md) — Master and Engine reviewer
+
+## Playable floor and Week A reserve
+
+- [Playable casino floor](M2-1.md)
+- [Table play, cabinet displays and conversations](M2-UX.md)
+- [Grand Promenade, lighting and Directory](Reserve-A.md)
+- [Week B priorities and acceptance gaps](../week-b.md) · [Branch and PR register](../week-b-branches.md)

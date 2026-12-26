@@ -46,8 +46,8 @@ counts exclude this reserve pass and any later changes.
 
 ## Branch and pull request reconciliation
 
-The audit covered **64 remote branches** including main, **59 local
-branches** and **62 PRs**. GitHub recorded 49 merged, 9 closed without
+The [branch register](week-b-branches.md) covers **64 remote branches**
+including main, **59 local branches** and **62 PRs**. GitHub recorded 49 merged, 9 closed without
 merge and 4 open. No unique unshipped feature patch was found. Leave the
 branches intact until their owners are done with the worktrees.
 

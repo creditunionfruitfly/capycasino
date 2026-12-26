@@ -37,3 +37,8 @@ M2-1 begins the playable-floor delivery with Master, Engine, Artist and Composer
 M2-UX covers chip wagering, branded idle machines, and generated speech with NPC dialogue. GPT-6, Week A, existing M2 allocation. Metered usage unavailable.
 
 M2 stake editing covers Backspace behavior at slots and electronic tables. GPT-6, Week A, existing M2 allocation. Metered usage unavailable.
+
+The 26 December Week A reserve pass covers Grand Promenade art, the Directory,
+Ultra lighting, camera and menu work, branch reconciliation and release QA.
+Master, Artist and Engine used GPT-6 from the 20% reserve pool. The session
+did not report a metered share. Week B allocations remain unchanged.

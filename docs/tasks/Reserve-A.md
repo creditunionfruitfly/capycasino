@@ -31,6 +31,14 @@ rendering, UI, assets, budgets, playtest and milestone sections, and the
 feature sections needed to check completion. Review the matching task
 files, flags, manifests, tests, package and build configuration and CI.
 
+## Review pass
+
+In `src/floor/`, `index.html` and the matching Playwright tests, keep the
+lobby signs legible on desktop. Add a paused, reversible postcard view with
+a local PNG export. Preserve the same camera and clock on return. Avoid
+additional render targets on Phone. Record the branch disposition for each
+PR in `docs/week-b-branches.md` and link the handoff from the task index.
+
 ## Acceptance
 
 Run `npm run assets`, `npm run check`, `npm run build`, `npm run test:e2e`
