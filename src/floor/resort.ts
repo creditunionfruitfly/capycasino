@@ -99,7 +99,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const rotate = element('rotate'), welcome = element<HTMLDialogElement>('welcome');
   const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
-  const directory=bindGameDirectory(tables,session,game.open,seating.go,()=>{input.reset();setPlaying(active());},()=>[walker.x,walker.z]);
+  const directory=bindGameDirectory(tables,session,game.open,seating,()=>{input.reset();setPlaying(active());},walker);
   const talk=conversations(session,audio,reduce,()=>{
     input.reset();seating.clearPrompt();setPlaying(active());dirty=true;
     if(!talk.dialog.open){
@@ -334,7 +334,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (!active()) return;
     cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); camera.position.copy(cameraAt); camera.quaternion.copy(angleAt);
     playerFrom.set(walker.x,seating.playerY,walker.z); facingFrom = walker.facing;
-    input.step(dt,seating.mounted ? seating.look : undefined);
+    input.step(dt,seating.mounted ? seating.look : undefined,!reduce.checked && seating.autoTrot);
     seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
     game.step(session.current.data.ticks);
     void traffic?.step(seating.stationId).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});

@@ -3,6 +3,19 @@ import { PlayClock } from '../../src/core/clock.ts';
 import { Walker, type Layout } from '../../src/floor/navigation.ts';
 
 const layout: Layout = { bounds:[-5,-5,5,5],spawn:[0,1],colliders:[[-1,-2,1,-1]],lights:[],zones:[] };
+it('eases down at each waypoint and hands control straight back at walking speed',()=>{
+  const walker=new Walker({...layout,spawn:[-4,2]});
+  walker.target=[4,2];
+  for(let i=0;i<12;i++) walker.step(0,0,false,1/30,true);
+  expect(walker.speed).toBeCloseTo(3.6);
+  for(let i=0;i<120 && walker.x<3.5;i++) walker.step(0,0,false,1/30,true);
+  expect(walker.speed).toBeCloseTo(1.6);
+  walker.target=[-4,2];
+  for(let i=0;i<12;i++) walker.step(0,0,false,1/30,true);
+  walker.step(0,-1,false,1/30,true);
+  expect(walker.speed).toBeCloseTo(1.6);
+  expect(walker.target).toBeUndefined();
+});
 it('slides along fixtures and keeps the camera segment inside the same room', () => {
   const player = new Walker(layout);
   for (let i=0;i<90;i++) player.step(0,1,true,1/30);
