@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import {lightVolume,traceGrid,type LightScene} from '../../src/render/light-volume.ts';
-import { BoxGeometry, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Uint8BufferAttribute } from 'three';
+import { BoxGeometry, Group, InstancedMesh, InterleavedBuffer, InterleavedBufferAttribute, Matrix4, MeshBasicMaterial } from 'three';
 import { extractSurfaces, keepIslands } from '../../src/render/resort-rays.ts';
 
 const scene:LightScene = {
@@ -41,7 +41,9 @@ it('orders nearby lamps, packs linear light and preserves the emissive finish re
 it('keeps off-camera islands in world space and respects the active cast cutouts',()=>{
   const root=new Group(), box=new BoxGeometry(), mat=new MeshBasicMaterial();
   mat.name='brass'; root.position.x=9;
-  box.setAttribute('color',new Uint8BufferAttribute(new Uint8Array(72).fill(255),3,true));
+  const rgba=new Uint8Array(96);
+  rgba.set([48,11,17,0,173,227,49,0]);
+  box.setAttribute('color',new InterleavedBufferAttribute(new InterleavedBuffer(rgba,4),3,0,true));
   box.setDrawRange(0,12);
   const banks=new InstancedMesh(box,mat,2);
   root.add(banks);
@@ -50,6 +52,7 @@ it('keeps off-camera islands in world space and respects the active cast cutouts
   banks.count=1;
   banks.setMatrixAt(0,new Matrix4().makeTranslation(2,0,0));
   const [batch]=extractSurfaces([root],original);
+  expect([...batch!.colors.slice(0,6)]).toEqual([48,11,17,173,227,49]);
   expect(batch!.indices).toHaveLength(12);
   expect(batch!.transforms[12]).toBe(9);
   expect(batch!.transforms[28]).toBe(11);

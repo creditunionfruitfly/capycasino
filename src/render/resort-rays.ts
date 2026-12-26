@@ -30,8 +30,16 @@ export function extractSurfaces(roots: Object3D[], originals: ReturnType<typeof 
         matrix.fromArray(source,i).premultiply(node.matrixWorld).toArray(transforms,i);
       } else node.matrixWorld.toArray(transforms);
       const { start, count }=g.drawRange;
+      // GLB packs normalized RGB into four-byte aligned rows. Strip any
+      // padding (or other interleaved attributes) before the worker reads it.
+      let colors = color.array;
+      if (color.isInterleavedBufferAttribute || color.itemSize!==3) {
+        colors=new Uint8Array(3*color.count);
+        const stride=color.data?.stride ?? color.itemSize, offset=color.offset ?? 0;
+        for(let i=0;i<color.count;i++)for(let k=0;k<3;k++)colors[3*i+k]=color.array[i*stride+offset+k];
+      }
       meshes.push({vertices:vertices.array,indices:g.index.array.subarray(start,start+count),
-        colors:color.array,transforms,finish});
+        colors,transforms,finish});
     });
   }
   return meshes;
