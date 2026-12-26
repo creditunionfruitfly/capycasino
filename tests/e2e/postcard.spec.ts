@@ -12,9 +12,10 @@ test('a paused postcard can frame and export the floor without moving the guest'
   await enterResort(page);
   const read=()=>page.evaluate(()=>JSON.parse(document.body.dataset.floorStats!));
   const clock=page.locator('body');
-  await expect(clock).toHaveAttribute('data-play-ticks',/\d+/);
-  const initial=await read();
+  // Registration can finish before the first active frame replaces the title view.
+  await page.waitForFunction(()=>Number(document.body.dataset.playTicks)>0);
   await page.locator('#floor-menu').click();
+  const initial=await read();
   const ticks=await clock.getAttribute('data-play-ticks');
   const dialog=page.getByRole('dialog',{name:'Postcard camera'});
   await page.locator('#open-postcard').click();
