@@ -208,13 +208,19 @@
       </dialog>
       <dialog id="station-rules" class="station-dialog" aria-label="Rules and odds"></dialog>
       <dialog id="guide" aria-labelledby="guide-title">
-        <p class="overline">Capy Casino</p><h2 id="guide-title">Settings &amp; controls</h2>
-        <dl><dt>Walk</dt><dd>W A S D · Shift to trot</dd>
-        <dt>Look</dt><dd>Arrow keys or drag the view</dd>
-        <dt>Sit</dt><dd>Click or tap a game or its chair. Nearby, press E or Enter. Select Leave or press Esc to stand.</dd>
-        <dt>Touch</dt><dd>Move with the stick or tap the floor. Double tap to trot. Drag to look.</dd></dl>
-        <label><input id="reduce-motion" type="checkbox"> Reduce motion</label>
-        <label><input type="checkbox" id="four-color-deck" checked> Four-color deck</label>
+        <div class="guide-controls">
+          <p class="overline">Capy Casino</p><h2 id="guide-title">Settings &amp; controls</h2>
+          <div class="ultra-setting">
+            <label><input id="ultra-lighting" type="checkbox" aria-describedby="ultra-note"> Ultra · Path tracing</label>
+            <small id="ultra-note" role="status"></small>
+          </div>
+          <dl><dt>Walk</dt><dd>W A S D · Shift to trot</dd>
+          <dt>Look</dt><dd>Arrow keys or drag the view</dd>
+          <dt>Sit</dt><dd>Click or tap a game or its chair. Nearby, press E or Enter. Select Leave or press Esc to stand.</dd>
+          <dt>Touch</dt><dd>Move with the stick or tap the floor. Double tap to trot. Drag to look.</dd></dl>
+          <label><input id="reduce-motion" type="checkbox"> Reduce motion</label>
+          <label><input type="checkbox" id="four-color-deck" checked> Four-color deck</label>
+        </div>
         <fieldset id="audio-settings" hidden>
           <legend>Audio</legend>
           <div id="main-mix"></div>
@@ -226,8 +232,10 @@
           </details>
           <label><input type="checkbox" id="muted"> Mute all audio</label>
         </fieldset>
-        <button type="button" class="gold-button" id="close-guide">Return</button>
-        <button type="button" class="link-button" id="title-return" hidden>Return to title</button>
+        <div class="guide-actions">
+          <button type="button" class="gold-button" id="close-guide">Return</button>
+          <button type="button" class="link-button" id="title-return" hidden>Return to title</button>
+        </div>
         <footer><span id="build-stamp"></span></footer>
       </dialog>
     </main>

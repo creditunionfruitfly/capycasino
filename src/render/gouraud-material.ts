@@ -44,14 +44,29 @@ uniform vec3 albedo, ambient, emissive;
 uniform sampler2D palette;
 uniform bool usePalette;
 uniform float sheen;
+#ifdef RESORT_ACTOR
+uniform bool ultra;
+#endif
 varying vec3 illumination, surfaceNormal, surfaceView;
 varying vec2 paletteUv;
 void main() {
   vec4 diffuseColor = vec4(albedo, 1.0);
   if (usePalette) diffuseColor *= texture2D(palette, paletteUv);
   #include <color_fragment>
-  float rim = pow(1.0 - abs(dot(normalize(surfaceNormal), normalize(surfaceView))), 3.0);
+  vec3 n=normalize(surfaceNormal);
+  float rim = pow(1.0 - clamp(abs(dot(n,normalize(surfaceView))),0.,1.), 3.0);
   gl_FragColor = vec4(diffuseColor.rgb * (ambient + illumination) + emissive + sheen * rim * albedo, diffuseColor.a);
+  #ifdef RESORT_ACTOR
+  // Broad bounce from the floor, a warm overhead key and a cool edge
+  // keep the facets legible when the closest fixture is behind a guest.
+  float key=max(0.,dot(n,normalize(vec3(-.55,.72,.55))));
+  float edge=pow(1.-clamp(abs(dot(n,normalize(surfaceView))),0.,1.),1.8);
+  vec3 fill=mix(vec3(.085,.035,.016),vec3(.14,.165,.205),smoothstep(-.6,.35,n.y));
+  vec3 accent=mix(vec3(.12,.45,.59),vec3(1.,.6,.21),smoothstep(-.9,.35,n.y-n.x*.45));
+  gl_FragColor.rgb+=diffuseColor.rgb*(fill+key*vec3(.50,.35,.16))
+    +edge*accent*(.105+diffuseColor.rgb*.55);
+  if(ultra)gl_FragColor.a=.57;
+  #endif
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>
