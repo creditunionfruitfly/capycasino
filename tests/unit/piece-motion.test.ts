@@ -2,13 +2,23 @@ import { describe, expect, it, vi } from 'vitest';
 import { Group, Mesh, PlaneGeometry, Scene, Vector3 } from 'three';
 import {clearTableIllustrations} from '../../src/floor/station-decor.ts';
 import type {Station} from '../../src/floor/resort-seating.ts';
-import {felt} from '../../src/floor/station-felt.ts';
+import {chipStacks,felt} from '../../src/floor/station-felt.ts';
 import {physicalWheel} from '../../src/floor/station-wheels.ts';
 import config from '../../data/floor-programs.json' with {type:'json'};
 import titles from '../../data/machine-rules.json' with {type:'json'};
 import { chipCounts, dieFaces, dieHeight, dieOrientation, euroPockets, reelAt, usPockets } from '../../src/floor/piece-motion.ts';
 
 describe('committed physical outcomes',()=>{
+  it('preserves stack counts and denominations in the batched desktop inlays',()=>{
+    for(const tier of ['desktop','phone','low']){
+      const group=new Group();group.userData.tier=tier;
+      const pile=chipStacks(group,2651,0,0,'Wager')!;
+      expect(group.children).toHaveLength(1);
+      expect(pile.userData.readback()).toEqual([{kind:'chips',label:'Wager',value:'2651',count:5}]);
+      expect(pile.geometry.parameters.radialSegments).toBe(tier==='desktop'?32:12);
+      expect(pile.material.name==='inlaid-chip').toBe(tier==='desktop');
+    }
+  });
   it('puts every drawn face upward and finishes every rebound at the felt',()=>{
     const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
     for(const [side,face] of dieFaces.entries()){

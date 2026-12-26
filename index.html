@@ -234,9 +234,21 @@
         </fieldset>
         <div class="guide-actions">
           <button type="button" class="gold-button" id="close-guide">Return</button>
+          <button type="button" id="open-postcard" aria-haspopup="dialog" aria-keyshortcuts="P" hidden>Postcard <kbd>P</kbd></button>
           <button type="button" class="link-button" id="title-return" hidden>Return to title</button>
         </div>
         <footer><span id="build-stamp"></span></footer>
+      </dialog>
+      <dialog id="postcard" aria-label="Postcard camera" aria-describedby="postcard-help">
+        <div class="postcard-tools">
+          <div id="postcard-help"><b>Postcard</b> Drag or use arrows to frame</div>
+          <label>Zoom <input type="range" min="70" max="200" step="5" value="100"></label>
+          <button type="button" id="postcard-guest">Hide capy</button>
+          <button type="button" id="postcard-reset">Reset</button>
+          <button type="button" id="postcard-save" class="gold-button">Save PNG</button>
+          <button type="button" id="postcard-close">Done</button>
+          <span role="status"></span>
+        </div>
       </dialog>
     </main>
     <div id="unsupported" hidden>

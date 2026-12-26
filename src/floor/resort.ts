@@ -1,6 +1,7 @@
 import {occupiedStations} from './occupied-stations.ts';
 import {npcPresentation} from './npc-presentation.ts';
 import {adapterFor,resolveProfile} from '../games/floor-catalog.ts';
+import { postcard } from './postcard.ts';
 import { contactShadows } from './contact-shadows.ts';
 import { AnimationMixer, Color, Fog, Mesh, PerspectiveCamera, Plane,
   Quaternion, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
@@ -108,11 +109,12 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       camera.position.copy(cameraAt);camera.quaternion.copy(angleAt);
     }
   });
+  const photoDialog=element<HTMLDialogElement>('postcard'),photoButton=element('open-postcard');
   let contextLost=false;
-  function active() { return !contextLost && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  function active() { return !contextLost && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
-    if (!rotate.hidden)talk.close();
+    if (!rotate.hidden){talk.close();photo.close();}
     if (!rotate.hidden && labor.dialog.open) { labor.dialog.close(); element('rotate-return').focus(); }
     input.reset(); seating.clearPrompt(); setPlaying(active());
   }
@@ -163,8 +165,19 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const lighting=resortLighting(renderer,tier==='desktop',scenery,layout,storage,channel,enabled=>{
     materials.setUltra(enabled); dirty=true;
   });
+  const photo=postcard(canvas,camera,walker,player,shadow,()=>{dirty=true;},()=>{
+    setPlaying(active()); if(active())canvas.focus();
+  });
+  function canFrame(){return !contextLost && arrival.hidden && !seating.mounted && !seating.approaching && rotate.hidden;}
+  function openPhoto(){
+    if(!canFrame())return;
+    input.reset(); seating.clearPrompt(); setPlaying(false);
+    if(guide.open)guide.close();
+    photo.open();
+  }
+  photoButton.onclick=openPhoto;
   canvas.addEventListener('webglcontextlost',()=>{
-    contextLost=true; input.reset(); setPlaying(false);
+    contextLost=true; photo.close(); input.reset(); setPlaying(false);
   });
   canvas.addEventListener('webglcontextrestored',()=>{
     contextLost=false; dirty=true; setPlaying(active());
@@ -222,6 +235,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   };
   function openGuide() {
     input.reset(); seating.clearPrompt(); setPlaying(false); element('title-return').hidden = !arrival.hidden;
+    photoButton.hidden=!canFrame();
     guide.showModal(); guide.scrollTop=0;
   }
   element('intro-guide').onclick = element('floor-menu').onclick = openGuide;
@@ -238,6 +252,9 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   window.addEventListener('keydown', e => {
     if (!active() || e.repeat || document.querySelector('dialog[open]')) return;
     if (e.key === 'Backspace' && e.target instanceof HTMLInputElement) return;
+    if(e.code==='KeyP' && !e.altKey && !e.ctrlKey && !e.metaKey && canFrame()){
+      e.preventDefault(); openPhoto(); return;
+    }
     if(!seating.mounted&&(e.code==='KeyT'||(e.target===canvas&&(e.code==='KeyE'||e.key==='Enter')&&element('sit-prompt').hidden))&&talk.open()){
       e.preventDefault();return;
     }
@@ -299,7 +316,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics && audio) document.body.dataset.audioStats = JSON.stringify(audio.getPlaybackState());
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
-    if (!active() && !dirty && !talk.dialog.open && !lighting.refining) return;
+    if (!active() && !dirty && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
     if(talk.dialog.open){
       const actor=staff?.poses.find(p=>p.actor===talk.speaker);
       if(actor){
@@ -327,6 +344,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     materials.update(ranker,camera,seconds,reduce.checked);
     stage.light(ranker,camera);npcPieces?.light(ranker,camera);
     playerDraws=playerTriangles=floorDraws=floorTriangles=0; lighting.render(scene,camera,frameMs); dirty = false;
+    if(photoDialog.open)photo.afterRender();
     if (firstFrame) {
       firstFrame = false;
       arrival.classList.remove('loading');

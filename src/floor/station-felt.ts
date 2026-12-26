@@ -46,7 +46,7 @@ function cardsOnFelt(group:Group,pieces:Piece[],art:HTMLImageElement|undefined,o
   }
   const attribute=new Float32BufferAttribute(positions,3);geom.setAttribute('position',attribute);geom.setAttribute('uv',new Float32BufferAttribute(uv,2));geom.setIndex(indices);
   const normals=new Float32Array(cards.length*12);for(let i=1;i<normals.length;i+=3)normals[i]=1;geom.setAttribute('normal',new Float32BufferAttribute(normals,3));
-  const mesh=new Mesh(geom,painted(atlas));mesh.frustumCulled=false;group.add(mesh);
+  const mesh=new Mesh(geom,painted(atlas));mesh.material.name='card-stock';mesh.frustumCulled=false;group.add(mesh);
   mesh.userData.readback=()=>info.flatMap((_,i)=>{
     if(attribute.getX(i*4)===attribute.getX(i*4+1))return [];
     const coords=geom.getAttribute('uv'),col=Math.floor(coords.getX(i*4)*8),row=Math.floor((1-coords.getY(i*4+2))*1024/146);
@@ -114,10 +114,16 @@ export function chipStacks(group:Group,amount:number,x:number,z:number,label:str
   const stacks=denomination?[{index:chipDenominations.indexOf(denomination),count:amount/denomination}]:chipCounts(amount);
   const all=stacks.reduce((n,s)=>n+s.count,0);
   if(!all)return;
-  const geo=new CylinderGeometry(.038,.038,.009,12),surfaceColors=new Float32Array(geo.getAttribute('position').count*3).fill(1);
-  for(let i=0;i<26;i++){const c=(i%13)%3===0?.35:.95;surfaceColors.fill(c,i*3,i*3+3);}
+  const inlay=group.userData.tier==='desktop';
+  const geo=new CylinderGeometry(.038,.038,.009,inlay && all<=200 ? 32 : 12),surfaceColors=new Float32Array(geo.getAttribute('position').count*3).fill(1);
+  if(inlay){
+    // The cap has planar UVs. Keep its coordinates separate from the edge wrap.
+    const normal=geo.getAttribute('normal'),uv=geo.getAttribute('uv');
+    for(let i=0;i<normal.count;i++)if(normal.getY(i))uv.setY(i,uv.getY(i)+2);
+  }else for(let i=0;i<26;i++){const c=(i%13)%3===0?.35:.95;surfaceColors.fill(c,i*3,i*3+3);}
   geo.setAttribute('color',new Float32BufferAttribute(surfaceColors,3));
   const mesh=new InstancedMesh(geo,new MeshBasicMaterial({vertexColors:true}),all);group.add(mesh);
+  if(inlay)mesh.material.name='inlaid-chip';
   const obj=new Object3D(),ink=new Color();
   let n=0;for(const [j,s] of stacks.entries())for(let k=0;k<s.count;k++){
     obj.position.set(x+j*.082,1.062+.009*(k+.5),z);obj.updateMatrix();mesh.setMatrixAt(n,obj.matrix);mesh.setColorAt(n++,chipColors[s.index]!);
