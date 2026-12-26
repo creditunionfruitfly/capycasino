@@ -55,6 +55,8 @@ export function postcard(canvas:HTMLCanvasElement,camera:PerspectiveCamera,walke
   lens.oninput=frame;
   dialog.onpointerdown=e=>{
     if(e.target!==dialog || drag || e.button!==0)return;
+    e.preventDefault();
+    guest.focus({preventScroll:true});
     dialog.setPointerCapture(e.pointerId);
     drag={id:e.pointerId,x:e.clientX,y:e.clientY};
   };
@@ -79,11 +81,15 @@ export function postcard(canvas:HTMLCanvasElement,camera:PerspectiveCamera,walke
     aim((Number(e.code==='ArrowLeft')-Number(e.code==='ArrowRight'))*step,
       (Number(e.code==='ArrowUp')-Number(e.code==='ArrowDown'))*step);
   };
-  save.onclick=()=>{capture=true;save.disabled=true;redraw();};
+  // A disabled button would lose focus and strand arrow / P keys outside the dialog.
+  save.onclick=()=>{
+    if(save.getAttribute('aria-disabled')==='true')return;
+    save.setAttribute('aria-disabled','true'); capture=true; redraw();
+  };
   return {
     open(){
       from.copy(camera.position); rotation.copy(camera.quaternion); fov=camera.fov;
-      save.disabled=false;
+      save.removeAttribute('aria-disabled');
       dialog.showModal(); guest.focus(); reset();
     },
     close,
@@ -97,7 +103,7 @@ export function postcard(canvas:HTMLCanvasElement,camera:PerspectiveCamera,walke
       const id=visit;
       canvas.toBlob(blob=>{
         if(id!==visit)return;
-        save.disabled=false;
+        save.removeAttribute('aria-disabled');
         if(!blob){note.textContent='Could not save. Try again.';return;}
         const a=document.createElement('a');
         a.href=URL.createObjectURL(blob);

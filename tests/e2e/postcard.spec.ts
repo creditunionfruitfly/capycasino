@@ -38,6 +38,9 @@ test('a paused postcard can frame and export the floor without moving the guest'
   expect(png.length).toBeGreaterThan(25_000);
   const canvas=await page.locator('#view').evaluate(node=>[(node as HTMLCanvasElement).width,(node as HTMLCanvasElement).height]);
   expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual(canvas);
+  const angle=(await read()).cameraQuaternion;
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(async()=>(await read()).cameraQuaternion).not.toEqual(angle);
   await dialog.getByRole('button',{name:'Reset'}).click();
   await expect.poll(async()=>(await read()).cameraQuaternion).toEqual(initial.cameraQuaternion);
   await expect(clock).toHaveAttribute('data-play-ticks',ticks!);
