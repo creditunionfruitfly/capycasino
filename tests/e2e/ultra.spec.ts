@@ -16,6 +16,7 @@ test('one saved Ultra switch renders while paused and releases its targets on re
   page.on('request',r=>requests.push(r.url()));
   await page.goto('?stats=1&tier=desktop');
   await enterResort(page);
+  await page.waitForFunction(()=>Number(document.body.dataset.playTicks)>0);
   await page.screenshot({path:info.outputPath('lobby-standard.png')});
   await page.locator('#floor-menu').click();
   const before=await read(page);
@@ -106,6 +107,7 @@ test('losing the context in Settings repaints standard lighting without resuming
   await page.setViewportSize(desktopCaptureViewport);
   await page.goto('?stats=1&tier=desktop');
   await enterResort(page);
+  await page.waitForFunction(()=>Number(document.body.dataset.playTicks)>0);
   await page.locator('#floor-menu').click();
   const ticks=await page.locator('body').getAttribute('data-play-ticks');
   await toggle(page).check();
