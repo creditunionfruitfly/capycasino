@@ -30,7 +30,7 @@ vec4 trace(vec3 p, vec3 dir, float limit, out vec3 normal, out float distanceM) 
   ivec3 cell=ivec3(floor(start)), size=textureSize(solids,0);
   vec3 sg=sign(dir), dt=1./max(abs(dir),vec3(.000001));
   vec3 edge=(.5+sg*(.5-fract(start)))*dt;
-  for(int k=0;k<88;k++) {
+  for(int k=0;k<116;k++) {
     float t=min(edge.x,min(edge.y,edge.z));
     if(t>limit*scale) break;
     vec3 axis=step(edge,vec3(t));
@@ -68,17 +68,18 @@ vec3 directLight(vec3 p, vec3 n) {
   }
   if(sum==0.)return vec3(0.);
   vec2 jitter=disk()*(center.y>4.?1.05:.48);
-  vec3 toLamp=center+vec3(jitter.x,0,jitter.y)-p;
+  vec3 start=p+n*(1.03/scale);
+  vec3 toLamp=center+vec3(jitter.x,0,jitter.y)-start;
   float dist=max(length(toLamp),.001), t;
   vec3 face;
-  vec4 blocker=trace(p+n*.16,toLamp/dist,dist-.68,face,t);
+  vec4 blocker=trace(start,toLamp/dist,dist-.68,face,t);
   bool visible=blocker.a==0. || blocker.a>.5;
   return hue*sum*(visible?2.45:.08);
 }
 vec3 path(vec3 p,vec3 n,vec3 dir) {
   vec3 radiance=vec3(0.), throughput=vec3(1.);
   for(int bounce=0;bounce<2;bounce++){
-    vec3 start=p+n*.16;
+    vec3 start=p+n*(1.03/scale);
     float t;
     vec4 hit=trace(start,dir,13.,n,t);
     if(hit.a==0.) {radiance+=throughput*vec3(.12,.105,.125);break;}
@@ -117,7 +118,7 @@ void main() {
   light+=.6*path(p,n,hemisphere(n));
   if(texture2D(sceneColor,st).a<.33 && n.y>.9) {
     vec3 ray=normalize(reflect(-view,n)+.075*hemisphere(n));
-    light+=path(p,n,ray)*(.26+.48*pow(1.-max(0.,dot(n,view)),3.));
+    light+=path(p,n,ray)*(.26+.48*pow(1.-clamp(dot(n,view),0.,1.),3.));
   }
   // Reproject static surfaces. A different linear depth means a disocclusion,
   // a moving actor, or a camera cut: never paint the old object over it.
