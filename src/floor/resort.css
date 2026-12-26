@@ -220,6 +220,67 @@
 .station-card[data-suit="hearts"] {color:#962136}.station-card[data-suit="diamonds"] {color:#194f82}.station-card[data-suit="clubs"] {color:#28633e}
 .station-dialog,#station-extra dialog { width:min(540px,95vw); max-height:80dvh; overflow:auto; box-sizing:border-box; color:var(--paper); border:1px solid #b29a69; background:#142e27; padding:20px }
 .station-dialog::backdrop,#station-extra dialog::backdrop { background:#0c211cd9 }.station-dialog h2 { margin-top:0 }.station-dialog select { width:100% }
+#floor-directory-button,#floor-directory button { -webkit-tap-highlight-color:transparent }
+#floor-directory-button:active,#floor-directory button:active { filter:brightness(1.2) }
+#floor-directory[open] {
+  display:grid; align-items:center; grid-template-columns:minmax(0,1.4fr) minmax(272px,1fr);
+  gap:clamp(16px,3vw,32px); width:min(850px,100vw - 2 * max(12px,env(safe-area-inset-left),env(safe-area-inset-right)));
+  max-height:calc(100dvh - 2 * max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom)));
+  padding:clamp(16px,3vw,32px); background:linear-gradient(120deg,#0f382f,#0d2824);
+  outline:1px solid #cba76180; outline-offset:-7px; box-shadow:0 16px 48px #04191280;
+}
+#directory-title { font-size:clamp(28px,4vw,40px); line-height:1.08; margin:0 0 18px; display:flex; align-items:center }
+#directory-title::before { content:""; order:1; flex:1; height:4px; border-block:1px solid #cca86c; margin-left:.5em }
+#directory-title::after { content:""; order:2; width:9px; height:9px; background:var(--gold); transform:rotate(45deg) }
+.directory-wings { display:grid; grid-template-columns:repeat(3,1fr); text-align:center; text-transform:uppercase;
+  letter-spacing:.13em; font-size:11px; color:var(--gold); font-weight:650; margin-bottom:5px }
+#directory-map { display:block; width:100%; box-sizing:border-box; background:#092822; border:1px solid #a48d60 }
+.directory-key { display:flex; gap:16px; margin-top:8px; font-size:13px; align-items:center }
+.directory-key span:not(:last-child)::before { content:""; display:inline-block; margin-right:7px; width:10px; height:10px; background:#ffda90; transform:rotate(45deg) }
+.directory-key span:first-child::before { background:#83ffe0; border-radius:50% }
+#directory-distance,#directory-count { margin-left:auto; font-variant-numeric:tabular-nums; color:var(--gold) }
+.directory-controls { display:grid; gap:6px; grid-template-columns:minmax(0,1fr) }
+.directory-controls > div { display:flex; align-items:center }
+.directory-controls label { font-weight:650 }
+#directory-count { font-size:13px }
+.directory-query { position:relative; margin-bottom:8px }
+#resort #directory-search { width:100%; height:44px; color:#182c26; background:#f8eed8; border:1px solid #d6bd84; padding:4px 44px 4px 10px; border-radius:2px; font-size:16px }
+#directory-search::-webkit-search-cancel-button { display:none }
+#directory-search::placeholder { color:#595d51; opacity:1 }
+#resort #directory-clear { position:absolute; right:0; top:0; background:transparent; border:0; color:#14392f; font-size:24px }
+#resort #directory-clear:focus-visible { outline-color:#163126; outline-offset:-4px }
+#directory-game { font-size:16px; min-width:0 }
+#directory-post { margin:5px 0 8px; min-height:2.8em; font-size:14px }
+#directory-post strong { color:var(--gold) }
+.directory-actions { gap:8px }
+#resort #directory-go { width:auto; flex:1; min-height:44px }
+#resort #directory-go:disabled { cursor:default; opacity:.55 }
+#directory-close { min-width:72px }
+@media(max-height:450px) {
+  #floor-directory[open] { padding:16px 20px }
+  #directory-title { font-size:29px; margin-bottom:8px }
+  #directory-map { max-height:calc(100dvh - 150px) }
+  .directory-controls { gap:4px }
+  .directory-query { margin-bottom:3px }
+}
+@media(max-width:680px) {
+  #floor-directory[open] { grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr); padding:14px; font-size:14px }
+  .directory-wings { letter-spacing:.06em; font-size:10px }
+  .directory-key { gap:10px; font-size:12px }
+  #directory-game,#directory-post { font-size:13px }
+}
+@media(max-width:550px) and (orientation:landscape) {
+  #floor-directory[open] { grid-template-columns:minmax(0,1fr) minmax(208px,1.1fr); gap:12px; font-size:13px }
+  #directory-title { font-size:23px }
+  .directory-wings { font-size:9px; letter-spacing:0 }
+  .directory-key { gap:7px; font-size:11px }
+  #directory-game { padding-inline:5px; font-size:12px }
+  #resort #directory-go { padding:4px }
+  #directory-close { min-width:60px }
+}
+@media(max-width:550px) and (orientation:portrait), (max-width:460px) {
+  #floor-directory[open] { grid-template-columns:minmax(0,1fr) }
+}
 @media(max-height:520px){.station-strip,.station-controls{padding:2px 5px;gap:4px}#station-result{font-size:12px}#station-game{font-size:12px}#station-game button,#station-game select,#station-game input{font-size:12px}}
 
 body[data-four-color=false] .station-card[data-suit=clubs] {color:#192b32}body[data-four-color=false] .station-card[data-suit=diamonds] {color:#962136}
