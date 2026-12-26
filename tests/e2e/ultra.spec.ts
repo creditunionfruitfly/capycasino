@@ -5,14 +5,21 @@ const read = (page:Page) => page.evaluate(()=>JSON.parse(document.body.dataset.f
 const toggle = (page:Page) => page.getByRole('checkbox',{name:/Ultra.*Path tracing/i});
 const waitForPaths = (page:Page) => page.waitForFunction(()=>
   JSON.parse(document.body.dataset.floorStats!).ultra?.samples>=3,undefined,{timeout:45_000});
+// Keep the full desktop geometry and shader on SwiftShader. Use a smaller
+// framebuffer for the resize, preference and context restoration checks.
+const compactDesktop={width:512,height:320};
+function watchErrors(page:Page){
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  return errors;
+}
 
-test('one saved Ultra switch renders while paused and releases its targets on return to standard',async({page,isMobile},info)=>{
+test('one Ultra switch renders while paused and releases its targets on return to standard',async({page,isMobile},info)=>{
   test.skip(isMobile,'Desktop graphics.');
   test.setTimeout(180_000);
   await page.setViewportSize(desktopCaptureViewport);
-  const errors:string[]=[], requests:string[]=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  const errors=watchErrors(page),requests:string[]=[];
   page.on('request',r=>requests.push(r.url()));
   await page.goto('?stats=1&tier=desktop');
   await enterResort(page);
@@ -35,7 +42,9 @@ test('one saved Ultra switch renders while paused and releases its targets on re
   expect(enabled.textures).toBeGreaterThan(before.textures);
   await page.screenshot({path:info.outputPath('ultra-settings.png')});
   await expect(page.locator('body')).toHaveAttribute('data-play-ticks',ticks!);
-  await page.setViewportSize({width:704,height:440});
+  const canvas=page.locator('#view'),priorWidth=await canvas.getAttribute('width');
+  await page.setViewportSize(compactDesktop);
+  await expect(canvas).not.toHaveAttribute('width',priorWidth!);
   await page.waitForFunction(initial=>JSON.parse(document.body.dataset.floorStats!).ultra?.paths!==initial,enabled.ultra.paths);
   await waitForPaths(page);
   await page.locator('#close-guide').click();
@@ -48,12 +57,25 @@ test('one saved Ultra switch renders while paused and releases its targets on re
   await toggle(page).uncheck();
   await expect.poll(async()=>(await read(page)).ultra).toBeUndefined();
   expect(active.textures-(await read(page)).textures).toBe(9);
+  expect(errors).toEqual([]);
+});
+
+test('the title switch survives rapid changes and reloads into the same saved run',async({page,isMobile})=>{
+  test.skip(isMobile,'Desktop graphics.');
+  test.setTimeout(180_000);
+  await page.setViewportSize(compactDesktop);
+  const errors=watchErrors(page);
+  await page.goto('?stats=1&tier=desktop');
+  await enterResort(page,'Clementine');
+  await page.locator('#floor-menu').click();
   await page.locator('#title-return').click();
   await page.locator('#intro-guide').click();
+  await expect(toggle(page)).not.toBeChecked();
   await toggle(page).evaluate(box=>{if(box instanceof HTMLInputElement){box.click();box.click();box.click();}});
   await waitForPaths(page);
   await page.reload();
   await enterResort(page);
+  await expect(page.locator('#player-name')).toHaveText('Clementine');
   await waitForPaths(page);
   await page.locator('#floor-menu').click();
   await expect(toggle(page)).toBeChecked();
@@ -104,7 +126,7 @@ test('a blocked lighting worker leaves the floor playable',async({page,isMobile}
 test('losing the context in Settings repaints standard lighting without resuming play',async({page,isMobile})=>{
   test.skip(isMobile,'Desktop graphics.');
   test.setTimeout(120_000);
-  await page.setViewportSize(desktopCaptureViewport);
+  await page.setViewportSize(compactDesktop);
   await page.goto('?stats=1&tier=desktop');
   await enterResort(page);
   await page.waitForFunction(()=>Number(document.body.dataset.playTicks)>0);
