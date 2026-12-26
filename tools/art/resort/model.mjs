@@ -33,7 +33,7 @@ export class Model {
     const pos = points.map(p => vector(p).applyMatrix4(this.matrix));
     if (this.stationBox) for (const v of pos) this.stationBox.expandByPoint(v);
     const n = pos[1].clone().sub(pos[0]).cross(pos[2].clone().sub(pos[0])).normalize();
-    const repeat = id === 'carpet' ? 2.7 : ['felt','leather','brass','enamel','foliage'].includes(id) ? .55 : 1.8;
+    const repeat = id === 'carpet' ? 1.35 : ['felt','leather','brass','enamel','foliage'].includes(id) ? .55 : 1.8;
     const normal = vector(points[1]).sub(vector(points[0])).cross(vector(points[2]).sub(vector(points[0]))).normalize();
     const vertical = Math.abs(normal.y) > .65;
     const tangent = vertical ? vector([1,0,0]) : vector([0,1,0]).cross(normal).normalize();
@@ -45,7 +45,9 @@ export class Model {
       const shade = id === 'neon' || id === 'screen' ? 1 : .85 + .13 * Math.max(0,dir.y) + .02 * dir.z;
       b.p.push(v.x,v.y,v.z); b.n.push(dir.x,dir.y,dir.z);
       b.c.push(...[color.r, color.g, color.b].map(q => Math.round(Math.min(1,q*shade)*255)));
-      b.uv.push(...(uv?.[i] ?? [vector(points[i]).dot(tangent)/repeat,(vertical ? -points[i][2] : points[i][1])/repeat]));
+      // The woven capys stand upright when viewed from the lobby towards the pit.
+      const texY = vertical ? points[i][2] * (id==='carpet' ? 1 : -1) : points[i][1];
+      b.uv.push(...(uv?.[i] ?? [vector(points[i]).dot(tangent)/repeat,texY/repeat]));
     }
     const indices = this.legacyPool ? (b.legacyIndices ??= []) : b.index;
     for (let i=1;i<points.length-1;i++) indices.push(offset,offset+i,offset+i+1);
@@ -164,7 +166,7 @@ export class Model {
       g.setAttribute('position',new Float32BufferAttribute(b.p,3));g.setAttribute('normal',new Float32BufferAttribute(b.n,3));
       g.setAttribute('uv',new Float32BufferAttribute(b.uv,2));g.setAttribute('color',new Uint8BufferAttribute(b.c,3,true));g.setIndex(b.legacyIndices ? b.index.concat(b.legacyIndices) : b.index);
       const m = instances ? new InstancedMesh(g,material(b.id),instances.length) : new Mesh(g,material(b.id));
-      instances?.forEach(([x,z,yaw],i)=>m.setMatrixAt(i,new Matrix4().makeTranslation(x,0,z).multiply(new Matrix4().makeRotationY(yaw))));
+      instances?.forEach(([x,z,yaw,y=0],i)=>m.setMatrixAt(i,new Matrix4().makeTranslation(x,y,z).multiply(new Matrix4().makeRotationY(yaw))));
       if (b.legacyIndices) m.userData.castDrawCount=b.index.length;
       m.name=name;root.add(m);
     }
