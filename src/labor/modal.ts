@@ -32,7 +32,10 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
   const time=el('time'),number=el('round'),marks=el('marks'),goals=el('goals').children;
   const progress=el('progress').firstElementChild as HTMLElement;
   const request=el('request'),spoken=el('readout'),caption=el('caption');
-  let job:Job,id:JobId,live:Live|undefined,view:View='intro',portrait=false;
+  let job:Job,id:JobId,live:Live|undefined,view:View='intro',portrait=false,lost=false;
+  const blocked=()=>portrait||lost;
+  const pauseNote=()=>portrait?'Turn to landscape to resume.':lost?'Waiting for the casino display to recover.':'Abandoning pays nothing and uses no shift.';
+  let loading:AbortController|undefined;
   let captionEnd=0,drawn=-1;
   const active=()=>view==='playing'&&dialog.open;
   function screen(next:View){
@@ -41,8 +44,8 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
     el('settings').hidden=view!=='intro';
     stamp.hidden=view!=='paid';
     primary.hidden=false;secondary.hidden=false;
-    primary.disabled=portrait||view==='loading'||view==='saving';
-    secondary.disabled=view==='loading'||view==='saving';
+    primary.disabled=blocked()||view==='loading'||view==='saving';
+    secondary.disabled=view==='saving';
     dialog.scrollTop=0;
     playing(active());
     (active()?canvas:primary).focus({preventScroll:true});
@@ -71,6 +74,8 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
     write(time,Math.floor(left/60)+':'+String(left%60).padStart(2,'0'));
     write(number,game.number+' / '+rounds);
     write(marks,game.marks+' / '+maxMarks);
+    if(number.ariaLabel!=='Round '+game.number+' of '+rounds)number.ariaLabel='Round '+game.number+' of '+rounds;
+    if(marks.ariaLabel!==game.marks+' of '+maxMarks+' marks')marks.ariaLabel=game.marks+' of '+maxMarks+' marks';
     for(const i of [0,1] as const){
       const goal=goals[i] as HTMLElement,success=r.marks[i];
       if(goal.dataset.mark!==String(success))goal.dataset.mark=String(success);
@@ -91,11 +96,12 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
     caption.textContent='';captionEnd=0;drawn=-1;
   }
   function exit(){
-    if(view==='saving'||view==='loading')return;
+    if(view==='saving')return;
+    loading?.abort();loading=undefined;
     live?.pay.abandon();dispose();dialog.close();back();
   }
   function resume(){
-    if(portrait||document.hidden||!live)return;
+    if(blocked()||document.hidden||!live)return;
     screen('playing');paint(true);
   }
   function pause(){
@@ -103,17 +109,23 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
     live?.controls.cancel();
     rail.textContent='Paused · '+number.textContent;
     copy.textContent=id==='seedling-squad'&&toggle.checked?'Press the can or Space to start pouring. Press again to stop in the bracket.':guide[id].how;
-    note.textContent=portrait?'Turn to landscape to resume.':'Abandoning pays nothing and uses no shift.';
+    note.textContent=pauseNote();
     primary.textContent='Resume';secondary.textContent='Abandon shift';
     screen('paused');
   }
   async function start(){
-    if(portrait||document.hidden)return;
+    if(blocked()||document.hidden)return;
     screen('loading');note.textContent='Preparing your station…';
     let art:Live['art'];
-    try { art=await workshop(id,canvas,reduce.checked); }
+    const task=loading=new AbortController();
+    const timeout=window.setTimeout(()=>task.abort(),15000);
+    try { art=await workshop(id,canvas,reduce.checked,task.signal); }
     catch{
+      if(loading!==task)return;
       intro();note.textContent='The sprite sheet could not load. Check your connection and try again.';return;
+    } finally {
+      clearTimeout(timeout);
+      if(loading===task)loading=undefined;
     }
     const pay=session.beginLabor(id);
     if(!pay){
@@ -125,15 +137,15 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
     const controls=bindWorkshopInput(canvas,bar,game,active,()=>paint(true),()=>audio?.stopLabor());
     live={game,art,pay,controls};audio?.setLabor(job.musicCue);
     screen('playing');paint(true);
-    if(document.hidden||portrait||!document.hasFocus())pause();
+    if(document.hidden||blocked()||!document.hasFocus())pause();
   }
   async function settle(){
     if(!live?.game.result)return;
-    const {rank,marks:score,wage,score:percentage}=live.game.result;
-    rail.textContent='Shift complete';copy.textContent=score+' of '+maxMarks+' marks · '+percentage+'%';
+    const {rank,marks:earned,wage,score:percentage}=live.game.result;
+    rail.textContent='Shift complete';copy.textContent=earned+' of '+maxMarks+' marks · '+percentage+'%';
     note.textContent='Saving your wage…';primary.textContent='Saving…';secondary.textContent='Back to board';
     screen('saving');
-    if(!await live.pay.complete(score).catch(()=>false)){
+    if(!await live.pay.complete(earned).catch(()=>false)){
       screen('failed');
       note.textContent='Wage not saved. Retry before leaving. If another tab changed this run, reopen the saved game there.';
       primary.textContent='Retry wage';secondary.textContent='Leave unpaid';return;
@@ -172,15 +184,15 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
       el<HTMLImageElement>('image').src=assetUrl(job.thumbnail.replace(/^assets\//,''));
       el('verb').textContent=guide[id].verb;
       canvas.setAttribute('aria-label',job.displayName+' · '+guide[id].how);
-      number.setAttribute('aria-label','Round');marks.setAttribute('aria-label','Marks');
+      number.title='Round';marks.title='Marks earned';
       dialog.showModal();intro();
     },
-    orientation(value:boolean){
-      portrait=value;
+    environment(vertical:boolean,contextLost:boolean){
+      portrait=vertical;lost=contextLost;
       if(!dialog.open)return;
-      if(portrait)pause();
-      if(view==='paused')note.textContent=portrait?'Turn to landscape to resume.':'Abandoning pays nothing and uses no shift.';
-      primary.disabled=portrait||view==='loading'||view==='saving';
+      if(blocked())pause();
+      if(view==='paused')note.textContent=pauseNote();
+      primary.disabled=blocked()||view==='loading'||view==='saving';
     },
     step(){
       if(!active()||!live)return;
