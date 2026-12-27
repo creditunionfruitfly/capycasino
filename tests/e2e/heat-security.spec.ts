@@ -51,8 +51,18 @@ test('one order, live security coverage, pause, failed skip and durable return',
   const escort=await capture(page,info,'escort',isMobile);
   expect(escort.playerAction).toBe('escorted-walk');
   await at(340);await waitFor(page,'room');
-  await at(355);
-  const room=await capture(page,info,'room',isMobile);
+  // Measure the room on an actual monitor refresh, including the cost
+  // of each floor view. The cameras alternate on different play ticks.
+  const feed=async(name:string)=>{
+    for(let frame=0;frame<6;frame++){
+      await advance(5);
+      if((await live(page)).heatScene.feedCalls>0)return capture(page,info,name,isMobile);
+    }
+    throw Error('No CCTV pass in the time-out room.');
+  };
+  const first=await feed('room');
+  const room=await feed('room-second');
+  expect(room.feedFrames).toBe(first.feedFrames+1);
   expect(room.actor).toBe('officer-doze');
   expect(room.feedFrames).toBeGreaterThan(1);
   expect(room.secondsLeft).toBeGreaterThan(290);
@@ -72,6 +82,26 @@ test('one order, live security coverage, pause, failed skip and durable return',
   await action(page,'back').click();
   expect((await read(page,key)).balanceCents).toBe(run.balanceCents);
   if(!isMobile){
+    await action(page,'offer').click();
+    const suspended=await page.locator('#view').evaluate(async node=>{
+      const ext=(node as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!;
+      let locked=false;
+      await new Promise<void>(done=>{
+        node.addEventListener('webglcontextrestored',()=>done(),{once:true});
+        node.addEventListener('webglcontextlost',()=>{
+          const actions=document.querySelector('#heat-actions')!;
+          locked=!actions.querySelector('[data-action=skip]') &&
+            actions.querySelector('[data-action=offer]')?.getAttribute('aria-disabled')==='true';
+          setTimeout(()=>ext.restoreContext(),150);
+        },{once:true});
+        ext.loseContext();
+      });
+      return locked;
+    });
+    expect(suspended).toBe(true);
+    await advance(0);
+    await expect(action(page,'offer')).toHaveAttribute('aria-disabled','false');
+    expect((await read(page,key)).balanceCents).toBe(run.balanceCents);
     await page.evaluate(k=>{
       const save=Storage.prototype.setItem;
       Storage.prototype.setItem=function(name,value){

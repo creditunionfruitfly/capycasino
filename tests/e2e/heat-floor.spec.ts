@@ -26,7 +26,8 @@ async function visit(page:Page,station:string,profile:string,heat:number,mobile:
   await page.locator('#floor-directory select').selectOption(profile);
   await page.locator('#directory-go').click();
   await expect(page.locator('#station-game')).toBeVisible({timeout:50000});
-  await expect.poll(async()=>!!(await read(page,key)).pit).toBe(true);
+  // The seat appears on screen before its serialized observation is durable.
+  await expect.poll(async()=>!!(await read(page,key)).pit,{timeout:30000}).toBe(true);
   return key;
 }
 
