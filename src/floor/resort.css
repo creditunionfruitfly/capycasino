@@ -302,3 +302,56 @@
 @media(max-height:520px){.station-strip,.station-controls{padding:2px 5px;gap:4px}#station-result{font-size:12px}#station-game{font-size:12px}#station-game button,#station-game select,#station-game input{font-size:12px}}
 
 body[data-four-color=false] .station-card[data-suit=clubs] {color:#192b32}body[data-four-color=false] .station-card[data-suit=diamonds] {color:#962136}
+
+/* Keep the lobby signs visible beneath a shallow guest card at desktop widths. */
+@media (min-width:1040px) and (min-height:570px) {
+  .player-hud, #floor-menu { top:max(10px,env(safe-area-inset-top)) }
+  .player-hud { gap:4px 6px }
+  :where(#floor-hud:has(#leave-seat[hidden])) .place { display:grid; grid-template-columns:minmax(120px,auto) auto; grid-template-rows:auto auto; align-items:center;
+    max-width:46vw; padding:7px 13px; column-gap:14px; background:linear-gradient(115deg,#0d362ef7,#0b2623f7);
+    box-shadow:inset 0 0 0 3px #0d302b,inset 0 0 0 4px #e4b56238,0 3px 9px #070f1733 }
+  :where(#floor-hud:has(#leave-seat[hidden])) .place > span { color:var(--gold); display:flex; gap:9px; align-items:center }
+  :where(#floor-hud:has(#leave-seat[hidden])) .place > span::after { content:""; width:5px; height:5px; transform:rotate(45deg); background:#dbb16f }
+  :where(#floor-hud:has(#leave-seat[hidden])) .place strong { font-size:19px }
+  :where(#floor-hud:has(#leave-seat[hidden])) .place .player-card { grid-row:1/3; grid-column:2; grid-template-columns:auto 1fr; margin:0; padding:0 0 0 14px;
+    border-top:0; border-left:1px solid #c69e6680; gap:2px 14px; align-items:center }
+  :where(#floor-hud:has(#leave-seat[hidden])) .player-card .heat-line, :where(#floor-hud:has(#leave-seat[hidden])) .player-card .loss-line { grid-column:auto }
+  :where(#floor-hud:has(#leave-seat[hidden])) #player-balance { text-align:right; font-variant-numeric:tabular-nums; font-size:14px }
+  :where(#floor-hud:has(#leave-seat[hidden])) .player-card .loss-line { justify-self:end; white-space:nowrap }
+  #floor-labor, #floor-directory-button, #floor-menu { border-radius:2px; padding-inline:16px;
+    background:linear-gradient(#173b33f7,#0d2723f7); border:1px solid #d3ad6f; color:var(--paper); font-weight:600 }
+  #floor-labor:hover,#floor-directory-button:hover,#floor-menu:hover { background:#265649 }
+}
+
+#open-postcard,.postcard-tools button { min-height:44px; min-width:44px; padding:5px 14px;
+  background:#183831; color:var(--paper); border:1px solid #997f53 }
+#open-postcard:hover,.postcard-tools button:not(.gold-button):hover { background:#265649 }
+#open-postcard kbd { border:1px solid #c8a050a1; padding:1px 5px; margin-left:3px; font:inherit; font-size:12px }
+#postcard { background:transparent; border:0; padding:0; width:100vw; height:100dvh; max-width:none;
+  max-height:none; color:var(--paper); touch-action:none; cursor:grab; user-select:none }
+#postcard:active { cursor:grabbing }
+#postcard::backdrop { background:transparent }
+#resort:has(#postcard[open]) :is(#floor-hud,#save-notice) { visibility:hidden }
+.postcard-tools { position:absolute; bottom:max(14px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  width:max-content; max-width:calc(100vw - 40px); box-sizing:border-box; cursor:default;
+  display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;
+  padding:9px; background:#0b2724f5; border:1px solid #deb674; box-shadow:0 4px 18px #0a191650 }
+#postcard-help { color:#eddcbe; font-size:12px; padding:0 10px }
+#postcard-help b { display:block; color:var(--gold); font:22px Georgia,serif }
+.postcard-tools label { display:flex; align-items:center; font-size:14px; gap:8px; padding:0 6px }
+.postcard-tools input { accent-color:var(--gold); margin:0; width:110px; height:44px }
+#postcard .gold-button { width:auto; min-height:44px }
+.postcard-tools [role=status]:not(:empty) { position:absolute; bottom:calc(100% + 8px); padding:4px 10px; background:#0b2724 }
+.postcard-tools [role=status]:empty { display:none }
+@media (max-width:840px) {
+  #postcard-help { position:fixed; bottom:calc(100% + 7px); padding:4px 10px; background:#0b2724e6 }
+  #postcard-help b { display:none }
+  .postcard-tools [role=status]:not(:empty) { bottom:calc(100% + 38px) }
+  .postcard-tools button,#open-postcard { padding-inline:9px; font-size:14px }
+  #open-postcard kbd { display:none }
+}
+@media (max-width:649px) {
+  #guide .guide-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+  #guide .guide-actions .link-button { grid-column:1/-1; justify-self:center }
+  #close-guide:has(+ [hidden]) { grid-column:1/-1 }
+}
