@@ -149,7 +149,7 @@ export function bindHeatEncounter(audio: ResortAudio | undefined, reduce: HTMLIn
     e.stopPropagation();
     if (e.repeat && ['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); return; }
     if (e.key === 'Escape') { e.preventDefault(); escape(); return; }
-    const buttons = Array.from(actions.querySelectorAll('button:enabled'));
+    const buttons = Array.from(actions.querySelectorAll<HTMLButtonElement>('button:enabled'));
     if (!buttons.length) return;
     const direction = ['ArrowLeft','ArrowUp'].includes(e.key) ? -1 : ['ArrowRight','ArrowDown'].includes(e.key) ? 1 : 0;
     if (direction) {
