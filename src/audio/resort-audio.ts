@@ -203,6 +203,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     return buffer;
   }
   let voice: AudioBufferSourceNode | undefined, voiceNumber = 0;
+  const generated = new Map<string, AudioBuffer>();
   let beginReveal: (() => void) | undefined, revealTimer: number | undefined;
   function beginVoiceLine() {
     if (revealTimer !== undefined) window.clearTimeout(revealTimer);
@@ -236,8 +237,14 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     beginReveal = () => { startedAt = performance.now(); onStart?.(); };
     // A slow first download must never hold the written conversation hostage.
     revealTimer = window.setTimeout(beginVoiceLine, 180);
-    void readSound(speaker.path).then(sheet => {
+    const sheetReady = 'path' in speaker ? readSound(speaker.path) : Promise.resolve().then(() => {
       if (sequence !== voiceNumber || disposed || hidden()) return;
+      const buffer = generated.get(speakerId) ?? speaker.generate(context);
+      generated.set(speakerId, buffer);
+      return buffer;
+    });
+    void sheetReady.then(sheet => {
+      if (!sheet || sequence !== voiceNumber || disposed || hidden()) return;
       const buffer = renderVoiceLine(context, sheet, timing);
       const elapsed = startedAt === undefined ? 0 : (performance.now() - startedAt) / 1000;
       if (elapsed < buffer.duration) voice = playSound(buffer, 'voices', {offset: elapsed});
@@ -415,6 +422,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     dispose() {
       if (disposed) return;
       disposed = true;
+      generated.clear();
       stopLabor();
       floorTheme = undefined;
       stopVoice();
