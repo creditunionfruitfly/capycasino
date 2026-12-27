@@ -30,11 +30,17 @@ export async function openSynth(ctx: AudioContext, bus: GainNode, bank: string, 
   }
 
   return async function load(cue: Cue, request: AbortSignal): Promise<Theme> {
-    const midi = MIDIData.fromArrayBuffer(await audioBytes(cue.midi, request));
-    const events = midi.tracks.flatMap(track => track.events)
-      .filter(event => event.statusByte >= 0x80 && event.statusByte < 0xf0)
-      .sort((a, b) => a.ticks - b.ticks)
-      .map(event => ({ time: midi.midiTicksToSeconds(event.ticks), bytes: [event.statusByte, ...event.data] }));
+    async function read(part: Cue, shift: number, speed: number) {
+      const midi = MIDIData.fromArrayBuffer(await audioBytes(part.midi, request));
+      return midi.tracks.flatMap(track => track.events)
+        .filter(event => event.statusByte >= 0x80 && event.statusByte < 0xf0)
+        .map(event => ({ time: midi.midiTicksToSeconds(event.ticks) / speed,
+          bytes: [event.statusByte + shift, ...event.data] }));
+    }
+    // In the authored overlays channels 0 and 9 become 6 and 15. Both parts
+    // run in one deck, on one loop clock and under the existing voice cap.
+    const [lead, layer] = await Promise.all([read(cue, 0, cue.speed ?? 1), cue.overlay ? read(cue.overlay, 6, 1) : []]);
+    const events = lead.concat(layer).sort((a, b) => a.time - b.time);
     if (!events.length) throw new Error('Empty MIDI theme');
     const channels = [...new Set(events.map(event => event.bytes[0]! & 15))];
     const duration = barSeconds(cue) * cue.bars;
@@ -49,7 +55,7 @@ export async function openSynth(ctx: AudioContext, bus: GainNode, bank: string, 
       }
       for (const ch of channels) {
         synth.controllerChange(offset + ch, 121, 0);
-        synth.midiChannels[offset + ch]!.setDrums(ch === 9);
+        synth.midiChannels[offset + ch]!.setDrums(ch === 9 || ch === 15);
       }
       gain(fade ? 0 : 1);
       return {

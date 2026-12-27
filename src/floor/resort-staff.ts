@@ -20,6 +20,17 @@ interface Manifest {
   appearances:Record<string,{role:string;lods:string[];scale:number}>;
   clips:Record<string,{name:string; duration:number; authoredSpeed?:number; events?:CueMark[]}>;
 }
+// A shot may direct an existing resident. The schedule still advances and
+// remains the sole source of identity, wardrobe, shifts and station posts.
+export interface CastMark extends Pick<CastPose,'position'|'action'|'time'|'yaw'> {
+  height?:number; gaze?:Vector3; grip?:{point:Vector3;hand:'l'|'r'}; layer?:number;
+}
+export interface CastDirection {
+  marks:Map<string,CastMark>;
+  feed?:PerspectiveCamera;
+  exclusive?:boolean;
+  clear?:[number,number,number];
+}
 export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout:Layout&{stations:Station[];ticketDesks?:Record<string,{pad:number[];slot:number[]}>},
   materials:Awaited<ReturnType<typeof createResortMaterials>>,rehearse:boolean) {
   const loader=new GLTFLoader(), url=(file:string)=>assetUrl('art/cast/'+file);
@@ -35,6 +46,16 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
     return byName.get(def!.name)!;
   }
   const seated=new AnimationClip('cast.seated.lower',-1,motionFor('shared','seated-idle').tracks.filter(t=>/^(hips|thigh_|shin_|foot_)/.test(t.name)));
+  // Hold the authored upper-body gesture over the guard's matching gait.
+  const stride=motionFor('guard','in-step-walk'),reach=motionFor('guard','shoulder-escort');
+  const escort=new AnimationClip('cast.escort',stride.duration,[
+    ...stride.tracks.filter(t=>/^(hips|thigh_|shin_|foot_)/.test(t.name)),
+    ...reach.tracks.map(track=>{
+      // Keep the middle key pose. IK follows the near shoulder through each step.
+      const held=track.times.find(t=>t>=reach.duration*.47)??0;
+      return track.clone().trim(held,held).shift(-held);
+    }),
+  ]);
   const library=new Map<string,Promise<GLTF>>();
   function load(file:string) {
     let promise=library.get(file);
@@ -95,16 +116,24 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
     if(!post || !acceptsCue(cue,post)) return false;
     cues.set(cue.station,cue);return true;
   }
-  let activeGameStation:string|undefined;
+  let activeGameStation:string|undefined,direction:CastDirection|undefined;
   const state={poses:[] as CastPose[],setGameStation(id?:string){activeGameStation=id==='craps-rail'?'craps-stick':id;},present,stats,lightAt,cigarTips:tips,smokeRings:rings,
+    direct(next?:CastDirection){direction=next;},
+    playerClip(action:string){return motionFor('player',action);},
     onContact(listener:(e:GripEvent)=>void){listeners.add(listener);return ()=>listeners.delete(listener);},
     update(runSeed:string,ticks:number,camera:PerspectiveCamera,reduced:boolean,diagnostics:boolean,guests:CastPose[] = []) {
       const frameStart=diagnostics?performance.now():0;
       if(seed!==runSeed){seed=runSeed;schedule=staffSchedule(roster,seed,layout);cues.clear();seen.clear();retryAfter.clear();}
       const tick=rehearsal?.tick(ticks)??ticks, poses=schedule(tick);
       if(!rehearsal)poses.push(...guests);
+      const shot=rehearsal?undefined:direction;
       state.poses=poses;
       for(const p of poses) {
+        const mark=shot?.marks.get(p.actor);
+        if(mark){
+          p.position=mark.position;p.yaw=mark.yaw;p.height=mark.height??0;
+          p.action=mark.action;p.time=mark.time;
+        }
         const cue=p.station && cues.get(p.station);
         if(!cue || cue.tick>tick || (cue.actor && cue.actor!==p.actor)) continue;
         const post=roster.stations.find(s=>s.id===cue.station)!;
@@ -116,11 +145,15 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
         return {duration,contact:mark?.time??duration*.5,hand:mark?.hand??'r'};
       });
       if(selected && lightAt){const focus=poses.find(p=>p.actor===selected)!;lightAt.set(focus.position[0],1.1,focus.position[1]);}
-      frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      const lens=shot?.feed??camera;
+      frustum.setFromProjectionMatrix(matrix.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
       const visible=poses.filter(p=>{
+        if(shot?.marks.has(p.actor))return true;
+        if(shot?.exclusive&&!shot.feed)return false;
+        if(shot?.clear && (p.position[0]-shot.clear[0])**2+(p.position[1]-shot.clear[1])**2<shot.clear[2]**2)return false;
         sphere.center.set(p.position[0],p.height+.85,p.position[1]);
         return frustum.intersectsSphere(sphere);
-      }).map(p=>({p,d:(p.position[0]-camera.position.x)**2+(p.position[1]-camera.position.z)**2}))
+      }).map(p=>({p,d:shot?.marks.has(p.actor)?0:(p.position[0]-lens.position.x)**2+(p.position[1]-lens.position.z)**2}))
         .sort((a,b)=>a.d-b.d);
       tips.length=rings.length=0;stats.near=stats.far=stats.characterDraws=stats.characterTriangles=0;
       stats.postCount=roster.stations.length;
@@ -129,7 +162,10 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
       let requested=0;
       for(const {p,d} of visible) {
         const role=roleOf(p.appearance), def=manifest.appearances[p.appearance], scale=def?.scale??1;
-        if((d<=12**2 || p.actor===selected) && requested<nearLimit) {
+        // A 224-pixel surveillance feed uses the live crowd batches, not a
+        // fresh set of individual rig mixers each time the camera switches.
+        const monitor=shot?.feed&&!shot.marks.has(p.actor);
+        if(!monitor && (d<=12**2 || p.actor===selected) && requested<nearLimit) {
           requested++;
           const lod=tier==='desktop' && d<6**2 ? 0 : 1;
           const file=role==='bird'?manifest.bird:def!.lods[lod]!;
@@ -139,7 +175,10 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
           if(templates.has(file)) {
             if(near.has(p.actor) && near.get(p.actor)!.file!==file) release(p.actor);
             if(!near.has(p.actor)) near.set(p.actor,rig(file));
-            const r=near.get(p.actor)!, clip=motionFor(role,p.action);
+            const direction=shot?.marks.get(p.actor);
+            const r=near.get(p.actor)!, clip=direction?.grip?escort:motionFor(role,p.action);
+            const layer=direction?.layer??0;
+            if(r.root.layers.mask!==(1<<layer))r.root.traverse(o=>o.layers.set(layer));
             keep.add(p.actor); stats.near++;
             r.root.position.set(p.position[0],p.height,p.position[1]);r.root.rotation.y=p.yaw;r.root.scale.setScalar(scale);
             if(r.action?.getClip()!==clip){r.action?.stop();r.action=r.mixer.clipAction(clip).play();}
@@ -149,7 +188,7 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
             else r.seat?.stop();
             const time=p.time%clip.duration, explicit=p.actor===selected || (!!p.station && cues.has(p.station));
             const meta=manifest.clips[role+'/'+p.action], marks=meta?.events??[];
-            const clock=reduced && !explicit && !meta?.authoredSpeed && marks.length===0 ? time*.4 : time;
+            const clock=reduced && !explicit && !direction && !meta?.authoredSpeed && marks.length===0 ? time*.4 : time;
             r.pose.reset();r.action.time=clock;r.mixer.update(0);
             const fixed=layout.stations.find(s=>s.id===(p.fixture??p.station));
             const chosen=p.station?cues.get(p.station)?.target:undefined;
@@ -163,7 +202,7 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
             if(desk && p.action==='ticket-pass')target.fromArray(desk.slot);
             if(chosen)target.fromArray(chosen);
             const contact=(explicit||p.action==='prepare') && ((p.station && role==='dealer') || p.fixture) ? {marks,point:target}:undefined;
-            r.pose.update(p,tick,clock,reduced,contact);
+            r.pose.update(p,tick,clock,reduced,contact,direction);
             if(r.tip) tips.push(r.tip);
             const puff=marks.find(m=>m.type==='contact');
             if(r.mouth && p.action==='smoke-ring' && puff && time>=puff.time && time<puff.time+.35) rings.push(r.mouth);

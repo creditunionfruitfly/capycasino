@@ -1,4 +1,5 @@
 import { assetUrl } from '../core/assets.ts';
+import { shorten } from './heat-score.ts';
 
 export interface Cue {
   id: string;
@@ -9,6 +10,8 @@ export interface Cue {
   bars: number;
   status: string;
   trigger?: string;
+  overlay?: Cue;
+  speed?: number;
 }
 
 export type MusicMode = 'midi' | 'opus' | 'aac';
@@ -35,12 +38,20 @@ export async function audioBytes(path: string, signal: AbortSignal) {
 export async function renderedTheme(ctx: AudioContext, bus: GainNode, cue: Cue, signal: AbortSignal): Promise<Theme> {
   for (const mode of ['opus', 'aac'] as const) {
     try {
-      const buffer = await ctx.decodeAudioData(await audioBytes(cue.fallback[mode], signal));
+      const decode = async (part: Cue) => ctx.decodeAudioData(await audioBytes(part.fallback[mode], signal));
+      const [buffer, overlay] = await Promise.all([decode(cue), cue.overlay && decode(cue.overlay)]);
+      signal.throwIfAborted();
+      // Mix the mono fallback once. Only the final buffer survives the load.
+      if (overlay) {
+        const target = buffer.getChannelData(0), source = overlay.getChannelData(0);
+        const length = Math.min(shorten(target, buffer.sampleRate, cue.speed ?? 1), source.length);
+        for (let i = 0; i < length; i++) target[i] = .85 * (target[i]! + source[i]!);
+      }
       return { mode, start(at, fade) {
         const gain = ctx.createGain(), source = ctx.createBufferSource();
         source.buffer = buffer;
         source.loop = true;
-        source.loopEnd = Math.min(buffer.duration, barSeconds(cue) * cue.bars);
+        source.loopEnd = Math.min(buffer.duration / (cue.speed ?? 1), barSeconds(cue) * cue.bars);
         source.connect(gain).connect(bus);
         gain.gain.setValueAtTime(fade ? 0 : 1, at);
         if (fade) gain.gain.linearRampToValueAtTime(1, at + fade);
