@@ -1,4 +1,5 @@
 import {buildChipLayout,chipGame,isCraps} from './chip-layout.ts';
+import {tableComp} from '../heat/watch.ts';
 import heatRules from '../../data/heat.json' with {type:'json'};
 import indices from '../../data/heat-indices.json' with {type:'json'};
 import {miniHands} from './mini-hands.ts';
@@ -110,6 +111,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   const rulebook=el<HTMLDialogElement>('station-rules');
   let station:Station|undefined,profile:ResolvedProfile|undefined,ticket:ReturnType<typeof bindTicketControls>|undefined;
   const countdown=document.createElement('span');
+  let serviceOpen=true;
   let leverRequest=false,dueTick=0,readyTick=0,busy=false,settling=false, requested:string|undefined,lastDraw='',lastBoard='',lastTick=-1;
   const data=()=>session.current.data;
   const open=(p:ResolvedProfile)=>isGameOpen(p,overrides);
@@ -163,7 +165,9 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
       });
     }
     const choose=(name:string)=>void command(pending?name:undefined,revision?.sequence??0,revision?.round?.step??0);
-    const offered=pending?(editable?['Roll']:round.actions):[label];
+    serviceOpen=!session.heat||session.current.compsAvailable;
+    const options=pending&&!serviceOpen?round.actions.filter(id=>id!==tableComp):round?.actions;
+    const offered=pending?(editable?['Roll']:options!):[label];
     const hands=hasCards?miniHands(readout,pieces,offered,choose,el<HTMLInputElement>('four-color-deck').checked):undefined;
     const available=hands?.remaining??offered;
     if(hasCards){
@@ -297,7 +301,8 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
       const live=selected(station);
       if(live && live.id!==profile.id && data().ticks>=readyTick){setProgram(live);return;}
     }
-    if(r && r.profileId===profile.id && lastDraw!==r.id+'/'+r.step)display(r);
+    const serviceChanged=session.heat && r?.actions.includes(tableComp) && serviceOpen!==session.current.compsAvailable;
+    if(r && r.profileId===profile.id && (serviceChanged || lastDraw!==r.id+'/'+r.step))display(r);
     else if(!r && sourceFor(profile)){
       const board=liveTableBoard(data().wagers['floor-meters']?.memory??{},sourceFor(profile)!,ticks);
       if(JSON.stringify(board)!==lastBoard)display();

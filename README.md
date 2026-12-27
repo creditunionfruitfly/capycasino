@@ -331,7 +331,10 @@ You can count however you like, in your head or on paper. The detector only sees
   "reelGames": ["video-slots-and-steppers", "must-hit-by-progressive", "persistence-slot"],
   "carelessDealers": ["clover", "staff-03", "staff-16", "truffle", "staff-07", "staff-11"],
   "traffic": {
-    "watchSeats": [{"station":"table--4.5_2.4","seat":1},{"station":"table--7.15_-18.4","seat":1}],
+    "watchSeats": [
+      {"station":"table--4.5_2.4","seat":1},{"station":"table--7.15_-18.4","seat":1},
+      {"station":"table--12_-15.25","seat":1},{"station":"table-13.97_6.5","seat":1}
+    ],
     "machineSessionSeconds": 120, "vacancySeconds": 75
   },
   "scene": {

@@ -16,7 +16,15 @@
     "backoff": "One stake from here, please. Or I can get your coat.",
     "standing": "I’ve marked your card. One stake at the tables for now.",
     "surround": "Pencils down. A little time out, please.",
-    "escort": "This way. Mind the brass strip."
+    "escort": "This way. Mind the brass strip.",
+    "lucky": "Quite a return. I’ll initial that slip myself.",
+    "machines": "My pencil’s getting quite a tour of the slot floor.",
+    "watchBank": "The host has your seat number. No comps for now.",
+    "count": "Your chips follow the cards. One stake or a break.",
+    "hopping": "Three tables have my initials. One stake or a break.",
+    "turn": "I’ve marked that turn. One stake or a walk.",
+    "windfall": "Keep the winnings. One stake from here, or step out.",
+    "again": "Your usual bench is free. This way."
   },
   "mr-marlowe": {
     "notice": "Evening. I hear a new rhythm at the tables.",
@@ -24,13 +32,25 @@
     "backoff": "Keep the stake steady or take a bow. Your call.",
     "standing": "A small change of tune. One stake at the tables for now.",
     "surround": "That’s our cue. Time for an intermission.",
-    "escort": "Follow the lights. Easy does it."
+    "escort": "Follow the lights. Easy does it.",
+    "lucky": "Even the band stopped to see that one land.",
+    "machines": "I know that rhythm. Another lap past the reels?",
+    "watchBank": "Primrose has the floor. Comps are off for now.",
+    "count": "Your chips keep time with the shoe. One beat or a rest.",
+    "hopping": "You’ve played half the room. One stake or take five.",
+    "turn": "I saw that little flourish. One stake or take five.",
+    "windfall": "That was an encore. One stake now, or take a bow.",
+    "again": "Another intermission. You know the way."
   },
   "primrose": {
-    "host": "Let’s give this bank a rest. I’ll show you out."
+    "host": "Let’s give this bank a rest. I’ll show you out.",
+    "swoop": "That seat was still warm. Let’s take a little walk.",
+    "lucky": "Come away from the reels. Let the lights cool down."
   },
   "officer-doze": {
     "room": "You’ve got the bench. I’ve got the crossword.",
-    "release": "Aha! Four letters for a way out. Exit. After you."
+    "release": "Aha! Four letters for a way out. Exit. After you.",
+    "again": "Back already? Eight letters. The art of waiting.",
+    "solved": "Patience! Eight letters. After you."
   }
 }
