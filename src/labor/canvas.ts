@@ -3,8 +3,8 @@ import { openPaper } from './paper.ts';
 import { serviceBackdrop, diner, street, hall, florist } from './counter.ts';
 import { shopBackdrop, post, laundry, shop, nursery } from './shop.ts';
 
-export async function workshop(id:JobId,canvas:HTMLCanvasElement,reduced:boolean) {
-  const {stage,scenery,reset,dispose}=await openPaper(id,canvas,reduced);
+export async function workshop(id:JobId,canvas:HTMLCanvasElement,reduced:boolean,signal?:AbortSignal) {
+  const {stage,scenery,reset,dispose}=await openPaper(id,canvas,reduced,signal);
   serviceBackdrop(scenery,id);
   shopBackdrop(scenery,id);
   return { dispose, draw(r:Order){
