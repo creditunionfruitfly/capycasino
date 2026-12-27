@@ -34,7 +34,8 @@ export function poseRig(root:Object3D) {
   let angle=0,velocity=0,gazeYaw=0,gazePitch=0,lastTick=-1;
   return {
     reset(){for(const [bone,q] of adjustments) bone.quaternion.copy(q);adjustments.clear();},
-    update(p:CastPose,tick:number,seconds:number,reduced:boolean,contact?:{marks:CueMark[];point:Vector3}) {
+    update(p:CastPose,tick:number,seconds:number,reduced:boolean,contact?:{marks:CueMark[];point:Vector3},
+      direction?:{gaze?:Vector3;grip?:{point:Vector3;hand:'l'|'r'}}) {
       const remember=(...bones:Object3D[])=>{for(const bone of bones) if(!adjustments.has(bone)) adjustments.set(bone,bone.quaternion.clone());};
       const gait=/walk|glide|swagger|patrol|amble|strut/.test(p.action), dt=Math.min(.1,Math.max(0,tick-lastTick)/30);
       // Critically damp ear response to the gait and an occasional quiet ear flick.
@@ -57,15 +58,20 @@ export function poseRig(root:Object3D) {
         foot.getWorldPosition(dest);const sole=p.height+.025;
         if(dest.y<sole+.025){remember(hip,knee);dest.y=sole;solve(hip,knee,foot,dest,1);}
       }
-      const head=nodes.get('head');
-      if(head && contact && !reduced) {
+      const head=nodes.get('head'),focus=direction?.gaze??contact?.point;
+      if(head && focus && (!reduced || direction?.gaze)) {
         head.getWorldPosition(a);
-        const dx=contact.point.x-a.x,dz=contact.point.z-a.z;
-        const facing=Math.atan2(dx,dz)-p.yaw,blend=1-Math.exp(-10*dt);
+        const dx=focus.x-a.x,dz=focus.z-a.z;
+        const facing=Math.atan2(dx,dz)-p.yaw,blend=reduced?1:1-Math.exp(-10*dt);
         gazeYaw+=(Math.max(-.34,Math.min(.34,Math.atan2(Math.sin(facing),Math.cos(facing))))-gazeYaw)*blend;
-        gazePitch+=(Math.min(.22,Math.max(-.1,(a.y-contact.point.y)*.55))-gazePitch)*blend;
+        gazePitch+=(Math.min(.22,Math.max(-.1,(a.y-focus.y)*.55))-gazePitch)*blend;
         remember(head);head.rotateY(gazeYaw);head.rotateX(gazePitch);
       } else {gazePitch=gazeYaw=0;}
+      if(direction?.grip) {
+        const {hand,point}=direction.grip;
+        const shoulder=nodes.get('upper_arm_'+hand),elbow=nodes.get('forearm_'+hand),grip=nodes.get('grip_'+hand);
+        if(shoulder&&elbow&&grip){remember(shoulder,elbow);solve(shoulder,elbow,grip,point,1);}
+      }
       if(contact) {
         const hit=contact.marks.find(m=>m.type==='contact');if(!hit)return;
         const weight=Math.max(0,1-Math.abs(seconds-hit.time)/.36);
