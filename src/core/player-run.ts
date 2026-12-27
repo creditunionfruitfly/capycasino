@@ -6,7 +6,10 @@ import type { StationLedger } from '../games/station-ledger.ts';
 import { PlayClock } from './clock.ts';
 
 export interface SaveData {
-  schemaVersion: 4;
+  schemaVersion: 5;
+  runNumber: number;
+  bestScoreCents: number | null;
+  cashOut?: ReturnType<typeof cashOutTotals>;
   seed: string;
   ticks: number;
   name: string;
@@ -38,9 +41,25 @@ export function normalizeName(raw: string): string {
   return limitName(raw.trim()).trimEnd();
 }
 
-export function freshRun(seed: string): SaveData {
-  return { schemaVersion: 4, seed, ticks: 0, name: '', balanceCents: 100 * economy.startingBalance, wagers: {},
+export function freshRun(seed: string, previous?: Pick<SaveData, 'runNumber' | 'bestScoreCents'>): SaveData {
+  return { schemaVersion: 5, runNumber: (previous?.runNumber ?? 0) + 1, bestScoreCents: previous?.bestScoreCents ?? null,
+    seed, ticks: 0, name: '', balanceCents: 100 * economy.startingBalance, wagers: {},
     heat: 0, coolingTicks: 0, consecutiveLosses: 0, consecutiveLaborGigs: 0, lastLaborCompletionTick: 0 };
+}
+
+/** The station ledger has already credited every completed receipt, including zero returns. */
+export function pendingWagers(wagers: StationLedger) {
+  return Object.entries(wagers).flatMap(([station, { round }]) => {
+    if (station.startsWith('npc-') || !round || round.grossCents !== undefined) return [];
+    const { dueTick } = round.privateState;
+    return [{ station, profileId: round.profileId, actions: [...round.actions],
+      dueTick: typeof dueTick === 'number' ? dueTick : undefined }];
+  });
+}
+
+export function cashOutTotals(balanceCents: number) {
+  const debtCents = 0; // Outstanding principal and vig enter here when the debt ledger lands.
+  return { reason: 'cash-out' as const, balanceCents, debtCents, scoreCents: balanceCents - debtCents };
 }
 
 export class PlayerRun {
@@ -49,7 +68,16 @@ export class PlayerRun {
   constructor(data: SaveData) { this.#data = { ...data }; }
   get data(): Readonly<SaveData> { return this.#data; }
   get lossesRemaining(): number { return lossLimit - this.#data.consecutiveLosses; }
-  get ended(): boolean { return this.lossesRemaining === 0; }
+  get ended(): boolean { return this.lossesRemaining === 0 || !!this.#data.cashOut; }
+
+  /** Stage the entire change without touching the live run until storage commits. */
+  cashOut(): PlayerRun | undefined {
+    const data = this.#data;
+    if (!data.name || this.ended || this.#laborAttempt || pendingWagers(data.wagers).length) return;
+    const cashOut = cashOutTotals(data.balanceCents);
+    const bestScoreCents = Math.max(data.bestScoreCents ?? cashOut.scoreCents, cashOut.scoreCents);
+    return new PlayerRun({ ...data, cashOut, bestScoreCents });
+  }
 
   get laborCooldownTicks(): number {
     if (this.#data.consecutiveLaborGigs < jobs.workLimit.maxConsecutiveGigs) return 0;
@@ -119,6 +147,7 @@ export class PlayerRun {
   }
 
   applyWager(result: Pick<SaveData, 'balanceCents'|'wagers'>): void {
+    if (this.ended) return;
     this.#data.balanceCents = result.balanceCents;
     this.#data.wagers = result.wagers;
   }

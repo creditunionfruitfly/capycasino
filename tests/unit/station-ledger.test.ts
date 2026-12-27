@@ -1,5 +1,6 @@
 import {expect,it} from 'vitest';
-import {freshRun} from '../../src/core/player-run.ts';
+import {freshRun, pendingWagers, PlayerRun} from '../../src/core/player-run.ts';
+import {adapterFor, resolveProfile} from '../../src/games/floor-catalog.ts';
 import {SaveStore,migrateSave} from '../../src/save/store.ts';
 import {wagerTransition} from '../../src/games/station-ledger.ts';
 import {visibleRound,type TableProfile,type GameAdapter} from '../../src/games/station-types.ts';
@@ -50,4 +51,37 @@ it('recovers from a failed write, and selects exactly one winner when two tabs s
 });
 it('rejects negative, fractional, over-limit and overdrawn wagers',()=>{
   for(const v of [-1,1.5,10001,101]) expect(()=>wagerTransition('a',100,{}, {...command,stakeCents:v},profile,game)).toThrow();
+});
+it('keeps every reserved station open until the guest collects once, independently of neighboring hands', () => {
+  const npc = wagerTransition('dusk', 100, {}, { ...command, station: 'npc-test' }, profile, game);
+  const run = new PlayerRun({ ...freshRun('dusk'), name: 'Pepper', wagers: npc.wagers });
+  const play = (station: string, profileId: string, action?: string) => {
+    const p = resolveProfile(profileId)!, { seed, balanceCents, wagers, ticks } = run.data;
+    const prior = wagers[station]?.round;
+    run.applyWager(wagerTransition(seed, balanceCents, wagers, { station, profileId, action, selection: ['10'],
+      sequence: prior?.id ?? 0, step: prior?.step ?? 0, bet: p.bets[0]!, stakeCents: p.minCents }, p, adapterFor(p)!, ticks));
+  };
+  play('craps-rail', 'craps');
+  play('table--12_3', 'holdem');
+  play('keno-booth', 'keno');
+  const pending = pendingWagers(run.data.wagers);
+  expect(pending.map(w => [w.station, w.actions[0], w.dueTick])).toEqual([
+    ['craps-rail', 'Roll', undefined], ['table--12_3', 'Call', undefined], ['keno-booth', 'Redeem', 5400],
+  ]);
+  expect(pending[2]).not.toHaveProperty('privateState');
+  expect(run.cashOut()).toBeUndefined();
+  play('table--12_3', 'holdem', 'Fold');
+  expect(pendingWagers(run.data.wagers)[1]!.actions).toContain('Cash out');
+  play('table--12_3', 'holdem', 'Cash out');
+  expect(run.ended).toBe(false);
+  for (let i = 0; i < 100 && run.data.wagers['craps-rail']!.round!.actions.length; i++) play('craps-rail', 'craps', 'Roll');
+  const ticket = run.data.wagers;
+  run.advanceTo(5400, false);
+  expect(run.cashOut()).toBeUndefined();
+  play('keno-booth', 'keno', 'Redeem');
+  const result = run.cashOut()!.data;
+  expect(result.wagers['npc-test']).toEqual(npc.wagers['npc-test']);
+  expect(result.cashOut!.scoreCents).toBe(run.data.balanceCents);
+  expect(migrateSave(result)).toEqual(result);
+  expect(migrateSave({ ...result, wagers: ticket })).toBeNull();
 });
