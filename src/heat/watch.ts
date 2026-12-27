@@ -93,6 +93,10 @@ export function passBank(g:Guest,id:string){
 }
 
 const levels=cfg.thresholds;
+export function compsAllowed(g:Guest){
+  return !g.pit?.custody && g.heat<levels.watched;
+}
+export const tableComp='Order citrus tea';
 export function warningAt(heat:number,slot=false):Warning|undefined {
   return heat>=levels.backedOff?(slot?'host':'backoff'):heat>=levels.watched?'watch':heat>=levels.noticed?'notice':undefined;
 }

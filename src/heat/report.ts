@@ -102,7 +102,7 @@ export function heatReport(session:RunSession,desk:HeatDesk,allowed:()=>boolean,
     if(blocked)return;
     if(!s){answer.textContent='Take a seat to see dealer or machine options.';return;}
     const {station,profile}=s;
-    if(profile.gameId==='poker-room'){answer.textContent='Winning against other players draws no Heat.';return;}
+    if(profile.gameId==='poker-room'){answer.textContent='Winning against other players draws no Heat.'+(session.current.compsAvailable?'':' Complimentary tea is on hold.');return;}
     const hand=g.wagers[station]?.round;
     const pending=!!hand && hand.grossCents===undefined;
     if(s.table){

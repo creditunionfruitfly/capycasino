@@ -100,7 +100,7 @@ export function director(session:RunSession,desk:HeatDesk,audio:ResortAudio|unde
     }
     const elapsed=state?.elapsed??ticks-openedAt;
     moving=state?state.phase!=='release'||elapsed<state.duration:!reduce.checked && elapsed<cfg.scene.surroundTicks;
-    const seat=desk.seat;
+    const seat=desk.seat?.profile.gameId==='poker-room'?undefined:desk.seat;
     view.update({
       heat,ticks,phase,boss,busy,paused,disabled:!enabled,
       error:failed?'The guest book could not be saved. No payment was taken.':undefined,

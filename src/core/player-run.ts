@@ -3,7 +3,7 @@ import economy from '../../data/economy.json' with { type: 'json' };
 import heat from '../../data/heat.json' with { type: 'json' };
 import jobs from '../../data/jobs.json' with { type: 'json' };
 import type { StationLedger } from '../games/station-ledger.ts';
-import type { Pit } from '../heat/watch.ts';
+import { compsAllowed, type Pit } from '../heat/watch.ts';
 import { PlayClock } from './clock.ts';
 
 export interface SaveData {
@@ -102,7 +102,7 @@ export class PlayerRun {
   }
 
   get compsAvailable() {
-    return !this.ended && !this.#data.pit?.custody && this.#data.heat < heat.thresholds.watched;
+    return !this.ended && compsAllowed(this.#data);
   }
 
   /** Stage the entire change without touching the live run until storage commits. */
