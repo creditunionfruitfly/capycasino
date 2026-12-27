@@ -1,0 +1,36 @@
+{
+  "signals": {
+    "betTracksCount": "Your stakes changed with the count.",
+    "indexPlay": "A play matched a change in the count.",
+    "wonging": "Your timing at the shoe caught the pit’s eye.",
+    "tableHopping": "Several tables logged your visit.",
+    "slotScouting": "The host noticed you checking the machines.",
+    "swoop": "You took a freshly vacated seat with a high meter.",
+    "edgeSortRequest": "The dealer noted a request to turn a card.",
+    "holeCard": "The dealer reported a glimpse of a hidden card.",
+    "luck": "A big win caught the pit’s eye. Just a routine check."
+  },
+  "mrs-tusk": {
+    "notice": "My pencil’s out. I’ll keep an eye on the next shoe.",
+    "watch": "A raise means a shuffle now. I’ve put comps on hold.",
+    "backoff": "One stake from here, please. Or I can get your coat.",
+    "standing": "I’ve marked your card. One stake at the tables for now.",
+    "surround": "Pencils down. A little time out, please.",
+    "escort": "This way. Mind the brass strip."
+  },
+  "mr-marlowe": {
+    "notice": "Evening. I hear a new rhythm at the tables.",
+    "watch": "Comps are on break. The dealer shuffles on a raise.",
+    "backoff": "Keep the stake steady or take a bow. Your call.",
+    "standing": "A small change of tune. One stake at the tables for now.",
+    "surround": "That’s our cue. Time for an intermission.",
+    "escort": "Follow the lights. Easy does it."
+  },
+  "primrose": {
+    "host": "Let’s give this bank a rest. I’ll show you out."
+  },
+  "officer-doze": {
+    "room": "You’ve got the bench. I’ve got the crossword.",
+    "release": "Aha! Four letters for a way out. Exit. After you."
+  }
+}
