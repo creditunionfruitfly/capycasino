@@ -3,11 +3,11 @@ import {Vector3} from 'three';
 import {stationPresentation} from './station-presentation.ts';
 import type {Station} from './resort-seating.ts';
 import type {StationLedger} from '../games/station-ledger.ts';
-import sessions from '../../data/floor-sessions.json' with {type:'json'};
+import {cabinetEmpty,npcSeats} from '../heat/banks.ts';
 
-export function npcPresentation(scene:Scene,tier:'desktop'|'phone'|'low',stations:Station[]){
+export function npcPresentation(scene:Scene,tier:'desktop'|'phone'|'low',stations:Station[],watching=false){
   const presenter=stationPresentation(scene,tier),v=new Vector3();
-  const sites=sessions.npcSeats.flatMap(ref=>{
+  const sites=npcSeats(watching).flatMap(ref=>{
     const station=stations.find(s=>s.id===ref.station);
     return station?[{station,index:ref.seat}]:[];
   });
@@ -17,7 +17,7 @@ export function npcPresentation(scene:Scene,tier:'desktop'|'phone'|'low',station
       let best=64,which:typeof sites[number]|undefined;
       for(const site of sites){
         const s=site.station;
-        if(s.id===player||!wagers['npc-'+s.id]?.round)continue;
+        if(s.id===player||!wagers['npc-'+s.id]?.round||cabinetEmpty(wagers,s.id))continue;
         v.fromArray(s.target);const distance=v.distanceToSquared(camera.position);
         if(distance>best)continue;
         v.project(camera);if(v.z<0||v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)continue;
