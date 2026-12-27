@@ -39,7 +39,13 @@ test('rehearses dealer contact and self-service at the selected station without 
   await page.getByRole('button',{name:'Next handoff'}).click();
   await expect.poll(async()=>(await read(page)).tick).toBeGreaterThan(17000);
   await page.getByRole('button',{name:'Next booth departure'}).click();
-  await expect.poll(async()=>(await read(page)).visibleActor).toBe('the-big-cheese');
+  await expect(subject).toHaveValue('the-big-cheese');
+  // The camera moves before the new actor's close-up rig finishes loading.
+  // Require both the target and the rendered actor in the same frame.
+  await expect.poll(async()=>{
+    const {selected,visibleActor}=await read(page);
+    return [selected?.actor,visibleActor];
+  },{timeout:30_000}).toEqual(['the-big-cheese','the-big-cheese']);
   await page.getByRole('button',{name:'Menu',exact:true}).click();
   const frozen=(await read(page)).tick;
   await page.waitForTimeout(250);expect((await read(page)).tick).toBe(frozen);

@@ -17,7 +17,8 @@ function watchErrors(page:Page){
 
 test('one Ultra switch renders while paused and releases its targets on return to standard',async({page,isMobile},info)=>{
   test.skip(isMobile,'Desktop graphics.');
-  test.setTimeout(180_000);
+  // Allow for three SwiftShader captures in addition to the path and resize checks.
+  test.setTimeout(240_000);
   await page.setViewportSize(desktopCaptureViewport);
   const errors=watchErrors(page),requests:string[]=[];
   page.on('request',r=>requests.push(r.url()));

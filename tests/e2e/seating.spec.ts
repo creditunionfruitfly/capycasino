@@ -91,6 +91,9 @@ async function atSeat(page: Page, station: Station, mobile: boolean) {
 }
 
 test('approaches a blackjack chair, frames the felt, and restores floor controls', async ({page,isMobile},info) => {
+  // Three desktop SwiftShader captures can take over a minute. The approach
+  // still has to finish within the same 180 simulation ticks.
+  if(!isMobile)test.setTimeout(240_000);
   const {key,stations,live} = await boot(page,isMobile?'phone':'desktop',[-3.5,14]);
   const table = nearestStation(stations,-4.5,9.4);
   const preview = page.getByRole('region',{name:'Table preview'});
@@ -147,7 +150,7 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
     expect((await saved()).step).toBe(hand.step);
     await page.screenshot({path:info.outputPath('blackjack-seat.png')});
     await leave.click();await expect(game).toBeHidden();
-    await expect.poll(async()=>(await stats(page)).seatPhase).toBe('roaming');
+    await expect.poll(async()=>(await stats(page)).seatPhase,{timeout:45_000}).toBe('roaming');
     const back=await stats(page);expect(Math.hypot(back.x-seat.exit[0],back.z-seat.exit[1])).toBeLessThan(.2);
     await expect(page.locator('#view')).toBeFocused();await expect(page.locator('#sit-prompt')).toBeVisible();
     await page.keyboard.press('e');await atSeat(page,table,isMobile);
