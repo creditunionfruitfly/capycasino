@@ -124,6 +124,11 @@
 @media(max-height:520px) { #welcome { width:min(390px,75vw); padding:15px 24px } #welcome h2 { margin-bottom:.3em }
   #welcome .overline { margin-bottom:.25em }.run-seed { margin:6px 0; padding-top:4px }.run-seed code { display:inline }
   .place { padding:4px 9px }.place strong { font-size:17px }.place .player-card { margin-top:3px; padding-top:3px; gap:1px 9px } }
+@media(max-height:350px) and (orientation:landscape) {
+  #replace-note { margin:6px 0 }
+  #welcome .gold-button { width:calc(100% - 70px) }
+  #welcome .link-button { display:inline-block }
+}
 
 #table-preview {
   position:fixed; left:max(14px,env(safe-area-inset-left)); right:calc(max(14px,env(safe-area-inset-right)) + 74px);
@@ -247,9 +252,12 @@
   padding:clamp(16px,3vw,32px); background:linear-gradient(120deg,#0f382f,#0d2824);
   outline:1px solid #cba76180; outline-offset:-7px; box-shadow:0 16px 48px #04191280;
 }
-#directory-title { font-size:clamp(28px,4vw,40px); line-height:1.08; margin:0 0 18px; display:flex; align-items:center }
+.directory-plan header { display:flex; align-items:center; gap:16px; margin-bottom:14px }
+#directory-title { font-size:clamp(28px,4vw,40px); line-height:1.08; margin:0; display:flex; flex:1; align-items:center }
 #directory-title::before { content:""; order:1; flex:1; height:4px; border-block:1px solid #cca86c; margin-left:.5em }
 #directory-title::after { content:""; order:2; width:9px; height:9px; background:var(--gold); transform:rotate(45deg) }
+#directory-cashier::after { content:""; display:inline-block; width:.38em; height:.38em; margin:0 2px 1px .5em; transform:rotate(45deg); border-top:2px solid var(--gold); border-right:2px solid var(--gold) }
+#directory-cashier:hover { background:#265649 }
 .directory-wings { display:grid; grid-template-columns:repeat(3,1fr); text-align:center; text-transform:uppercase;
   letter-spacing:.13em; font-size:11px; color:var(--gold); font-weight:650; margin-bottom:5px }
 #directory-map { display:block; width:100%; box-sizing:border-box; background:#092822; border:1px solid #a48d60 }
@@ -276,13 +284,18 @@
 #directory-close { min-width:72px }
 @media(max-height:450px) {
   #floor-directory[open] { padding:16px 20px }
-  #directory-title { font-size:29px; margin-bottom:8px }
-  #directory-map { max-height:calc(100dvh - 150px) }
+  #directory-title { font-size:29px }
+  .directory-plan header { margin-bottom:6px }
+  #directory-map { max-height:calc(100dvh - 162px) }
   .directory-controls { gap:4px }
   .directory-query { margin-bottom:3px }
 }
 @media(max-width:680px) {
   #floor-directory[open] { grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr); padding:14px; font-size:14px }
+  .directory-plan header { gap:9px }
+  #directory-cashier::after { display:none }
+  #directory-title:has(+ button:not([hidden])) span { display:none }
+  #directory-title:has(+ button:not([hidden])) { text-transform:capitalize }
   .directory-wings { letter-spacing:.06em; font-size:10px }
   .directory-key { gap:10px; font-size:12px }
   #directory-game,#directory-post { font-size:13px }
@@ -298,6 +311,58 @@
 }
 @media(max-width:550px) and (orientation:portrait), (max-width:460px) {
   #floor-directory[open] { grid-template-columns:minmax(0,1fr) }
+}
+
+#resort:has(#cashier[open]) :is(#arrival,#floor-hud,#save-notice) { visibility:hidden }
+#cashier { --accent:var(--gold); --line:#b49965; color:var(--paper);
+  box-sizing:border-box; width:min(515px,95vw); max-height:calc(100dvh - 20px); overflow:auto;
+  padding:32px 42px; border:1px solid var(--line); outline:1px solid var(--line); outline-offset:-7px;
+  background:linear-gradient(125deg,#113f35,#0c2722); box-shadow:0 20px 60px #170e0999; text-align:center }
+#cashier::backdrop { background:radial-gradient(ellipse,#14100b33,#090d0bd9) }
+@media(min-width:760px) and (orientation:landscape) {
+  #cashier:not(.gazette) { margin-inline:auto 4vw; width:min(515px,47vw) }
+}
+#cashier header { display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:center;
+  padding-bottom:9px; border-bottom:4px double var(--line); color:var(--accent); letter-spacing:.15em; text-align:left }
+#cashier header span:last-child { text-align:right }
+#cashier svg { width:48px }
+#cashier h2 { margin:14px 0 6px; font-size:48px; line-height:1.05; letter-spacing:-.035em }
+#cashier p { margin:0 0 18px; overflow-wrap:anywhere; text-wrap:pretty }
+#cashier dl { border-block:1px solid var(--line); margin:0; font-variant-numeric:tabular-nums }
+#cashier dl div { display:flex; justify-content:space-between; padding:7px 0; gap:8px; align-items:baseline }
+#cashier dd { margin:0; font-weight:650 }
+#cashier dl div:nth-child(3) { border-top:1px dotted var(--line); color:var(--accent); font-size:20px; font-weight:650 }
+#cashier #cashier-seed { margin:10px 0 0; font-size:13px }
+#cashier-seed bdi { font-family:ui-monospace,monospace; margin-left:6px }
+#cashier footer { display:flex; gap:12px; justify-content:center; margin-top:22px }
+#cashier button { min-height:44px; border:1px solid var(--line); padding:6px 18px; color:inherit; background:transparent }
+#cashier button:hover { text-decoration:underline; text-underline-offset:4px }
+#cashier #cashier-confirm { flex:1; min-height:44px; max-width:240px }
+#cashier #cashier-error { color:#ffd0c3; margin:12px 0 0 }
+#cashier-error:empty { display:none }
+#cashier-pending { padding:0; margin:0; max-height:38dvh; overflow:auto; list-style:none; text-align:left }
+#cashier-pending li { padding:7px; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:14px; font-size:14px }
+#cashier-pending button { color:var(--gold); background:#1b4236 }
+#cashier.gazette { --accent:#89361e; --line:#957849; color:#142f28; width:min(560px,95vw);
+  background:linear-gradient(105deg,#eedab0,#fff3d5 36%,#f8e6c2 82%,#efdab2) }
+#cashier.gazette h2 { font-size:68px; font-weight:700; line-height:1; letter-spacing:-.065em }
+#cashier.gazette #cashier-note { font:italic 20px/1.2 Georgia,serif }
+#cashier.gazette :focus-visible { outline-color:#813016 }
+#cashier #gazette-new { background:#113b31; color:var(--paper); font-weight:650 }
+@media(max-height:490px), (max-width:500px) {
+  #cashier { padding:15px 24px; font-size:13px }
+  #cashier header { padding-bottom:4px; letter-spacing:.09em }
+  #cashier svg { width:36px }
+  #cashier h2 { margin:5px 0; font-size:30px }
+  #cashier.gazette h2 { font-size:36px }
+  #cashier.gazette #cashier-note { font-size:15px }
+  #cashier p { margin-bottom:6px }
+  #cashier dl div { padding:2px 0 }
+  #cashier dl div:nth-child(3) { font-size:16px }
+  #cashier #cashier-seed { margin-top:5px; font-size:12px }
+  #cashier footer { margin-top:10px }
+  #cashier button { padding-inline:10px }
+  #cashier-pending li { font-size:13px }
 }
 @media(max-height:520px){.station-strip,.station-controls{padding:2px 5px;gap:4px}#station-result{font-size:12px}#station-game{font-size:12px}#station-game button,#station-game select,#station-game input{font-size:12px}}
 
