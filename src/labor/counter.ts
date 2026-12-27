@@ -74,7 +74,7 @@ export function diner(d:Paint,r:Griddle) {
   else {
     sprite(0,x,260,125);
     if(r.marks[0])sprite(1,x,231,122);
-    if(r.marks[1])sprite(top,x,205,122);
+    if(r.marks[1])sprite(top,x,r.marks[0]?205:231,122);
     if(r.score===2)sprite(5,x,178,118);
   }
   for(const i of [0,1] as const){
@@ -154,7 +154,7 @@ export function hall(d:Paint,r:Mop){
       for(let j=-1;j<=1;j++)line(t.x+j*14-9,t.y+14,t.x+j*14+9,t.y-14,'#8f393e',4);
     }
     if(section.some(t=>t.wet)){
-      const y=middle.y+(middle.y>190?-79:79);
+      const y=middle.y+(i&&r.mat?(middle.y>190?68:-64):(middle.y>190?-79:79));
       tag(i?'Trail':'Juice',middle.x+(i?45:0),y,112,cream);
       sprite(5,middle.x+(i?131:86),y,53,.3);
     }else d.badge(true,middle.x,middle.y,79);
