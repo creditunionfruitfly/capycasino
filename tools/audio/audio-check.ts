@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 
 type Cue = {
-  id: string; status: string; trigger: string; midi: string; bars: number; meter: number[]; loop: boolean;
+  id: string; status: string; trigger: string; caption: string; quantization?: string; midi: string; bars: number; meter: number[]; loop: boolean;
   tempoBpm: number; seconds: number; peakVoices: number; fallback: { opus: string; aac: string };
 };
 type Layer = Cue & { variants?: Record<string, Cue> };
@@ -49,8 +49,15 @@ const all = [...cues.cues,...cues.stingers,...cues.layers,...cues.layers.flatMap
 for (const cue of all) check(cue.status === 'ready', cue.id+' missing authored performance');
 const settles = new Set(['net_loss','break_even','win_small','win_medium','jackpot']);
 for (const cue of [...cues.layers,...cues.stingers]) {
-  check(cue.trigger === (settles.has(cue.id) ? 'settlement' : 'deferred'), cue.id+' has the wrong event trigger');
+  const trigger = cue.id === 'cash_out' ? 'cashier' : settles.has(cue.id) ? 'settlement' : 'deferred';
+  check(cue.trigger === trigger, cue.id+' has the wrong event trigger');
 }
+const closing = cues.cues.find(c => c.id === 'cash_out');
+const signOff = cues.stingers.find(c => c.id === 'cash_out');
+check(closing?.trigger === 'cashier' && !closing.loop && signOff?.quantization === 'beat' && !signOff.loop
+  && !!closing.caption && closing.caption === signOff.caption && closing.midi === signOff.midi
+  && closing.fallback.opus === signOff.fallback.opus && closing.fallback.aac === signOff.fallback.aac,
+  'cash_out needs one captioned, beat-aligned cashier performance in both catalogues');
 const chip = readFileSync('public/assets/audio/sfx/chip-clack.wav');
 check(chip.toString('ascii',0,4)==='RIFF' && chip.toString('ascii',8,12)==='WAVE' && chip.length<32000 && chip.length>1000,'chip clack preview is missing or exceeds its budget');
 
