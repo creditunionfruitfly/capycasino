@@ -133,7 +133,12 @@ test('one order, live security coverage, pause, failed skip and durable return',
   expect(settled.pit?.custody).toBeUndefined();
   expect(settled.pit?.timeOuts).toBe(1);
   expect(settled.balanceCents).toBe(110005);
-  expect((await live(page)).x).toBeCloseTo(-9.5,1);
+  // The dialog closes when the save commits. Diagnostics still describe
+  // the bench until the first floor render. Draw it without advancing play.
+  await advance(0);
+  const hall=await live(page);
+  expect(hall.x).toBeCloseTo(-9.5,1);
+  expect(hall.z).toBeCloseTo(17.28,1);
   expect(errors).toEqual([]);
 });
 

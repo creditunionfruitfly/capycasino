@@ -33,6 +33,9 @@ async function visit(page:Page,station:string,profile:string,heat:number,mobile:
 
 test('a real reserved Keno award draws the eye once and survives replay',async({page,isMobile},info)=>{
   test.skip(isMobile,'The touch case exercises Primrose and the meter.');
+  // Two WebGL loads and two full captures. The second screenshot
+  // completed at 155 s on the software renderer in run 52175270726.
+  test.setTimeout(210_000);
   await page.setViewportSize(desktopCaptureViewport);
   // Choose a deterministic qualifying receipt in this fixture only. The
   // runtime receives the original reserved balls, pick slip and normal seed.
