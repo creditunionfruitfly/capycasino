@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
-import { enterResort } from './guest.ts';
+import { desktopCaptureViewport, enterResort } from './guest.ts';
 
 test.describe.configure({ timeout: 150_000 });
 
@@ -142,6 +142,8 @@ test('the first trusted gesture starts the actual resort score and a walk change
 test('mix controls change speaker output, persist across reload and synchronize open tabs', async ({page, context, isMobile}, info) => {
   // Three cold renderer/audio starts and a peer tab share the software-WebGL runner.
   test.setTimeout(240_000);
+  // Retain the full-height mixer while cutting pixel readback on the software renderer.
+  if (!isMobile) await page.setViewportSize({ ...desktopCaptureViewport, height: 720 });
   const {channel} = await (await page.request.get('version.json')).json();
   const runKey = `capycasino:${channel}:run`;
   const futureSave = JSON.stringify({schemaVersion:9, seed:'a-future-run'});
@@ -209,6 +211,7 @@ test('mix controls change speaker output, persist across reload and synchronize 
   expect(await rms(page)).toBe(0);
   const other = await context.newPage();
   try {
+    if (!isMobile) await other.setViewportSize(desktopCaptureViewport);
     await other.goto('./');
     await enterResort(other);
     await other.getByRole('button',{name:'Menu',exact:true}).click({timeout:45_000});

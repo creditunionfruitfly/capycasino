@@ -114,7 +114,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     camera.clearViewOffset(); dirty=true; setPlaying(active());
     if (active()) canvas.focus();
     else if (!arrival.hidden && !welcome.open) enter.focus();
-  });
+  },audio?.playCashOut);
   const talk=conversations(session,audio,reduce,()=>{
     input.reset();seating.clearPrompt();setPlaying(active());dirty=true;
     if(!talk.dialog.open){
