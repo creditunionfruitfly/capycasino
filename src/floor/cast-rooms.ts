@@ -3,7 +3,7 @@ import { Box3, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, type Object3D, t
 // Each room and its doorway approach, including room for the shoulder-camera arm.
 type Bounds = [left:number, bottom:number, right:number, top:number];
 const rooms: Record<string,[Bounds,Bounds]> = {
-  vip:   [[-16.5,-26.5,-3.5,-10],[-15.9,-11,-5.9,-3]],
+  vip:   [[-16.5,-34.5,-3.5,-10],[-15.9,-11,-5.9,-3]],
   citrus:[[-4.5,-26.5,4.5,-10],[-5,-11,5,-3]],
   onsen: [[3.5,-26.5,16.5,-10],[4.2,-11,14.2,-3]],
   book:  [[7.3,12.82,16.5,20.6],[2,15.5,8.8,20.2]],
@@ -34,7 +34,7 @@ function galleryIslands(mesh: InstancedMesh) {
       // crosses at the most southerly z of the entire island.
       const beyondWall=wall<0 ? max.x<wall : min.x>wall;
       const hidden=beyondWall && Math.abs(camera.x)<15.7 && camera.y>=0 && camera.y<3.9 &&
-        camera.z>=-25.75 && camera.z< -3 && min.y>=0 && max.y<3.9 && min.z>=-25.75 &&
+        camera.z>=-33.9 && camera.z< -3 && min.y>=0 && max.y<3.9 && min.z>=-25.75 &&
         max.z< -10.45 && t>0 && t<1 && (camera.z<=-10.45 || camera.z+t*(max.z-camera.z)<-10.45);
       if (island.visible===hidden) {island.visible=!hidden; changed=true;}
     }
