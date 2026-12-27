@@ -24,7 +24,7 @@ async function directoryVisit(page: Page, touch: boolean) {
 
 test('walks to a teller, cancels, closes a daily run and registers again without sharing its settlement', async ({page,isMobile},info) => {
   test.setTimeout(180000);
-  await page.setViewportSize(isMobile ? {width:480,height:320} : desktopCaptureViewport);
+  await page.setViewportSize(isMobile ? {width:480,height:270} : desktopCaptureViewport);
   await nearWindow(page,'main',2);
   await page.clock.setFixedTime(new Date('2026-01-19T12:00:00Z'));
   await page.goto(flags+'&seed=daily&tier=low');
@@ -34,6 +34,7 @@ test('walks to a teller, cancels, closes a daily run and registers again without
   await expect(page.locator('#cashier-back')).toBeFocused();
   await expect(page.locator('#cashier-score')).toHaveText('CB$ 100,000.00');
   await expect(page.locator('#cashier-debt')).toHaveText('CB$ 0.00');
+  await expect(page.locator('#cashier-confirm')).toBeInViewport({ratio:1});
   await page.screenshot({path:info.outputPath('cashier.png')});
   if (isMobile) await page.locator('#cashier-back').tap(); else await page.keyboard.press('Escape');
   await expect(page.locator('#view')).toBeFocused();

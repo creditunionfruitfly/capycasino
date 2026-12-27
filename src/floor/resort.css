@@ -349,7 +349,7 @@
 #cashier.gazette #cashier-note { font:italic 20px/1.2 Georgia,serif }
 #cashier.gazette :focus-visible { outline-color:#813016 }
 #cashier #gazette-new { background:#113b31; color:var(--paper); font-weight:650 }
-@media(max-height:490px), (max-width:500px) {
+@media(max-height:540px), (max-width:500px) {
   #cashier { padding:15px 24px; font-size:13px }
   #cashier header { padding-bottom:4px; letter-spacing:.09em }
   #cashier svg { width:36px }
@@ -368,6 +368,16 @@
   #cashier.gazette { padding-block:11px }
   #cashier.gazette h2 { margin-block:2px }
   #cashier.gazette footer { margin-top:5px }
+}
+@media(max-height:335px) and (min-width:460px) {
+  #cashier,#cashier.gazette { max-height:calc(100dvh - 8px); padding:10px 16px }
+  #cashier header { padding-bottom:2px }
+  #cashier h2,#cashier.gazette h2 { font-size:30px; margin-block:2px }
+  #cashier dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:16px }
+  #cashier dl div { flex-wrap:wrap; gap:0 4px }
+  #cashier dl div:nth-child(3),#cashier-record { border-top:1px dotted var(--line); font-size:inherit }
+  #cashier dl div:nth-child(3):has(+ [hidden]) { grid-column:1/-1; font-size:16px }
+  #cashier-pending { max-height:30dvh }
 }
 @media(max-height:520px){.station-strip,.station-controls{padding:2px 5px;gap:4px}#station-result{font-size:12px}#station-game{font-size:12px}#station-game button,#station-game select,#station-game input{font-size:12px}}
 
