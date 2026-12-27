@@ -1,5 +1,6 @@
 import sessions from '../../data/floor-sessions.json' with {type:'json'};
 import {createRng} from '../core/rng.ts';
+import {newShoe,recordCards} from '../heat/shoes.ts';
 import type {GameAdapter,GameStep,JsonObject,Piece,StationRound,StationState,TableProfile} from './station-types.ts';
 
 type ClockState=StationState & {tick?:number;runSeed?:string};
@@ -24,7 +25,10 @@ export function linkedTableAdapter(source:string,resolve:(ticks:number,lockedPro
       const shared={...station.shared},previous=shared[key(source)] as unknown as SourceDraw|undefined;
       const active=previous?.event===event?previous:undefined;
       const sourceGame=resolve((event-1)*sessions.linkedDrawTicks,active?.profileId);
-      const base=active?.sourceMemory??previous?.nextMemory??{};
+      // Once a bet is registered, every later ticket reuses that exact
+      // starting shoe, including any preventive cut by the first bettor.
+      const prior=previous?.nextMemory??{};
+      const base=active?.sourceMemory??(station.cardPolicy && newShoe(sourceGame.profile,prior,station.cardPolicy)?{}:prior);
       const rng=createRng(station.runSeed).fork('dealer:'+source).fork('shared:'+event);
       const allowed=sourceGame.profile.bets;
       if(!allowed.includes(bet)||station.spots?.some(s=>!allowed.includes(s.bet)) || (station.spots&&!sourceGame.adapter.spotBets))
@@ -35,6 +39,7 @@ export function linkedTableAdapter(source:string,resolve:(ticks:number,lockedPro
       if(!active){
         if(previous)shared[key(source)+':last']=previous.pieces as unknown as JsonObject[];
         const pieces=result.pieces.filter(p=>['card','pocket','wheel','die'].includes(p.kind));
+        recordCards(sourceGame.profile,result.state??working.memory,pieces);
         const next:SourceDraw={event,dueTick,profileId:sourceGame.profile.id!,sourceMemory:base,nextMemory:result.state??working.memory,pieces};
         shared[key(source)]=next as unknown as JsonObject;
       }
