@@ -3,6 +3,7 @@ import { Group } from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { writeAsset } from './assets.mjs';
 import { Model, F } from './model.mjs';
+import { concourseGilt } from './west-concourse.mjs';
 
 const { PI, sin, cos } = Math, sides = [-1,1];
 const bronze='brass/97532b', gilt='brass/ffdc84', jade='enamel/136054', ink='enamel/1a2b36';
@@ -22,9 +23,9 @@ function turned(m,n,profile,stretch=1){
     }
   });
 }
-function cameo(m){
+function cameo(m,scale=1){
   // Layered brass relief echoes the carpet's blunt nose and haunched profile.
-  const oval=(x,y,w,h,z,f)=>m.face(Array.from({length:24},(_,i)=>[x+w*cos(i*PI/12),y+h*sin(i*PI/12),z]),f);
+  const oval=(x,y,w,h,z,f)=>m.face(Array.from({length:24},(_,i)=>[scale*(x+w*cos(i*PI/12)),scale*(y+h*sin(i*PI/12)),scale*z]),f);
   oval(0,0,.68,.68,0,bronze);oval(0,0,.63,.63,.01,gilt);oval(0,0,.56,.56,.02,ink);
   oval(-.09,-.04,.34,.21,.04,F.gold);oval(.17,.075,.205,.121,.06,F.gold);
   oval(.10,.18,.054,.062,.08,gilt);oval(.255,.04,.19,.084,.09,F.gold);
@@ -300,7 +301,7 @@ export async function buildFiligree(layout,families,vault,sconces){
     if(!placements)m.bake(layout.lights,layout.colliders);
     m.finish(root,placements);
   }
-  batch('Marquetry',null,m=>{lobby(m);coffers(m,vault);});
+  batch('Marquetry',null,m=>{lobby(m);coffers(m,vault);concourseGilt(m,layout.cashiers,cameo);});
   batch('Lights',[[0,18.7,0,5.7],[0,5.6,0,5.95],[0,-6.2,0,5.95]],chandelier);
   batch('Promenade',sides.map(s=>[s*6.4,13,0]),colonnade);
   batch('Wall lamps',sconces,sconce);
@@ -330,6 +331,6 @@ export async function buildFiligree(layout,families,vault,sconces){
   }
   const data=await new GLTFExporter().parseAsync(root,{binary:true});
   if(triangles>170000||calls>60||data.byteLength>5e6)throw Error(`Detail pack exceeds allocation: ${triangles} triangles, ${calls} draws, ${data.byteLength} bytes`);
-  writeAsset('filigree.glb',Buffer.from(data),'Original Grand Promenade glasswork, brass and stone inlays','tools/art/resort/filigree.mjs','2026-12-26');
+  writeAsset('filigree.glb',Buffer.from(data),'Original Grand Promenade glasswork, cashier medallions and VIP salon inlays','tools/art/resort/filigree.mjs','2026-12-27');
   console.log('Desktop detailing:',triangles,'triangles,',calls,'draws,',data.byteLength,'bytes.');
 }
