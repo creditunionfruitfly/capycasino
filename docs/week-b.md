@@ -6,7 +6,7 @@ M2 Heat signals and the M3 debt ledger. The floor already offers 26 game
 families. M5 and M6 can focus on verification, specific gaps and comps.
 M0 is the only frozen milestone. M1–M3 still need acceptance.
 
-[Release evidence](tasks/Reserve-A.md#release-evidence) · [Branch and PR register](week-b-branches.md) · [Milestone criteria](../README.md#milestones-and-codex-budget)
+[Shift playtest record](tasks/M4-2.md#playtest-record) · [Reserve evidence](tasks/Reserve-A.md#release-evidence) · [Branch and PR register](week-b-branches.md) · [Milestone criteria](../README.md#milestones-and-codex-budget)
 
 ## Week A reserve
 
@@ -103,7 +103,8 @@ At the pre-reserve cutoff the [branch register](week-b-branches.md) covered
 **64 remote branches** including main, **59 local branches** and **62 PRs**.
 GitHub recorded 49 merged, 9 closed without merge and 4 open. No unique
 unshipped feature patch was found. The [reserve addendum](week-b-branches.md#grand-promenade)
-tracks the later PRs and the local lighting work. Leave the branches
+tracks the later PRs and the local lighting work. The [kickoff register](week-b-branches.md#week-b-kickoff)
+identifies each role branch for this release. Leave the branches
 intact until their owners are done with the worktrees.
 
 | References at the cutoff | Disposition |
@@ -141,6 +142,7 @@ evidence once it reports simulated runs and enforces the agreed limits.
 npm run check
 npm run build
 npm run test:e2e -- --workers=2
+node tools/engine/verify-labor.mjs
 npm run math:nightly
 node tools/math/verify-draw-poker.mjs
 npm run sim:economy -- --runs 5000
