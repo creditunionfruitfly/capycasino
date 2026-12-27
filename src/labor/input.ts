@@ -9,9 +9,10 @@ export function bindWorkshopInput(canvas:HTMLCanvasElement,bar:HTMLElement,shift
   const controller=new AbortController(),options={signal:controller.signal};
   const held=new Set<Intent>(),taps=new Set<Intent>();
   let finger:{id:number;target:Element;input:Intent}|undefined;
+  const presses=new Map<string,Intent>();
   let order=shift.order;
   function cancel(){
-    held.clear();taps.clear();
+    held.clear();taps.clear();presses.clear();
     if(finger){
       const {target,id}=finger;
       finger=undefined;
@@ -79,18 +80,20 @@ export function bindWorkshopInput(canvas:HTMLCanvasElement,bar:HTMLElement,shift
   },options);
   window.addEventListener('keydown',e=>{
     if(!active()||e.metaKey||e.ctrlKey||e.altKey)return;
-    const key=keys[e.code];
+    const select=e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter';
+    let key:Intent|undefined=keys[e.code];
+    if(select&&e.target instanceof HTMLButtonElement){
+      if(!bar.contains(e.target))return;
+      key=buttons(shift.order)[Number(e.target.dataset.action)]?.input;
+    }
     if(!key)return;
-    if(e.code==='Space'&&e.target instanceof HTMLButtonElement&&!bar.contains(e.target))return;
     e.preventDefault();
-    if(e.repeat||held.has(key))return;
-    if(e.target instanceof HTMLButtonElement&&bar.contains(e.target)&&e.code==='Space'){
-      const action=buttons(shift.order)[Number(e.target.dataset.action)]?.input;
-      if(action){start(action);if(action!=='act')release(action);}
-    }else start(key);
+    if(e.repeat||held.has(key)||presses.has(e.code))return;
+    presses.set(e.code,key);start(key);
   },options);
   window.addEventListener('keyup',e=>{
-    const key=keys[e.code];
+    const key=presses.get(e.code);
+    presses.delete(e.code);
     if(key&&held.has(key))release(key);
   },options);
   function sync(){
