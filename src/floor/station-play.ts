@@ -1,4 +1,6 @@
 import {buildChipLayout,chipGame,isCraps} from './chip-layout.ts';
+import heatRules from '../../data/heat.json' with {type:'json'};
+import indices from '../../data/heat-indices.json' with {type:'json'};
 import {miniHands} from './mini-hands.ts';
 import flags from '../../data/flags.json' with {type:'json'};
 import returns from '../../data/floor-returns.json' with {type:'json'};
@@ -29,10 +31,15 @@ function button(name:string,fn:()=>void) {
 function line(tag:'p'|'h2'|'h3',content:string) {
   const node=document.createElement(tag);node.textContent=content;return node;
 }
-function rulesContent(p:ResolvedProfile,posted:ResolvedProfile) {
+function rulesContent(p:ResolvedProfile,posted:ResolvedProfile,watching:boolean) {
   const result: {basis:string;rtp:number|null;lower95?:number;upper95?:number;notes?:string}=returns.profiles[p.id as keyof typeof returns.profiles];
   const nodes:HTMLElement[]=[line('h2',posted.title+' · Rules & Odds'),...(p.id===posted.id?[]:[line('h3','Live source · '+p.title)]),line('p',p.rules),
     line('p','Wagers '+money(posted.minCents)+'–'+money(posted.maxCents)+' in increments of '+money(posted.stepCents)+'.')];
+  if(watching && heatRules.blackjackGames.includes(p.gameId)){
+    const {gross,stakeDivisor}=indices.insurance;
+    nodes.push(line('h3','Insurance'),line('p','Against an ace, you may put up 1/'+stakeDivisor+
+      ' of the main bet before the peek. Dealer blackjack pays '+(gross-1)+' to 1. Stand declines insurance and stands. The main return below excludes this optional bet.'));
+  }
   const source=catalog.profiles[p.id as keyof typeof catalog.profiles];
   const title=machines.titles[p.id as keyof typeof machines.titles];
   if(title){
@@ -107,7 +114,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   const data=()=>session.current.data;
   const open=(p:ResolvedProfile)=>isGameOpen(p,overrides);
   const selected=(s:Station)=>profileForStation(s,data().ticks,data().wagers,requested);
-  function rules(){if(!profile||!station)return;rulebook.replaceChildren(...rulesContent(stadiumRules(profile,data().ticks,data().wagers,station.id),profile),button('Close',()=>rulebook.close()));rulebook.showModal();}
+  function rules(){if(!profile||!station)return;rulebook.replaceChildren(...rulesContent(stadiumRules(profile,data().ticks,data().wagers,station.id),profile,!!session.heat),button('Close',()=>rulebook.close()));rulebook.showModal();}
   el('station-rules-button').onclick=rules;
   function syncActions(){
     const remaining=Math.max(0,Math.ceil((dueTick-data().ticks)/30));
@@ -160,7 +167,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     const hands=hasCards?miniHands(readout,pieces,offered,choose,el<HTMLInputElement>('four-color-deck').checked):undefined;
     const available=hands?.remaining??offered;
     if(hasCards){
-      const chips=pieces.filter(p=>p.kind==='chips');
+      const chips=pieces.filter(p=>p.kind==='chips'||(p.kind==='message' && ['Insurance','Dealer flash'].includes(p.label)));
       if(chips.length)readout.append(...chips.map(v=>pieceLine(v,!!profile?.entryCents)));
     }
     const compact=available.length>6;
@@ -191,6 +198,17 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     }
     el('station-side-options').hidden=options.length===0;
   }
+  function flatStake(){
+    const terms=data().pit?.flat;
+    const agreed=!!session.heat && !!profile && terms?.profile===profile.id && data().heat>=heatRules.thresholds.backedOff;
+    if(agreed && !stake.readOnly){
+      stake.value=String(terms.cents/100);
+      side.querySelectorAll('input').forEach(i=>i.value='0');
+    }
+    stake.readOnly=agreed;
+    side.inert=agreed;
+    if(agreed)el<HTMLDetailsElement>('station-side-options').open=false;
+  }
   function setProgram(p:ResolvedProfile){
     layout=undefined;ticket?.destroy();ticket=undefined;el<HTMLDetailsElement>('station-side-options').open=false;profile=p;panel.hidden=false;heading.textContent=p.title;
     stake.min=String(p.minCents/100);stake.max=String(p.maxCents/100);stake.step=String(p.stepCents/100);stake.value=stake.min;
@@ -200,6 +218,12 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     if(['keno','sportsbook-and-racebook'].includes(p.gameId)){
       ticket=bindTicketControls(extras,p.id,data().seed,()=>data().ticks);bet.parentElement!.hidden=true;
     }
+    if(station && session.heat){
+      const table=station.kind==='table'||station.kind==='rail';
+      void session.heat.sit({station:station.id,profile:p,table,played:false});
+    }
+    stake.readOnly=false;
+    flatStake();
     const prior=data().wagers[station!.id]?.round;
     display(prior?.profileId===p.id?prior:undefined);
   }
@@ -235,14 +259,15 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   }
   function seat(s?:Station,index?:number,request?:string){
     focusedCard=undefined;ticket?.destroy();ticket=undefined;el<HTMLDetailsElement>('station-side-options').open=false;requested=request;dueTick=0;readyTick=0;station=s;profile=undefined;panel.hidden=true;
-    view.seat(s,index);if(!s)return false;
+    view.seat(s,index);if(!s){void session.heat?.sit();return false;}
     const p=selected(s);
-    if(!p||!open(p))return false;
+    if(!p||!open(p)){void session.heat?.sit();return false;}
     setProgram(p);
     if(request && p.id!==request)notice.textContent='Requested '+(resolveProfile(request)?.title??request)+' after the current draw.';
     return true;
   }
   function step(ticks:number) {
+    if(profile && !busy && session.heat && (stake.readOnly||data().pit?.flat))flatStake();
     if(readyTick && ticks>=readyTick){readyTick=0;syncActions();}
     if(ticks%30 || ticks===lastTick)return;
     lastTick=ticks;ticket?.update();if(dueTick)syncActions();
@@ -289,7 +314,9 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     const control=Array.from(actions.querySelectorAll('button')).find(b=>b.textContent===label && !b.disabled);
     if(control){control.click();return true;}return false;
   }
-  return {shortcut,enabled:Object.keys(catalog.profiles).some(id=>open(resolveProfile(id)!)),open,seat,step,posted(s:Station){const p=profileForStation(s,data().ticks,data().wagers);return p&&open(p)?p:undefined;},spin(){
+  return {shortcut,flatStake,
+    get ready(){return !busy && !settling && !rulebook.open && data().ticks>=readyTick;},
+    enabled:Object.keys(catalog.profiles).some(id=>open(resolveProfile(id)!)),open,seat,step,posted(s:Station){const p=profileForStation(s,data().ticks,data().wagers);return p&&open(p)?p:undefined;},spin(){
       const spin=Array.from(actions.querySelectorAll('button')).find(b=>b.textContent==='Spin'&&!b.disabled);
       if(!spin||panel.hidden)return;
       leverRequest=true;try{spin.click();}finally{leverRequest=false;}

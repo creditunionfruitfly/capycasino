@@ -1,3 +1,7 @@
+import {bankWalk} from '../heat/banks.ts';
+import {reels} from '../heat/play.ts';
+import {heatReport} from '../heat/report.ts';
+import {attention} from '../heat/attention.ts';
 import {occupiedStations} from './occupied-stations.ts';
 import {npcPresentation} from './npc-presentation.ts';
 import {adapterFor,resolveProfile} from '../games/floor-catalog.ts';
@@ -88,13 +92,18 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const seating=resortSeating([...tables,...cashiers],walker,floor.scene,player,canvas,camera,sit,game,
     materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined);
   const byStation=new Map(tables.map(s=>[s.id,s]));
+  const desk=session.heat;
+  const stroll=desk && bankWalk(tables.filter(s=>{
+    const p=s.kind==='cabinet' && game.posted(s);
+    return p && reels(p);
+  }));
   const traffic=game.enabled?occupiedStations(tables,session,(id,_tick,pinned)=>{
     const location=byStation.get(id);
     const profile=pinned?resolveProfile(pinned):location&&game.posted(location);
     const adapter=profile&&game.open(profile)&&adapterFor(profile);
     return profile&&adapter?{profile,adapter}:undefined;
-  }):undefined;
-  const npcPieces=traffic?npcPresentation(scene,tier,tables):undefined;
+  },!!desk):undefined;
+  const npcPieces=traffic?npcPresentation(scene,tier,tables,!!desk):undefined;
   const fourColor=element<HTMLInputElement>('four-color-deck');
   const clockPreference = matchMedia('(prefers-reduced-motion:reduce)');
   const reduce = element<HTMLInputElement>('reduce-motion');
@@ -124,7 +133,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   });
   const photoDialog=element<HTMLDialogElement>('postcard'),photoButton=element('open-postcard');
   let contextLost=false;
-  function active() { return !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  let report:HTMLDialogElement|undefined;
+  function active() { return !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden){talk.close();photo.close();}
@@ -143,6 +153,11 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     ray.setFromCamera(new Vector2(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2),camera);
     if (ray.ray.intersectPlane(floorPlane,hit)) return [hit.x,hit.z];
   },seating.pointer,seating.cancelApproach,()=>seating.approaching);
+  const inform=desk && attention(session,audio);
+  report=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
+    input.reset();seating.clearPrompt();dirty=true;setPlaying(active());
+    if(active())updateHud(session.current);
+  });
   const aim = new Vector3(), desired = new Vector3();
   const velocity = new Vector3();
   const cameraAt = new Vector3(), cameraFrom = new Vector3();
@@ -353,6 +368,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       }
     }
     if (active()) {
+      inform?.();
       updateHud(session.current);
       player.position.lerpVectors(playerFrom, candidate.set(walker.x,seating.playerY,walker.z),blend);
       player.rotation.y = facingFrom + (walker.facing-facingFrom) * blend;
@@ -396,7 +412,24 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
     if (!cage.dialog.open) {
       game.step(session.current.data.ticks);
-      void traffic?.step(seating.stationId).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});
+      const ticks=session.current.data.ticks;
+      if(desk){
+        if(desk.seat)desk.seat.dealer=staff?.poses.find(actor=>actor.station===desk.seat!.station)?.actor;
+        if(ticks%3===0){
+          if(seating.mounted)stroll?.();
+          else {
+            desk.move(walker.x,walker.z);
+            const pass=stroll?.(walker.x,walker.z);
+            if(pass)void desk.pass(pass);
+          }
+        }
+        if(ticks%30===0)void desk.quiet();
+      }
+      void traffic?.step(seating.stationId).then(event=>{
+        if(!desk||!event||seating.mounted||!active())return;
+        const site=byStation.get(event.station);
+        if(site?.kind==='table')desk.witness(site,event,walker.x,walker.z);
+      }).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});
     }
     npcPieces?.update(session.current.data.wagers,session.current.data.ticks,camera,seating.stationId,reduce.checked,fourColor.checked);
     signs?.(walker.x,walker.z,session.current.data.ticks,seating.stationId,npcPieces?.stationId);
