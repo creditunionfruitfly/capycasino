@@ -43,6 +43,9 @@ const fragment = `
 varying vec3 floorPoint;
 uniform vec3 hoverMin, hoverMax;
 uniform vec4 hoverSeat;
+#ifdef DESKTOP
+uniform bool ultra;
+#endif
 #endif
 uniform vec3 albedo, ambient, emissive;
 uniform sampler2D atlas;
@@ -89,6 +92,12 @@ void main() {
     diffuseColor.a *= family == WATER ? .88 : .38+.42*rim;
   }
   #ifdef DESKTOP
+  if (family == BRASS || family == GOLD || family == CHROME) {
+    float h=envDir.y+.09*sin(7.*envDir.x+4.*envDir.z);
+    float strip=1.-smoothstep(.015,.105,abs(h-.27));
+    float skyBand=smoothstep(.0,.62,h);
+    rgb=rgb*(.68+.36*skyBand)+mix(diffuseColor.rgb,vec3(1.,.87,.54),.28)*(.09+.85*strip)*(.65+.60*rim);
+  }
   if (family == MARBLE) rgb += textureCube(probe,envDir).rgb*(.035+.10*rim);
   #endif
   if (family == NEON) rgb = diffuseColor.rgb*(1.2+.04*sin(seconds*3.)) + vec3(.7,.58,.42)*pow(max(dot(bumps,V),0.),4.);
@@ -107,6 +116,14 @@ void main() {
     float radius = floorPoint.y < .09 ? .31 : .098;
     bool pedestal = floorPoint.y > .03 && floorPoint.y < .475 && dot(local,local) < radius*radius;
     if (body || chair || pedestal) rgb += vec3(.072,.048,.019);
+  }
+  #endif
+  #if defined(STATIC_FLOOR) && defined(DESKTOP)
+  if (ultra) {
+    // Only opaque marble uses alpha as a material tag in the HDR buffer.
+    if (family == MARBLE) diffuseColor.a = .25;
+    if (family == NEON) rgb *= vec3(2.25,1.83,1.38);
+    if (family == CRYSTAL) rgb += vec3(.9,.65,.38)*rim;
   }
   #endif
   gl_FragColor = vec4(rgb,diffuseColor.a);
@@ -140,7 +157,9 @@ export async function createResortMaterials(tier: Tier) {
     loadProbe(`reflections-${suffix}.png`,desktop ? 256 : 128),
   ]);
   atlas.flipY = false;
+  if(desktop)atlas.anisotropy=4;
   atlas.colorSpace = SRGBColorSpace;
+  const ultra = {value:false};
   const hoverMin = new Vector3(), hoverMax = new Vector3(), hoverSeat = new Vector4();
   const cache = new Map<string,GouraudMaterial>();
   const replaced = new Set<Material>();
@@ -156,11 +175,12 @@ export async function createResortMaterials(tier: Tier) {
     mat.uniforms.albedo!.value.copy(source.color);
     if (source instanceof MeshStandardMaterial) mat.uniforms.emissive!.value.copy(source.emissive).multiplyScalar(source.emissiveIntensity);
     if (moving) {
+      if(desktop){mat.defines.RESORT_ACTOR=1;mat.uniforms.ultra=ultra;}
       for (const name of ['lightPosition','lightColor','lightRange']) mat.uniforms[name] = lighting.uniforms[name]!;
     } else {
       mat.vertexShader = bakedVertex;
       mat.defines.STATIC_FLOOR = 1;
-      Object.assign(mat.uniforms,{hoverMin:{value:hoverMin},hoverMax:{value:hoverMax},hoverSeat:{value:hoverSeat}});
+      Object.assign(mat.uniforms,{ultra,hoverMin:{value:hoverMin},hoverMax:{value:hoverMax},hoverSeat:{value:hoverSeat}});
     }
     mat.name = source.name;
     const index = tiles.indexOf(source.name);
@@ -187,6 +207,7 @@ export async function createResortMaterials(tier: Tier) {
     return mat;
   }
   return {
+    setUltra(enabled:boolean){ultra.value=enabled;},
     highlight(bounds?: number[], position?: [number,number], yaw = 0) {
       if (!bounds || !position) { hoverMax.y=hoverMin.y; return; }
       hoverMin.fromArray(bounds).addScalar(-.001); hoverMax.fromArray(bounds,3).addScalar(.001);

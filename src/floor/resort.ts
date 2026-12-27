@@ -1,11 +1,14 @@
 import {occupiedStations} from './occupied-stations.ts';
 import {npcPresentation} from './npc-presentation.ts';
 import {adapterFor,resolveProfile} from '../games/floor-catalog.ts';
-import { AnimationMixer, CanvasTexture, Color, Fog, Mesh, MeshBasicMaterial, PerspectiveCamera, Plane,
-  PlaneGeometry, Quaternion, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import { contactShadows } from './contact-shadows.ts';
+import { AnimationMixer, Color, Fog, Mesh, PerspectiveCamera, Plane,
+  Quaternion, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { resortCastEnabled } from '../core/resort-cast.ts';
 import { assetUrl } from '../core/assets.ts';
+import { resortLighting } from './resort-lighting.ts';
+import type { StoragePort } from '../save/store.ts';
 import { LightRanker, tiers } from '../render/lights.ts';
 import { createResortMaterials } from '../render/shaders/resort-material.ts';
 import { soakClip, springStation, type SpringLayout } from './resort-springs.ts';
@@ -26,7 +29,7 @@ import { bindPlayerHud, bindWelcome } from './player-interface.ts';
 import type { ResortAudio } from './resort-audio-controls.ts';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof tiers, audio: ResortAudio | undefined, session: RunSession, advance: (time: number) => number, setPlaying: (playing: boolean) => void, ready: () => void) {
+export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof tiers, audio: ResortAudio | undefined, storage: Promise<StoragePort|undefined>, channel:string, session: RunSession, advance: (time: number) => number, setPlaying: (playing: boolean) => void, ready: () => void) {
   const query = new URLSearchParams(location.search);
   const renderer = new WebGLRenderer({ canvas, antialias: tier === 'desktop', powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5) * tiers[tier].scale);
@@ -36,10 +39,11 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const camera = new PerspectiveCamera(58, 1, 0.045, 145);
   const asset = (file: string) => assetUrl('art/resort/' + file);
   const loader = new GLTFLoader();
-  const [floor, avatar, layout, materials] = await Promise.all([
+  const [floor, avatar, layout, materials, details] = await Promise.all([
     loader.loadAsync(asset('floor.glb')), loader.loadAsync(asset('player.glb')),
     fetch(asset('layout.json')).then(async r => { if (!r.ok) throw Error('Missing layout'); return await r.json() as Layout & SpringLayout & {stations: Station[]}; }),
     createResortMaterials(tier),
+    tier==='desktop' ? Promise.resolve().then(()=>loader.loadAsync(asset('filigree.glb'))).catch(()=>undefined) : undefined,
   ]);
   const castEnabled=resortCastEnabled(query);
   let showRooms: ReturnType<typeof installCastRooms> | undefined;
@@ -50,6 +54,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     showRooms=installCastRooms(floor.scene,scenery.scene);
     layout.colliders.push(...layout.castColliders);
   } else materials.apply(floor.scene);
+  if(details){materials.apply(details.scene);scene.add(details.scene);}
   const springs=castEnabled ? (layout.springs ?? []).map(springStation) : [];
   const vapor=castEnabled && springs.length ? resortVapor(layout,tier) : undefined;
   if (vapor) scene.add(vapor.batch);
@@ -58,12 +63,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const player = avatar.scene;
   materials.apply(player);
   scene.add(floor.scene, player);
-  const ink = document.createElement('canvas'); ink.width = ink.height = 32;
-  const brush = ink.getContext('2d')!;
-  const shade = brush.createRadialGradient(16,16,1,16,16,16);
-  shade.addColorStop(0,'#130c09bf'); shade.addColorStop(1,'#130c0900'); brush.fillStyle=shade; brush.fillRect(0,0,32,32);
-  const shadow = new Mesh(new PlaneGeometry(1.05,0.77), new MeshBasicMaterial({map:new CanvasTexture(ink),transparent:true,depthWrite:false}));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.018; scene.add(shadow);
+  const shadow=contactShadows(layout.stations,tier==='desktop');
+  scene.add(shadow.mesh);
   const walker = new Walker(layout);
   const ranker = new LightRanker(tiers[tier].lights);
   const lights = layout.lights.map((light,id) => ({...light,id,position:new Vector3(...light.position),color:new Color(light.color)}));
@@ -107,7 +108,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       camera.position.copy(cameraAt);camera.quaternion.copy(angleAt);
     }
   });
-  function active() { return !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  let contextLost=false;
+  function active() { return !contextLost && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden)talk.close();
@@ -135,7 +137,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const candidate = new Vector3();
   function cameraPose(snap: boolean, dt: number) {
     const c = Math.cos(walker.yaw), s = Math.sin(walker.yaw), horizontal = Math.cos(walker.pitch) * 3.2;
-    aim.set(walker.x + c * 0.30, 1.13, walker.z - s * 0.30);
+    aim.set(walker.x + c * 0.30, tier==='desktop'?1.56:1.13, walker.z - s * 0.30);
     desired.set(aim.x + s * horizontal, 1.13 + Math.sin(walker.pitch) * 3.2, aim.z + c * horizontal);
     // Exact critically damped spring response, followed by an immediate wall constraint.
     if (snap) { camera.position.copy(desired); velocity.set(0,0,0); }
@@ -155,9 +157,18 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   }
   function syncPlayer() {
     player.position.set(walker.x,seating.playerY,walker.z); player.rotation.y = walker.facing;
-    shadow.position.x = walker.x; shadow.position.z = walker.z;
   }
   let dirty = true, seconds = 0;
+  const scenery=details?[floor.scene,details.scene]:[floor.scene];
+  const lighting=resortLighting(renderer,tier==='desktop',scenery,layout,storage,channel,enabled=>{
+    materials.setUltra(enabled); dirty=true;
+  });
+  canvas.addEventListener('webglcontextlost',()=>{
+    contextLost=true; input.reset(); setPlaying(false);
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    contextLost=false; dirty=true; setPlaying(active());
+  });
   function titleView() {
     if (labor.dialog.open) labor.dialog.close();
     seating.reset(); shadow.visible=true;
@@ -211,7 +222,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   };
   function openGuide() {
     input.reset(); seating.clearPrompt(); setPlaying(false); element('title-return').hidden = !arrival.hidden;
-    guide.showModal();
+    guide.showModal(); guide.scrollTop=0;
   }
   element('intro-guide').onclick = element('floor-menu').onclick = openGuide;
   element('close-guide').onclick = () => guide.close();
@@ -262,7 +273,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   if (diagnostics) {
     const gl = renderer.getContext(), extension = gl.getExtension('WEBGL_debug_renderer_info');
     gpu = String(gl.getParameter(extension ? extension.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-    floor.scene.traverse(obj=>{
+    for(const root of scenery) root.traverse(obj=>{
       if(obj instanceof Mesh) obj.onAfterRender=(_r,_s,_c,geometry,_mat,group)=>{
         floorDraws++;
         floorTriangles+=(group?.count??geometry.index?.count??geometry.getAttribute('position').count)*
@@ -278,6 +289,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   let firstFrame = true;
   renderer.setAnimationLoop(time => {
     if (document.hidden) return;
+    if(contextLost){advance(time);return;}
     if (firstFrame) {
       titleView();
       enterRun();
@@ -287,7 +299,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics && audio) document.body.dataset.audioStats = JSON.stringify(audio.getPlaybackState());
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
-    if (!active() && !dirty && !talk.dialog.open) return;
+    if (!active() && !dirty && !talk.dialog.open && !lighting.refining) return;
     if(talk.dialog.open){
       const actor=staff?.poses.find(p=>p.actor===talk.speaker);
       if(actor){
@@ -304,17 +316,17 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       updateHud(session.current);
       player.position.lerpVectors(playerFrom, candidate.set(walker.x,seating.playerY,walker.z),blend);
       player.rotation.y = facingFrom + (walker.facing-facingFrom) * blend;
-      shadow.position.x = player.position.x; shadow.position.z = player.position.z;
       camera.position.lerpVectors(cameraFrom,cameraAt,blend); camera.quaternion.slerpQuaternions(angleFrom,angleAt,blend);
     }
     camera.updateMatrixWorld();
     staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics,traffic?.poses(seating.stationId));
     talk.update(staff?.poses??[],walker.x,walker.z,!seating.mounted&&!seating.approaching);
     showRooms?.(camera.position);
+    shadow.update(player.position,player.rotation.y,staff?.poses);
     vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips,staff?.smokeRings);
     materials.update(ranker,camera,seconds,reduce.checked);
     stage.light(ranker,camera);npcPieces?.light(ranker,camera);
-    playerDraws=playerTriangles=floorDraws=floorTriangles=0; renderer.render(scene,camera); dirty = false;
+    playerDraws=playerTriangles=floorDraws=floorTriangles=0; lighting.render(scene,camera,frameMs); dirty = false;
     if (firstFrame) {
       firstFrame = false;
       arrival.classList.remove('loading');
@@ -326,7 +338,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics) {
       samples.push(frameMs); if (samples.length > 120) samples.shift();
       document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
-        ...seating.info,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        ...seating.info,ultra:lighting.stats,textures:renderer.info.memory.textures,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(shadow.mesh.count?1:0)+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+shadow.mesh.count*2+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
         frameMs, meanFrameMs:samples.reduce((a,b)=>a+b,0)/samples.length });
     }
   });

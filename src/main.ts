@@ -185,7 +185,7 @@ if (listenTest) {
       }, true);
     }
     void Promise.all([import('./floor/resort.ts'), clockReady]).then(async ([{ mountResort }, session]) => {
-      stepScene = await mountResort(canvas, tier, audio, session!, time => { advanceFrame(time); return interpolation; }, state => { playing = state; }, ready);
+      stepScene = await mountResort(canvas, tier, audio, storage!, buildInfo.channel, session!, time => { advanceFrame(time); return interpolation; }, state => { playing = state; }, ready);
     }).catch(() => {
       const error = document.querySelector<HTMLElement>('#floor-error')!;
       error.textContent = 'The resort could not load. Reload to try again.';
