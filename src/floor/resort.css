@@ -186,6 +186,8 @@
   box-shadow:inset 0 0 0 4px #103630,inset 0 0 0 5px #95794a,0 14px 64px #071c18aa;
 }
 #labor-board::backdrop { background:#071b18c9 }
+#labor-board button,#work button { -webkit-tap-highlight-color:transparent }
+#labor-board button:active { filter:brightness(1.16) }
 #labor-board > header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px }
 #labor-title { margin:0; font-size:clamp(28px,4vw,42px); line-height:1 }
 #labor-limit { flex:1; margin:0 14px; font-size:14px; line-height:1.25 }
@@ -197,6 +199,9 @@
 #labor-gigs span { display:block; padding:6px 8px; font-weight:650; line-height:1.2 }
 #labor-gigs button:hover,#close-labor:hover { border-color:#ffe4ac }
 #labor-gigs button[aria-pressed="true"] { border-color:#ffe4ac; background:#f0d29a; color:#132e25 }
+#labor-play { float:right; margin:18px 0 0 8px; color:var(--ink); background:#f5cf91; border:2px solid #ffebba;
+  min-height:44px; min-width:86px; padding:6px 12px; font-weight:750 }
+#labor-play:disabled { opacity:.72 }
 #labor-detail { margin-top:12px; padding-top:9px; min-height:48px; border-top:3px double #b3996a }
 #labor-detail > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px }
 #labor-name { font:600 18px/1.2 Georgia,serif }
@@ -210,6 +215,7 @@
   #labor-gigs span { position:absolute; inset:auto 0 0; padding:4px 5px; font-size:13px;
     background:linear-gradient(transparent,#122520e8 32%,#122520); text-shadow:0 1px 2px #081912 }
   #labor-gigs button[aria-pressed="true"] span { color:#132e25; background:#f0d29a; text-shadow:none }
+  #labor-play { margin:4px 0 0 6px; min-width:68px; font-size:14px; padding:4px }
   #labor-detail { padding-top:4px; min-height:40px } #labor-name { font-size:16px } #labor-prompt { font-size:13px }
 }
 @media (orientation:portrait) and (max-width:600px) {
