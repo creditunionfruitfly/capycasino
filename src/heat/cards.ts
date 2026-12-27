@@ -19,7 +19,7 @@ function indexPlay(p:DealerProfile,s:StationState,round:StationRound,action:stri
   if(!lines)return false;
   const d=round.privateState as Deal;
   if(!d.hands?.[d.seat] || d.rescue || !d.dealer?.length)return false;
-  const {running,remaining,trueCount}=tally(p,s.memory);
+  const {running,remaining,trueCount}=tally(p,s.memory,round.pieces);
   // A Spanish shoe starts four ten-valued cards short per deck. Treat
   // those known removals as exposed tens for the index comparison only.
   const decks=p.decks??1;
