@@ -83,11 +83,16 @@ test('the VIP dealer turns the committed card, calls the watcher and offers flat
     await page.locator('#chip-board [data-spot=Player]').click();
   };
   const deal=page.locator('#station-actions').getByRole('button',{name:'Deal'});
+  // The receipt lands before the presentation finishes. Wait for both
+  // events on software WebGL without bypassing the station's action lock.
+  const settled=async(sequence:number)=>{
+    await expect.poll(async()=>(await read(page,key)).wagers[id]?.sequence,{timeout:30000}).toBe(sequence);
+    await expect(page.locator('#station-actions')).not.toHaveAttribute('inert','',{timeout:30000});
+  };
   await place();await deal.click();
-  await expect.poll(async()=>(await read(page,key)).wagers[id]?.sequence).toBe(1);
+  await settled(1);
   const player=(await read(page,key)).wagers[id]!.round!.pieces.find(v=>v.label==='Player 1')!;
   expect(/^[6-9]/.test(player.value)).toBe(high);
-  await expect(page.locator('#station-actions')).not.toHaveAttribute('inert','');
   await page.locator('#heat-open').click();
   for(const heat of [60,70,80]){
     await page.locator('#heat-turn').click();
@@ -102,8 +107,7 @@ test('the VIP dealer turns the committed card, calls the watcher and offers flat
   expect((await read(page,key)).wagers[id]!.sequence).toBe(1);
   await page.locator('#chip-board [data-remove=Player]').click();
   await deal.click();
-  await expect.poll(async()=>(await read(page,key)).wagers[id]?.sequence).toBe(2);
-  await expect(page.locator('#station-actions')).not.toHaveAttribute('inert','');
+  await settled(2);
   await page.locator('#heat-open').click();await page.locator('#heat-tip').click();
   await expect(page.locator('#heat-total')).toHaveText('78 / 100');
   await expect(page.locator('#heat-tip')).toBeDisabled();
