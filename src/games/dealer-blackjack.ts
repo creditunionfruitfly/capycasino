@@ -1,14 +1,21 @@
+import indices from '../../data/heat-indices.json' with {type:'json'};
 import { backs, cards, count, draw, shoe, total, type DealerProfile } from './dealer-shoe.ts';
 import type { GameAdapter, GameStep, JsonObject, Piece, StationState } from './station-types.ts';
 
 interface Hand extends JsonObject { cards: number[]; cash: number; free: number; doubled: boolean }
-interface Deal extends JsonObject {
+export interface Deal extends JsonObject {
   dealer: number[]; hands: Hand[]; seat: number; base: number; sideGross: number; rescue: boolean;
 }
 function hand(values: number[], cash: number, free = 0): Hand { return {cards: values, cash, free, doubled:false}; }
+const money=(cents:number)=>'CB$ '+(cents/100).toFixed(2);
 function shown(d: Deal, reveal: boolean): Piece[] {
-  return [...d.hands.flatMap((h,i) => cards('Player hand '+(i+1), h.cards)),
+  const pieces=[...d.hands.flatMap((h,i) => cards('Player hand '+(i+1), h.cards)),
     ...cards('Dealer', reveal ? d.dealer : d.dealer.slice(0,1)), ...(reveal?[]:backs('Dealer',1,2))];
+  if(typeof d.insuranceCents==='number'){
+    const returned=Number(d.insuranceReturn);
+    pieces.push({kind:'message',label:'Insurance',value:money(d.insuranceCents)+' · returned '+money(returned)});
+  }
+  return pieces;
 }
 export function spanishBonus(h: number[], pays:Record<string,number>) {
   if (h.length >= 7) return pays['7+ cards']!;
@@ -64,6 +71,17 @@ function next(profile: DealerProfile, d: Deal, deck: number[]): GameStep {
 export function sideStakes(state: StationState) {
   return (state as StationState & {sideBets?:Record<string,number>}).sideBets ?? {};
 }
+function peek(profile: DealerProfile, d: Deal): GameStep {
+  const playerBJ=total(d.hands[0]!.cards).value===21, dealerBJ=total(d.dealer).value===21;
+  if(typeof d.insuranceCents==='number'){
+    const returned=dealerBJ?d.insuranceCents*indices.insurance.gross:0;
+    d.insuranceReturn=returned;
+    d.sideGross+=returned;
+  }
+  if(!dealerBJ && !playerBJ)return active(profile,d);
+  const gross=playerBJ?(dealerBJ && profile.gameId!=='spanish-21'?d.base:Math.floor(d.base*2.5)):0;
+  return {pieces:shown(d,true),grossCents:gross+d.sideGross};
+}
 export const blackjack: GameAdapter = {
   start(profile:DealerProfile, bet, stake, rng, state) {
     const deck = shoe(profile,state,rng), [p1,d1,p2,d2] = draw(deck,4);
@@ -72,15 +90,27 @@ export const blackjack: GameAdapter = {
     if (bet === 'Yuzu Pair') return { pieces:cards('Player',player), grossCents:stake*pair };
     const side = sideStakes(state)['Yuzu Pair'] ?? 0;
     const d:Deal = {dealer,hands:[hand(player,stake)],seat:0,base:stake,sideGross:side*pair,rescue:false};
-    const playerBJ = total(player).value === 21, dealerBJ = total(dealer).value === 21;
-    if (dealerBJ || playerBJ) {
-      const gross = playerBJ ? (dealerBJ && profile.gameId !== 'spanish-21' ? stake : Math.floor(stake*2.5)) : 0;
-      return {pieces:shown(d,true), grossCents:gross+d.sideGross, extraStakeCents:side};
+    // All ace upcards get the same offer before either natural is settled.
+    // The original four cards remain reserved through leave and reload.
+    if(state.cardPolicy && count(d1!)===1){
+      const cover=Math.floor(stake/indices.insurance.stakeDivisor);
+      d.offerCents=cover;
+      const pieces=shown(d,false);
+      pieces.push({kind:'message',label:'Insurance',value:money(cover)+' · pays '+(indices.insurance.gross-1)+' to 1 · before the peek'});
+      return {pieces,privateState:d,actions:['No insurance','Insurance','Stand'],extraStakeCents:side};
     }
-    return {...active(profile,d), extraStakeCents:side};
+    return {...peek(profile,d),extraStakeCents:side};
   },
   act(profile:DealerProfile, round, action, _rng, state) {
     const d = round.privateState as Deal, h = d.hands[d.seat]!, deck = state.memory.shoe as number[];
+    if(typeof d.offerCents==='number'){
+      const cover=action==='Insurance'?d.offerCents:0;
+      delete d.offerCents;
+      if(cover)d.insuranceCents=cover;
+      const result=peek(profile,d);
+      if(action==='Stand' && result.grossCents===undefined)return next(profile,d,deck);
+      return {...result,extraStakeCents:cover};
+    }
     if (action === 'Surrender') return {pieces:shown(d,true), grossCents:Math.floor(d.base/2)+d.sideGross};
     if (action === 'Rescue') {
       // Rescuing forfeits one original wager and returns the other. Other split hands still play out.
