@@ -683,7 +683,7 @@
       "id": "cash_out",
       "title": "A Button for the Doorman",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "cashier",
       "midi": "public/assets/audio/music/cash_out.mid",
       "fallback": {
         "opus": "audio/music/cash_out.webm",
@@ -2276,7 +2276,7 @@
       "id": "cash_out",
       "title": "A Button for the Doorman",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "cashier",
       "midi": "public/assets/audio/music/cash_out.mid",
       "fallback": {
         "opus": "audio/music/cash_out.webm",

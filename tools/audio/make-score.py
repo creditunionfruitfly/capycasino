@@ -341,6 +341,7 @@ def main():
             item=dict(variants['main_pit'],id=id,variants=variants,quantization='nextBar')
             item['mode']='replacement' if id=='heat_50' else 'overlay'
         layers.append({**info,**item})
+    cash['trigger']='cashier'
     stingers=make_stingers(cash.copy())
     conditions={'net_loss':'net result below zero','break_even':'net result equals zero',
         'win_small':'positive net result up to and including five times the bet',
