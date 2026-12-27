@@ -1,9 +1,10 @@
 # Week B handoff
 
-**Start with [cage cash-out](tasks/M1-25.md) and [a paid Griddle Stack shift](tasks/M4-1.md).**
-The floor already offers all 26 game families. M5 and M6 can focus on
-verifying them, closing specific gaps and delivering comps. M0 is the
-only frozen milestone. The unfinished M1–M3 work still needs acceptance.
+**Week B opens with the full [shift arcade](tasks/M4-2.md), [cash-out](tasks/M1-25.md)
+and [west concourse](tasks/M1-26.md).** Start the next engineering pass with
+M2 Heat signals and the M3 debt ledger. The floor already offers 26 game
+families. M5 and M6 can focus on verification, specific gaps and comps.
+M0 is the only frozen milestone. M1–M3 still need acceptance.
 
 [Release evidence](tasks/Reserve-A.md#release-evidence) · [Branch and PR register](week-b-branches.md) · [Milestone criteria](../README.md#milestones-and-codex-budget)
 
@@ -15,7 +16,26 @@ walking routes and a paused Postcard camera. Start from the released
 `main` tree. The role branches share changes with that tree through
 squash merges. Keep the standard path playable with Ultra off.
 
-## What shipped
+## Week B kickoff
+
+- **Cashier.** Reach either teller by walking or via the Directory. Pending
+  wagers keep the run open and link to the station that owns each result.
+  The confirmed score and best local score survive a reload. Version 5
+  saves give each new run its own identity, including repeated daily seeds.
+  The future M3 ledger must provide outstanding debt to the score calculation.
+- **Concourse.** Usable floor grew from 23.1 to 34.3 m² at the public
+  cashier and from 78.8 to 150.0 m² in VIP. The [floor comparisons](../art/review/concourse/README.md)
+  include furniture, camera clearance and all ten VIP seat returns. The
+  320 original stations and 364 seats keep their identities.
+- **Labor.** The [eight jobs](../README.md#labor-spec) have distinct
+  engines, controls, assist modes, sprite sheets, sound cues and captions.
+  The board opens from the floor or a seat. A full shift advances the run by
+  3,600 ticks. One save posts the wage and the shared streak. The tenth
+  shift pays at its normal rate, then a one-hour active-play break begins.
+  [Browser coverage](../tests/e2e/labor-play.spec.ts) checks 24 marks in
+  every gig, two idle shifts, the shared break and a reload.
+
+## Milestone status
 
 The pre-reserve snapshot on 26 December 2026 was [34eec58](https://github.com/creditunionfruitfly/capycasino/commit/34eec586b73568e6a5eac5bb53e93ee26b9c85ff).
 Local main, origin and the [live build](https://creditunionfruitfly.github.io/capycasino/version.json)
@@ -24,13 +44,13 @@ agreed. Pages passed, as did the last three nightly jobs on that revision.
 the only frozen release, at `e09295d`. There were no open issues. These
 counts exclude this reserve pass and any later changes.
 
-| Work | Delivered on main | Remaining acceptance |
+| Work | Available in this build | Remaining acceptance |
 | --- | --- | --- |
 | M0 · #5–10 | Engine, RNG, math, assets, audio, light test and [snapshot](https://github.com/creditunionfruitfly/capycasino/releases/tag/v0.0.0) | Keep the frozen channel isolated. |
-| M1 · #11–28, #31–36 | Mapped resort, walking, seats, cast, springs, score, name, run seeds, saves and HUD. Later PRs added live blackjack and single-zero roulette. | Complete cage cash-out, run summary and local high score. Check daily seeds across fresh and saved runs. The cosmetic chooser is also outstanding. No M1 tag. |
+| M1 · #11–28, #31–36 | Mapped resort, walking, seats, cast, springs, seeds, saves, HUD, blackjack, single-zero roulette, two cashier windows, Gazette and local high score | Finish the cosmetic chooser. Check live daily seed and save continuity on real devices before freezing M1. |
 | M2 · #37–51, #60–61 | Atomic wagers, slots, video poker, progressive and persistence meters, NPC wagers, receipts, four-color cards, chip drafts, idle cabinet art, conversation and speech | Connect blackjack and slot signals to Heat, responses, surround, escort, time-out and release. Prove no drawn outcome changes. No M2 tag. |
 | M3 · #31–36 and #60 | Booths, cast, conversations, strike counter, loss calculation and poker hand scoring | Build the spot and repayment ledger, active-play vig and juice timers, scheduled encounters, Nerve battles with tells, AI and items, and the three-loss ending. No M3 tag. |
-| M4 · #29–30 | [Eight illustrated previews](../src/floor/labor-board.ts), briefs, attempt counter and cooldown | Make all eight playable. Each needs a 120-second, 12-round shift, score, assists, one wage and a safe return to the prior floor or seat. Abandoning earns nothing. Verify the 10-shift limit and 60-minute break across saves. |
+| M4 · [Shift work](tasks/M4-2.md) | Eight full shifts, rank and wage, assists, captions, resumable pause, cooldown and saved return to play | Check touch reach and the final mix on physical devices. Freeze only after earlier milestones pass. |
 | M5 · #37–49, #60–61 | Roulette variants, both craps games, baccarat, blackjack variants, carnival games, shared draws, physical pieces, chips, rules cards and math tests | Reconcile each profile, optional bet, decision and pay table with data and independent math. Check understandable loss rates, risk basis and machine hit frequency in the cards. |
 | M6 · #39–49, #51, #60 | Money Wheel, Sic Bo, timed keno, race and sports tickets, cash poker, mixed games and tournaments | Verify linked receipts, rake, promotions and tournament timing across reloads. Add the comp ledger, drinks, buffet and spa benefits, and Heat cutoff. |
 | M7 | Tier routing, reduced motion, four-color deck, captions, volumes, smoke and performance tools | Test physical phones, accessibility and orientation, session reminders, final mix, ratings and release candidate. Schedule seasonal Yuzu Night separately. |
@@ -44,10 +64,11 @@ counts exclude this reserve pass and any later changes.
   playable system. The [build stamp](../tools/engine/vite-build-info.ts) lists
   every flag ID, including disabled ones. Check [activation](../data/flags.json)
   and [adapter selection](../src/games/floor-catalog.ts) together.
-- [PlayerRun](../src/core/player-run.ts) cools Heat and implements
-  `applyHeatSignal`, `finishBattle` and `startLaborShift`. The running game
-  has no callers for those three methods. Dialogue with an enforcer and
-  poker-room cash-out are each separate from the missing run systems.
+- [PlayerRun](../src/core/player-run.ts) cools Heat. The
+  [payroll path](../src/labor/payroll.ts) now calls `startLaborShift`.
+  `applyHeatSignal` and `finishBattle` still need live callers. The next
+  teams should exercise the whole run, from a hand through an encounter
+  to the cage. A poker-room withdrawal closes just the table session.
 - All 60 IDs have a [return record](../data/floor-returns.json). Fifty have
   numeric returns and ten use player-versus-player accounting. For example,
   the published estimate for pitch blackjack is 100.0343% of the original
@@ -94,8 +115,8 @@ intact. Carryover is listed separately and has no new allocation.
 
 | Order | Owner and share | Work and exit check |
 | --- | --- | --- |
-| First | Master and Engine · M1 carryover | Agree how a pending hand, working bet or scheduled ticket survives a request to end a run. Land [M1-25](tasks/M1-25.md). Prove one summary, one local score and a clean next run through the cage. |
-| Alongside M1 | Engine, then Artist and Composer · M4 15% | Start [M4-1](tasks/M4-1.md) with the shift clock and scoring. Reuse it across the other seven [gig briefs](../README.md#labor-spec). Merge changes to the shared save schema in sequence. Activate each finished gig separately with Master. |
+| Carryover checks | Master and Engine · M1 | Finish the cosmetic chooser, verify a saved run and daily seed on the deployed floor and check both cashier approaches. |
+| Arcade follow-up | All roles · M4 15% | Verify all eight touch layouts on physical handsets. Recheck outstanding draws during Labor, the shared break and floor return whenever the ledger changes. |
 | After the run lifecycle | Engine and Master · M2 carryover | Feed observed blackjack and slot events into [Heat](../data/heat.json) once per signal. Compare same-seed replays with and without detection. Exercise 25, 50, 75 and 100, onsen cooling, escort, escalating time-out, paid skip and release at 25. |
 | After the cage ledger | Engine and Master · M3 carryover | Implement [debt](../data/debt.json) in cents. A 10,000 CB$ spot creates 11,000 owed and reaches 11,550 after one unpaid hour. Test partial payments, the three-hour trigger, safe encounter timing, tells, Nerve, win resets and the third consecutive loss through reload. |
 | As systems become playable | Engine and Master · cross-milestone verification | Replace the economy summary with seeded runs. Test count parsing, repeatability, pause and reload, balance conservation, shift use, time-outs and debt progression. Have Master set regression limits from the baseline. Prove the workflow fails on a deliberately invalid fixture. |

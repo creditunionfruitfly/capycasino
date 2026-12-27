@@ -1,6 +1,6 @@
 # Mop Sweep
 
-A janitor capy has a few seconds to clean the juice someone spilled on the community hall floor. The bucket, mop and puddle identify the gig in its Coming soon preview.
+A janitor capy has a few seconds to clean the juice someone spilled on the community hall floor. Follow the wet prints from the puddle to the end of the trail.
 
 **Round.** “Mop up!” A puddle has a broad center and a thin trail. Start the mop on the handle marker and sweep through both sections before the next visitor arrives. A section stays clean once crossed. Later spills bend around a dry mat and require a change of direction.
 

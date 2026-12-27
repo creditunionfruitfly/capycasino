@@ -1,6 +1,6 @@
 # Griddle Stack
 
-A fast-food capy works the lunch window. The order slip shows a bun, a patty and a topping in silhouette. The player reads it from the bottom up. The selector currently offers an illustrated Coming soon preview.
+A fast-food capy works the lunch window. Read the bun, patty and topping on the order slip from the bottom up. Look for the next landing lane below the counter.
 
 **Round.** “Stack it!” Two ingredients travel along the pass, each over a separate landing spot. Slide the bun underneath and catch them in ticket order. A misplaced layer lands beside the wrapper. The second ingredient still comes down, so the player can recover a mark. Later tickets move the landing spots farther apart.
 
