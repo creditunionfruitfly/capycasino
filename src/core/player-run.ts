@@ -95,17 +95,29 @@ export class PlayerRun {
     const start = this.#data.ticks;
     const prior = this.#ticksSinceLabor() >= jobs.workLimit.cooldownMinutes * ticksPerMinute
       ? 0 : this.#data.consecutiveLaborGigs;
+    const ready = () => this.#laborAttempt === attempt && !this.ended
+      && this.#data.ticks - start >= jobs.shiftSeconds * PlayClock.hz;
+    const stage = () => {
+      if (!ready()) return;
+      const progress = { consecutiveLaborGigs: prior + 1, lastLaborCompletionTick: this.#data.ticks };
+      const candidate = new PlayerRun({ ...this.#data, ...progress });
+      return {
+        candidate,
+        // Preserve the live run and its ledger for receipts queued behind this wage.
+        apply: () => {
+          if (!ready()) return false;
+          this.#laborAttempt = undefined;
+          Object.assign(this.#data, progress, { balanceCents: candidate.data.balanceCents });
+          return true;
+        },
+      };
+    };
     return {
+      ready, stage,
       abandon: () => {
         if (this.#laborAttempt === attempt) this.#laborAttempt = undefined;
       },
-      complete: () => {
-        if (this.#laborAttempt !== attempt || this.ended || this.#data.ticks - start < jobs.shiftSeconds * PlayClock.hz) return false;
-        this.#laborAttempt = undefined;
-        this.#data.consecutiveLaborGigs = prior + 1;
-        this.#data.lastLaborCompletionTick = this.#data.ticks;
-        return true;
-      },
+      complete: () => stage()?.apply() ?? false,
     };
   }
 
