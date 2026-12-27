@@ -1,0 +1,6 @@
+source: Original procedural workshop, kitchen, delivery and garden sounds
+tool: tools/audio/make-labor-foley.py
+date: "2026-12-27"
+license: original
+author_role: composer
+notes: Seeded friction, impact and droplet synthesis in mono 24 kHz PCM.

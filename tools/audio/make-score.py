@@ -233,7 +233,7 @@ def arrange(row, variant=None):
                     drum(beat+swing,42,55)
     cue=piece.write()
     if not variant:
-        cue['trigger'] = 'menu' if id=='menu' else 'deferred' if id.startswith('job_') or id=='poker_battle' else 'zone'
+        cue['trigger'] = 'menu' if id=='menu' else 'labor' if id.startswith('job_') else 'deferred' if id=='poker_battle' else 'zone'
         cue['zone']=id
     if id=='job_card_shuffler':
         cue['rhythmMarkers'] = ['RIFFLE','STRIP','CUT','BOX']
