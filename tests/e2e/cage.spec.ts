@@ -24,7 +24,7 @@ async function directoryVisit(page: Page, touch: boolean) {
 
 test('walks to a teller, cancels, closes a daily run and registers again without sharing its settlement', async ({page,isMobile},info) => {
   test.setTimeout(180000);
-  await page.setViewportSize(isMobile ? {width:480,height:320} : desktopCaptureViewport);
+  await page.setViewportSize(isMobile ? {width:480,height:270} : desktopCaptureViewport);
   await nearWindow(page,'main',2);
   await page.clock.setFixedTime(new Date('2026-01-19T12:00:00Z'));
   await page.goto(flags+'&seed=daily&tier=low');
@@ -34,6 +34,7 @@ test('walks to a teller, cancels, closes a daily run and registers again without
   await expect(page.locator('#cashier-back')).toBeFocused();
   await expect(page.locator('#cashier-score')).toHaveText('CB$ 100,000.00');
   await expect(page.locator('#cashier-debt')).toHaveText('CB$ 0.00');
+  await expect(page.locator('#cashier-confirm')).toBeInViewport({ratio:1});
   await page.screenshot({path:info.outputPath('cashier.png')});
   if (isMobile) await page.locator('#cashier-back').tap(); else await page.keyboard.press('Escape');
   await expect(page.locator('#view')).toBeFocused();
@@ -46,6 +47,8 @@ test('walks to a teller, cancels, closes a daily run and registers again without
   await expect(start).toBeFocused();
   await expect(page.locator('#cashier-title')).toHaveText('Capy Gazette');
   await expect(page.locator('#cashier-note')).toContainText('Clover cashed out');
+  const caption = page.locator('#cashier-note [role="status"]');
+  await expect(caption).toHaveText('[the band signs off with a short brass chord]');
   await expect(page.locator('#cashier-seed')).toContainText('daily:2026-01-19');
   await expect(page.locator('#cashier-best')).toHaveText('CB$ 100,000.00');
   await expect(start).toBeInViewport({ ratio:1 });
@@ -53,6 +56,7 @@ test('walks to a teller, cancels, closes a daily run and registers again without
   await page.reload();
   await expect(start).toBeVisible({timeout:45000});
   await expect(page.locator('#cashier-edition')).toHaveText('Run № 1');
+  await expect(caption).toHaveCount(0);
   await expect(page.locator('#floor-hud')).toBeHidden();
   await page.locator('#cashier-back').click();
   await page.locator('#intro-guide').click();
@@ -72,27 +76,38 @@ test('walks to a teller, cancels, closes a daily run and registers again without
   await expect(page.locator('#cashier-confirm')).toBeEnabled();
 });
 
-for (const [station, profileId, desk] of [['table--7.15_-18.4','vip-shoe-blackjack','vip'], ['keno-booth','keno','main']] as const) {
+for (const [station, profileId, desk] of [
+  ['table--7.15_-18.4','vip-shoe-blackjack','vip'], ['keno-booth','keno','main'],
+  ['bank--43.55_19.1-9','jacks-or-better','main'],
+] as const) {
   test('returns the guest to the original '+profileId+' wager before closing', async ({page,isMobile}, info) => {
     test.skip(isMobile, 'The daily run covers landscape touch.');
     test.setTimeout(180000);
     await page.setViewportSize(desktopCaptureViewport);
     await nearWindow(page,desk);
     const p = resolveProfile(profileId)!, run = { ...freshRun('cashier'), name:'Pepper' };
-    const {wagers,balanceCents} = wagerTransition(run.seed,run.balanceCents,{}, {station,profileId,sequence:0,step:0,
-      stakeCents:p.minCents,bet:p.bets[0]!,selection:['10']}, p, adapterFor(p)!);
+    const command={station,profileId,sequence:0,step:0,stakeCents:p.minCents,bet:p.bets[0]!,selection:['10']};
+    const open=wagerTransition(run.seed,run.balanceCents,{},command,p,adapterFor(p)!);
+    const poker=profileId==='jacks-or-better';
+    const {wagers,balanceCents}=poker?wagerTransition(run.seed,open.balanceCents,open.wagers,
+      {...command,sequence:1,action:'Hold 1'},p,adapterFor(p)!):open;
     const key = await seedSave(page,{...run,schemaVersion:4,balanceCents,wagers});
     await page.goto(flags+'&tier=low&seed=cashier');
     await enterResort(page);
     await page.locator('#sit-prompt').click();
     await expect(page.locator('#cashier-confirm')).toBeHidden();
-    await expect(page.locator('#cashier-pending')).toContainText(desk==='vip'?'Stand':'of play');
+    await expect(page.locator('#cashier-pending')).toContainText(poker?'held cards, then choose Draw':desk==='vip'?'Stand':'of play');
     const ticks = await page.locator('body').getAttribute('data-play-ticks');
     await page.screenshot({path:info.outputPath('open-'+profileId+'.png')});
     expect(await page.locator('body').getAttribute('data-play-ticks')).toBe(ticks);
     await page.getByRole('button',{name:'Return to '+p.title}).click();
     await expect(page.locator('#station-receipt')).toContainText('In play',{timeout:90000});
     expect((await saved(page,key)).wagers[station]).toEqual(wagers[station]);
+    if (poker) {
+      await expect(page.locator('[data-card-index="1"]')).toHaveAttribute('aria-pressed','true');
+      await page.getByRole('button',{name:'Draw',exact:true}).click();
+      await expect(page.locator('#station-receipt')).toContainText('Gross');
+    }
     if (desk==='main') return;
     await page.getByRole('button',{name:'Stand',exact:true}).click();
     await expect(page.locator('#station-receipt')).toContainText('Gross');
@@ -128,6 +143,7 @@ test('a full fallback store or a newer tab prevents closure and leaves the commi
   },key);
   await page.locator('#cashier-confirm').click();
   await expect(page.locator('#cashier-error')).toContainText('could not be saved');
+  await expect(page.locator('#cashier-note [role="status"]')).toHaveCount(0);
   expect(await saved(page,key)).toEqual(prior);
   const other = { ...prior, runNumber:2 };
   await page.evaluate(({key,raw}) => localStorage.setItem(key,raw),{key,raw:JSON.stringify(other)});

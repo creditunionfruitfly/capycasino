@@ -1,4 +1,5 @@
 import features from '../../data/flags.json' with { type: 'json' };
+import { cashOutCue } from '../audio/resort-audio.ts';
 import { PlayClock } from '../core/clock.ts';
 import { cashOutTotals, pendingWagers } from '../core/player-run.ts';
 import { resolveProfile } from '../games/floor-catalog.ts';
@@ -41,16 +42,19 @@ function nextStep({ actions, dueTick }: ReturnType<typeof pendingWagers>[number]
   if (actions.includes('Cash out')) return 'Cash out your stack at the table first.';
   if (actions.includes('Roll')) return 'Roll until all working bets settle.';
   if (actions.includes('Next hand')) return 'Play the next tournament hand.';
+  if (actions.includes('Draw') && actions.some(action => /^(Hold|Release) \d+$/.test(action)))
+    return 'Check the held cards, then choose Draw.';
   return 'Finish your hand · '+actions.slice(0,3).join(' / ');
 }
 
 export function bindCage(session: RunSession, go: (station: string, profile: string) => boolean,
-  title: () => void, register: () => void, resume: () => void) {
+  title: () => void, register: () => void, resume: () => void, signOff?: (signal: AbortSignal) => string) {
   const dialog = element<HTMLDialogElement>('cashier'), error = element('cashier-error');
   const back = element<HTMLButtonElement>('cashier-back'), confirm = element<HTMLButtonElement>('cashier-confirm');
   const again = element<HTMLButtonElement>('gazette-new'), list = element('cashier-pending');
-  let saving = false;
+  let saving = false, closing: AbortController | undefined;
   function show(desk = 'Resort edition') {
+    closing?.abort();
     const { cashOut, name, seed, ticks, balanceCents, bestScoreCents, runNumber, wagers } = session.current.data;
     const totals = cashOut ?? cashOutTotals(balanceCents);
     const pending = pendingWagers(wagers);
@@ -86,12 +90,19 @@ export function bindCage(session: RunSession, go: (station: string, profile: str
     back.textContent = cashOut ? 'Return to title' : 'Cancel';
     confirm.hidden = !!cashOut || !!pending.length;
     confirm.onclick = async () => {
-      if (saving) return;
+      if (saving || cashOut || pending.length) return;
       saving = confirm.disabled = back.disabled = true;
       const saved = await session.cashOut(balanceCents);
       saving = confirm.disabled = back.disabled = false;
-      if (saved) { title(); show(); }
-      else {
+      if (saved) {
+        title(); show();
+        // A Gazette opened from a save is a reprint. Only a new edition sounds.
+        closing = new AbortController();
+        const caption = document.createElement('span');
+        caption.setAttribute('role', 'status');
+        element('cashier-note').append(caption);
+        caption.textContent = ' ' + (signOff?.(closing.signal) ?? cashOutCue.caption);
+      } else {
         show(desk);
         error.textContent = element('save-notice').textContent || 'The balance changed. Review the totals and try again.';
       }
@@ -103,6 +114,6 @@ export function bindCage(session: RunSession, go: (station: string, profile: str
   again.onclick = () => { dialog.close(); register(); };
   back.onclick = () => dialog.close();
   dialog.oncancel = event => { if (saving) event.preventDefault(); };
-  dialog.onclose = resume;
+  dialog.onclose = () => { closing?.abort(); resume(); };
   return { show, dialog };
 }
