@@ -115,7 +115,7 @@ function auditionVoice(panel: HTMLElement, initial: keyof typeof voiceProfiles) 
   speaker.value = initial;
   line.setAttribute('aria-label', 'Line to audition');
   line.maxLength = 240;
-  line.value = 'One moment, please. Have you seen the floor tonight?';
+  line.value = initial === 'dealer' ? 'Checks play.' : 'One moment, please. Have you seen the floor tonight?';
   play.textContent = 'Play voice';
   stop.textContent = 'Stop';
   status.setAttribute('role', 'status');

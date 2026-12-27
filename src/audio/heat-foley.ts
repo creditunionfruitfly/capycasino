@@ -10,23 +10,30 @@ function breath(seed: number) {
   };
 }
 
-// The same frame index as the recorded cast. A pair of moving vowel resonances
-// follow a voiced pulse. Primrose glides up quickly, Doze lets each vowel sag.
-function syllables(ctx: Writer, host: boolean) {
+const tones = {
+  host: { seed: 107, pitch: 192, glide: .12, tract: 1.09, breath: .04, opening: .032 },
+  guard: { seed: 583, pitch: 127, glide: -.13, tract: .85, breath: .11, opening: .065 },
+  dealer: { seed: 919, pitch: 168, glide: -.025, tract: 1.02, breath: .025, opening: .018 },
+};
+
+// The same frame index as the recorded cast. Primrose glides up quickly, Doze
+// lets each vowel sag and the dealer projects a clipped call across the rail.
+function syllables(ctx: Writer, role: keyof typeof tones) {
   const sheet = ctx.createBuffer(1, frames.reduce((sum, n) => sum + n, 0), sampleRate);
-  const pcm = sheet.getChannelData(0), noise = breath(host ? 107 : 583);
+  const tone = tones[role], clipped = role === 'dealer';
+  const pcm = sheet.getChannelData(0), noise = breath(tone.seed);
   let start = 0;
   for (const [unit, length] of frames.entries()) {
     const first = [710, 340, 530, 390][unit % 4]!, second = [1220, 2110, 1490][unit % 3]!;
     let phase = 0, a = 0, b = 0, c = 0, d = 0, low = 0, high = 0, energy = 0, peak = 0;
     for (let i = 0; i < length; i++) {
-      const t = i / sampleRate, u = i / (length - 1), open = Math.min(1, t / (host ? .032 : .065));
-      const bend = (unit % 3 - 1) * .06 + (host ? .12 * u : -.13 * u) + .03 * Math.sin(turn * 5 * t);
-      phase = (phase + (host ? 192 : 127) * (1 + bend) / sampleRate) % 1;
+      const t = i / sampleRate, u = i / (length - 1), open = Math.min(1, t / tone.opening);
+      const bend = (unit % 3 - 1) * .06 + tone.glide * u + .03 * Math.sin(turn * 5 * t);
+      phase = (phase + tone.pitch * (1 + bend) / sampleRate) % 1;
       const pulse = (phase < .56 ? Math.sin(Math.PI * phase / .56) ** 2 : 0) - .28;
-      const air = noise(), excitation = (.3 + .7 * open) * pulse + (host ? .04 : .11) * air;
+      const air = noise(), excitation = (.3 + .7 * open) * pulse + tone.breath * air;
       if (!(i % 16)) {
-        const k = turn * (host ? 1.09 : .85) / sampleRate;
+        const k = turn * tone.tract / sampleRate;
         low = 2 * .987 * Math.cos(k * (310 + (first - 310) * open));
         high = 2 * .98 * Math.cos(k * (990 + (second - 990) * open));
       }
@@ -34,8 +41,9 @@ function syllables(ctx: Writer, host: boolean) {
       const v2 = .02 * excitation + high * c - .98 ** 2 * d;
       b = a; a = v1;
       d = c; c = v2;
-      const attack = unit % 3 === 1 ? .13 * air * (1 - open) : 0;
-      const value = (a + .78 * c + attack) * Math.min(1, t / .012, (1 - u) * 4);
+      const attack = (clipped ? .2 : unit % 3 === 1 ? .13 : 0) * air * (1 - open);
+      const envelope = clipped ? Math.min(1, t / .004, Math.max(0, .84 - u) * 8) : Math.min(1, t / .012, (1 - u) * 4);
+      const value = (a + .78 * c + attack) * envelope;
       pcm[start + i] = value;
       energy += value * value;
       peak = Math.max(peak, Math.abs(value));
@@ -49,9 +57,11 @@ function syllables(ctx: Writer, host: boolean) {
 
 export const heatVoices = {
   primrose: { name: 'Primrose', caption: '[Primrose: bright, buoyant chirrups]', speed: 1.08,
-    generate: (ctx: Writer) => syllables(ctx, true) },
+    generate: (ctx: Writer) => syllables(ctx, 'host') },
   'officer-doze': { name: 'Officer Doze', caption: '[Officer Doze: drowsy, airy grumbles]', speed: .83,
-    generate: (ctx: Writer) => syllables(ctx, false) },
+    generate: (ctx: Writer) => syllables(ctx, 'guard') },
+  dealer: { name: 'Dealer', caption: '[Dealer: crisp, projected call]', speed: 1.16,
+    generate: (ctx: Writer) => syllables(ctx, 'dealer') },
 };
 
 export const heatCaptions = { radio: '[radio chimes]', newspaper: '[newspaper rustles]' };
