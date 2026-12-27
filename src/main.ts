@@ -9,6 +9,7 @@ import {finishNpcShoe,npcRound,npcTurnDue,type NpcResolver} from './games/npc-ro
 import { wagerTransition, type WagerCommand } from './games/station-ledger.ts';
 import { visibleRound, type TableProfile, type GameAdapter } from './games/station-types.ts';
 import { SaveStore } from './save/store.ts';
+import { laborPayroll } from './labor/payroll.ts';
 import buildInfo from 'virtual:build-info';
 import { siteUrl } from './core/assets.ts';
 import { formatStamp, isNewerBuild, parseBuildInfo } from './core/build-info.ts';
@@ -46,6 +47,12 @@ async function startEngine() {
     let release!:()=>void;
     released=new Promise<void>(resolve=>{release=resolve;});
     return ()=>{committing=false;release();};
+  }
+  async function guestCommit<T>(operation: () => Promise<T>) {
+    guestsWaiting++;
+    try { while (committing) await released; } finally { guestsWaiting--; }
+    const release = beginCommit();
+    try { return await operation(); } finally { release(); }
   }
   let previous: number | undefined;
   body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
@@ -113,6 +120,7 @@ async function startEngine() {
     get current() { return run; },
     fresh: () => new PlayerRun(freshRun(runSeed(), run.data)),
     commit,
+    beginLabor: laborPayroll(() => run, guestCommit, write),
     async cashOut(quotedBalanceCents: number) {
       const expected = run;
       while (committing) await released;
@@ -134,18 +142,15 @@ async function startEngine() {
     },
     async wager(command: WagerCommand, profile: TableProfile, adapter: GameAdapter, resolveNpc:NpcResolver=()=>({profile,adapter})) {
       const expectedRun=run;
-      guestsWaiting++;
-      try { while(committing) await released; } finally { guestsWaiting--; }
-      if(expectedRun!==run || !run.data.name || run.ended || command.station.startsWith('npc-'))throw Error('This guest wager is unavailable.');
-      const release=beginCommit();
-      try {
+      return guestCommit(async () => {
+        if(expectedRun!==run || !run.data.name || run.ended || command.station.startsWith('npc-'))throw Error('This guest wager is unavailable.');
         const wagers=command.action?run.data.wagers:finishNpcShoe(run.data.seed,run.data.wagers,command.station,run.data.ticks,resolveNpc);
         const result = wagerTransition(run.data.seed,run.data.balanceCents,wagers,command,profile,adapter,run.data.ticks);
         const candidate = new PlayerRun({...run.data,balanceCents:result.balanceCents,wagers:result.wagers});
         if (!await write(candidate)) throw Error(saves.notice || 'Could not save this wager. Try again.');
         run.applyWager(result);
         return visibleRound(result.round);
-      } finally { release(); }
+      });
     },
   };
 }

@@ -78,7 +78,7 @@ test('separate stem bands, a predictive tick and no double cut on a held key',()
   const cues:Cue[]=[];
   const r=new Stem(seed(),7,rules,c=>cues.push(c));
   r.input('act');r.input('act');expect(r.marks).toEqual([false]);
-  to(r,21+r.centers[1]);r.input('act');
+  to(r,105+r.centers[1]);r.input('act');
   expect(r.marks).toEqual([false,true]);
   expect(cues).toEqual(['stem-miss','stem-tick','stem-snip']);
   const wide=new Stem(seed(),7,{...rules,assist:true},silent);

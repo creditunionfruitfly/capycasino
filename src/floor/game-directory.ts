@@ -2,6 +2,7 @@ import type {RunSession} from '../main.ts';
 import {stationZone,type Station,type resortSeating} from './resort-seating.ts';
 import type {Walker} from './navigation.ts';
 import {floorPlan} from './directory-map.ts';
+import {pathLength} from './seat-path.ts';
 import {programEntries} from './station-play.ts';
 import type {ResolvedProfile} from '../games/floor-catalog.ts';
 import {nextPokerEvent,pokerEventKey,pokerStartLabel} from '../games/poker-schedule.ts';
@@ -29,18 +30,28 @@ export function directoryMatches(list:Entry[],query:string) {
 }
 
 export function bindGameDirectory(stations:Station[],session:RunSession,open:(p:ResolvedProfile)=>boolean,
-  seating:Seating,changed:()=>void,walker:Walker) {
+  seating:Seating,changed:()=>void,walker:Walker,cashiers:Station[]=[]) {
   const dialog=document.querySelector<HTMLDialogElement>('#floor-directory')!,select=dialog.querySelector('select')!;
   const show=document.querySelector<HTMLButtonElement>('#floor-directory-button')!,post=dialog.querySelector('p')!;
   const visit=document.querySelector<HTMLButtonElement>('#directory-go')!;
   const search=dialog.querySelector('input')!,count=document.getElementById('directory-count')!;
   const clear=document.getElementById('directory-clear')!;
+  const cashier=document.getElementById('directory-cashier')!;
+  cashier.hidden=!cashiers.length;
   const entries=()=>programEntries(stations,session.current.data.wagers,session.current.data.ticks,open,[walker.x,walker.z]);
   let map:ReturnType<typeof floorPlan>|undefined;
   show.hidden=entries().length===0;
   show.onclick=()=>{
     const draw=map??=floorPlan(dialog.querySelector('svg')!,walker,stations);
     const list=entries(),selected=()=>list.find(e=>e.profile.id===select.value);
+    cashier.onclick=()=>{
+      const nearest=cashiers.flatMap(station=>{
+        const route=seating.routeTo(station);
+        return route?[{station,distance:pathLength(route)}]:[];
+      }).sort((a,b)=>a.distance-b.distance)[0];
+      if(nearest && seating.go(nearest.station))dialog.close();
+      else post.textContent='There’s no clear path to the cashier from here.';
+    };
     function update(){
       const e=selected(),route=e && seating.routeTo(e.station);
       draw(e?.station,route);
