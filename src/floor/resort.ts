@@ -133,7 +133,6 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   });
   const photoDialog=element<HTMLDialogElement>('postcard'),photoButton=element('open-postcard');
   let contextLost=false;
-  let report:HTMLDialogElement|undefined;
   function active() { return !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
@@ -154,7 +153,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (ray.ray.intersectPlane(floorPlane,hit)) return [hit.x,hit.z];
   },seating.pointer,seating.cancelApproach,()=>seating.approaching);
   const inform=desk && attention(session,audio);
-  report=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
+  const report=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
     input.reset();seating.clearPrompt();dirty=true;setPlaying(active());
     if(active())updateHud(session.current);
   });
