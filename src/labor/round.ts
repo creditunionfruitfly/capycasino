@@ -32,7 +32,7 @@ export abstract class Round {
   tick = 0;
   // In a two-item order, the second item arrives after a short handoff.
   get item(){ return this.marks[0]===undefined ? 0 : 1; }
-  get age(){ return this.item===0 ? this.tick : this.tick-this.markedAt[0]!-21; }
+  get age(){ return this.item===0 ? this.tick : this.tick-Math.max(105,this.markedAt[0]!+21); }
   get done(){ return this.marks[0]!==undefined && this.marks[1]!==undefined; }
   get score(){ return this.marks.filter(Boolean).length; }
   get accepting(){ return !this.done && this.tick<workUntil && this.age>=0; }
