@@ -1,10 +1,12 @@
 import cast from '../../audio/dialogue.json' with { type: 'json' };
+import { heatVoices } from './heat-foley.ts';
 
-type SpeakerId = keyof typeof cast.speakers;
+export const voiceProfiles = { ...cast.speakers, ...heatVoices };
+type SpeakerId = keyof typeof voiceProfiles;
 export function isVoiceSpeaker(value: string): value is SpeakerId {
-  return Object.hasOwn(cast.speakers, value);
+  return Object.hasOwn(voiceProfiles, value);
 }
-export function voiceSpeaker(id: string) { return isVoiceSpeaker(id) ? cast.speakers[id] : undefined; }
+export function voiceSpeaker(id: string) { return isVoiceSpeaker(id) ? voiceProfiles[id] : undefined; }
 
 interface Syllable { atMs: number; end: number; unit: number; rate: number; gain: number }
 const offsets: number[] = [];
