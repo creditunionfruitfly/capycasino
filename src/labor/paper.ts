@@ -16,10 +16,15 @@ function surface(w:number,h:number) {
 
 // Keep just the chosen sheet. Rasterize once so filters and vector paths
 // never run on the hot path, and release canvases when returning to the board.
-export async function openPaper(id:JobId,canvas:HTMLCanvasElement,reduced:boolean){
+export async function openPaper(id:JobId,canvas:HTMLCanvasElement,reduced:boolean,signal?:AbortSignal){
   const image=new Image();
   image.src=assetUrl('art/labor/'+id+'-work.svg');
-  await image.decode();
+  const stop=()=>image.removeAttribute('src');
+  signal?.addEventListener('abort',stop,{once:true});
+  try {
+    await image.decode();
+    signal?.throwIfAborted();
+  } finally {signal?.removeEventListener('abort',stop);}
   const atlas=surface(1024,1024), backdrop=surface(width,height);
   atlas.getContext('2d')!.drawImage(image,0,0,1024,1024);
   canvas.width=width;canvas.height=height;
