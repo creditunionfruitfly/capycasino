@@ -1,6 +1,6 @@
 # Stem Trim
 
-A capy florist prepares bouquets at a paper-covered workbench. The thumbnail pairs the florist’s shears with a single oversized bloom. The board lists the gig as Coming soon.
+A capy florist prepares bouquets at a paper-covered workbench. The ribbon and gold cutting line show exactly when to close the shears.
 
 **Round.** “Snip!” A stem feeds past the open shears. Close them as the ribbon mark reaches the blades, then repeat on the second stem. Later bunches mix short and long stems, so each cut requires reading the mark again. A dotted centerline remains visible inside each ribbon.
 

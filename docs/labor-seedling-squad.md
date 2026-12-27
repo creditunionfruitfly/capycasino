@@ -1,6 +1,6 @@
 # Seedling Squad
 
-A nursery capy tends a row of thirsty seedlings. The Coming soon tile shows a broad watering can over a terracotta pot.
+A nursery capy tends a row of thirsty seedlings. The number on each pot matches the bracket on the gauge.
 
 **Round.** “Water!” A pot’s tag marks its target band on a droplet gauge. Hold to pour and release inside the band. Then water a second pot with a different target. Later trays pair a shallow pot with a deep one; the width of the band is visible before each pour.
 

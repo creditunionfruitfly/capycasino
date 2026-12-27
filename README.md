@@ -62,9 +62,13 @@ Capy Casino is the first game in a line of capybara games.
 4. Play an edge (count cards, scout must-hit-by slots, edge-sort, use a flashed hole card) and Heat rises. At 100, guards surround you and you serve a time out.
 5. Low on CB$? Work a labor shift for a fixed wage, or borrow 10,000 CB$ from the Big Cheese, once an hour.
 6. Owe too much and enforcers come looking. Beat them at heads-up poker to walk away.
-7. Cash out whenever you like. Your score is your CB$ minus what you owe.
+7. Visit either cashier when you want to end a run. Finish any open bets first. Your score is your CB$ minus what you owe.
 
-**Endings.** Cashing out shows a run summary and records a local high score. Three straight losses to enforcers end the run on the kill screen.
+**Cashing out.** Walk to the public cage or VIP window, tap the teller, or choose **Walk to nearest cashier** in the Directory. The cashier pauses the play clock. If you have a hand, working bet or scheduled draw, follow the link back to its station. Finish the decision or let the draw run on the floor. Cashing out of a poker table ends that table session only.
+
+Review the balance, outstanding debt and net score. **Cancel** takes you back to the floor. **Confirm cash-out** closes this play-money run and saves your best local score. The *Capy Gazette* records the time played, seed and final totals. Reloading returns to that edition. **Start a new game** keeps your settings and best score, even when the next run uses the same daily seed. Debt is zero until the loan ledger ships.
+
+**Other ending.** The M3 kill screen follows three straight losses to enforcers.
 
 **Pillars.**
 
@@ -377,7 +381,7 @@ Tells are right about 80% of the time, so reading them pays without solving the 
 
 ## Labor spec
 
-A small **Labor** button below the left player HUD opens a centered arcade board. A newly named capy can browse all eight gigs from the floor or a seat, at any balance. Each illustrated tile opens a **Coming soon** preview. Closing the board returns the guest to the same spot or seat. Browsing is free and earns no wages.
+A small **Labor** button below the left player HUD opens a centered arcade board. A newly named capy can browse all eight gigs from the floor or a seat, at any balance. Choose a tile and press **Play** or select the same tile again. Read the controls, choose **Assist** if you like, then press **Start shift**. Browsing is free. Closing the board returns you to your original spot or seat.
 
 | Gig | What the capy does |
 | --- | --- |
@@ -390,11 +394,13 @@ A small **Labor** button below the left player HUD opens a centered arcade board
 | [Shelf Shuffle](docs/labor-shelf-shuffle.md) · Bookselling | Find the gap in a numbered shelf and slide the returned book home. |
 | [Seedling Squad](docs/labor-seedling-squad.md) · Plant nursery | Water a seedling and lift the spout when its gauge reaches the marked band. |
 
-**Future playable shifts.** Each gig plays inside its own modal with an original Canvas 2D stage, props and capybara work sprites. A shift lasts 120 seconds of play time. Twelve ten-second rounds each give a short verb prompt, a few seconds to act, and a readable result before the next prompt. Later rounds vary the work order within that gig. Sprite poses run at 12 fps over the fixed 30 Hz simulation. Each gig supports touch and keyboard, gives visual cues for sounds, and offers an assist at full wage. Reduced motion keeps targets and timing cues legible.
+**Shift options.** Before a shift, choose **Options** for 100%, 125% or 150% text. Left-handed controls move Pause and the bike bell to the left while preserving the order of the lanes. These choices apply to all eight gigs during this visit. Seedling Squad also lets you tap once to start watering and again to stop. The [shift gallery](art/review/labor/README.md) shows the controls and finished stages.
 
-**Work limit.** Complete up to **10 gigs** back to back across the whole Labor board. Each finished two-minute shift counts once, including when you repeat the same gig. The tenth pays its usual wage and starts a **one-hour cooldown** before another shift can begin. Taking a full hour of active play between gigs also clears a partial streak. Switching jobs, closing the board or reloading preserves the count. You can browse the previews throughout the break. An unfinished shift or a preview uses no allowance.
+**Playing a shift.** Each gig plays inside its own modal with an original Canvas 2D stage, props and capybara work sprites. A shift lasts 120 seconds of play time. Twelve ten-second rounds each give a short verb prompt, a few seconds to act, and a readable result before the next prompt. Later rounds vary the work order within that gig. Sprite poses run at 12 fps over the fixed 30 Hz simulation. Each gig supports touch and keyboard, gives visual cues for sounds, and offers an assist at full wage. Reduced motion keeps targets and timing cues legible.
 
-The board shows how much of the break remains. The cooldown follows the resort play clock and pauses in the Labor picker, in menus, or while the game is closed. Return to the floor to advance it. The limit and duration live in `data/jobs.json`.
+**Work limit.** Complete up to **10 gigs** back to back across the whole Labor board. Each finished two-minute shift counts once, including when you repeat the same gig. The tenth pays its usual wage and starts a **one-hour cooldown** before another shift can begin. Taking a full hour of active play between gigs also clears a partial streak. Switching jobs, closing the board or reloading preserves the count. You can browse every tile throughout the break. An unfinished shift or a visit to the board uses no allowance.
+
+Choose a job to see your completed shift count. The board shows how much of the break remains. The cooldown follows the resort play clock and pauses in the Labor picker, in menus, or while the game is closed. Return to the floor to advance it. The limit and duration live in `data/jobs.json`.
 
 **Wages.** Each round has two visible scoring goals, worth one mark each. At the end of the shift, take the whole percentage of marks earned out of 24 and apply the thresholds in `data/jobs.json`. Pay once for the completed shift. A single round, a preview or an abandoned shift pays nothing. All eight gigs use the same table and are open from the outset.
 
@@ -408,7 +414,9 @@ The board shows how much of the break remains. The cooldown follows the resort p
 
 A perfect shift pays for one time-out skip. Ten perfect shifts earn 10,000 CB$ in 20 minutes of work, followed by the one-hour break. Shift rank depends on the work performed. Heat, debt, stakes and luck play no part. The shared wage and rank data apply equally when assists are on.
 
-**Resort continuity.** The cage-to-pit route, main pit, slot floor, front drive, Yuzu Onsen Spa, back of house, hotel tower and staff corridor with Ms. Ledger’s office and service doors remain in the resort for future use. The HUD button is the entrance to the arcade. Future playable shifts keep enforcers outside the work scene and return the guest to their original floor or seat context.
+**Pause and return.** Use **Pause** or Escape to stop the shift. Backgrounding the game or turning a phone upright also pauses it. Resume in landscape or choose **Abandon shift** to return unpaid. Live tickets can mature while you work. The stage keeps your seat and blocks floor movement and table shortcuts. After your wage saves, choose **Work again** or **Back to board**. If saving fails, retry before leaving to keep the earned wage.
+
+**Resort continuity.** The HUD opens the arcade from any station. The main pit, slot floor, front drive, Yuzu Onsen Spa, back of house, hotel tower and staff corridor with Ms. Ledger’s office remain available for resort play. Future enforcer encounters must wait outside the work scene.
 
 ## Camera and controls spec
 
@@ -529,7 +537,7 @@ stay off Phone and Low. Every tier gets the woven carpet and contact shadows.
 | The loan shark's booth | Smoky noir | Baritone sax, double bass, finger snaps | 72 |
 | Time-out room | Elevator bossa through one small speaker | Thin organ, a cheap rhythm box | 100 |
 | Poker battle | Mambo-jazz fight theme | Bongos, timbales, brass stabs, piano montuno | 180 |
-| Labor shifts | One deferred loop per gig, selected when its future shift starts | By job | 110 to 140 |
+| Labor shifts | One loop per gig plus 22 captioned work effects across the board | By job | 110 to 140 |
 | Kill screen | Solo piano and one sad trombone | | Free time |
 | Cash out | A short big-band button | Full band | 140 |
 
@@ -568,10 +576,10 @@ Rebuild the voice banks with `python3 tools/audio/make-dialogue.py` and the casi
   - **The Heat eye:** closed below 25, half open at 25, open at 50, wide at 75, red at 100. Its shape changes at each step, not only its color. Settings can show Heat as a number.
   - **The debt tab:** what you owe, the next juice and spot timers, and the ashtray of straight losses.
   - **At a table seat.** Two rectangular bars sit below the felt or terminal display, with **Leave** at the lower right on the Menu side. The table, its pieces and the dealer's hands stay the focal point. Future playable games add a net-result banner, hand history and Rules & Odds.
-  - **The cage:** buy chips, cash out, repay the Big Cheese.
+  - **The cage.** Review open bets, close a run and see the *Capy Gazette*. The loan repayment option belongs to M3.
   - **The ledger:** the Big Cheese's black notebook, listing every spot, the vig and the juice.
   - **Poker battle:** both Nerve bars, the community cards, action buttons, items, *Call it* during Lefty's fights, and an optional hand-strength helper.
-  - **Labor.** Open the illustrated gig selector below the left HUD. Each tile previews a Coming soon shift. A future playable shift opens its own 2D modal and ends with the rank stamp and wage.
+  - **Labor.** Open the illustrated gig selector below the left HUD. Each tile opens a control card and its own 2D shift. Completing the shift earns a rank stamp and wage.
   - **Run summary and the *Capy Gazette*:** at cash-out and on the kill screen.
   - **Settings:** tier, volumes, controls, accessibility, reality check, and About with the build stamp and a feedback link.
 - **Reality check:** every 60 minutes of play (on by default, adjustable or off), a card shows time played and the session's net result, with Continue and Cash out.

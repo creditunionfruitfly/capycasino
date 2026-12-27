@@ -1,6 +1,6 @@
 # Sock Hop
 
-A capy runs the folding counter at a neighborhood laundry. The player can recognize the Coming soon tile by its mismatched socks and wooden pegs.
+A capy runs the folding counter at a neighborhood laundry. Use the sock on the left as the sample for each basket.
 
 **Round.** “Pair up!” A sock hangs from the rail. Pick its mate from three socks in the basket, then do the same with a fresh pattern. The first attempt settles each pair. Later baskets include near matches with different stripe direction or dot count.
 

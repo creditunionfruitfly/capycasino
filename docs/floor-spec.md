@@ -20,6 +20,10 @@ Hover feedback belongs to the selected station. Selecting it starts an approach 
 
 Keep every player seat available. Dealers stand on the working side of the felt. Poker dealers work from the end of the table, leaving both rows of chairs accessible. The Big Six presenter and the four-person craps crew serve standing guests. Staff at the Keno and Book counters face the guest area. The cashier, Ledger office, security, Citrus Bar and VIP cage have their own staff marks.
 
+The public cashier and VIP cashier face east into separate open bays. Keep the 5.19 m lobby opening and the 5.44 m VIP rope entry clear. The private spring occupies a separate north deck. The blackjack and slot approaches have 3.53 m between them. The station names in saves stay fixed even when the furniture moves. See the [concourse views and clearance measurements](../art/review/concourse/README.md).
+
+Both windows can close a settled play-money run. The Directory routes a guest to the nearer window. Any outstanding decision or ticket links back to the station that owns it. The window never draws a new outcome.
+
 The Big Cheese walks from his original lamp-lit Citrus Bar booth to his VIP booth through the public portals. The VIP cigar tables provide rests for the whales’ cigars. In the two public springs and the private VIP spring, selecting the water settles the player into the basin and frames the nose-up pose from the deck. Leave restores the walking camera at that spring’s exit.
 
 ### What appears at a table seat
