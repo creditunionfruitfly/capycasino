@@ -364,6 +364,11 @@
   #cashier button { padding-inline:10px }
   #cashier-pending li { font-size:13px }
 }
+@media(max-height:360px) {
+  #cashier.gazette { padding-block:11px }
+  #cashier.gazette h2 { margin-block:2px }
+  #cashier.gazette footer { margin-top:5px }
+}
 @media(max-height:520px){.station-strip,.station-controls{padding:2px 5px;gap:4px}#station-result{font-size:12px}#station-game{font-size:12px}#station-game button,#station-game select,#station-game input{font-size:12px}}
 
 body[data-four-color=false] .station-card[data-suit=clubs] {color:#192b32}body[data-four-color=false] .station-card[data-suit=diamonds] {color:#962136}

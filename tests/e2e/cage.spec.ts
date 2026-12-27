@@ -46,6 +46,8 @@ test('walks to a teller, cancels, closes a daily run and registers again without
   await expect(start).toBeFocused();
   await expect(page.locator('#cashier-title')).toHaveText('Capy Gazette');
   await expect(page.locator('#cashier-note')).toContainText('Clover cashed out');
+  const caption = page.locator('#cashier-note [role="status"]');
+  await expect(caption).toHaveText('[the band signs off with a short brass chord]');
   await expect(page.locator('#cashier-seed')).toContainText('daily:2026-01-19');
   await expect(page.locator('#cashier-best')).toHaveText('CB$ 100,000.00');
   await expect(start).toBeInViewport({ ratio:1 });
@@ -53,6 +55,7 @@ test('walks to a teller, cancels, closes a daily run and registers again without
   await page.reload();
   await expect(start).toBeVisible({timeout:45000});
   await expect(page.locator('#cashier-edition')).toHaveText('Run № 1');
+  await expect(caption).toHaveCount(0);
   await expect(page.locator('#floor-hud')).toBeHidden();
   await page.locator('#cashier-back').click();
   await page.locator('#intro-guide').click();
@@ -128,6 +131,7 @@ test('a full fallback store or a newer tab prevents closure and leaves the commi
   },key);
   await page.locator('#cashier-confirm').click();
   await expect(page.locator('#cashier-error')).toContainText('could not be saved');
+  await expect(page.locator('#cashier-note [role="status"]')).toHaveCount(0);
   expect(await saved(page,key)).toEqual(prior);
   const other = { ...prior, runNumber:2 };
   await page.evaluate(({key,raw}) => localStorage.setItem(key,raw),{key,raw:JSON.stringify(other)});

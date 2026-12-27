@@ -11,6 +11,7 @@ export type ResortVolumes = Record<Bus | 'master', number> & { mono: boolean; mu
 type Mix = Record<Bus, GainNode> & { master: GainNode };
 type Track = { cue: Cue; theme: Theme; mode: MusicMode; at: number; slot: number; deck: Deck; fade: number };
 
+export const cashOutCue = manifest.stingers.find(cue => cue.id === 'cash_out')!;
 const score: { cues: Cue[]; zoneCues?: Record<string, string> } = manifest;
 export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone') {
   let ctx: AudioContext | undefined, mix: Mix | undefined;
@@ -32,6 +33,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     if (value.muted || value.master <= 0 || value.voices <= 0) silenceVoice();
     if (value.muted || value.master <= 0 || value.effects <= 0) stopLabor();
     if (!mix || !ctx) return;
+    if (value.muted || value.master <= 0 || value.effects <= 0) stopStinger();
     mix.master.channelCountMode = 'explicit';
     mix.master.channelCount = value.mono ? 1 : 2;
     for (const bus of ['master', ...buses] as const) {
@@ -306,21 +308,32 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     return contactCaption(name);
   }
   function playSettlement(stakeCents: number, grossCents: number, jackpot = false, position?: [number, number, number]) {
-    const cue = settlementCue(stakeCents, grossCents, jackpot);
-    if (!cue) return '';
-    const sequence = ++settlementNumber, epoch = soundEpoch;
+    return playStinger(settlementCue(stakeCents, grossCents, jackpot), position);
+  }
+  function stopStinger() {
+    settlementNumber++;
     settlement?.stop();
     settlement = undefined;
-    if (effectsEnabled()) {
-      const deadline = ctx!.currentTime + 1;
-      void readSound(cue.fallback.opus).catch(() => {
-        if (disposed) throw Error('Audio closed');
+  }
+  function playStinger(cue: typeof cashOutCue | undefined, position?: [number, number, number], signal?: AbortSignal) {
+    if (!cue) return '';
+    stopStinger();
+    if (effectsEnabled() && !signal?.aborted) {
+      const sequence = settlementNumber, deadline = ctx!.currentTime + 1;
+      const eligible = () => sequence === settlementNumber && effectsEnabled() && ctx!.currentTime <= deadline;
+      signal?.addEventListener('abort', () => {
+        if (sequence === settlementNumber) stopStinger();
+      }, { once: true });
+      void readSound(cue.fallback.opus).catch(error => {
+        if (!eligible()) throw error;
         return readSound(cue.fallback.aac);
       }).then(buffer => {
-        if (!effectsEnabled() || sequence !== settlementNumber || epoch !== soundEpoch || ctx!.currentTime > deadline) return;
+        if (!eligible()) return;
+        // The cashier can switch to the title as a room's final bar finishes.
         const now = ctx!.currentTime;
-        const beat = current && 60 / current.cue.tempoBpm;
-        const at = current && beat && current.at <= now ? current.at + Math.ceil((now-current.at) / beat) * beat : now;
+        const track = current && current.at <= now ? current : outgoing ?? current;
+        const beat = track && 60 / track.cue.tempoBpm;
+        const at = track && beat ? track.at + Math.max(0, Math.ceil((now-track.at) / beat)) * beat : now;
         settlement = playSound(buffer, 'effects', { position, stinger: true, at });
       }).catch(() => {});
     }
@@ -335,7 +348,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       soundEpoch++;
       stopLabor();
       silenceVoice();
-      settlement?.stop();
+      stopStinger();
       for (const source of contactsPlaying) source.stop();
       void ctx.suspend().catch(() => {});
     }
@@ -373,6 +386,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     },
     playSound, playContact, playSettlement, playVoice, stopVoice, setLabor, playLabor, stopLabor,
     playInteraction(kind: 'pie-open' | 'pie-choose' | 'chip') { return playContact(kind); },
+    playCashOut(signal?: AbortSignal) { return playStinger(cashOutCue, undefined, signal); },
     async auditionEffects() {
       if (ctx?.state !== 'running' || !mix || disposed || hidden()) return false;
       try {
