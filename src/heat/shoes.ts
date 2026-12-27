@@ -43,11 +43,11 @@ export function newShoe(p:DealerProfile, memory:JsonObject, policy:CardPolicy) {
   return Boolean(watched(policy)) || memory.shoe.length<cut;
 }
 
-export function tally(p:DealerProfile, memory:JsonObject) {
+export function tally(p:DealerProfile, memory:JsonObject, visible?:Piece[]) {
   const size=capacity(p);
   const same=memory.shoeKey===(p.id??p.title);
   const remaining=same && Array.isArray(memory.shoe)?memory.shoe.length:size;
-  const running=same && typeof memory.hiLo==='number'?memory.hiLo:0;
+  const running=!same?0:typeof memory.hiLo==='number'?memory.hiLo:visible?exposed(visible):0;
   return {running,trueCount:running*perDeck(p)/Math.max(remaining,1),remaining,size,inPlay:remaining<size};
 }
 
@@ -66,9 +66,12 @@ export function shoeRead(wagers:StationLedger, station:string, p:DealerProfile, 
   // The stadium and its dealer share one draw. Until it is public, even
   // the count and number of cards consumed in that draw stay private.
   const memory=(shared?.[live?'sourceMemory':'nextMemory'] as JsonObject|undefined)??wagers[source]?.memory??{};
-  const due=policy && !playing && !live && !reserved && newShoe(p,memory,policy);
+  // An NPC ticket (or an older save) can hold the spent deck as the input
+  // to a normal cut. Quote that cut, never this guest's proposed policy.
+  const due=live?newShoe(p,memory,{heat:0}):policy && !playing && !reserved && newShoe(p,memory,policy);
   const programs=p.sourceStation?catalog.stations[source as keyof typeof catalog.stations]:undefined;
   const key=live?String(shared.profileId):programs?
     programs[Math.floor(tick/catalog.rotationTicks)%programs.length]:p.id;
-  return {...tally(key===p.id?p:{...p,id:key},due?{}:memory),locked};
+  const visible=playing?current.pieces:reserved?neighbor?.pieces:undefined;
+  return {...tally(key===p.id?p:{...p,id:key},due?{}:memory,visible),locked};
 }

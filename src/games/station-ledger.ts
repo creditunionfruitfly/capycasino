@@ -1,4 +1,5 @@
 import { createRng } from '../core/rng.ts';
+import {keepFlash,readFlash} from '../heat/flash.ts';
 import {newShoe, recordCards, shoeRead, type CardPolicy} from '../heat/shoes.ts';
 import type { GameAdapter, SpotStake, StationRound, StationState, TableProfile } from './station-types.ts';
 
@@ -56,6 +57,10 @@ export function validLedger(value:unknown): value is StationLedger {
   });
 }
 
+export function stationRng(seed:string,station:string,id:number,step:number) {
+  return createRng(seed).fork('station:'+station).fork('round:'+id).fork('step:'+step);
+}
+
 /** All variables used for the draw, reservation and award change in a single save revision. */
 export function wagerTransition(seed:string, balanceCents:number, ledger:StationLedger, cmd:WagerCommand,
   profile:TableProfile, adapter:GameAdapter, tick=0, policy?:CardPolicy) {
@@ -82,7 +87,7 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
   const step = decision ? previous!.step+1 : 0;
   const reserve = decision && !cmd.spots ? 0 : cmd.stakeCents;
   if (reserve > balanceCents) throw Error('Insufficient CB$.');
-  const rng = createRng(seed).fork('station:'+cmd.station).fork('round:'+id).fork('step:'+step);
+  const rng = stationRng(seed,cmd.station,id,step);
   // Adapters may update private shoe or meter arrays. Their work stays isolated until the save succeeds.
   const working = structuredClone(station);
   if(policy && !decision && !cmd.station.startsWith('npc-')){
@@ -102,8 +107,9 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
   working.spots=cmd.spots?.map(s=>({...s}));
   working.tick = tick; working.runSeed = seed; working.selection = cmd.selection?.slice();
   working.shared = structuredClone(ledger['floor-meters']?.memory ?? {});
-  const result = decision ? adapter.act!(profile,working.round!,cmd.action!,rng,working)
+  const result = decision ? readFlash(profile,working.round!,cmd.action!)??adapter.act!(profile,working.round!,cmd.action!,rng,working)
     : adapter.start(profile,cmd.bet,reserve,rng,working);
+  keepFlash(profile,result,rng,!!working.cardPolicy?.careless,previous,cmd.action);
   const extra = result.extraStakeCents ?? 0;
   if (!cents(extra) || reserve + extra > balanceCents) throw Error('Insufficient CB$.');
   const gross = result.grossCents;

@@ -85,3 +85,22 @@ it('quotes one physical baccarat count to both terminals only after the shared d
   expect(fresh.round.privateState.receipt).toEqual(second.round.privateState.receipt);
   expect(shoeRead(second.wagers,pit,resolveProfile(table)!,390)).toMatchObject({running:0,remaining:416});
 });
+
+it('recognizes the normal cut on a live draw opened without a guest policy',()=>{
+  const pit='table-9.6_3.55',id='mini-baccarat',stadium=resolveProfile('stadium-baccarat')!;
+  const previous={event:1,dueTick:300,profileId:id,pieces:[],sourceMemory:{},
+    nextMemory:{shoeKey:id,shoe:Array.from({length:103},(_,i)=>i%52),hiLo:-8}};
+  const ledger={'floor-meters':{sequence:0,memory:{['live-table/'+pit]:previous}}};
+  expect(shoeRead(ledger,'terminal',stadium,305)).toMatchObject({remaining:103,running:-8});
+  const deal=play(ledger,undefined,undefined,id,'npc-'+pit,315);
+  expect(shoeRead(deal.wagers,'terminal',stadium,320)).toMatchObject({remaining:416,running:0});
+  const joined=play(deal.wagers,{heat:25},undefined,stadium.id,'terminal',325);
+  expect(joined.round.privateState.receipt).toEqual(deal.round.privateState.receipt);
+});
+
+it('recovers an older active layout without guessing hidden cards or unseen prior rounds',()=>{
+  const pending=play(shoe([0,4,1,10,8],7,260));
+  delete pending.wagers[station]!.memory.hiLo;
+  expect(read(pending.wagers).running).toBe(3);
+  expect(read(play(pending.wagers,undefined,'Stand').wagers).running).toBe(1);
+});
