@@ -6,10 +6,11 @@ import { stool, slot, plaque, chandelier, palm, table, moneyWheel } from './furn
 
 import { springs, makeSpringTile, buildCastEnvironment } from './cast-environment.mjs';
 import { startStation, placeStation, setExits } from './stations.mjs';
+import { cage, portico, salonGarden } from './west-concourse.mjs';
 import { buildFiligree } from './filigree.mjs';
 
 const output='public/assets/art/resort', root=new Group(), m=new Model();
-const layout={spawn:[0,22],bounds:[-50,-26,50,26],colliders:[],lights:[],zones:[],stations:[]};
+const layout={spawn:[0,22],bounds:[-50,-34,50,26],colliders:[],lights:[],zones:[],stations:[]};
 const castModel=new Model();
 const sconces=[];
 const block=(x,z,w,d)=>layout.colliders.push([x-w/2,z-d/2,x+w/2,z+d/2].map(v=>+v.toFixed(3)));
@@ -17,9 +18,9 @@ const light=(x,y,z,color,intensity,range)=>layout.lights.push({position:[x,y,z],
 const zone=(name,x,z)=>layout.zones.push({name,x,z});
 const lamp=(x,z,h,big=false,color=0xffcb87)=>{chandelier(m,x,z,h,big);light(x,h-.8,z,color,2,10);};
 const plant=(x,z,h)=>{palm(m,x,z,h);block(x,z,.83,.83);};
-function gaming(x,z,type,v=0,label=type[0].toUpperCase()+type.slice(1)) {
+function gaming(x,z,type,v=0,label=type[0].toUpperCase()+type.slice(1),id='table-'+x+'_'+z) {
   const station=table(m,x,z,type,v);
-  if(station) layout.stations.push(placeStation(station,label,'table-'+x+'_'+z));
+  if(station) layout.stations.push(placeStation(station,label,id));
   const long=['poker','roulette','craps','baccarat'].includes(type);
   block(x,z,long?4.15:3.1,3.25);
 }
@@ -31,7 +32,7 @@ function surface(x1,z1,x2,z2,y,finish,step=1.35){
     m.legacyPool=false;
   }
 }
-function wall(x,z,width,height,yaw=0,leftEndBack){
+function wall(x,z,width,height,yaw=0,leftEndBack,faces=[0,Math.PI]){
   m.at(x,0,z,yaw,()=>{
     m.layeredBoxes(width,[
       [height/2,0,height,.26,F.wall], [.48,0,.96,.30,F.dark], [.95,0,.075,.36,F.gold],
@@ -41,7 +42,7 @@ function wall(x,z,width,height,yaw=0,leftEndBack){
     const panels=Math.max(1,Math.round(width/3.5)), spacing=width/panels;
     for(let i=0;i<panels;i++){
       const cx=-width/2+(i+.5)*spacing,pw=spacing*.74,ph=height-1.52,cy=1.19+ph/2;
-      for(const face of [0,Math.PI])m.at(cx,cy,0,face,()=>{
+      for(const face of faces)m.at(cx,cy,0,face,()=>{
         m.box(0,0,.142,pw,ph,.041,F.trim);
         m.box(0,0,.170,pw-.075,ph-.09,.038,i%3===0?'enamel/416262':'plaster/c19e86');
         m.box(0,0,.192,pw*.85,ph*.84,.025,F.trim);
@@ -98,7 +99,7 @@ function booth(x,z,w,yaw=0,game){
   });block(x,z,yaw?.86:w,yaw?w:.86);
 }
 
-// The fixed 32m nave and paired 34m aisles assign 68% of the 5,200m² footprint to electronic gaming.
+// The paired galleries keep 3,536m² of 5,296m² including the new 96m² salon annex.
 m.section='Nave';
 surface(-16,-26,16,14,0,F.floor);surface(-16,14,16,26,0,F.ivory);
 surface(-4,-26,4,-10,.008,F.black);surface(4,-26,16,-10,.008,'stone/b4c7b8');
@@ -121,10 +122,10 @@ for(let i=0;i<vault.length-1;i++){
   for(const z of [-25,-13,0,13,25])m.rod([x,y-.06,z],[r,h-.06,z],.16,F.cream);
 }
 for(const x of [-15.65,15.65])for(const z of [-24,-12,0,12,24])pier(x,z,5.93);
-wall(0,-25.88,32,5.75);wall(0,25.88,32,5.75);
+wall(6,-25.88,20,5.75,0,undefined,[0]);wall(0,25.88,32,5.75);
 lamp(0,18.7,5.7,true);lamp(0,5.6,5.95,true);lamp(0,-6.2,5.95,true);
 for(const x of [-6.4,6.4]){
-  pier(x,13,4.03);pier(x,23.9,4.35);plant(x,15.0,2.95);
+  pier(x,13,4.03);if(x>0)pier(x,23.9,4.35);plant(x,15.0,2.95);
 }
 m.box(0,4.20,13,13.83,.45,.87,F.ivory);m.box(0,4.04,13,13.65,.07,.98,F.gold);
 m.box(0,4.52,13,11.95,.42,.70,F.midnight);m.box(0,4.77,13,9.9,.10,.73,F.gold);
@@ -138,13 +139,14 @@ plaque(m,'MONEY WHEEL',-4.75,3.99,16.83,3);
 zone('Grand Lobby',0,21);zone('The Money Wheel',-4.75,18.7);zone('Main Pit',0,9.0);
 
 // Open room portals occupy the omitted spans in each partition.
-for(const x of [-7.8,7.8])for(const [z,w] of [[15.05,3.15],[20.30,2.1],[25.02,1.7]])wall(x,z,w,3.55,Math.PI/2);
-for(const x of [-11.9,11.9]){wall(x,20.1,8.2,3.55);wall(x,13.32,8.2,3.55);}
-counter(-12.1,24.4,6.5);
-for(let i=0;i<15;i++)m.rod([-15.15+i*.435,1.13,24.45],[-15.15+i*.435,2.93,24.45],.028,F.gold,6);
-m.box(-12.1,2.96,24.45,6.6,.16,.25,F.gold);
-plaque(m,'CASHIER',-12.1,3.15,24.35,4,Math.PI);
-zone('Cashier Cage',-11,22.6);light(-12,2.7,22,0xffe7bb,2,6);
+for(const [z,w] of [[15.05,3.15],[20.30,2.1],[25.02,1.7]])wall(7.8,z,w,3.55,Math.PI/2);
+for(const z of [20.1,13.32])wall(11.9,z,8.2,3.55);
+// Keep the bench screened, but open the west portico across the entire approach to Penny.
+wall(-7.8,14.68,2.64,3.55,Math.PI/2);wall(-12,18.92,8,3.55,0,undefined,[Math.PI]);
+wall(-7.8,25.33,.94,3.55,Math.PI/2);
+portico(m,block);
+layout.cashiers=[cage(m,block,light,'main',21.5,4.7),cage(m,block,light,'vip',-15.05,3.5)];
+zone('Cashier Cage',-10.75,22.25);
 booth(-12,14.1,3.6);m.box(-14.75,2.04,14.08,1.25,.69,.19,F.midnight);
 plaque(m,'SECURITY',-12,2.45,13.52,4.5);
 zone('Security and Time Out',-11,17.6);
@@ -177,7 +179,7 @@ for(let i=0;i<8;i++){
 }
 wall(-12.85,-5.05,3.5,2.8,Math.PI/2);wall(-9.2,-4.1,1.6,2.8);
 counter(-10.65,-6.25,2.6);plaque(m,'LEDGER',-10.1,2.5,-6.05,2.3);
-plaque(m,'STAFF',-12,2.68,-9.20,4);
+plaque(m,'STAFF',-13.1,2.42,-5.05,2.8,-Math.PI/2);
 zone('Staff Corridor and Ledger Office',-14.4,-5.4);
 const pits=[
  [-4.5,9.4,'blackjack',0], [2.3,6.1,'roulette',0], [9.7,9.5,'craps',0],
@@ -202,25 +204,37 @@ for(const [x,label] of [[-4.5,'BLACKJACK'],[2.3,'ROULETTE'],[9.7,'CRAPS']]){
   m.rod([x,2.96,z],[x,5.8,z],.021,F.trim);plaque(m,label,x,2.79,z,3.10);
 }
 // The back wall contains three distinct destinations. Each has its own light, floor and portal.
-for(const [x,w] of [[-14.7,2.6],[-6.15,4.3],[-2.72,2.56],[2.72,2.56],[5.6,3.2],[13.6,4.8]])wall(x,-10.13,w,3.8);
+for(const [x,w] of [[-15.1,1.8],[-5.3,2.6],[-2.72,2.56],[2.72,2.56],[5.6,3.2],[13.6,4.8]])wall(x,-10.13,w,3.8);
 // Perimeter partitions keep the poker room, spa, VIP and security acoustically distinct from the galleries.
 for(const side of [-1,1])for(const [z,width] of [[-18.1,15.4],[19.55,12.6]])wall(side*15.91,z,width,4.1,Math.PI/2);
 for(const [z,width] of [[-2.40,15.6],[10.35,4.30]])wall(-15.91,z,width,3.8,Math.PI/2);
 for(const x of [-4,4])wall(x,-18.05,15.8,3.8,Math.PI/2);
-for(const [x,name,w] of [[-10.9,'HOT SPRING VIP',5.8],[0,'CITRUS BAR',4.1],[9.2,'YUZU ONSEN',5.5]]){
+for(const [x,name,w] of [[-10.4,'HOT SPRING VIP',6.25],[0,'CITRUS BAR',4.1],[9.2,'YUZU ONSEN',5.5]]){
   plaque(m,name,x,3.47,-9.97,w);
   for(const s of [-1,1])m.rod([x+s*w*.42,3.86,-10.13],[x+s*w*.42,5.83,-10.13],.041,F.trim);
 }
-for(const x of [-13.3,-10.2,-8.3]){
-  m.drum(x,.01,-10,.19,.19,.06,.15,.15,8,F.gold);m.rod([x,.04,-10],[x,1.03,-10],.035,F.gold,8);
+for(const [left,right] of [[-14.18,-13.28],[-7.52,-6.62]]){
+  for(const x of [left,right]){
+    m.drum(x,.01,-10,.16,.16,.06,.12,.12,8,F.gold);m.rod([x,.04,-10],[x,1.03,-10],.035,F.gold,8);
+    m.rod([x,.93,-10],[(left+right)/2,.78,-10],.05,F.berry,8);
+  }
+  block((left+right)/2,-10,right-left+.32,.32);
 }
-m.rod([-10.2,.93,-10],[-9.25,.72,-10],.050,F.berry,8);m.rod([-9.25,.72,-10],[-8.3,.93,-10],.050,F.berry,8);
-block(-9.25,-10,2.04,.27);
-gaming(-12,-15.25,'baccarat',0);gaming(-7.15,-18.4,'blackjack',2);gaming(-12,-22,'roulette');
-counter(-6.18,-24.0,3.2);m.at(-6.75,0,-13.1,Math.PI,()=>{
+// Wager IDs predate the salon extension. Keep them independent of the new positions.
+gaming(-12.65,-21.7,'baccarat',0,'Baccarat','table--12_-15.25');
+gaming(-6.55,-18.8,'blackjack',2,'Blackjack','table--7.15_-18.4');
+gaming(-12.65,-27.75,'roulette',0,'Roulette','table--12_-22');
+m.at(-6.55,0,-12.15,Math.PI,()=>{
   layout.stations.push(placeStation(slot(m,0,2),'VIP Video Slot','vip-slot'));
-});block(-6.75,-13.55,1.5,2.1);
-lamp(-10,-18,3.80,false,0xffb371);zone('Hot Spring VIP Lounge',-11.7,-11.5);
+});block(-6.55,-12.60,1.5,2.1);
+// Carry the table carpet to the edge of the pool deck.
+surface(-16,-30.2,-10.25,-26,0,F.floor);
+surface(-16,-34,-10.25,-30.2,0,'stone/d5c1a4');surface(-10.25,-34,-4,-26,0,'stone/d5c1a4');
+wall(-15.91,-29.88,8.16,5.75,Math.PI/2,undefined,[0]);wall(-4,-29.93,7.96,5.75,Math.PI/2,undefined,[]);
+wall(-10,-33.86,12,5.75,0,undefined,[0]);
+salonGarden(m,light,block);
+lamp(-10,-17.6,4.18,false,0xffbf81);
+for(const [x,z] of [[-10.45,-11.5],[-8.6,-17.9],[-8.6,-24.5],[-9.2,-30.5]])zone('Hot Spring VIP Lounge',x,z);
 counter(0,-22.25,6.1);
 for(let i=0;i<7;i++){
   const x=-2.5+i*.83;stool(m,x,-21.32,F.turquoise);block(x,-21.32,.64,.64);
@@ -320,10 +334,10 @@ const json=JSON.stringify(architecture,null,2).slice(0,-2)+',\n  "stations": [\n
 writeFileSync(output+'/layout.json',json);
 for(const file of ['floor.glb','layout.json'])writeFileSync(output+'/'+file+'.prov.yaml',[
   'source: original resort design derived from docs/floor-spec.md and art/STYLE.md',
-  'tool: tools/art/resort/build-floor.mjs', file==='floor.glb'?"date: '2026-12-26'":"date: '2026-12-11'", 'license: original', 'author_role: artist',
+  'tool: tools/art/resort/build-floor.mjs', "date: '2026-12-27'", 'license: original', 'author_role: artist',
   file==='floor.glb'
-    ? 'notes: Hand-authored metric profiles and fixtures with optional replacement ranges for the original spring silhouettes.'
-    : 'notes: Generated from hand-authored metric architectural profiles, furniture collision bounds, soak stations and cigar ember anchors.', ''
+    ? 'notes: Hand-authored resort, two cashier windows, VIP salon and private spring annex with replaceable basin geometry.'
+    : 'notes: Metric architecture and lighting, cashier approaches, permanent station IDs, seat exits, furniture collisions and cigar ember anchors.', ''
 ].join('\n'));
 const triangles=root.children.reduce((sum,obj)=>sum+obj.geometry.index.count/3*(obj.isInstancedMesh?obj.count:1),0);
 console.log(`Resort: ${root.children.length} material batches, ${triangles.toLocaleString()} instanced triangles, ${(glb.byteLength/1024/1024).toFixed(2)} MiB.`);
