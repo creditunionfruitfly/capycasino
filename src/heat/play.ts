@@ -4,7 +4,7 @@ import type {ResolvedProfile} from '../games/floor-catalog.ts';
 import {finishNpcShoe,type NpcResolver} from '../games/npc-rounds.ts';
 import {wagerTransition,type WagerCommand} from '../games/station-ledger.ts';
 import type {GameAdapter,TableProfile} from '../games/station-types.ts';
-import {readMeters,swoop} from './banks.ts';
+import {cabinetRest,readMeters,swoop} from './banks.ts';
 import {cardSignals,shoeRead,turnedBack,type CardPolicy} from './cards.ts';
 import {followsCount,luckyReceipt,observe,pit,tip,visitTable} from './watch.ts';
 
@@ -24,6 +24,14 @@ export function takeSeat(g:SaveData,s:Seat,seen:number){
   if(seen>=wong.watchRounds && shoe && shoe.trueCount>=wong.sitAtTrueCount)observe(g,'wonging');
   if(s.table && visitTable(g,station))observe(g,'tableHopping');
   if(slots && swoop(g,g.wagers,station,profile))observe(g,'swoop',true);
+  const traffic=g.wagers['floor-traffic'];
+  if(slots && traffic){
+    // Even a visit shorter than the NPC turn cycle interrupts the old
+    // session. Never count our own exit as a gambler walking away.
+    const memory={...traffic.memory};
+    cabinetRest(memory,station,g.ticks,true);
+    g.wagers={...g.wagers,'floor-traffic':{...traffic,memory}};
+  }
   if(!state.custody && g.heat>=levels.backedOff){
     if(slots)state.warning='host';
     else if(state.flat?.profile!==profile.id)state.warning='backoff';

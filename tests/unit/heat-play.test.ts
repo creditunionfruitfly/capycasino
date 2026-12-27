@@ -4,6 +4,7 @@ import {freshRun,type SaveData} from '../../src/core/player-run.ts';
 import {createRng} from '../../src/core/rng.ts';
 import {adapterFor,resolveProfile} from '../../src/games/floor-catalog.ts';
 import type {GameAdapter} from '../../src/games/station-types.ts';
+import {cabinetRest,satAtCabinet} from '../../src/heat/banks.ts';
 import {flatOffer,service,standUp,takeSeat,warningReply,watchedWager,type Seat} from '../../src/heat/play.ts';
 
 const seat=(id:string):Seat=>({station:'table',profile:resolveProfile(id)!,dealer:'clover',table:true,played:false});
@@ -68,6 +69,16 @@ it('prices a flash on the following play, then preserves the original result',()
   expect(play(g,s,'Stand').grossCents).toBe(play(original,s,'Stand').grossCents);
   expect(g.balanceCents).toBe(original.balanceCents);
   expect(g.pit?.hands).toHaveLength(1);
+});
+
+it('interrupts a cabinet at actual entry, including a visit between two distant NPC turns',()=>{
+  const g:SaveData=house(),s=seat('lily-pad-link'),memory={};
+  satAtCabinet(memory,s.station,s.profile.id,0);
+  g.wagers['floor-traffic']={sequence:0,memory};
+  g.ticks=3599;
+  takeSeat(g,s,0);standUp(g,s);
+  expect(cabinetRest(g.wagers['floor-traffic']!.memory,s.station,3601,false)).toBe(false);
+  expect(cabinetRest(memory,s.station,3601,false)).toBe(true);
 });
 
 it('matches the actual VIP card after a turn crosses the watched cutoff',()=>{

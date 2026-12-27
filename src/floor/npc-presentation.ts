@@ -17,7 +17,7 @@ export function npcPresentation(scene:Scene,tier:'desktop'|'phone'|'low',station
       let best=64,which:typeof sites[number]|undefined;
       for(const site of sites){
         const s=site.station;
-        if(s.id===player||!wagers['npc-'+s.id]?.round||cabinetEmpty(wagers,s.id))continue;
+        if(s.id===player||!wagers['npc-'+s.id]?.round||(watching&&cabinetEmpty(wagers,s.id)))continue;
         v.fromArray(s.target);const distance=v.distanceToSquared(camera.position);
         if(distance>best)continue;
         v.project(camera);if(v.z<0||v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)continue;
