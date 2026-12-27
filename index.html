@@ -120,7 +120,9 @@
           <div class="player-card">
             <b id="player-name" dir="auto"></b><b id="player-balance"></b>
             <div class="heat-line"><i id="heat-eye" aria-hidden="true"></i><span id="heat-value"></span>
-              <meter id="heat-meter" aria-label="Heat" min="0" max="100" value="0"></meter></div>
+              <meter id="heat-meter" aria-label="Heat" min="0" max="100" value="0"></meter>
+              <button type="button" id="heat-open" aria-label="Heat details and dealer options" title="Heat details and dealer options" aria-haspopup="dialog" aria-controls="heat-report" hidden>›</button>
+            </div>
             <div class="loss-line" role="group" aria-label="Poker strikes" aria-describedby="strike-rule"><i id="ashtray" aria-hidden="true"><i></i><i></i><i></i></i><span id="loss-count"></span></div>
             <p id="strike-rule" hidden>Three consecutive enforcer poker battle losses end your run. An enforcer battle win clears the streak.</p>
           </div>
