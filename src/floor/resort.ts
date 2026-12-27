@@ -153,7 +153,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (ray.ray.intersectPlane(floorPlane,hit)) return [hit.x,hit.z];
   },seating.pointer,seating.cancelApproach,()=>seating.approaching);
   const inform=desk && attention(session,audio);
-  const report=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
+  const report:HTMLDialogElement|undefined=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
     input.reset();seating.clearPrompt();dirty=true;setPlaying(active());
     if(active())updateHud(session.current);
   });
