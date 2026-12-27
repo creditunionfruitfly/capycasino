@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 import catalog from '../../data/jobs.json' with { type: 'json' };
 import { desktopCaptureViewport, enterResort, seedSave } from './guest.ts';
 
-test('browses all eight Labor previews and resumes the same run', async ({ page, isMobile }, info) => {
+const active=catalog.jobs.every(job=>job.status==='playable');
+
+test('browses all eight Labor gigs and resumes the same run', async ({ page, isMobile }, info) => {
   test.setTimeout(120_000);
   await page.setViewportSize(isMobile ? { width: 568, height: 320 } : desktopCaptureViewport);
   const requests: string[] = [];
@@ -43,7 +45,10 @@ test('browses all eight Labor previews and resumes the same run', async ({ page,
     if (isMobile) await card.tap();
     else { if (index) await page.keyboard.press('Tab'); await expect(card).toBeFocused(); await page.keyboard.press('Space'); }
     await expect(detail).toContainText(job.prompt);
-    await expect(detail.getByText('Coming soon', { exact: true })).toBeVisible();
+    if(job.status==='playable'){
+      await expect(board.getByRole('button',{name:'Play',exact:true})).toBeVisible();
+      await expect(detail).not.toContainText('Coming soon');
+    }else await expect(detail.getByText('Coming soon', { exact: true })).toBeVisible();
     await expect(card).toHaveAttribute('aria-pressed', 'true');
     const image = card.locator('img');
     await expect.poll(() => image.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -67,7 +72,8 @@ test('browses all eight Labor previews and resumes the same run', async ({ page,
   expect(await pose()).toEqual(frozen);
   await page.keyboard.up('w');
   await launcher.click();
-  await expect(detail).toHaveText('All eight gigs are coming soon. Choose one to preview.', { useInnerText: true });
+  await expect(detail).toHaveText(active?'Choose a gig to see how to play. A full shift takes two minutes.':
+    'All eight gigs are coming soon. Choose one to preview.',{useInnerText:true});
   await board.getByRole('button', { name: 'Close' }).click();
   await expect(launcher).toBeFocused();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
@@ -88,8 +94,10 @@ test('browses all eight Labor previews and resumes the same run', async ({ page,
       consecutiveLaborGigs: 9, lastLaborCompletionTick: 32_400 });
 });
 
-test('shows the saved Labor break while every Coming soon preview stays browsable', async ({ page, isMobile }, info) => {
+test('shows the saved Labor break while all eight gigs stay browsable', async ({ page, isMobile }, info) => {
   await page.setViewportSize(isMobile ? { width: 568, height: 320 } : desktopCaptureViewport);
+  // A SwiftShader capture took 24 s between the two real page loads in #91.
+  if (!isMobile) test.setTimeout(120_000);
   const key = await seedSave(page, { schemaVersion: 3, seed: 'labor-break', name: 'Cedar', ticks: 90_000,
     balance: 64321, heat: 0, coolingTicks: 0, consecutiveLosses: 1,
     consecutiveLaborGigs: 10, lastLaborCompletionTick: 36_000 });
@@ -100,7 +108,8 @@ test('shows the saved Labor break while every Coming soon preview stays browsabl
   await expect(board).toHaveAccessibleDescription('After 10 shifts, take a 60-minute break in play time. 30 min remaining.');
   for (const job of catalog.jobs) {
     await board.getByRole('button', { name: job.displayName }).click();
-    await expect(board.getByRole('status')).toContainText('Coming soon');
+    await expect(board.getByRole('status')).toContainText(active?'On break':'Coming soon');
+    await expect(page.locator('#labor-play')).toBeHidden();
   }
   expect(await board.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: info.outputPath('labor-break.png') });

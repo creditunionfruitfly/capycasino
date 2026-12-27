@@ -22,9 +22,11 @@ test('a paused postcard can frame and export the floor without moving the guest'
   await expect(dialog).toBeVisible();
   await expect(page.locator('#floor-menu')).toBeHidden();
   await dialog.getByRole('button',{name:'Hide capy'}).click();
-  await expect.poll(async()=>(await read()).playerDraws).toBe(0);
+  // Desktop SwiftShader can take over five seconds to present a camera change.
+  const frame=isMobile?{}:{timeout:15_000};
+  await expect.poll(async()=>(await read()).playerDraws,frame).toBe(0);
   await page.keyboard.press('ArrowRight');
-  await expect.poll(async()=>(await read()).cameraQuaternion).not.toEqual(initial.cameraQuaternion);
+  await expect.poll(async()=>(await read()).cameraQuaternion,frame).not.toEqual(initial.cameraQuaternion);
   await page.getByRole('slider',{name:'Zoom'}).press('ArrowLeft');
   await page.screenshot({path:info.outputPath('framing.png')});
   const download=page.waitForEvent('download');
@@ -40,9 +42,9 @@ test('a paused postcard can frame and export the floor without moving the guest'
   expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual(canvas);
   const angle=(await read()).cameraQuaternion;
   await page.keyboard.press('ArrowRight');
-  await expect.poll(async()=>(await read()).cameraQuaternion).not.toEqual(angle);
+  await expect.poll(async()=>(await read()).cameraQuaternion,frame).not.toEqual(angle);
   await dialog.getByRole('button',{name:'Reset'}).click();
-  await expect.poll(async()=>(await read()).cameraQuaternion).toEqual(initial.cameraQuaternion);
+  await expect.poll(async()=>(await read()).cameraQuaternion,frame).toEqual(initial.cameraQuaternion);
   await expect(clock).toHaveAttribute('data-play-ticks',ticks!);
   await dialog.getByRole('button',{name:'Done'}).click();
   await expect(page.locator('#view')).toBeFocused();

@@ -11,7 +11,7 @@ import { bindWorkshopInput } from './input.ts';
 import './work.css';
 
 type Job=typeof catalog.jobs[number];
-type View='intro'|'loading'|'playing'|'paused'|'saving'|'failed'|'paid'|'error';
+type View='intro'|'options'|'loading'|'playing'|'paused'|'saving'|'failed'|'paid'|'error';
 type Live={
   game:Shift;
   art:Awaited<ReturnType<typeof workshop>>;
@@ -28,6 +28,7 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
   const canvas=el<HTMLCanvasElement>('sheet'),bar=el('pad');
   const primary=el<HTMLButtonElement>('primary'),secondary=el<HTMLButtonElement>('secondary');
   const assist=el<HTMLInputElement>('assist'),toggle=el<HTMLInputElement>('toggle');
+  const left=el<HTMLInputElement>('left'),size=el<HTMLSelectElement>('size');
   const title=el('title'),rail=el('rail'),stamp=el('stamp'),copy=el('copy'),note=el('note');
   const time=el('time'),number=el('round'),marks=el('marks'),goals=el('goals').children;
   const progress=el('progress').firstElementChild as HTMLElement;
@@ -42,20 +43,34 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
     view=next;dialog.dataset.view=view;
     el('card').hidden=active();el('bench').hidden=!active();
     el('settings').hidden=view!=='intro';
+    el('options').hidden=view!=='intro';el('access').hidden=view!=='options';
     stamp.hidden=view!=='paid';
     primary.hidden=false;secondary.hidden=false;
     primary.disabled=blocked()||view==='loading'||view==='saving';
     secondary.disabled=view==='saving';
     dialog.scrollTop=0;
     playing(active());
-    (active()?canvas:primary).focus({preventScroll:true});
+    const focus=active()?canvas:view==='options'?left:primary;
+    focus.focus({preventScroll:true});
+    if(focus.getBoundingClientRect().bottom>dialog.getBoundingClientRect().bottom)
+      focus.scrollIntoView({block:'nearest'});
   }
+  function instructions(){
+    const how=id==='seedling-squad'&&toggle.checked?
+      'Press the can or Space to pour. Press again inside the bracket. Water both pots.':guide[id].how;
+    copy.textContent=how;
+    canvas.setAttribute('aria-label',job.displayName+' · '+how);
+  }
+  toggle.onchange=instructions;
   function intro(){
     rail.textContent=rounds+' rounds · '+catalog.shiftSeconds+' seconds';
-    title.textContent=job.displayName;copy.textContent=guide[id].how;
+    title.textContent=job.displayName;instructions();
     el('help').textContent=guide[id].assist;
     toggle.parentElement!.hidden=id!=='seedling-squad';
-    note.textContent='Earn '+amount(catalog.wages.D)+'–'+catalog.wages.S.toLocaleString('en-US')+' for a full shift.';
+    const {saveStatus,saveWritable}=document.body.dataset;
+    const uncertain=saveWritable==='false'||saveWritable===undefined&&(saveStatus==='future'||saveStatus==='unavailable');
+    note.textContent=uncertain?'Saving is unavailable. You can play, but your wage needs a successful save.':
+      'Earn '+amount(catalog.wages.D)+'–'+catalog.wages.S.toLocaleString('en-US')+' for a full shift.';
     primary.textContent='Start shift';secondary.textContent='Back to board';
     screen('intro');
   }
@@ -83,7 +98,8 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
     }
     const waiting='turnEnd' in r&&r.age<0&&!r.done;
     const hint=waiting?'Next in '+Math.ceil(-r.age/30)+'s':prompt(r);
-    write(request,hint);
+    const countdown=(game.number===rounds?'Pay':'Next')+' in '+Math.ceil((roundTicks-r.tick)/30)+'s';
+    write(request,r.done?hint+' · '+countdown:hint);
     if(game.elapsed>=captionEnd)write(caption,'');
     write(spoken,'Round '+game.number+'. '+(waiting?'Next item soon':announce(r))+' '+caption.textContent);
     progress.style.transform='scaleX('+(1-r.tick/roundTicks)+')';
@@ -108,7 +124,7 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
     if(!active())return;
     live?.controls.cancel();
     rail.textContent='Paused · '+number.textContent;
-    copy.textContent=id==='seedling-squad'&&toggle.checked?'Press the can or Space to start pouring. Press again to stop in the bracket.':guide[id].how;
+    instructions();
     note.textContent=pauseNote();
     primary.textContent='Resume';secondary.textContent='Abandon shift';
     screen('paused');
@@ -161,10 +177,21 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
     screen('paid');
     if(session.current.laborCooldownTicks){primary.hidden=true;secondary.focus();}
   }
+  el('options').onclick=()=>{
+    rail.textContent=job.displayName;title.textContent='Shift options';
+    copy.textContent='Put Pause and the bike bell on the left. The lanes stay in order.';
+    note.textContent='Applies to every gig during this visit.';
+    primary.textContent='Done';screen('options');
+  };
+  left.onchange=()=>{dialog.dataset.left=String(left.checked);};
+  size.onchange=()=>{
+    dialog.style.setProperty('--size',String(Number(size.value)/100));
+    dialog.dataset.large=String(size.value!=='100');
+  };
   primary.onclick=()=>{
     if(view==='intro')void start();
     else if(view==='paused')resume();
-    else if(view==='paid')intro();
+    else if(view==='paid'||view==='options')intro();
     else if(view==='failed')void settle();
   };
   secondary.onclick=exit;
@@ -173,6 +200,7 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
     e.preventDefault();
     if(active())pause();
     else if(view==='paused')resume();
+    else if(view==='options')intro();
     else if(view!=='failed')exit();
   };
   window.addEventListener('blur',pause);
@@ -180,10 +208,9 @@ export function createWorkshop(session:RunSession,audio:ResortAudio|undefined,re
   return {
     dialog,pause,paint,
     open(selected:Job){
-      job=selected;id=selected.id as JobId;
+      job=selected;id=selected.id as JobId;dialog.dataset.job=id;
       el<HTMLImageElement>('image').src=assetUrl(job.thumbnail.replace(/^assets\//,''));
       el('verb').textContent=guide[id].verb;
-      canvas.setAttribute('aria-label',job.displayName+' · '+guide[id].how);
       number.title='Round';marks.title='Marks earned';
       dialog.showModal();intro();
     },

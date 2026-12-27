@@ -68,6 +68,8 @@ test('a paused or abandoned shift never pays and a failed wage can be retried on
   await advance(3483);
   await expect(modal).toHaveAttribute('data-view','playing');
   expect(Number(await ticks())).toBe(start+3599);
+  await expect(page.locator('#work-request')).toContainText('Pay in 1s');
+  await expect(page.locator('#work-readout')).not.toContainText('Pay in');
   await advance(5);
   await expect(modal).toHaveAttribute('data-view','failed');
   expect(Number(await ticks())).toBe(start+3600);

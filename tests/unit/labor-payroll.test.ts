@@ -65,6 +65,7 @@ it('counts the streak at start, pays shift ten and checks the precise expiry aft
   const last = 32400;
   const port = memory(guest({ consecutiveLaborGigs: 9, lastLaborCompletionTick: last, ticks: last + 107999 }));
   const { run, begin } = await visit(port);
+  expect(run.laborStreak).toBe(9);
   const tenth = begin('bento-by-bike')!;
   run.advanceTo(run.data.ticks + duration, false);
   expect(await tenth.complete(23)).toBe(true);
@@ -72,8 +73,10 @@ it('counts the streak at start, pays shift ten and checks the precise expiry aft
   expect(run.laborCooldownTicks).toBe(108000);
   const reload = await visit(port);
   reload.run.advanceTo(run.data.ticks + 107999, false);
+  expect(reload.run.laborStreak).toBe(10);
   expect(reload.begin('parcel-post')).toBeUndefined();
   reload.run.advanceTo(run.data.ticks + 108000, false);
+  expect(reload.run.laborStreak).toBe(0);
   const first = reload.begin('sock-hop')!;
   reload.run.advanceTo(reload.run.data.ticks + duration, false);
   expect(await first.complete(0)).toBe(true);

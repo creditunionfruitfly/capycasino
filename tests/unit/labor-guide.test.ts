@@ -24,15 +24,22 @@ test('the courier can steer in the cycleway and tap the bell at each stop',()=>{
   const lane=(r.cart+1)%3;
   tap(r,918,191+74*lane);
   while(r.tick<r.arrival(r.target))s.step();
+  expect(announce(r)).toContain('Ring now');
   tap(r,390,163+74*lane);
   expect(r.score).toBe(2);
 });
 test('the mop grabs at the head then sweeps through the tiles',()=>{
   const {order:r}=start('mop-sweep');
   if(r.id!=='mop-sweep')throw Error();
+  r.advance({x:1,y:0});
+  expect(r.sweeping).toBe(true);
+  r.advance({x:0,y:0});
+  expect(r.sweeping).toBe(false);
   tap(r,r.x,r.y);
+  expect(r.sweeping).toBe(true);
   for(const {x,y} of r.sections.flat())r.input({gesture:'drag',x,y});
   expect(r.score).toBe(2);
+  expect(r.sweeping).toBe(false);
 });
 test('the ruler tells the player to snip inside the ribbon',()=>{
   const s=start('stem-trim'),r=s.order;
@@ -68,5 +75,6 @@ test('tap to pour ignores release and stops on the next tap in band',()=>{
   if(r.id!=='seedling-squad')throw Error();
   tap(r,311,193);r.input('release');expect(buttons(r)[0]?.label).toBe('Stop');
   while(r.distance<0&&r.tick<100)s.step();
+  expect(announce(r)).toBe('Stop now!');
   tap(r,311,193);expect(r.score).toBe(1);
 });

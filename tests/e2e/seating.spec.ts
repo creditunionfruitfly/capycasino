@@ -149,7 +149,19 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
     const hand=await saved();
     const labor=page.getByRole('button',{name:'Labor',exact:true});
     await labor.click();await expect(page.getByRole('dialog',{name:'Labor board'})).toBeVisible();
-    await page.keyboard.press('h');await page.keyboard.press('Escape');await expect(labor).toBeFocused();
+    await page.keyboard.press('h');
+    await page.locator('#labor-gigs button').first().click();
+    if(await page.locator('#labor-play').isVisible()){
+      const prior=await stats(page);
+      await page.locator('#labor-play').click();await page.locator('#work-primary').click();
+      await expect(page.locator('#work')).toHaveAttribute('data-view','playing');
+      await page.keyboard.press('h');await page.keyboard.press('s');await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Escape');await expect(page.locator('#work')).toHaveAttribute('data-view','paused');
+      await page.locator('#work-secondary').click();
+      const after=await stats(page);
+      expect([after.x,after.z,after.yaw,after.seatIndex]).toEqual([prior.x,prior.z,prior.yaw,prior.seatIndex]);
+    }
+    await page.keyboard.press('Escape');await expect(labor).toBeFocused();
     expect((await saved()).step).toBe(hand.step);
     await page.screenshot({path:info.outputPath('blackjack-seat.png')});
     await leave.click();await expect(game).toBeHidden();
@@ -299,7 +311,8 @@ test('keeps the physical craps table standing',async ({page,isMobile},info) => {
     expect((await stats(page)).station).toBe('craps-rail');expect((await stats(page)).sitClip).toBeNull();
     await page.locator('[data-spot="Pass"]').click();
     await page.locator('#station-actions').getByRole('button',{name:'Roll',exact:true}).click();
-    await expect(page.locator('#station-result')).toContainText('Die 1');
+    // On Desktop SwiftShader the default five seconds sometimes covers just one frame.
+    await expect(page.locator('#station-result')).toContainText('Die 1',isMobile?{}:{timeout:15_000});
     await page.screenshot({path:info.outputPath('standing-craps.png')});
     await page.getByRole('button',{name:'Leave',exact:true}).click();return;
   }

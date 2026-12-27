@@ -13,7 +13,9 @@ targets. The [existing ceilings](0002-full-poly-floor.md) still apply.
 
 The camera rasterizes the original triangles, live characters and game
 pieces. A worker samples the static resort into a 20 cm world grid including
-off-camera slot islands. Its 510 × 50 × 270 RGBA8 cells occupy 27.54 MB.
+off-camera slot islands. The M1-26 north gallery increases the grid from 510 × 50 × 270 to
+510 × 50 × 310 RGBA8 cells. It occupies 31.62 MB on a supported desktop,
+an increase of 4.08 MB. Phone and Low still allocate no volume.
 Secondary paths use this grid for occlusion, emissive hits and two diffuse
 bounces. At each surface a weighted choice among up to four local fixtures
 and a random point on the chosen lamp give a soft shadow sample. Marble

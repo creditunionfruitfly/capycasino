@@ -92,7 +92,7 @@ async function workOrder(p:Page,r:Order,advance:Advance,phone:boolean){
 
 test('all eight shifts pay exactly once, then the tenth starts a shared break',async({page,isMobile},info)=>{
   test.setTimeout(180_000);
-  await page.setViewportSize(isMobile?{width:480,height:320}:{width:864,height:420});
+  await page.setViewportSize(isMobile?{width:480,height:270}:{width:864,height:420});
   if(isMobile)await page.emulateMedia({reducedMotion:'reduce'});
   const advance=await shiftTime(page);
   const save=await seedSave(page,{...freshRun(seed),name:'Maple',ticks:4000});
@@ -114,14 +114,38 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
     await hit('#labor-play');
     await expect(page.locator('#work-title')).toHaveText(job.displayName);
     if(isMobile){
+      if(n===0){
+        await hit('#work-options');
+        await page.getByLabel('Left-handed controls').check({force:true});
+        await page.getByLabel('Shift text size').selectOption('150');
+        await hit('#work-primary');
+        await expect(page.locator('#work')).toHaveAttribute('data-view','intro');
+      }
+      await expect(page.locator('#work-primary')).toBeInViewport({ratio:1});
       await page.locator('#work-assist').check({force:true});
       if(job.id==='seedling-squad')await page.locator('#work-toggle').check({force:true});
+    }
+    if(isMobile&&job.id==='seedling-squad'){
+      await expect(page.locator('#work-copy')).toContainText('Press again');
+      await expect(page.locator('#work-primary')).toBeInViewport({ratio:1});
     }
     await hit('#work-primary');
     await expect(page.locator('#work')).toHaveAttribute('data-view','playing');
     await advance(0);
     if(n<8){
-      const sizes=await page.locator('#work-pad button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height));
+      const sizes=await page.locator('#work-pad button,#work-pause').evaluateAll(nodes=>nodes.flatMap(n=>{
+        const {width,height}=n.getBoundingClientRect();return [width,height];
+      }));
+      if(isMobile){
+        const work=page.locator('#work');
+        await expect(work).toHaveCSS('font-size','21px');
+        expect(await work.evaluate(w=>Math.max(w.scrollWidth-w.clientWidth,w.scrollHeight-w.clientHeight))).toBeLessThanOrEqual(1);
+        expect(await work.locator('header').evaluate(h=>h.scrollWidth-h.clientWidth)).toBeLessThanOrEqual(1);
+        expect((await work.boundingBox())!.height).toBeLessThanOrEqual(270);
+        const left=async(q:string)=>(await page.locator(q).boundingBox())!.x;
+        expect(await left('#work-pause')).toBeLessThan(await left('#work-round'));
+        if(job.id==='bento-by-bike')expect(await left('#work-pad button:last-child')).toBeLessThan(await left('#work-pad button:first-child'));
+      }
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
       await page.screenshot({path:info.outputPath(job.id+'.png')});
       for(let j=0;j<12;j++){
@@ -146,6 +170,7 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
     await hit('#work-secondary');
     await expect(page.locator('#work')).toBeHidden();
     await expect(page.locator('#labor-board')).toBeVisible();
+    if(n<9)await expect(page.locator('#labor-status')).toHaveText((n+1)+'/10 shifts');
   }
   await expect(page.locator('#labor-limit')).toContainText('60 min remaining');
   await expect(page.locator('#labor-play')).toBeHidden();
