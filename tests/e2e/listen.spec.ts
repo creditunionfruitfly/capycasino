@@ -30,3 +30,19 @@ test('auditions authored lounge render behind listen and audio flags', async ({ 
   expect(rms).toBeGreaterThan(0.01);
   await page.screenshot({ path: test.info().outputPath('listen-playing.png') });
 });
+
+test('auditions a single Labor sound and shows its caption after a gesture', async ({ page, isMobile }) => {
+  const sheets: string[] = [];
+  page.on('request', request => { if (request.url().includes('sfx/labor.wav')) sheets.push(request.url()); });
+  await page.goto('?listen=stem-tick&flags=listen,audio');
+  const panel = page.getByRole('region', { name: 'Labor sound audition' });
+  const button = panel.getByRole('button', { name: 'Play stem tick' });
+  await expect(button).toBeEnabled();
+  expect(sheets).toHaveLength(0);
+  if (isMobile) await button.tap();
+  else await button.click();
+  await expect(panel.getByRole('status')).toHaveText('[ribbon approaches]');
+  await expect(button).toBeEnabled();
+  expect(sheets).toHaveLength(1);
+  await page.screenshot({ path: test.info().outputPath('listen-stem-tick.png') });
+});
