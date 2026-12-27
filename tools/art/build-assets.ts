@@ -113,3 +113,4 @@ await import('./resort/build-floor.mjs' as string);
 await import('./build-resort-materials.mjs' as string);
 
 execFileSync('python3', ['-B', 'tools/art/cast/build.py', ...(process.env.CAST_REPERTOIRE ? [process.env.CAST_REPERTOIRE] : [])], { stdio: 'inherit' });
+await import('./labor/build.mjs' as string);
