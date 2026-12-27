@@ -141,7 +141,7 @@ export function street(d:Paint,r:Bike){
 }
 export function hall(d:Paint,r:Mop){
   const {sprite,worker,tag,oval,line,reduced}=d;
-  worker(r,109,140,213,r.down);
+  worker(r,109,140,213,r.sweeping);
   if(r.mat){
     sprite(6,r.mat.x,r.mat.y,161);
     tag('Dry mat',r.mat.x,r.mat.y,119,cream,ink,24);
@@ -160,7 +160,7 @@ export function hall(d:Paint,r:Mop){
     }else d.badge(true,middle.x,middle.y,79);
   });
   oval(r.x,r.y,r.radius,r.radius,'#fafff352',5,teal);
-  sprite(!reduced&&r.down&&frames(r.tick)%4<2?1:0,r.x,r.y-24,121);
+  sprite(!reduced&&r.sweeping&&frames(r.tick)%4<2?1:0,r.x,r.y-24,121);
   if(!r.lifted&&r.tick<71&&r.x===306)sprite(7,r.x,r.y+2,81);
 }
 

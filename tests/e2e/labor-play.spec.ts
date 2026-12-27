@@ -1,4 +1,4 @@
-import { expect,test,type Page } from '@playwright/test';
+import { expect,test,type CDPSession,type Page } from '@playwright/test';
 import catalog from '../../data/jobs.json' with {type:'json'};
 import { freshRun } from '../../src/core/player-run.ts';
 import { shift,type JobId,type Order } from '../../src/labor/shift.ts';
@@ -8,8 +8,8 @@ import { shiftTime } from './shift-time.ts';
 
 const ticks=(page:Page)=>page.evaluate(()=>Number(document.body.dataset.playTicks));
 const seed='morning-shift';
-type Advance=(ticks:number)=>Promise<void>;
-async function workOrder(p:Page,r:Order,advance:Advance,phone:boolean){
+type Advance=(ticks:number,realTime?:boolean)=>Promise<void>;
+async function workOrder(p:Page,r:Order,advance:Advance,phone?:CDPSession){
   const key=(k:string)=>p.keyboard.press(k);
   const press=async (n:number)=>p.locator('#work-pad button').nth(n).tap({force:true});
   const box=(await p.locator('#work-sheet').boundingBox())!;
@@ -37,13 +37,21 @@ async function workOrder(p:Page,r:Order,advance:Advance,phone:boolean){
       break;
     case 'mop-sweep':{
       if(phone){
-        const cdp=await p.context().newCDPSession(p);
+        const cdp=phone;
+        const release=await p.locator('#work-sheet').evaluateHandle(el=>{
+          const last={type:''};
+          el.addEventListener('pointerup',e=>last.type=(e as PointerEvent).pointerType,{once:true});
+          return last;
+        });
         const point=(u:number,v:number)=>[{x:x(u),y:y(v)}];
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:point(r.x,r.y)});
         for(const t of r.sections.flat())
           await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:point(t.x,t.y)});
+        // Rest the mop before lifting. A fast flick can consume the next tap.
+        clock=6;await advance(clock,true);
         await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-        await cdp.detach();
+        expect((await release.jsonValue()).type).toBe('touch');
+        await release.dispose();
       }else{
         const hold=async(name:string,count:number)=>{
           await p.keyboard.down(name);await until(clock+count);await p.keyboard.up(name);
@@ -92,7 +100,7 @@ async function workOrder(p:Page,r:Order,advance:Advance,phone:boolean){
 
 test('all eight shifts pay exactly once, then the tenth starts a shared break',async({page,isMobile},info)=>{
   test.setTimeout(180_000);
-  await page.setViewportSize(isMobile?{width:480,height:320}:{width:864,height:420});
+  await page.setViewportSize(isMobile?{width:480,height:270}:{width:864,height:420});
   if(isMobile)await page.emulateMedia({reducedMotion:'reduce'});
   const advance=await shiftTime(page);
   const save=await seedSave(page,{...freshRun(seed),name:'Maple',ticks:4000});
@@ -105,6 +113,14 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
   await hit('#floor-labor');
   await advance(0);
   const first=await ticks(page);
+  // Keep the drag session alive through the return to the board.
+  const touch=isMobile?await page.context().newCDPSession(page):undefined;
+  // Retain gesture targets in failure traces, including swallowed clicks.
+  if(touch)await page.evaluate(()=>{
+    for(const type of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(type,e=>{
+      if(document.querySelector('#work[open][data-view=paid]'))console.debug('Payroll input',type,(e.target as Element).id);
+    },true);
+  });
   for(let n=0;n<10;n++){
     const idx=n<8?n:n-4,job=catalog.jobs[idx]!;
     const game=shift(job.id as JobId,seed,first+3600*n,{assist:isMobile,toggle:isMobile},()=>{});
@@ -114,18 +130,42 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
     await hit('#labor-play');
     await expect(page.locator('#work-title')).toHaveText(job.displayName);
     if(isMobile){
+      if(n===0){
+        await hit('#work-options');
+        await page.getByLabel('Left-handed controls').check({force:true});
+        await page.getByLabel('Shift text size').selectOption('150');
+        await hit('#work-primary');
+        await expect(page.locator('#work')).toHaveAttribute('data-view','intro');
+      }
+      await expect(page.locator('#work-primary')).toBeInViewport({ratio:1});
       await page.locator('#work-assist').check({force:true});
       if(job.id==='seedling-squad')await page.locator('#work-toggle').check({force:true});
+    }
+    if(isMobile&&job.id==='seedling-squad'){
+      await expect(page.locator('#work-copy')).toContainText('Press again');
+      await expect(page.locator('#work-primary')).toBeInViewport({ratio:1});
     }
     await hit('#work-primary');
     await expect(page.locator('#work')).toHaveAttribute('data-view','playing');
     await advance(0);
     if(n<8){
-      const sizes=await page.locator('#work-pad button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height));
+      const sizes=await page.locator('#work-pad button,#work-pause').evaluateAll(nodes=>nodes.flatMap(n=>{
+        const {width,height}=n.getBoundingClientRect();return [width,height];
+      }));
+      if(isMobile){
+        const work=page.locator('#work');
+        await expect(work).toHaveCSS('font-size','21px');
+        expect(await work.evaluate(w=>Math.max(w.scrollWidth-w.clientWidth,w.scrollHeight-w.clientHeight))).toBeLessThanOrEqual(1);
+        expect(await work.locator('header').evaluate(h=>h.scrollWidth-h.clientWidth)).toBeLessThanOrEqual(1);
+        expect((await work.boundingBox())!.height).toBeLessThanOrEqual(270);
+        const left=async(q:string)=>(await page.locator(q).boundingBox())!.x;
+        expect(await left('#work-pause')).toBeLessThan(await left('#work-round'));
+        if(job.id==='bento-by-bike')expect(await left('#work-pad button:last-child')).toBeLessThan(await left('#work-pad button:first-child'));
+      }
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
       await page.screenshot({path:info.outputPath(job.id+'.png')});
       for(let j=0;j<12;j++){
-        await workOrder(page,game.order,advance,isMobile);
+        await workOrder(page,game.order,advance,touch);
         expect(await page.locator('#work-marks').textContent(),job.displayName+' round '+(j+1)).toBe(2*j+2+' / 24');
         // The browser handles touch gestures on its own clock. Present the
         // final marks in real time so a swipe and the wage tap stay separate.
@@ -146,7 +186,9 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
     await hit('#work-secondary');
     await expect(page.locator('#work')).toBeHidden();
     await expect(page.locator('#labor-board')).toBeVisible();
+    if(n<9)await expect(page.locator('#labor-status')).toHaveText((n+1)+'/10 shifts');
   }
+  await touch?.detach();
   await expect(page.locator('#labor-limit')).toContainText('60 min remaining');
   await expect(page.locator('#labor-play')).toBeHidden();
   await page.reload();await enterResort(page);

@@ -177,9 +177,20 @@
               <label><input type="checkbox" id="work-assist"><span><b>Assist · full pay</b> <span id="work-help"></span></span></label>
               <label hidden><input type="checkbox" id="work-toggle"> Tap to start and stop pouring</label>
             </div>
+            <div id="work-access" hidden>
+              <label><input type="checkbox" id="work-left"> Left-handed controls</label>
+              <label>Shift text size
+                <select id="work-size">
+                  <option value="100">100%</option>
+                  <option value="125">125%</option>
+                  <option value="150">150%</option>
+                </select>
+              </label>
+            </div>
             <p id="work-note" role="status"></p>
             <div class="work-choices">
               <button type="button" id="work-primary"></button><button type="button" id="work-secondary">Back to board</button>
+              <button type="button" id="work-options" aria-controls="work-access">Options</button>
             </div>
           </div>
         </section>

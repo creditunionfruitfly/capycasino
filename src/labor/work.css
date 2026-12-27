@@ -1,7 +1,7 @@
 #work { --berry:#411e31; --butter:#ffce66; --sheet:#fff0cd; color:var(--sheet); background:var(--berry);
   padding:0; border:2px solid var(--butter); border-radius:10px; box-shadow:0 16px 50px #110a19ab;
   width:min(830px,calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 16px); box-sizing:border-box;
-  line-height:1.32; font-size:clamp(15px,1.8vw,18px); overscroll-behavior:contain; font-variant-numeric:tabular-nums }
+  line-height:1.32; --type:clamp(15px,1.8vw,18px); font-size:calc(var(--type) * var(--size,1)); overscroll-behavior:contain; font-variant-numeric:tabular-nums }
 #work::backdrop { background:#130e21dd }
 #work button { color:inherit; font-weight:750; border:1px solid #e9be89; border-radius:6px; background:#642e3e;
   min-height:44px; min-width:44px; cursor:pointer; padding:.4em .8em }
@@ -17,8 +17,9 @@
 #work-rail { font-weight:780; text-transform:uppercase; letter-spacing:.1em; font-size:.8em; color:var(--butter); margin:0 }
 #work h2 { font-size:clamp(30px,4.3vw,48px); line-height:1.1; margin:.15em 0 .25em }
 #work-copy { margin:.45em 0 }
-#work-settings label { min-height:44px; display:flex; align-items:center; gap:9px; cursor:pointer; font-size:.91em }
-#work-settings input { flex:none; margin:0; width:22px; height:22px; accent-color:#fbbb48 }
+#work-access label,#work-settings label { min-height:44px; display:flex; align-items:center; gap:9px; cursor:pointer; font-size:.91em }
+#work-size { margin-left:auto; min-height:44px; font:inherit; padding:0 12px; color:var(--berry); background:var(--sheet); border-radius:6px }
+#work-access input,#work-settings input { flex:none; margin:0; width:22px; height:22px; accent-color:#fbbb48 }
 #work-settings b { display:block; color:var(--butter) }
 #work-note { font-size:.91em; color:#ffe2aa; margin:.6em 0 }
 .work-choices { display:flex; gap:8px; margin-top:.85em; flex-wrap:wrap }
@@ -49,7 +50,7 @@
 #work-pad button:active { background:var(--sheet); color:var(--berry) }
 #work-readout { position:absolute; inset:0 auto auto 0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 @media(max-height:520px),(max-width:740px) {
-  #work { width:min(740px,calc(100vw - 12px)); max-height:calc(100dvh - 8px); font-size:14px }
+  #work { width:min(740px,calc(100vw - 12px)); max-height:calc(100dvh - 8px); --type:14px }
   #work-card { grid-template-columns:32% 1fr }
   .work-bill { padding:10px 14px }
   #work h2 { font-size:27px; margin:2px 0 }
@@ -70,4 +71,53 @@
   #work-bench header { font-size:13px }
   #work-goals span { padding-inline:2px }
   #work-caption { font-size:12px }
+}
+#work[data-left=true] #work-pause,#work[data-left=true][data-job=bento-by-bike] #work-pad button:last-child { order:-1 }
+#work[data-large=true] #work-bench { container-type:inline-size }
+#work[data-large=true] #work-bench header { font-size:inherit }
+#work[data-large=true] #work-line { display:grid; grid-template-columns:auto 1fr; grid-template-rows:1.22em 1.22em;
+  gap:0; line-height:1.15; padding-block:2px; min-height:0 }
+#work[data-large=true] #work-verb { display:inline }
+#work[data-large=true] #work-caption { grid-column:1/-1; margin:0; font-size:.9em }
+#work[data-large=true] #work-sheet { width:min(100%,calc(250dvh - 535px)); margin-inline:auto }
+#work[data-large=true] #work-pad button { min-height:max(48px,2.32em) }
+#work[data-large=true] #work-pause { padding:0 .28em }
+#work[data-large=true] .work-choices button { padding:.25em .45em }
+@media(max-height:520px),(max-width:740px) {
+  #work[data-large=true] #work-sheet { width:min(100%,calc(250dvh - 433px)) }
+  #work[data-large=true] #work-pad button { min-height:max(44px,2.3em) }
+  #work[data-large=true] #work-card { grid-template-columns:1fr }
+  #work[data-large=true] figure { display:none }
+}
+@container (max-width:880px) {
+  #work[data-large=true] #work-bench header { display:grid; grid-template-columns:auto auto 1fr auto;
+    grid-template-areas:'round clock goals pause' 'marks clock goals pause'; line-height:1; gap:0 5px; text-align:center }
+  #work[data-large=true][data-left=true] #work-bench header { grid-template-columns:auto 1fr auto auto;
+    grid-template-areas:'pause goals clock round' 'pause goals clock marks' }
+  #work-round { grid-area:round }
+  #work-marks { grid-area:marks; font-size:1em }
+  #work-round::before,#work-marks::after { content:none }
+  #work-time { grid-area:clock; font-size:1em; padding-inline:4px }
+  #work-goals { grid-area:goals; justify-content:center }
+  #work-goals span { padding:.2em }
+  #work-pause { grid-area:pause }
+}
+@container (max-width:520px) {
+  #work-goals span { padding:.15em 1px }
+  #work[data-large=true] #work-bench header { padding-inline:4px }
+  #work[data-large=true] #work-verb { display:none }
+  #work-request { grid-column:1/-1 }
+}
+@media(max-height:319px) and (min-width:460px) {
+  #work[data-view=playing] { width:min(calc(100vw - 4px),calc(250dvh - 45px)) }
+  #work[data-view=playing] #work-bench { display:grid; grid-template-columns:min(68%,calc(250dvh - 290px)) minmax(0,1fr); align-items:center }
+  #work-bench header,#work-progress,#work-pad { grid-column:1/-1 }
+  #work[data-large=true] #work-sheet { width:100% }
+  #work-line,#work[data-large=true] #work-line { display:flex; flex-direction:column; text-align:center; justify-content:center;
+    white-space:normal; padding:2px 5px; line-height:1.1; gap:4px }
+  #work[data-large=true] #work-verb,#work-verb { display:none }
+  #work-caption { overflow:visible; margin:0 }
+  .work-bill { padding:4px 9px; line-height:1.16 }
+  #work-primary { scroll-margin-block:6px }
+  #work-copy,#work-note,.work-choices { margin:3px 0 }
 }

@@ -79,6 +79,11 @@ export class PlayerRun {
     return new PlayerRun({ ...data, cashOut, bestScoreCents });
   }
 
+  get laborStreak(): number {
+    return this.#ticksSinceLabor() >= jobs.workLimit.cooldownMinutes * ticksPerMinute
+      ? 0 : this.#data.consecutiveLaborGigs;
+  }
+
   get laborCooldownTicks(): number {
     if (this.#data.consecutiveLaborGigs < jobs.workLimit.maxConsecutiveGigs) return 0;
     return Math.max(0, jobs.workLimit.cooldownMinutes * ticksPerMinute - this.#ticksSinceLabor());
@@ -93,8 +98,7 @@ export class PlayerRun {
     const attempt = Symbol();
     this.#laborAttempt = attempt;
     const start = this.#data.ticks;
-    const prior = this.#ticksSinceLabor() >= jobs.workLimit.cooldownMinutes * ticksPerMinute
-      ? 0 : this.#data.consecutiveLaborGigs;
+    const prior = this.laborStreak;
     const ready = () => this.#laborAttempt === attempt && !this.ended
       && this.#data.ticks - start >= jobs.shiftSeconds * PlayClock.hz;
     const stage = () => {

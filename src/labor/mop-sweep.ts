@@ -7,6 +7,8 @@ export class Mop extends Round {
   x=306;
   y:number;
   down=false;
+  steering=false;
+  get sweeping(){return !this.done&&(this.down||this.steering);}
   lifted=false;
   mat?:{x:number;y:number};
   sections:[Tile[],Tile[]];
@@ -44,6 +46,7 @@ export class Mop extends Round {
     if(input==='release'||input==='cancel'){
       if(this.down && input==='release')this.notify('mop-lift');
       this.down=false;
+      if(input==='cancel')this.steering=false;
     }
     if(typeof input!=='object'||!('gesture' in input))return;
     const {x,y}=input;
@@ -56,7 +59,9 @@ export class Mop extends Round {
     if(this.down)this.sweep(x,y);
   }
   protected update(d:Direction){
-    if(!d.x&&!d.y)return;
+    this.steering=!!(d.x||d.y);
+    if(!this.steering)return;
+    this.lifted=true;
     const speed=7/Math.hypot(d.x,d.y);
     this.sweep(this.x+d.x*speed,this.y+d.y*speed);
   }

@@ -26,7 +26,7 @@ export const guide:Record<JobId,Instructions>={
     assist:'Compare the sample beside the selected sock.'},
   'shelf-shuffle':{verb:'Shelve it!',goals:['Book 1','Book 2'],
     how:'Fit the return between a lower and a higher number. Tap a gap or use ← → and Space.',
-    assist:'Read the two neighboring numbers below the shelf.'},
+    assist:'Read both gap numbers below the shelf.'},
   'seedling-squad':{verb:'Water!',goals:['Pot 1','Pot 2'],
     how:'Hold the can or Space. Release inside the bracket on the gauge. Water both pots.',
     assist:'Water flows more slowly inside the bracket.'},
@@ -61,13 +61,21 @@ export function prompt(r:Order){
   if(r.done)return r.score===2?'Both marks!':r.score===1?'One mark':'No marks';
   switch(r.id){
     case 'griddle-stack':return (r.item===0?'Patty':'Topping')+' · lane '+(r.lanes[r.item]+1);
-    case 'bento-by-bike':return (r.marks[0]===undefined?'Cart in lane '+(r.cart+1)+' · ':'Ring at ')+awnings[r.doors[r.target]!]!;
+    case 'bento-by-bike':{
+      const destination=awnings[r.doors[r.target]!]!;
+      if(r.marks[0]===undefined)return 'Cart in lane '+(r.cart+1)+' · '+destination;
+      return (r.beside===r.target?'Ring now · ':'Ring at ')+destination;
+    }
     case 'mop-sweep':return r.lifted?'Clear the hatching':'Start on the mop';
     case 'stem-trim':return r.accepting&&Math.abs(r.distance)<=r.band?'Snip now!':'Watch the ribbon';
     case 'parcel-post':return 'Route · '+stamps[r.labels[i]!]!;
     case 'sock-hop':return 'Match · '+patterns[r.samples[i]!]!;
     case 'shelf-shuffle':return 'Return · '+r.rows[i]!.book;
-    case 'seedling-squad':return r.pouring?'Stop at '+(r.bands[i]!-r.radius)+'–'+(r.bands[i]!+r.radius):r.controls.toggle?'Tap to pour':'Hold to pour';
+    case 'seedling-squad':
+      if(!r.pouring)return r.controls.toggle?'Tap to pour':'Hold to pour';
+      if(Math.abs(r.distance)<=r.radius)return r.controls.toggle?'Stop now!':'Release now!';
+      if(r.distance>r.radius)return 'Past the band';
+      return 'Stop at '+(r.bands[i]!-r.radius)+'–'+(r.bands[i]!+r.radius);
   }
 }
 export function announce(r:Order){

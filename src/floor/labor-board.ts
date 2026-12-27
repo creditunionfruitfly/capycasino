@@ -33,8 +33,9 @@ export function bindLaborBoard(session:RunSession,audio:ResortAudio|undefined,re
     if(!chosen)return;
     name.textContent=chosen.displayName;
     prompt.textContent=chosen.prompt;
-    status.hidden=!play.hidden;
-    status.textContent=playable(chosen)?'On break':'Coming soon';
+    const count=session.current.laborStreak;
+    status.hidden=!play.hidden&&!count;
+    status.textContent=!playable(chosen)?'Coming soon':cooldown?'On break':count+'/'+maxConsecutiveGigs+' shifts';
   }
   play.onclick=async()=>{
     if(!chosen||!playable(chosen)||play.disabled||session.current.laborCooldownTicks)return;
