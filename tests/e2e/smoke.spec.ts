@@ -23,7 +23,12 @@ test.beforeAll(async ({ request, baseURL }) => {
 });
 
 test('boots the casino floor with no console errors', async ({ page, isMobile }, testInfo) => {
-  if (!isMobile) await page.setViewportSize(desktopCaptureViewport);
+  if (!isMobile) {
+    // On the CI SwiftShader runner, context setup and the PNG readback can
+    // consume 58 s alone. The game still has 30 s to report ready below.
+    test.setTimeout(120_000);
+    await page.setViewportSize(desktopCaptureViewport);
+  }
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
