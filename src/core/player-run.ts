@@ -3,7 +3,7 @@ import economy from '../../data/economy.json' with { type: 'json' };
 import heat from '../../data/heat.json' with { type: 'json' };
 import jobs from '../../data/jobs.json' with { type: 'json' };
 import type { StationLedger } from '../games/station-ledger.ts';
-import { compsAllowed, type Pit } from '../heat/watch.ts';
+import { compsAllowed, cool, observe, reconcileTerms, type Pit } from '../heat/watch.ts';
 import { PlayClock } from './clock.ts';
 
 export interface SaveData {
@@ -95,7 +95,7 @@ export class PlayerRun {
           live.heat = next.heat;
           live.coolingTicks = next.coolingTicks;
         }
-        if (live.pit && live.heat < heat.thresholds.backedOff) live.pit.flat = undefined;
+        reconcileTerms(live);
         return true;
       },
     };
@@ -177,8 +177,7 @@ export class PlayerRun {
     if (state.heat > 0 && !state.pit?.custody) {
       const rate = heat.cooling.perMinute * (inOnsen ? heat.cooling.onsenMultiplier : 1);
       const cooling = state.coolingTicks + (ticks - state.ticks) * rate;
-      state.heat = Math.max(0, state.heat - Math.floor(cooling / ticksPerMinute));
-      if (state.pit && state.heat < heat.thresholds.backedOff) state.pit.flat = undefined;
+      if (cooling >= ticksPerMinute) cool(state, Math.floor(cooling / ticksPerMinute));
       state.coolingTicks = state.heat === 0 ? 0 : cooling % ticksPerMinute;
     }
     state.ticks = ticks;
@@ -186,10 +185,7 @@ export class PlayerRun {
 
   applyHeatSignal(signal: keyof typeof heat.signals): void {
     if (this.ended) return;
-    const rule = heat.signals[signal];
-    const amount = 'heat' in rule ? rule.heat : rule.heatPerPass;
-    this.#data.heat = Math.min(maxHeat, this.#data.heat + amount);
-    this.#data.coolingTicks = 0;
+    observe(this.#data, signal, signal === 'slotScouting' || signal === 'swoop');
   }
 
   changeBalance(delta: number): boolean {
