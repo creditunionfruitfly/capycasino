@@ -2,8 +2,11 @@ import { BoxGeometry, CanvasTexture, Color, Float32BufferAttribute, Group, Insta
   MeshBasicMaterial, Object3D, PerspectiveCamera, PlaneGeometry, SRGBColorSpace, WebGLRenderTarget,
   type Scene, type Texture, type WebGLRenderer } from 'three';
 import { PlayClock } from '../core/clock.ts';
+import type { Point } from '../floor/seat-path.ts';
 
 export const roomLayer=1;
+export const benchFront=.305;
+interface Seat {position:Point;stand:number}
 type Paint=CanvasRenderingContext2D;
 function print(w:number,h:number,paint:(ctx:Paint)=>void) {
   const paper=document.createElement('canvas');paper.width=w;paper.height=h;
@@ -62,9 +65,10 @@ export function securityLens(scene:Scene) {
       c.beginPath();c.moveTo(x,y+(y<200?22:-22));c.lineTo(x,y);
       c.lineTo(x+(x<300?27:-27),y);c.stroke();
     }
-    c.fillStyle='#09211eb8';c.fillRect(32,27,193,29);
-    c.fillStyle='#fc8965';c.fillRect(43,37,9,9);
-    lettering(c,'CAM 03    WEST HALL',136,42,14,'#edfff7');
+    // Clear the left captions and the eye in the upper right on narrow screens.
+    c.fillStyle='#09211edd';c.fillRect(550,110,194,30);
+    c.fillStyle='#fc8965';c.fillRect(560,120,10,10);
+    lettering(c,'CAM 03    WEST HALL',655,125,15,'#edfff7',155);
   });
   const card=face(texture,1,1,0,0,0,true);
   card.renderOrder=10000;card.material.depthWrite=card.material.depthTest=false;
@@ -75,7 +79,31 @@ export function securityLens(scene:Scene) {
       card.position.copy(camera.position);card.quaternion.copy(camera.quaternion);
       card.translateZ(-depth);card.scale.set(h*camera.aspect,h,1);card.visible=true;
     },
+    hide(){card.visible=false;},
     dispose(){scene.remove(card);card.geometry.dispose();card.material.dispose();texture.dispose();},
+  };
+}
+
+// One batch for two cushion impressions and their softer shadows on the tiles.
+function contacts(root:Group){
+  const map=print(96,96,c=>{
+    const shade=c.createRadialGradient(48,48,0,48,48,48);
+    shade.addColorStop(0,'#1c100dbc');shade.addColorStop(.55,'#1c100d61');shade.addColorStop(1,'#1c100d00');
+    c.fillStyle=shade;c.fillRect(0,0,96,96);
+  }).texture;
+  const material=new MeshBasicMaterial({map,transparent:true,depthWrite:false});
+  const shadows=new InstancedMesh(new PlaneGeometry(1,1).rotateX(-Math.PI/2),material,4);
+  shadows.frustumCulled=false;root.add(shadows);
+  const pose=new Object3D();
+  function place(i:number,{position:[x,z],stand}:Seat){
+    const weight=Math.max(.001,1-stand);
+    pose.position.set(x-root.position.x,.600,benchFront-.16);
+    pose.scale.set(.99*weight,1,.31*weight);pose.updateMatrix();shadows.setMatrixAt(i,pose.matrix);
+    pose.position.set(x-root.position.x,.004,z-root.position.z+.14);
+    pose.scale.set(.88+.24*stand,1,.48+.24*stand);pose.updateMatrix();shadows.setMatrixAt(i+2,pose.matrix);
+  }
+  return (visitor:Seat,officer:Seat)=>{
+    place(0,visitor);place(1,officer);shadows.instanceMatrix.needsUpdate=true;
   };
 }
 
@@ -100,30 +128,31 @@ function office(){
     box(light,x,3.12,-.38,2.14,.085,.065);box(0xe5fff6,x,3.03,-.45,2.08,.038,.19);
   }
   // A padded bench with narrow vertical channels and brass piping.
+  const cushion=benchFront-.365;
   for(const x of [-1.61,0,1.61]){
-    box(ink,x,.19,.06,.17,.38,.73);box(steel,x,.045,.06,.24,.09,.82);
+    box(ink,x,.19,cushion-.08,.17,.38,.73);box(steel,x,.045,cushion-.08,.24,.09,.82);
   }
-  box(teal,0,.405,0,3.89,.18,.92);box(brass,0,.42,.466,3.87,.036,.016);
-  box(0x682e33,0,.95,-.36,3.83,.96,.20);box(brass,0,1.45,-.36,3.88,.045,.24);
+  box(teal,0,.405,cushion-.14,3.89,.18,.92);box(brass,0,.42,cushion+.326,3.87,.036,.016);
+  box(0x682e33,0,.95,cushion-.50,3.83,.96,.20);box(brass,0,1.45,cushion-.50,3.88,.045,.24);
   for(let i=-8;i<=8;i++){
     const x=.22*i;
-    box(i%2?0x8e3a39:0x963f3c,x,.98,-.214,.208,.836,.12);
-    box(0xa74c42,x,.542,.14,.214,.111,.73);
-    box(brass,x,1.327,-.144,.022,.024,.014);
+    box(i%2?0x8e3a39:0x963f3c,x,.98,cushion-.354,.208,.836,.12);
+    box(0xa74c42,x,.542,cushion,.214,.111,.73);
+    box(brass,x,1.327,cushion-.284,.022,.024,.014);
   }
   // Door and fluted trim on the same side as the actual lobby exit.
   box(ink,2.79,1.32,-.628,1.67,2.64,.23);box(teal,2.79,1.287,-.49,1.54,2.574,.09);
-  box(brass,2.79,1.72,-.437,1.03,1.06,.035);box(0xe4d8ab,2.79,1.72,-.411,.98,1,.036);
-  for(let i=0;i<7;i++)box(steel,2.79,1.32+i*.132,-.388,1.04,.038,.041);
+  box(brass,2.79,1.615,-.437,1.03,1.06,.035);box(0xe4d8ab,2.79,1.615,-.411,.98,1,.036);
+  for(let i=0;i<7;i++)box(steel,2.79,1.215+i*.132,-.388,1.04,.038,.041);
   box(brass,2.79,.93,-.397,1.35,.084,.087);box(steel,2.79,.18,-.43,1.37,.30,.058);
   const exit=print(320,80,c=>{c.fillStyle='#155446';c.fillRect(0,0,320,80);lettering(c,'EXIT  →',160,42,56,'#fff9ce');});
-  root.add(face(exit.texture,1.25,.312,2.79,2.85,-.55));
+  root.add(face(exit.texture,1.25,.28,2.79,2.34,-.42));
 
   // Monitors sit in real deep bezels above the metal filing drawers.
   for(const x of [-3.16,-1.77]){
-    box(ink,x,2.197,-.59,1.34,.89,.33);box(steel,x,2.20,-.39,1.30,.83,.09);
-    box(ink,x,2.206,-.332,1.25,.764,.055);
-    box(0x77ffd4,x+.524,1.859,-.294,.059,.026,.017);
+    box(ink,x,1.937,-.59,1.34,.89,.33);box(steel,x,1.94,-.39,1.30,.83,.09);
+    box(ink,x,1.946,-.332,1.25,.764,.055);
+    box(0x77ffd4,x+.524,1.599,-.294,.059,.026,.017);
   }
   box(teal,-2.91,.626,-.12,1.68,1.25,.96);box(ink,-2.91,1.237,-.11,1.76,.112,1.04);
   for(let i=0;i<3;i++){
@@ -167,31 +196,32 @@ function office(){
       if(i>=6)c.fillRect(214,90+i*14,i%2?129:149,6);
     }
   });
-  const paper=face(gazette.texture,.71,.426,.876,1.023,.685);paper.rotation.x=.22;root.add(paper);
-  return {root,clock,paper};
+  const paper=face(gazette.texture,.7,.43,.87,1.12,.865);paper.rotation.x=.22;root.add(paper);
+  return {root,clock,paper,shade:contacts(root)};
 }
 
 function screen(root:Group,x:number,at:[number,number,number],aim:[number,number,number]){
   const lens=new PerspectiveCamera(51,16/9,.1,29);
   lens.position.set(...at);lens.lookAt(...aim);lens.updateMatrixWorld();
   const target=new WebGLRenderTarget(224,126);
-  root.add(face(target.texture,1.173,.66,x,2.22,-.294));
+  root.add(face(target.texture,1.173,.66,x,1.96,-.294));
   return {lens,target};
 }
 
 export function securityRoom(scene:Scene,renderer:WebGLRenderer) {
-  const {root,clock,paper}=office();
+  const {root,clock,paper,shade}=office();
   const feeds=[screen(root,-3.16,[-1,3.64,12.61],[-4.2,1.08,9.17]),
     screen(root,-1.77,[.32,3.27,20.78],[-4.32,1.34,16.81])];
   root.traverse(o=>o.layers.set(roomLayer));scene.add(root);
   let last=-1,next=0,seconds=-1,due=false;
   const stats={feedFrames:0,feedCalls:0,feedTriangles:0,secondsLeft:0};
   return {stats,
-    prepare(ticks:number,remaining:number,reduced:boolean,releasing:boolean) {
+    prepare(ticks:number,remaining:number,reduced:boolean,releasing:boolean,visitor:Seat,officer:Seat) {
       const left=clockSeconds(remaining);
       if(left!==seconds){paintClock(clock.ctx,left);clock.texture.needsUpdate=true;seconds=left;}
       paper.visible=!releasing;
       paper.rotation.y=reduced?0:.038*Math.sin(ticks*.053);
+      shade(visitor,officer);
       stats.secondsLeft=left;stats.feedCalls=stats.feedTriangles=0;
       // Stagger actual floor views so only one camera can issue extra draws.
       due=stats.feedFrames<2 || ticks<last || ticks-last>=(reduced?15:4);
