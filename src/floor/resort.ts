@@ -174,7 +174,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     },
   });
   const inform=desk && attention(session,audio);
-  const report=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
+  const report:HTMLDialogElement|undefined=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
     input.reset();seating.clearPrompt();dirty=true;setPlaying(active());
     if(active())updateHud(session.current);
   });
