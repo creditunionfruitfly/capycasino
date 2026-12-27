@@ -7,17 +7,17 @@ function exclusive<T>(channel: string, operation: () => T | Promise<T>): Promise
 }
 
 // IndexedDB serializes its own read/write transactions. The local fallback needs
-// a cross-tab lock before it can change or replace recorded wagers or scores.
+// a cross-tab lock before it can change or replace recorded wagers, wages or scores.
 function requireWagerLock(previous:string|null,next:string) {
   if(globalThis.navigator?.locks)return;
   const recorded=(raw:string|null)=>{
     try {
       const run = JSON.parse(raw ?? 'null');
-      return run?.bestScoreCents != null || Object.keys(run?.wagers ?? {}).length > 0;
+      return run?.bestScoreCents != null || run?.lastLaborCompletionTick > 0 || Object.keys(run?.wagers ?? {}).length > 0;
     } catch {return false;}
   };
   if(recorded(previous)||recorded(next)){
-    const error=new Error('This browser needs IndexedDB or Web Locks to save wagers and scores across tabs.');
+    const error=new Error('This browser needs IndexedDB or Web Locks to save wagers, wages and scores across tabs.');
     error.name='WagerLockRequired';throw error;
   }
 }

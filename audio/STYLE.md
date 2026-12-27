@@ -12,7 +12,7 @@ Every scored location has four aligned performances. Heat 25 interjects a sparse
 
 The catalogue separates authored readiness from trigger availability. The menu and location themes follow the guest through the resort. Five settlement stingers follow the guest’s net return. Each Labor shift selects its own existing loop through the job’s music cue. Adaptive performances and the remaining event stingers have deferred triggers. `zoneCues` names every floor destination.
 
-A loss gets one subdued wooden tick. A push gets one bell. Positive results build from a brief mallet line to coins, vibes and bell tree, then a full brass tag with crowd applause. The jackpot crowd uses handclaps. Event integrations quantize stingers to the beat and choose wins by net result. The cash-out score is a two-bar closing button.
+A loss gets one subdued wooden tick. A push gets one bell. Positive results build from a brief mallet line to coins, vibes and bell tree, then a full brass tag with crowd applause. The jackpot crowd uses handclaps. Event integrations quantize stingers to the beat and choose wins by net result. The cashier plays a two-bar closing button once the new score has been saved. Reopening the Gazette leaves the stinger silent.
 
 ## Assets and mix
 

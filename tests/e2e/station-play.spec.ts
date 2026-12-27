@@ -91,7 +91,9 @@ test('video poker uses quarter chips and keeps the focused card through a hold a
   await expect(draw).toBeEnabled({timeout:30000});
   const card=await first.locator('canvas').getAttribute('aria-label');
   if(isMobile)await first.tap();else{await first.focus();await page.keyboard.press('Enter');}
-  await expect(first).toHaveAttribute('aria-pressed','true');
+  // The Hold is displayed after the wager is saved. SwiftShader can spend
+  // over five seconds between the tap and that next frame on a busy runner.
+  await expect(first).toHaveAttribute('aria-pressed','true',{timeout:30_000});
   await expect(draw).toBeEnabled({timeout:30000});
   if(!isMobile)await expect(first).toBeFocused();
   await page.screenshot({path:info.outputPath('video-poker-hold.png')});
