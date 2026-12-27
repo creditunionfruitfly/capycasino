@@ -34,6 +34,21 @@ it('describes every signal and only offers actions the current seat can take', (
   expect(ids({ ...seat, phase: 'host' })).toEqual(['leave']);
   for (const phase of ['surround', 'escort'] as const) expect(ids({ ...seat, phase })).toEqual([]);
 });
+it('gives each shift its own words for the cause of a backoff and Doze a second crossword', () => {
+  for (const boss of ['mrs-tusk', 'mr-marlowe'] as const) {
+    const report = { ...seat, phase: 'backoff', boss, heat: 75 } as const;
+    const variants = (['luck','edgeSortRequest','indexPlay','tableHopping','holeCard'] as const)
+      .map(signal => staffLine({ ...report, signal }).line);
+    expect(new Set(variants).size).toBe(variants.length);
+    const order = staffLine({ ...report, phase: 'surround', heat: 100, repeat: true });
+    expect(voiceLineTiming(order.id, order.line).durationMs).toBeLessThan(5000);
+    expect(staffLine({ ...seat, boss, signal: 'luck' }).line).not.toBe(staffLine({ ...seat, boss }).line);
+  }
+  expect(staffLine({ ...seat, phase: 'host', signal: 'swoop' }).line).toContain('warm');
+  expect(staffLine({ ...seat, phase: 'room', repeat: true }).line).toContain('Eight letters');
+  expect(staffLine({ ...seat, phase: 'release', repeat: true }).line).toContain('Patience');
+});
+
 it('keeps the last second visible and quotes the resulting wallet before a paid skip', () => {
   const cost = heat.timeOut.skipCost * 100;
   const room = { ...seat, phase: 'room', balanceCents: cost } as const;

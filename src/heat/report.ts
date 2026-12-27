@@ -4,6 +4,7 @@ import indices from '../../data/heat-indices.json' with {type:'json'};
 import {PlayClock} from '../core/clock.ts';
 import {ticksPerMinute} from '../core/player-run.ts';
 import type {RunSession} from '../main.ts';
+import {reportNotes} from './help.ts';
 import {readMeters} from './banks.ts';
 import {turnedBack} from './cards.ts';
 import type {HeatDesk} from './desk.ts';
@@ -16,7 +17,7 @@ const points=cfg.signals,levels=cfg.thresholds,cooling=cfg.cooling;
 const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('heat-'+id) as T;
 const ladder=[
   [levels.noticed,'Noticed','Earlier cuts. The boss follows you.'],
-  [levels.watched,'Watched','Raise and the dealer shuffles. Comps stop.'],
+  [levels.watched,'Watched','No entry mid-shoe. A raise starts a new shoe. Comps stop.'],
   [levels.backedOff,'Backed off','Flat bets only. Primrose clears the slots.'],
   [levels.surround,'Time out','Security escorts you off the floor.'],
 ] as const;
@@ -36,7 +37,8 @@ export function heatReport(session:RunSession,desk:HeatDesk,allowed:()=>boolean,
       </section>
       <section><h3>The ladder</h3><ol id="heat-ladder"></ol>
         <details><summary>Cooling off</summary><p id="heat-cooling"></p></details>
-        <details><summary>What the pit sees</summary><p id="heat-help"></p></details>
+        <details><summary id="heat-rules">What the pit sees</summary><ol id="heat-signals"></ol>
+          <p>The pit sees public play. Heat never changes a drawn result. Poker pots are exempt.</p></details>
       </section>
     </div>`;
   document.getElementById('resort')!.append(report);
@@ -48,9 +50,6 @@ export function heatReport(session:RunSession,desk:HeatDesk,allowed:()=>boolean,
   get('cooling').textContent='Lose '+cooling.perMinute+' Heat per quiet play minute, '+cooling.onsenMultiplier+
     '× as fast at the onsen. At a dealer table a tip removes '+cooling.tip+' once every '+cooling.tipEveryMinutes+
     ' minutes. Play a plain game such as keno or Big Six for '+cooling.plainGameMinutes+' minutes to lose another '+cooling.plainGame+'.';
-  get('help').textContent='The house sees your stakes, actions and route. Watching shoes, jumping tables, checking meters or acting on a flash can draw attention. A house win returning at least '+
-    points.luck.minMultiple+'× your total stake has a '+points.luck.chance*100+'% chance to draw '+points.luck.heat+
-    ' Heat. Poker pots are exempt. Heat never changes a drawn result.';
   function row(amount:string,text:string) {
     const li=document.createElement('li'),mark=document.createElement('b');
     mark.textContent=amount;li.append(mark,document.createTextNode(text));return li;
@@ -90,6 +89,8 @@ export function heatReport(session:RunSession,desk:HeatDesk,allowed:()=>boolean,
       if(stage?.[0]===value)item.setAttribute('aria-current','step');
       return item;
     }));
+    get('rules').textContent=s?'What the pit sees here':'What the pit sees';
+    get('signals').replaceChildren(...reportNotes(s).map(([n,t])=>row(n>0?'+'+n:String(n),t)));
     const history=g.pit?.history??[];
     get('record').replaceChildren(...history.map(item=>{
       const age=Math.floor((ticks-item.tick)/ticksPerMinute);
@@ -122,6 +123,7 @@ export function heatReport(session:RunSession,desk:HeatDesk,allowed:()=>boolean,
     if(!service.children.length)answer.textContent='No dealer or meter here.';
     else if(pending&&!answer.textContent)answer.textContent='Finish this hand before asking the dealer.';
   }
+  get('guide').hidden=get('hint').hidden=false;
   launch.hidden=false;
   launch.onclick=()=>{
     if(report.open || !allowed() || desk.waiting)return;

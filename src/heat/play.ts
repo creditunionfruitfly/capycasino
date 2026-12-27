@@ -59,11 +59,13 @@ export function flatOffer(g:SaveData,seat:Seat){
 export function warningReply(g:SaveData,seat:Seat|undefined,reply:'leave'|'flat'|'continue'){
   const p=g.pit;
   if(!p?.warning || p.custody)return false;
+  // A delayed house ticket can settle during poker. The player can
+  // acknowledge the floor warning without abandoning that pot.
   if(reply==='flat'){
     const cents=seat && flatOffer(g,seat);
     if(!seat || p.warning!=='backoff' || !cents)return false;
     p.flat={profile:seat.profile.id,cents};
-  }else if(reply==='continue' && seat && (p.warning==='backoff'||p.warning==='host'))return false;
+  }else if(reply==='continue' && seat && house(seat.profile) && (p.warning==='backoff'||p.warning==='host'))return false;
   p.warning=undefined;
   return true;
 }

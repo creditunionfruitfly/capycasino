@@ -118,11 +118,19 @@ export function observe(g:Guest,signal:Signal,slot=false){
   if(g.heat===levels.surround)startSurround(g);
   else if(warningAt(before,slot)!==warningAt(g.heat,slot))p.warning=warningAt(g.heat,slot);
 }
+// A house ticket can settle during a shift. If play has cooled the
+// guest past the threshold before they return, do not serve stale terms.
+export function reconcileTerms(g:Guest){
+  const p=g.pit;
+  if(!p || p.custody)return;
+  if(g.heat<levels.backedOff)p.flat=undefined;
+  if(p.warning && p.warning!==warningAt(g.heat,p.warning==='host'))p.warning=undefined;
+}
 export function cool(g:Guest,points:number){
   if(g.pit?.custody)return;
   g.heat=Math.max(0,g.heat-points);
   if(!g.heat)g.coolingTicks=0;
-  if(g.pit&&g.heat<levels.backedOff)g.pit.flat=undefined;
+  reconcileTerms(g);
 }
 export function tipWait(g:Guest){
   const last=g.pit?.tipsAt;

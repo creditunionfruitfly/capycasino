@@ -81,6 +81,22 @@ it('prevents cash-out and new work in custody, pauses cooling, and never re-bill
   expect(after.cashOut()?.data.cashOut?.scoreCents).toBe(before-100000);
 });
 
+it('retires an obsolete ticket warning when the guest cools before leaving a shift',()=>{
+  const run=new PlayerRun({...freshRun('shift-ticket'),name:'Cam',heat:50});
+  const shift=run.startLaborShift('bento-by-bike')!;
+  const ticket=run.stageObservation(g=>{observe(g,'luck');return true;})!;
+  ticket.apply();
+  expect(run.data.pit?.warning).toBe('backoff');
+  const receipt=run.stageObservation(()=>true)!;
+  run.advanceTo(ticksPerMinute,false);
+  receipt.apply();
+  expect(run.data.heat).toBe(74);
+  expect(run.data.pit?.history[0]?.signal).toBe('luck');
+  expect(run.data.pit?.warning).toBeUndefined();
+  shift.abandon();
+  expect(run.cashOut()).toBeDefined();
+});
+
 it('rejects future observations, fabricated custody orders and invalid samples',()=>{
   const run=admitted();
   surround(run);
