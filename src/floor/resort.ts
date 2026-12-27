@@ -1,3 +1,6 @@
+import heat from '../../data/heat.json' with {type:'json'};
+import {director} from '../heat/director.ts';
+import {heatScene} from '../heat/scene.ts';
 import {bankWalk} from '../heat/banks.ts';
 import {reels} from '../heat/play.ts';
 import {heatReport} from '../heat/report.ts';
@@ -133,7 +136,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   });
   const photoDialog=element<HTMLDialogElement>('postcard'),photoButton=element('open-postcard');
   let contextLost=false;
-  function active() { return !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  function active() { return !security?.open && floorOpen(); }
+  function floorOpen() { return !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden){talk.close();photo.close();}
@@ -152,6 +156,23 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     ray.setFromCamera(new Vector2(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2),camera);
     if (ray.ray.intersectPlane(floorPlane,hit)) return [hit.x,hit.z];
   },seating.pointer,seating.cancelApproach,()=>seating.approaching);
+  const surveillance=desk && heatScene(scene,renderer,camera,player,walker,staff,tier,
+    {...heat.scene,noticed:heat.thresholds.noticed},ranker);
+  const security=desk && director(session,desk,audio,reduce,{
+    freeze(){
+      input.reset();seating.clearPrompt();dirty=true;setPlaying(false);
+    },
+    stand:leaveSeat,
+    returnToFloor(){
+      walker.x=heat.scene.exitX;walker.z=heat.scene.exitZ;
+      walker.yaw=-Math.PI/2;walker.pitch=.18;walker.facing=Math.PI/2;
+      leaveSeat();findZone();
+    },
+    refresh(){
+      input.reset();dirty=true;game.flatStake();updateHud(session.current);setPlaying(active());
+      if(active())(seating.mounted?element('leave-seat'):canvas).focus({preventScroll:true});
+    },
+  });
   const inform=desk && attention(session,audio);
   const report=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
     input.reset();seating.clearPrompt();dirty=true;setPlaying(active());
@@ -348,7 +369,9 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
     if(labor.workshop){labor.workshop.paint();return;}
-    if (!active() && !dirty && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
+    const cue=security?.frame(floorOpen(),game.ready);
+    if(security?.open)setPlaying(security.running);
+    if (!active() && !security?.running && !dirty && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
     if (cage.dialog.open) {
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if (!session.current.data.cashOut && w>=760 && w>h) camera.setViewOffset(w,h,w*.23,0,w,h);
@@ -373,9 +396,11 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       player.rotation.y = facingFrom + (walker.facing-facingFrom) * blend;
       camera.position.lerpVectors(cameraFrom,cameraAt,blend); camera.quaternion.slerpQuaternions(angleFrom,angleAt,blend);
     }
+    surveillance?.frame(cue,session.current.data.ticks,reduce.checked);
     camera.updateMatrixWorld();
     staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics,traffic?.poses(seating.stationId));
-    talk.update(staff?.poses??[],walker.x,walker.z,!seating.mounted&&!seating.approaching);
+    surveillance?.live();
+    talk.update(staff?.poses??[],walker.x,walker.z,!security?.open&&!seating.mounted&&!seating.approaching);
     showRooms?.(camera.position);
     shadow.update(player.position,player.rotation.y,staff?.poses);
     vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips,staff?.smokeRings);
@@ -394,14 +419,26 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics) {
       samples.push(frameMs); if (samples.length > 120) samples.shift();
       document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
-        ...seating.info,ultra:lighting.stats,textures:renderer.info.memory.textures,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(shadow.mesh.count?1:0)+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+shadow.mesh.count*2+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        ...seating.info,heatScene:surveillance?.stats,ultra:lighting.stats,textures:renderer.info.memory.textures,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(shadow.mesh.count?1:0)+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+shadow.mesh.count*2+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
         frameMs, meanFrameMs:samples.reduce((a,b)=>a+b,0)/samples.length });
     }
+    surveillance?.restore();
   });
   return (dt: number) => {
     if(labor.workshop){
       labor.workshop.step();
       game.step(session.current.data.ticks);
+      return;
+    }
+    if(security?.open){
+      if(security.running && floorOpen()){
+        // Keep the floor on the monitors alive and settle reserved tickets.
+        // No input, movement, new wagers or normal seat bonuses in custody.
+        seconds+=dt;
+        game.step(session.current.data.ticks);
+        void traffic?.step(seating.stationId).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});
+        stage.step(session.current.data.ticks,reduce.checked);
+      }
       return;
     }
     if (!active()) return;
