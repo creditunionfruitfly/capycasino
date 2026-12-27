@@ -162,7 +162,10 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
       let requested=0;
       for(const {p,d} of visible) {
         const role=roleOf(p.appearance), def=manifest.appearances[p.appearance], scale=def?.scale??1;
-        if((d<=12**2 || p.actor===selected) && requested<nearLimit) {
+        // A 224-pixel surveillance feed uses the live crowd batches, not a
+        // fresh set of individual rig mixers each time the camera switches.
+        const monitor=shot?.feed&&!shot.marks.has(p.actor);
+        if(!monitor && (d<=12**2 || p.actor===selected) && requested<nearLimit) {
           requested++;
           const lod=tier==='desktop' && d<6**2 ? 0 : 1;
           const file=role==='bird'?manifest.bird:def!.lods[lod]!;
