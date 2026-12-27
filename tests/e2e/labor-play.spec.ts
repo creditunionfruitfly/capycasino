@@ -98,14 +98,18 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('?stats=1&flags=labor&tier=low');await enterResort(page);
-  const hit=(q:string)=>isMobile?page.locator(q).tap({force:true}):page.locator(q).click({force:true});
+  // Let the browser present each menu before tapping it. A forced tap can
+  // arrive while the previous shift is still displaying its saving screen.
+  const hit=(q:string)=>isMobile?page.locator(q).tap():page.locator(q).click();
   await hit('#floor-labor');
   await advance(0);
   const first=await ticks(page);
   for(let n=0;n<10;n++){
     const idx=n<8?n:n-4,job=catalog.jobs[idx]!;
     const game=shift(job.id as JobId,seed,first+3600*n,{assist:isMobile,toggle:isMobile},()=>{});
-    await hit('#labor-gigs button:nth-child('+(idx+1)+')');
+    const tile='#labor-gigs button:nth-child('+(idx+1)+')';
+    await hit(tile);
+    await expect(page.locator(tile)).toHaveAttribute('aria-pressed','true');
     await hit('#labor-play');
     await expect(page.locator('#work-title')).toHaveText(job.displayName);
     if(isMobile){
@@ -135,7 +139,10 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
       balanceCents:(100000+earned)*100,lastLaborCompletionTick:expected,consecutiveLaborGigs:n+1
     });
     if(n===9)await page.screenshot({path:info.outputPath('tenth-shift.png')});
+    await expect(page.locator('#work-secondary')).toBeEnabled();
     await hit('#work-secondary');
+    await expect(page.locator('#work')).toBeHidden();
+    await expect(page.locator('#labor-board')).toBeVisible();
   }
   await expect(page.locator('#labor-limit')).toContainText('60 min remaining');
   await expect(page.locator('#labor-play')).toBeHidden();
