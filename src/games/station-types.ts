@@ -1,4 +1,5 @@
 import type { Rng } from '../core/rng.ts';
+import type { CardPolicy } from '../heat/shoes.ts';
 
 export type Json = string | number | boolean | null | JsonObject | Json[];
 export interface JsonObject { [key: string]: Json }
@@ -47,6 +48,7 @@ export interface StationRound {
   grossCents?: number;
 }
 export interface StationState {
+  cardPolicy?: CardPolicy;
   tick?: number;
   runSeed?: string;
   selection?: string[];
