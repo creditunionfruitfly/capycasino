@@ -1,4 +1,6 @@
 import { createRng } from '../core/rng.ts';
+import {keepFlash,readFlash} from '../heat/flash.ts';
+import {newShoe, recordCards, shoeRead, type CardPolicy} from '../heat/shoes.ts';
 import type { GameAdapter, SpotStake, StationRound, StationState, TableProfile } from './station-types.ts';
 
 export type StationLedger = Record<string, StationState>;
@@ -55,9 +57,13 @@ export function validLedger(value:unknown): value is StationLedger {
   });
 }
 
+export function stationRng(seed:string,station:string,id:number,step:number) {
+  return createRng(seed).fork('station:'+station).fork('round:'+id).fork('step:'+step);
+}
+
 /** All variables used for the draw, reservation and award change in a single save revision. */
 export function wagerTransition(seed:string, balanceCents:number, ledger:StationLedger, cmd:WagerCommand,
-  profile:TableProfile, adapter:GameAdapter, tick=0) {
+  profile:TableProfile, adapter:GameAdapter, tick=0, policy?:CardPolicy) {
   if (!stationId(cmd.station) || cmd.station === 'floor-meters') throw Error('Unknown station.');
   if (profile.id && profile.id !== cmd.profileId) throw Error('The posted rules changed.');
   const station: StationState = ledger[cmd.station] ?? {sequence:0,memory:{}};
@@ -81,9 +87,14 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
   const step = decision ? previous!.step+1 : 0;
   const reserve = decision && !cmd.spots ? 0 : cmd.stakeCents;
   if (reserve > balanceCents) throw Error('Insufficient CB$.');
-  const rng = createRng(seed).fork('station:'+cmd.station).fork('round:'+id).fork('step:'+step);
+  const rng = stationRng(seed,cmd.station,id,step);
   // Adapters may update private shoe or meter arrays. Their work stays isolated until the save succeeds.
   const working = structuredClone(station);
+  if(policy && !decision && !cmd.station.startsWith('npc-')){
+    if(shoeRead(ledger,cmd.station,profile,tick,policy)?.locked)throw Error('Wait for the dealer to finish this hand.');
+    working.cardPolicy=policy;
+    if(newShoe(profile,working.memory,policy))delete working.memory.shoe;
+  }
   if (cmd.sideBets && Object.keys(cmd.sideBets).length) {
     const invalid=Object.entries(cmd.sideBets).some(([name,v])=>{
       const limit=profile.sideBets?.[name];
@@ -96,8 +107,9 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
   working.spots=cmd.spots?.map(s=>({...s}));
   working.tick = tick; working.runSeed = seed; working.selection = cmd.selection?.slice();
   working.shared = structuredClone(ledger['floor-meters']?.memory ?? {});
-  const result = decision ? adapter.act!(profile,working.round!,cmd.action!,rng,working)
+  const result = decision ? readFlash(profile,working.round!,cmd.action!)??adapter.act!(profile,working.round!,cmd.action!,rng,working)
     : adapter.start(profile,cmd.bet,reserve,rng,working);
+  keepFlash(profile,result,rng,!!working.cardPolicy?.careless,previous,cmd.action);
   const extra = result.extraStakeCents ?? 0;
   if (!cents(extra) || reserve + extra > balanceCents) throw Error('Insufficient CB$.');
   const gross = result.grossCents;
@@ -110,6 +122,7 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
     pieces:result.pieces,actions:result.actions ?? [],privateState:result.privateState ?? {},
     ...(gross === undefined ? {} : {grossCents:gross})};
   const updated = {sequence:id,memory:result.state ?? working.memory,round};
+  recordCards(profile,updated.memory,round.pieces,decision?previous!.pieces:undefined);
   if (!validLedger({[cmd.station]:updated})) throw Error('Invalid game state.');
   const wagers = {...ledger,[cmd.station]:updated};
   if (result.shared) wagers['floor-meters'] = {sequence:0,memory:result.shared};
