@@ -1,7 +1,8 @@
 import { Group, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { expect, it } from 'vitest';
 import { Walker } from '../../src/floor/navigation.ts';
-import { heatScene } from '../../src/heat/scene.ts';
+import { benchPose, heatScene } from '../../src/heat/scene.ts';
+import { benchFront } from '../../src/heat/security.ts';
 import { LightRanker } from '../../src/render/lights.ts';
 
 function stage() {
@@ -54,4 +55,40 @@ it('shows the assembled group immediately with reduced motion and after converge
     view.restore();
     expect([walker.x,walker.z]).toEqual([0,0]);
   }
+});
+
+it('preserves the floor yaw even after a half turn and resets inherited rolls for the next shot',()=>{
+  const {view,player}=stage();
+  player.rotation.set(0,Math.PI,0);
+  view.frame({phase:'surround',heat:100},100,true);
+  view.restore();
+  expect(player.rotation.toArray().slice(0,3)).toEqual([0,Math.PI,0]);
+  // The equivalent quaternion can be decomposed into these Euler angles.
+  player.rotation.set(Math.PI,0,Math.PI);
+  view.frame({phase:'surround',heat:100},101,true);
+  expect([player.rotation.x,player.rotation.z]).toEqual([0,0]);
+  view.restore();
+  expect(player.rotation.toArray().slice(0,3)).toEqual([Math.PI,0,Math.PI]);
+});
+
+it('faces the room and clears the front piping before the guest and Doze turn to leave',()=>{
+  const sitting=benchPose(3,false,false);
+  expect(sitting.visitor.yaw).toBeGreaterThan(0);
+  expect(Math.cos(sitting.visitor.yaw)).toBeGreaterThan(.95);
+  const start=benchPose(0,true,false);
+  expect(start.visitor).toEqual(sitting.visitor);
+  expect(start.officer).toEqual(sitting.officer);
+  for(const role of ['visitor','officer'] as const){
+    const seated=sitting[role],front=14.1+benchFront;
+    // Both knees, including the nearer one after yaw. The authored -77°
+    // thigh rotation follows a 6 cm hip retreat on an 18 cm leg.
+    const knee=.18*Math.sin(77*Math.PI/180)-.06;
+    const near=seated.position[1]+knee*Math.cos(seated.yaw)-.18*Math.abs(Math.sin(seated.yaw));
+    expect(near).toBeGreaterThan(front+.12);
+    const rising=benchPose(.34,true,false)[role];
+    expect(rising.position[1]).toBeGreaterThan(front+.25);
+    expect(rising.height).toBeLessThan(seated.height);
+    expect(benchPose(52/30,true,false)[role]).toEqual(benchPose(0,true,true)[role]);
+  }
+  expect(benchPose(52/30,true,false).upright).toBe(true);
 });
