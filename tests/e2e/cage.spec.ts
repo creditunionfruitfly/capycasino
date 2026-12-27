@@ -75,27 +75,38 @@ test('walks to a teller, cancels, closes a daily run and registers again without
   await expect(page.locator('#cashier-confirm')).toBeEnabled();
 });
 
-for (const [station, profileId, desk] of [['table--7.15_-18.4','vip-shoe-blackjack','vip'], ['keno-booth','keno','main']] as const) {
+for (const [station, profileId, desk] of [
+  ['table--7.15_-18.4','vip-shoe-blackjack','vip'], ['keno-booth','keno','main'],
+  ['bank--43.55_19.1-9','jacks-or-better','main'],
+] as const) {
   test('returns the guest to the original '+profileId+' wager before closing', async ({page,isMobile}, info) => {
     test.skip(isMobile, 'The daily run covers landscape touch.');
     test.setTimeout(180000);
     await page.setViewportSize(desktopCaptureViewport);
     await nearWindow(page,desk);
     const p = resolveProfile(profileId)!, run = { ...freshRun('cashier'), name:'Pepper' };
-    const {wagers,balanceCents} = wagerTransition(run.seed,run.balanceCents,{}, {station,profileId,sequence:0,step:0,
-      stakeCents:p.minCents,bet:p.bets[0]!,selection:['10']}, p, adapterFor(p)!);
+    const command={station,profileId,sequence:0,step:0,stakeCents:p.minCents,bet:p.bets[0]!,selection:['10']};
+    const open=wagerTransition(run.seed,run.balanceCents,{},command,p,adapterFor(p)!);
+    const poker=profileId==='jacks-or-better';
+    const {wagers,balanceCents}=poker?wagerTransition(run.seed,open.balanceCents,open.wagers,
+      {...command,sequence:1,action:'Hold 1'},p,adapterFor(p)!):open;
     const key = await seedSave(page,{...run,schemaVersion:4,balanceCents,wagers});
     await page.goto(flags+'&tier=low&seed=cashier');
     await enterResort(page);
     await page.locator('#sit-prompt').click();
     await expect(page.locator('#cashier-confirm')).toBeHidden();
-    await expect(page.locator('#cashier-pending')).toContainText(desk==='vip'?'Stand':'of play');
+    await expect(page.locator('#cashier-pending')).toContainText(poker?'held cards, then choose Draw':desk==='vip'?'Stand':'of play');
     const ticks = await page.locator('body').getAttribute('data-play-ticks');
     await page.screenshot({path:info.outputPath('open-'+profileId+'.png')});
     expect(await page.locator('body').getAttribute('data-play-ticks')).toBe(ticks);
     await page.getByRole('button',{name:'Return to '+p.title}).click();
     await expect(page.locator('#station-receipt')).toContainText('In play',{timeout:90000});
     expect((await saved(page,key)).wagers[station]).toEqual(wagers[station]);
+    if (poker) {
+      await expect(page.locator('[data-card-index="1"]')).toHaveAttribute('aria-pressed','true');
+      await page.getByRole('button',{name:'Draw',exact:true}).click();
+      await expect(page.locator('#station-receipt')).toContainText('Gross');
+    }
     if (desk==='main') return;
     await page.getByRole('button',{name:'Stand',exact:true}).click();
     await expect(page.locator('#station-receipt')).toContainText('Gross');

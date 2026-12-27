@@ -42,6 +42,8 @@ function nextStep({ actions, dueTick }: ReturnType<typeof pendingWagers>[number]
   if (actions.includes('Cash out')) return 'Cash out your stack at the table first.';
   if (actions.includes('Roll')) return 'Roll until all working bets settle.';
   if (actions.includes('Next hand')) return 'Play the next tournament hand.';
+  if (actions.includes('Draw') && actions.some(action => /^(Hold|Release) \d+$/.test(action)))
+    return 'Check the held cards, then choose Draw.';
   return 'Finish your hand · '+actions.slice(0,3).join(' / ');
 }
 
