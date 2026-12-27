@@ -22,14 +22,18 @@ function audible(buffer: AudioBuffer) {
   expect(peak).toBeLessThan(.75);
 }
 
-it('times the two floor voices to the recorded cast, punctuation and complete transcript', () => {
-  for (const id of ['primrose', 'officer-doze'] as const) {
+it('times the staff voices to the recorded cast, punctuation and complete transcript', () => {
+  for (const id of ['primrose', 'officer-doze', 'dealer'] as const) {
     const speaker = heatVoices[id], sheet = speaker.generate(context);
     expect(voiceSpeaker(id)?.caption).toContain(speaker.name);
     expect(sheet.length).toBe(cast.frames.reduce((a, b) => a + b, 0));
-    for (const line of Object.values(lines[id])) {
+    for (const line of id === 'dealer' ? ['Checks play.'] : Object.values(lines[id])) {
       const timing = voiceLineTiming(id, line);
       expect(timing.reveals.at(-1)?.end).toBe(line.length);
+      if (id === 'dealer') {
+        expect(timing.durationMs).toBeLessThan(700);
+        expect(timing.reveals.map(mark => mark.end)).toEqual([3, 7, 12]);
+      }
       const rendered = renderVoiceLine(context, sheet, timing);
       expect(Math.abs(rendered.duration * 1000 - timing.durationMs)).toBeLessThan(.05);
       audible(rendered);
