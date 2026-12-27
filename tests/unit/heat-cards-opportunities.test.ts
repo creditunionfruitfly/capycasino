@@ -107,8 +107,34 @@ it('offers only real closed dealer cards, keeping the Pai Gow editor and follow-
     expect(finish.balanceCents).toBe(ordinary.balanceCents);
     expect(finish.round.pieces).toEqual(ordinary.round.pieces);
   }
-  for(const id of ['open-pai-gow','let-it-soak','pantanal-stud','capy-war','salon-baccarat'])
+  for(const id of ['open-pai-gow','capy-war','salon-baccarat'])
     expect(play(id,{},careless).round.actions).not.toContain(read);
+});
+
+it('shows only the first reserved community card on a stud flash and prices one real decision',()=>{
+  for(const id of ['let-it-soak','pantanal-stud']){
+    const hand=play(id,{},careless);
+    const card=(hand.round.privateState.board as number[])[0]!;
+    expect(hand.round.actions).toContain(read);
+    expect(shown(hand,'Board 1')).toBeUndefined();
+    const visible=act(JSON.parse(JSON.stringify(hand)),read);
+    expect(visible.balanceCents).toBe(hand.balanceCents);
+    expect(shown(visible,'Board 1')).toBe(cardGlyph(card));
+    expect(shown(visible,'Board 2')).toBeUndefined();
+    const action=id==='let-it-soak'?'Let ride':'Raise 1×';
+    expect(signal(visible,action)).toBe(true);
+    let ordinary=act(hand,action),used=act(visible,action);
+    expect(used.round.pieces).toEqual(ordinary.round.pieces);
+    expect(used.round.actions).not.toContain(read);
+    expect(signal(used,action)).toBe(false);
+    while(used.round.grossCents===undefined){
+      used=act(used,action);
+      ordinary=act(ordinary,action);
+    }
+    expect(used.round.pieces).toEqual(ordinary.round.pieces);
+    expect(used.balanceCents).toBe(ordinary.balanceCents);
+    expect(used.round.stakeCents).toBe(ordinary.round.stakeCents);
+  }
 });
 
 it('turns the real first Player back before a VIP stake, including watched raises and fresh shoes',()=>{
