@@ -101,7 +101,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   reduce.checked = clockPreference.matches;
   clockPreference.onchange = e => { reduce.checked = e.matches; };
   const guide = element<HTMLDialogElement>('guide');
-  const labor = bindLaborBoard(), laborButton = element<HTMLButtonElement>('floor-labor');
+  const labor = bindLaborBoard(session,audio,reduce,on=>setPlaying(on&&!contextLost&&rotate.hidden===true)), laborButton = element<HTMLButtonElement>('floor-labor');
   const arrival = element('arrival'), hud = element('floor-hud'), enter = element<HTMLButtonElement>('enter');
   const rotate = element('rotate'), welcome = element<HTMLDialogElement>('welcome');
   const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
@@ -128,7 +128,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden){talk.close();photo.close();}
-    if (!rotate.hidden && labor.dialog.open) { labor.dialog.close(); element('rotate-return').focus(); }
+    labor.environment(!rotate.hidden,contextLost);
+    if (!rotate.hidden && labor.dialog.open&&!labor.workshop) { labor.dialog.close(); element('rotate-return').focus(); }
     input.reset(); seating.clearPrompt(); setPlaying(active());
   }
   portrait.addEventListener('change',orientation);
@@ -190,10 +191,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   }
   photoButton.onclick=openPhoto;
   canvas.addEventListener('webglcontextlost',()=>{
-    contextLost=true; photo.close(); input.reset(); setPlaying(false);
+    contextLost=true; labor.environment(!rotate.hidden,true); photo.close(); input.reset(); setPlaying(false);
   });
   canvas.addEventListener('webglcontextrestored',()=>{
-    contextLost=false; dirty=true; setPlaying(active());
+    contextLost=false; labor.environment(!rotate.hidden,false); dirty=true; setPlaying(active());
   });
   function titleView() {
     if (labor.dialog.open) labor.dialog.close();
@@ -243,7 +244,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   laborButton.onclick = () => {
     if (!active()) return;
     input.reset(); seating.clearPrompt(); setPlaying(false);
-    labor.open(session.current.laborCooldownTicks);
+    labor.open();
   };
   labor.dialog.onclose = () => {
     setPlaying(active());
@@ -332,6 +333,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics && audio) document.body.dataset.audioStats = JSON.stringify(audio.getPlaybackState());
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
+    if(labor.workshop){labor.workshop.paint();return;}
     if (!active() && !dirty && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
     if (cage.dialog.open) {
       const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -382,6 +384,11 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     }
   });
   return (dt: number) => {
+    if(labor.workshop){
+      labor.workshop.step();
+      game.step(session.current.data.ticks);
+      return;
+    }
     if (!active()) return;
     cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); camera.position.copy(cameraAt); camera.quaternion.copy(angleAt);
     playerFrom.set(walker.x,seating.playerY,walker.z); facingFrom = walker.facing;

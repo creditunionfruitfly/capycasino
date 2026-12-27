@@ -25,6 +25,7 @@ const listenTest = import.meta.env.DEV && !lightTest && query.has('listen') &&
   flags.includes('listen') && flags.includes('audio');
 const resort = document.querySelector<HTMLElement>('#resort')!;
 let playing = false;
+let resetFrame=()=>{};
 let interpolation = 1;
 let advanceFrame = (_time: number): void => { void _time; };
 let stepScene: (dt: number) => boolean | void = () => {};
@@ -55,6 +56,7 @@ async function startEngine() {
     try { return await operation(); } finally { release(); }
   }
   let previous: number | undefined;
+  resetFrame=()=>{previous=undefined;clock.resetFrame();};
   body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
   body.dataset.saveStatus = loaded.status;
   const notice = document.getElementById('save-notice')!;
@@ -203,7 +205,7 @@ if (listenTest) {
       }, true);
     }
     void Promise.all([import('./floor/resort.ts'), clockReady]).then(async ([{ mountResort }, session]) => {
-      stepScene = await mountResort(canvas, tier, audio, storage!, buildInfo.channel, session!, time => { advanceFrame(time); return interpolation; }, state => { playing = state; }, ready);
+      stepScene = await mountResort(canvas, tier, audio, storage!, buildInfo.channel, session!, time => { advanceFrame(time); return interpolation; }, state => { if(playing!==state)resetFrame(); playing = state; }, ready);
     }).catch(() => {
       const error = document.querySelector<HTMLElement>('#floor-error')!;
       error.textContent = 'The resort could not load. Reload to try again.';
