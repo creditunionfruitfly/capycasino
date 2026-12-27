@@ -17,7 +17,11 @@ it('enables the posted floor games and sets valid limits and edges', () => {
   const offered = games.games.map(game => game.flag);
   expect(new Set(offered).size).toBe(26);
   const enabled = flags.flags.filter(flag => flag.enabled).map(flag => flag.id).sort();
-  expect(enabled).toEqual([...offered, 'audio', 'floor', 'resort-cast'].sort());
+  const labor=['griddle-stack','bento-by-bike','mop-sweep','stem-trim',
+    'parcel-post','sock-hop','shelf-shuffle','seedling-squad'];
+  expect(jobs.jobs.map(job=>job.id)).toEqual(labor);
+  expect(jobs.jobs.every(job=>job.status==='playable')).toBe(true);
+  expect(enabled).toEqual([...offered,'audio','floor','resort-cast','cash-out','labor',...labor].sort());
   for (const { limits, targetEdge } of games.games) {
     expect(limits.min).toBeGreaterThan(0);
     expect(limits.max).toBeGreaterThanOrEqual(limits.min);
