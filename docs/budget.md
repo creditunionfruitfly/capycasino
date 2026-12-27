@@ -54,3 +54,9 @@ and Composer. M4-2 covers all eight shifts within the planned M4 share
 of 15%. M1-25 and M1-26 cover the cashier and west concourse as separate
 Week A carryover. Measured session usage is unavailable. No allocation
 or performance budget changed.
+
+The 27 December Week B Heat pass uses GPT-6 across Master, Engine, Artist
+and Composer. M2-2 covers public observations, the nine signals, the
+staff response, security room, saved release and GitHub verification.
+It is M2 carryover. The session did not report a metered share. The
+planned Week B allocations and hardware budgets are unchanged.

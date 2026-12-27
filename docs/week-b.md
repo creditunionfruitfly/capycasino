@@ -1,8 +1,8 @@
 # Week B handoff
 
-**Week B opens with the full [shift arcade](tasks/M4-2.md), [cash-out](tasks/M1-25.md)
-and [west concourse](tasks/M1-26.md).** Start the next engineering pass with
-M2 Heat signals and the M3 debt ledger. The floor already offers 26 game
+**Week B now includes the [shift arcade](tasks/M4-2.md), [cash-out](tasks/M1-25.md),
+[west concourse](tasks/M1-26.md) and [Heat encounters](tasks/M2-2.md).**
+Next comes the M3 debt ledger and enforcer encounters. The floor offers 26 game
 families. M5 and M6 can focus on verification, specific gaps and comps.
 M0 is the only frozen milestone. M1–M3 still need acceptance.
 
@@ -55,11 +55,11 @@ counts exclude this reserve pass and any later changes.
 | --- | --- | --- |
 | M0 · #5–10 | Engine, RNG, math, assets, audio, light test and [snapshot](https://github.com/creditunionfruitfly/capycasino/releases/tag/v0.0.0) | Keep the frozen channel isolated. |
 | M1 · #11–28, #31–36 | Mapped resort, walking, seats, cast, springs, seeds, saves, HUD, blackjack, single-zero roulette, two cashier windows, Gazette and local high score | Finish the cosmetic chooser. Check live daily seed and save continuity on real devices before freezing M1. |
-| M2 · #37–51, #60–61 | Atomic wagers, slots, video poker, progressive and persistence meters, NPC wagers, receipts, four-color cards, chip drafts, idle cabinet art, conversation and speech | Connect blackjack and slot signals to Heat, responses, surround, escort, time-out and release. Prove no drawn outcome changes. No M2 tag. |
+| M2 · #37–51, #60–61, [M2-2](tasks/M2-2.md) | Atomic wagers, video poker, meters, NPC play, receipts, Heat signals, staff scenes, escort, timed and paid release | Check sustained frame time, memory, the sound mix and touch reach on physical phones before tagging M2. |
 | M3 · #31–36 and #60 | Booths, cast, conversations, strike counter, loss calculation and poker hand scoring | Build the spot and repayment ledger, active-play vig and juice timers, scheduled encounters, Nerve battles with tells, AI and items, and the three-loss ending. No M3 tag. |
 | M4 · [Shift work](tasks/M4-2.md) | Eight full shifts, rank and wage, assists, captions, resumable pause, cooldown and saved return to play | Check touch reach and the final mix on physical devices. Freeze only after earlier milestones pass. |
 | M5 · #37–49, #60–61 | Roulette variants, both craps games, baccarat, blackjack variants, carnival games, shared draws, physical pieces, chips, rules cards and math tests | Reconcile each profile, optional bet, decision and pay table with data and independent math. Check understandable loss rates, risk basis and machine hit frequency in the cards. |
-| M6 · #39–49, #51, #60 | Money Wheel, Sic Bo, timed keno, race and sports tickets, cash poker, mixed games and tournaments | Verify linked receipts, rake, promotions and tournament timing across reloads. Add the comp ledger, drinks, buffet and spa benefits, and Heat cutoff. |
+| M6 · #39–49, #51, #60 | Money Wheel, Sic Bo, timed keno, race and sports tickets, cash poker, mixed games and tournaments | Verify linked receipts, rake, promotions and tournament timing across reloads. Add the comp ledger, drinks, buffet and spa benefits. Use the same Heat 50 cutoff as tea. |
 | M7 | Tier routing, reduced motion, four-color deck, captions, volumes, smoke and performance tools | Test physical phones, accessibility and orientation, session reminders, final mix, ratings and release candidate. Schedule seasonal Yuzu Night separately. |
 
 ## Evidence behind the gaps
@@ -67,15 +67,15 @@ counts exclude this reserve pass and any later changes.
 - The [floor programs](../data/floor-programs.json) resolve 60 profiles across
   320 layout stations plus [two standing rails](../src/floor/standing-stations.ts).
   All 26 game IDs are enabled. The [NPC schedule](../data/floor-sessions.json)
-  assigns 11 seats. A model, cue or config entry alone does not establish a
+  assigns 11 seats and [Heat](../data/heat.json) adds four more. An asset alone cannot establish a
   playable system. The [build stamp](../tools/engine/vite-build-info.ts) lists
   every flag ID, including disabled ones. Check [activation](../data/flags.json)
   and [adapter selection](../src/games/floor-catalog.ts) together.
-- [PlayerRun](../src/core/player-run.ts) cools Heat. The
-  [payroll path](../src/labor/payroll.ts) now calls `startLaborShift`.
-  `applyHeatSignal` and `finishBattle` still need live callers. The next
-  teams should exercise the whole run, from a hand through an encounter
-  to the cage. A poker-room withdrawal closes just the table session.
+- The [wager path](../src/heat/play.ts) and [pit desk](../src/heat/desk.ts)
+  now save signals with the action that caused them. [PlayerRun](../src/core/player-run.ts)
+  cools Heat and protects pending play. [Labor](../src/labor/payroll.ts)
+  calls `startLaborShift`. M3 still needs to connect `finishBattle`.
+  A poker-room withdrawal closes just the table session.
 - All 60 IDs have a [return record](../data/floor-returns.json). Fifty have
   numeric returns and ten use player-versus-player accounting. For example,
   the published estimate for pitch blackjack is 100.0343% of the original
@@ -125,7 +125,7 @@ intact. Carryover is listed separately and has no new allocation.
 | --- | --- | --- |
 | Carryover checks | Master and Engine · M1 | Finish the cosmetic chooser, verify a saved run and daily seed on the deployed floor and check both cashier approaches. |
 | Arcade follow-up | All roles · M4 15% | Verify all eight touch layouts on physical handsets. Recheck outstanding draws during Labor, the shared break and floor return whenever the ledger changes. |
-| After the run lifecycle | Engine and Master · M2 carryover | Feed observed blackjack and slot events into [Heat](../data/heat.json) once per signal. Compare same-seed replays with and without detection. Exercise 25, 50, 75 and 100, onsen cooling, escort, escalating time-out, paid skip and release at 25. |
+| Heat follow-up | Engine and Master · M2 carryover | Measure the live room and its two CCTV views on device. Repeat [the encounter and release cases](tasks/M2-2.md) when the debt clock or comp system changes. |
 | After the cage ledger | Engine and Master · M3 carryover | Implement [debt](../data/debt.json) in cents. A 10,000 CB$ spot creates 11,000 owed and reaches 11,550 after one unpaid hour. Test partial payments, the three-hour trigger, safe encounter timing, tells, Nerve, win resets and the third consecutive loss through reload. |
 | As systems become playable | Engine and Master · cross-milestone verification | Replace the economy summary with seeded runs. Test count parsing, repeatability, pause and reload, balance conservation, shift use, time-outs and debt progression. Have Master set regression limits from the baseline. Prove the workflow fails on a deliberately invalid fixture. |
 | Pit acceptance | Engine and Master · M5 25% | Reconcile [inventory](../tests/unit/floor-inventory.test.ts), decision windows, limits, optional bets, rounding, edge basis and displayed return at ordinary seats. Include VIP deck requests, linked draws and machine hit rates. Run the nightly math and draw-poker enumeration below. |
