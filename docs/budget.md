@@ -48,3 +48,9 @@ reserve pool and GPT-6. Work includes the Ultra test split, three complete
 Directory walkthroughs and release verification. Metered usage remains
 unavailable. The proposed M1 carryover and M4 shift have no implementation
 charge in this pass.
+
+The 27 December Week B kickoff uses GPT-6 across Master, Engine, Artist
+and Composer. M4-2 covers all eight shifts within the planned M4 share
+of 15%. M1-25 and M1-26 cover the cashier and west concourse as separate
+Week A carryover. Measured session usage is unavailable. No allocation
+or performance budget changed.

@@ -1,6 +1,6 @@
 # Bento by Bike
 
-A capy courier pedals a packed lunch along a riverside street. A picture on the delivery slip identifies the doorstep by its awning shape. The board shows the courier’s Coming soon preview.
+A capy courier pedals a packed lunch along a riverside street. A picture on the delivery slip identifies the doorstep by its awning shape. Match the arch, peak or steps on the delivery slip to the shutters above the cycle lanes.
 
 **Round.** “Deliver!” Start two house lengths from a row of doors. Steer around one parked handcart, then ring at the address on the slip. Wrong doors keep their shutters closed. Later rounds reorder the awnings and move the handcart, always leaving a clear lane before the stop.
 

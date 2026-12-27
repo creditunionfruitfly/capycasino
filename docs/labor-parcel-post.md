@@ -1,6 +1,6 @@
 # Parcel Post
 
-A capy at the neighborhood post office routes parcels by their stamps. A red hand stamp, kraft parcel and postal cap feature in the Coming soon preview.
+A capy at the neighborhood post office routes parcels by their stamps. Look at the label beside the postal cap before choosing a chute.
 
 **Round.** “Route it!” Two parcels arrive one at a time. Read the pictogram on each label and send the parcel down its matching chute. The three destinations stay printed above the chutes for the entire round. Later rounds rotate the destinations between orders.
 

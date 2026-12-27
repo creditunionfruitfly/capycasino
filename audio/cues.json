@@ -409,7 +409,7 @@
       "id": "job_chip_runner",
       "title": "Tray Relay",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "labor",
       "midi": "public/assets/audio/music/job_chip_runner.mid",
       "fallback": {
         "opus": "audio/music/job_chip_runner.webm",
@@ -435,7 +435,7 @@
       "id": "job_card_shuffler",
       "title": "Strip, Riffle, Box",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "labor",
       "midi": "public/assets/audio/music/job_card_shuffler.mid",
       "fallback": {
         "opus": "audio/music/job_card_shuffler.webm",
@@ -467,7 +467,7 @@
       "id": "job_cocktail_shift",
       "title": "Citrus Twist",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "labor",
       "midi": "public/assets/audio/music/job_cocktail_shift.mid",
       "fallback": {
         "opus": "audio/music/job_cocktail_shift.webm",
@@ -493,7 +493,7 @@
       "id": "job_valet_dash",
       "title": "Keys at the Curb",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "labor",
       "midi": "public/assets/audio/music/job_valet_dash.mid",
       "fallback": {
         "opus": "audio/music/job_valet_dash.webm",
@@ -519,7 +519,7 @@
       "id": "job_onsen_attendant",
       "title": "Towels at Dawn",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "labor",
       "midi": "public/assets/audio/music/job_onsen_attendant.mid",
       "fallback": {
         "opus": "audio/music/job_onsen_attendant.webm",
@@ -545,7 +545,7 @@
       "id": "job_count_room",
       "title": "Column of Threes",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "labor",
       "midi": "public/assets/audio/music/job_count_room.mid",
       "fallback": {
         "opus": "audio/music/job_count_room.webm",
@@ -571,7 +571,7 @@
       "id": "job_slot_tech",
       "title": "Three Test Lamps",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "labor",
       "midi": "public/assets/audio/music/job_slot_tech.mid",
       "fallback": {
         "opus": "audio/music/job_slot_tech.webm",
@@ -597,7 +597,7 @@
       "id": "job_housekeeping",
       "title": "The Carpet Sweep",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "labor",
       "midi": "public/assets/audio/music/job_housekeeping.mid",
       "fallback": {
         "opus": "audio/music/job_housekeeping.webm",
@@ -683,7 +683,7 @@
       "id": "cash_out",
       "title": "A Button for the Doorman",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "cashier",
       "midi": "public/assets/audio/music/cash_out.mid",
       "fallback": {
         "opus": "audio/music/cash_out.webm",
@@ -2276,7 +2276,7 @@
       "id": "cash_out",
       "title": "A Button for the Doorman",
       "status": "ready",
-      "trigger": "deferred",
+      "trigger": "cashier",
       "midi": "public/assets/audio/music/cash_out.mid",
       "fallback": {
         "opus": "audio/music/cash_out.webm",

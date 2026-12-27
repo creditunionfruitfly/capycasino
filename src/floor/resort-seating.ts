@@ -8,7 +8,8 @@ export interface Station {
   id: string;
   label: string;
   zone?: string;
-  kind: 'table' | 'cabinet' | 'terminal' | 'booth' | 'spring' | 'rail';
+  kind: 'table' | 'cabinet' | 'terminal' | 'booth' | 'spring' | 'rail' | 'counter';
+  visit?: () => void;
   bounds: [number,number,number,number,number,number];
   target: [number,number,number];
   dealer?: [number,number];
@@ -58,7 +59,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     for (let j=0;j<stations.length;j++) {
       const station=stations[j]!;
       if (bounds[j]!.containsPoint(hit.point)) return {station,index:station.kind==='booth'?closest(station,hit.point.x,hit.point.z):closest(station)};
-      if (station.kind==='booth' || station.kind==='rail' || station.kind==='spring' || hit.point.y < .03 || hit.point.y > 1.115) continue;
+      if (station.kind==='booth' || station.kind==='rail' || station.kind==='counter' || station.kind==='spring' || hit.point.y < .03 || hit.point.y > 1.115) continue;
       for (const [index,seat] of station.seats.entries()) {
         const dx=hit.point.x-seat.position[0], dz=hit.point.z-seat.position[1];
         const u=dx*Math.cos(seat.yaw)-dz*Math.sin(seat.yaw), v=dx*Math.sin(seat.yaw)+dz*Math.cos(seat.yaw);
@@ -90,7 +91,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
   }
   function select(choice: Choice, profileId?:string, route=paths.route(position(),choice.station.seats[choice.index]!.exit)) {
     if (!route) return false;
-    longWalk=!!profileId && pathLength([position(),...route])>=8;
+    longWalk=!!(profileId || choice.station.visit) && pathLength([position(),...route])>=8;
     request=profileId; selected=choice; phase='approaching'; path=route; walker.target=path.shift();
     clearPrompt(); clearPointer(); return true;
   }
@@ -160,7 +161,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       const trip=approach(station);
       return trip && [trip.from,...trip.route];
     },
-    go(station: Station, program: string) {
+    go(station: Station, program?: string) {
       const trip=approach(station);
       if (!trip) return false;
       if(phase!=='roaming')stand();
@@ -190,24 +191,29 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
         const d=Math.hypot(walker.x-approach[0],walker.z-approach[1]);
         if (d>nearest || !paths.clear(position(),seat.exit)) continue;
         p.set(seat.position[0],1.1,seat.position[1]).project(camera);
-        if (p.z < -1 || p.z>1 || Math.abs(p.x)>.94 || Math.abs(p.y)>.90) continue;
+        if (!station.visit && (p.z < -1 || p.z>1 || Math.abs(p.x)>.94 || Math.abs(p.y)>.90)) continue;
         nearby={station,index}; nearest=d;
       }
       prompt.hidden=!nearby;
       if (nearby) {
         const seat=nearby.station.seats[nearby.index]!;
         p.set(seat.position[0],1.1,seat.position[1]).project(camera);
-        const text=(nearby.station.kind==='spring'?'Soak in ':nearby.station.kind==='rail'?'Play at ':'Sit at ')+live.title(nearby.station);
+        const text=nearby.station.visit ? 'Cash out · '+nearby.station.label :
+          (nearby.station.kind==='spring'?'Soak in ':nearby.station.kind==='rail'?'Play at ':'Sit at ')+live.title(nearby.station);
+        if (nearby.station.visit) p.set(0,-.38,0);
         if (prompt.textContent!==text) prompt.textContent=text;
         prompt.style.left=(p.x+1)*50+'%'; prompt.style.top=(1-p.y)*50+'%';
       }
     },
     step(dt: number,reduced: boolean) {
       if (phase==='approaching' && !walker.target) {
-        const seat=selected!.station.seats[selected!.index]!;
+        const {station, index}=selected!, seat=station.seats[index]!;
         if (path.length) walker.target=path.shift();
-        else if (Math.hypot(walker.x-seat.exit[0],walker.z-seat.exit[1])<.04) beginSit();
-        else reset();
+        else if (Math.hypot(walker.x-seat.exit[0],walker.z-seat.exit[1])>=.04) reset();
+        else if (station.visit) {
+          reset(); walker.facing=seat.yaw; walker.yaw=seat.yaw+Math.PI; walker.pitch=.12;
+          station.visit();
+        } else beginSit();
       }
       if (phase!=='sitting' && phase!=='seated') return;
       const seat=selected!.station.seats[selected!.index]!;

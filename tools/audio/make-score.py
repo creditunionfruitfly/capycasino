@@ -233,7 +233,7 @@ def arrange(row, variant=None):
                     drum(beat+swing,42,55)
     cue=piece.write()
     if not variant:
-        cue['trigger'] = 'menu' if id=='menu' else 'deferred' if id.startswith('job_') or id=='poker_battle' else 'zone'
+        cue['trigger'] = 'menu' if id=='menu' else 'labor' if id.startswith('job_') else 'deferred' if id=='poker_battle' else 'zone'
         cue['zone']=id
     if id=='job_card_shuffler':
         cue['rhythmMarkers'] = ['RIFFLE','STRIP','CUT','BOX']
@@ -341,6 +341,7 @@ def main():
             item=dict(variants['main_pit'],id=id,variants=variants,quantization='nextBar')
             item['mode']='replacement' if id=='heat_50' else 'overlay'
         layers.append({**info,**item})
+    cash['trigger']='cashier'
     stingers=make_stingers(cash.copy())
     conditions={'net_loss':'net result below zero','break_even':'net result equals zero',
         'win_small':'positive net result up to and including five times the bet',

@@ -7,6 +7,7 @@ import { AnimationMixer, Color, Fog, Mesh, PerspectiveCamera, Plane,
   Quaternion, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { resortCastEnabled } from '../core/resort-cast.ts';
+import { PlayerRun } from '../core/player-run.ts';
 import { assetUrl } from '../core/assets.ts';
 import { resortLighting } from './resort-lighting.ts';
 import type { StoragePort } from '../save/store.ts';
@@ -22,6 +23,7 @@ import {standingStations} from './standing-stations.ts';
 import {programSigns} from './program-signs.ts';
 import {conversations} from './conversation.ts';
 import {bindGameDirectory} from './game-directory.ts';
+import { bindCage, cashierStations, type Cashier } from './cage.ts';
 import { bindLaborBoard } from './labor-board.ts';
 import { resortSeating, type Station } from './resort-seating.ts';
 import { Walker, type Layout } from './navigation.ts';
@@ -42,7 +44,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const loader = new GLTFLoader();
   const [floor, avatar, layout, materials, details] = await Promise.all([
     loader.loadAsync(asset('floor.glb')), loader.loadAsync(asset('player.glb')),
-    fetch(asset('layout.json')).then(async r => { if (!r.ok) throw Error('Missing layout'); return await r.json() as Layout & SpringLayout & {stations: Station[]}; }),
+    fetch(asset('layout.json')).then(async r => { if (!r.ok) throw Error('Missing layout'); return await r.json() as Layout & SpringLayout & {stations: Station[]; cashiers?: Cashier[]}; }),
     createResortMaterials(tier),
     tier==='desktop' ? Promise.resolve().then(()=>loader.loadAsync(asset('filigree.glb'))).catch(()=>undefined) : undefined,
   ]);
@@ -80,7 +82,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const tables=[...layout.stations,...standingStations.filter(s=>game.posted(s)),...springs];
   const signs=game.enabled?programSigns(scene,tables,game.posted):undefined;
   await signs?.ready;
-  const seating=resortSeating(tables,walker,floor.scene,player,canvas,camera,sit,game,
+  const cashiers = cashierStations(query, label => {
+    input.reset(); setPlaying(false); cameraPose(true,0); dirty=true; cage.show(label);
+  }, layout.cashiers);
+  const seating=resortSeating([...tables,...cashiers],walker,floor.scene,player,canvas,camera,sit,game,
     materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined);
   const byStation=new Map(tables.map(s=>[s.id,s]));
   const traffic=game.enabled?occupiedStations(tables,session,(id,_tick,pinned)=>{
@@ -96,12 +101,20 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   reduce.checked = clockPreference.matches;
   clockPreference.onchange = e => { reduce.checked = e.matches; };
   const guide = element<HTMLDialogElement>('guide');
-  const labor = bindLaborBoard(), laborButton = element<HTMLButtonElement>('floor-labor');
+  const labor = bindLaborBoard(session,audio,reduce,on=>setPlaying(on&&!contextLost&&rotate.hidden===true)), laborButton = element<HTMLButtonElement>('floor-labor');
   const arrival = element('arrival'), hud = element('floor-hud'), enter = element<HTMLButtonElement>('enter');
   const rotate = element('rotate'), welcome = element<HTMLDialogElement>('welcome');
   const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
-  const directory=bindGameDirectory(tables,session,game.open,seating,()=>{input.reset();setPlaying(active());},walker);
+  const directory=bindGameDirectory(tables,session,game.open,seating,()=>{input.reset();setPlaying(active());},walker,cashiers);
+  const cage=bindCage(session,(id,profile)=>{
+    const station=byStation.get(id);
+    return !!station && seating.go(station,profile);
+  },titleView,()=>register(true),()=>{
+    camera.clearViewOffset(); dirty=true; setPlaying(active());
+    if (active()) canvas.focus();
+    else if (!arrival.hidden && !welcome.open) enter.focus();
+  },audio?.playCashOut);
   const talk=conversations(session,audio,reduce,()=>{
     input.reset();seating.clearPrompt();setPlaying(active());dirty=true;
     if(!talk.dialog.open){
@@ -111,11 +124,12 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   });
   const photoDialog=element<HTMLDialogElement>('postcard'),photoButton=element('open-postcard');
   let contextLost=false;
-  function active() { return !contextLost && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  function active() { return !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden){talk.close();photo.close();}
-    if (!rotate.hidden && labor.dialog.open) { labor.dialog.close(); element('rotate-return').focus(); }
+    labor.environment(!rotate.hidden,contextLost);
+    if (!rotate.hidden && labor.dialog.open&&!labor.workshop) { labor.dialog.close(); element('rotate-return').focus(); }
     input.reset(); seating.clearPrompt(); setPlaying(active());
   }
   portrait.addEventListener('change',orientation);
@@ -177,18 +191,18 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   }
   photoButton.onclick=openPhoto;
   canvas.addEventListener('webglcontextlost',()=>{
-    contextLost=true; photo.close(); input.reset(); setPlaying(false);
+    contextLost=true; labor.environment(!rotate.hidden,true); photo.close(); input.reset(); setPlaying(false);
   });
   canvas.addEventListener('webglcontextrestored',()=>{
-    contextLost=false; dirty=true; setPlaying(active());
+    contextLost=false; labor.environment(!rotate.hidden,false); dirty=true; setPlaying(active());
   });
   function titleView() {
     if (labor.dialog.open) labor.dialog.close();
     seating.reset(); shadow.visible=true;
     audio?.setTitle(true);
     element('new-game').hidden = !session.current.data.name || session.current.ended;
-    element('ended-note').hidden = !session.current.ended;
-    enter.textContent = session.current.ended ? 'Start a new game' : 'Enter the casino';
+    element('ended-note').hidden = !session.current.ended || !!session.current.data.cashOut;
+    enter.textContent = session.current.data.cashOut ? 'Read the Gazette' : session.current.ended ? 'Start a new game' : 'Enter the casino';
     canvas.setAttribute('aria-hidden','true');
     arrival.hidden = false; hud.hidden = true; setPlaying(false);
     walker.x = layout.spawn[0]; walker.z = layout.spawn[1];
@@ -210,16 +224,19 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     dirty = true;
   }
   function register(fresh: boolean) {
-    const candidate = fresh ? session.fresh() : session.current;
+    const candidate = fresh ? session.fresh() : new PlayerRun(session.current.data);
     input.reset(); setPlaying(false); audio?.setTitle(true);
-    const note = session.current.ended ? 'Your previous run ended after three straight enforcer losses.'
+    const note = session.current.data.cashOut ? 'A new run keeps your local best score.'
+      : session.current.ended ? 'Your previous run ended after three straight enforcer losses.'
       : fresh ? 'Entering with a new name replaces your current run.' : '';
     showWelcome(candidate, note, () => session.commit(candidate), enterFloor, () => {
+      if (session.current.data.cashOut) return cage.show();
       titleView(); (fresh && !session.current.ended ? element('new-game') : enter).focus();
     });
   }
   function enterRun() {
-    if (session.current.data.name && !session.current.ended) enterFloor();
+    if (session.current.data.cashOut) cage.show();
+    else if (session.current.data.name && !session.current.ended) enterFloor();
     else register(session.current.ended);
   }
   enter.onclick = enterRun;
@@ -227,7 +244,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   laborButton.onclick = () => {
     if (!active()) return;
     input.reset(); seating.clearPrompt(); setPlaying(false);
-    labor.open(session.current.laborCooldownTicks);
+    labor.open();
   };
   labor.dialog.onclose = () => {
     setPlaying(active());
@@ -316,7 +333,13 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics && audio) document.body.dataset.audioStats = JSON.stringify(audio.getPlaybackState());
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
+    if(labor.workshop){labor.workshop.paint();return;}
     if (!active() && !dirty && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
+    if (cage.dialog.open) {
+      const w=canvas.clientWidth,h=canvas.clientHeight;
+      if (!session.current.data.cashOut && w>=760 && w>h) camera.setViewOffset(w,h,w*.23,0,w,h);
+      else camera.clearViewOffset();
+    }
     if(talk.dialog.open){
       const actor=staff?.poses.find(p=>p.actor===talk.speaker);
       if(actor){
@@ -361,13 +384,20 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     }
   });
   return (dt: number) => {
+    if(labor.workshop){
+      labor.workshop.step();
+      game.step(session.current.data.ticks);
+      return;
+    }
     if (!active()) return;
     cameraFrom.copy(cameraAt); angleFrom.copy(angleAt); camera.position.copy(cameraAt); camera.quaternion.copy(angleAt);
     playerFrom.set(walker.x,seating.playerY,walker.z); facingFrom = walker.facing;
     input.step(dt,seating.mounted ? seating.look : undefined,!reduce.checked && seating.autoTrot);
     seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
-    game.step(session.current.data.ticks);
-    void traffic?.step(seating.stationId).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});
+    if (!cage.dialog.open) {
+      game.step(session.current.data.ticks);
+      void traffic?.step(seating.stationId).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});
+    }
     npcPieces?.update(session.current.data.wagers,session.current.data.ticks,camera,seating.stationId,reduce.checked,fourColor.checked);
     signs?.(walker.x,walker.z,session.current.data.ticks,seating.stationId,npcPieces?.stationId);
     stage.step(session.current.data.ticks,reduce.checked);

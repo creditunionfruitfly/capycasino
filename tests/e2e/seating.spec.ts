@@ -37,14 +37,17 @@ async function select(page: Page, point: Point, touch: boolean) {
   else await page.mouse.click(x,y);
 }
 
-async function boot(page: Page, tier: string, spawn: Position) {
+async function boot(page: Page, tier: string, start: Position | ((stations:Station[])=>Position)) {
   if (tier === 'desktop') await page.setViewportSize(desktopCaptureViewport);
   // Start in the aisle beside this fixture. Keep the served station data,
   // colliders, character, camera and normal input for the entire approach.
+  let spawn: Position;
   const layoutURL = /\/assets\/art\/resort\/layout\.json(?:\?|$)/;
   await page.route(layoutURL,async route => {
     const response = await route.fetch();
-    await route.fulfill({response,json:{...await response.json(),spawn}});
+    const layout=await response.json();
+    spawn=typeof start==='function'?start(layout.stations):start;
+    await route.fulfill({response,json:{...layout,spawn}});
   });
   const layoutResponse = page.waitForResponse(layoutURL);
   const key = await seedSave(page,{schemaVersion:2,name:'Linden',seed:'seating',ticks:0,balance:81234,heat:0,coolingTicks:0,consecutiveLosses:1});
@@ -53,7 +56,7 @@ async function boot(page: Page, tier: string, spawn: Position) {
   await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
   const layout = await (await layoutResponse).json() as {stations: Station[]};
   const state = await stats(page);
-  expect([state.x,state.z]).toEqual(spawn);
+  expect([state.x,state.z]).toEqual(spawn!);
   return {key, stations:layout.stations,live:await page.locator('#floor-directory-button').isVisible()};
 }
 
@@ -146,7 +149,19 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
     const hand=await saved();
     const labor=page.getByRole('button',{name:'Labor',exact:true});
     await labor.click();await expect(page.getByRole('dialog',{name:'Labor board'})).toBeVisible();
-    await page.keyboard.press('h');await page.keyboard.press('Escape');await expect(labor).toBeFocused();
+    await page.keyboard.press('h');
+    await page.locator('#labor-gigs button').first().click();
+    if(await page.locator('#labor-play').isVisible()){
+      const prior=await stats(page);
+      await page.locator('#labor-play').click();await page.locator('#work-primary').click();
+      await expect(page.locator('#work')).toHaveAttribute('data-view','playing');
+      await page.keyboard.press('h');await page.keyboard.press('s');await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Escape');await expect(page.locator('#work')).toHaveAttribute('data-view','paused');
+      await page.locator('#work-secondary').click();
+      const after=await stats(page);
+      expect([after.x,after.z,after.yaw,after.seatIndex]).toEqual([prior.x,prior.z,prior.yaw,prior.seatIndex]);
+    }
+    await page.keyboard.press('Escape');await expect(labor).toBeFocused();
     expect((await saved()).step).toBe(hand.step);
     await page.screenshot({path:info.outputPath('blackjack-seat.png')});
     await leave.click();await expect(game).toBeHidden();
@@ -296,7 +311,8 @@ test('keeps the physical craps table standing',async ({page,isMobile},info) => {
     expect((await stats(page)).station).toBe('craps-rail');expect((await stats(page)).sitClip).toBeNull();
     await page.locator('[data-spot="Pass"]').click();
     await page.locator('#station-actions').getByRole('button',{name:'Roll',exact:true}).click();
-    await expect(page.locator('#station-result')).toContainText('Die 1');
+    // On Desktop SwiftShader the default five seconds sometimes covers just one frame.
+    await expect(page.locator('#station-result')).toContainText('Die 1',isMobile?{}:{timeout:15_000});
     await page.screenshot({path:info.outputPath('standing-craps.png')});
     await page.getByRole('button',{name:'Leave',exact:true}).click();return;
   }
@@ -308,8 +324,10 @@ test('keeps the physical craps table standing',async ({page,isMobile},info) => {
 
 test('leaves the VIP blackjack table and takes the adjacent slot stool',async ({page,isMobile}) => {
   test.skip(isMobile,'The cabinet touch interaction is covered in its own test.');
-  const {stations,live} = await boot(page,'desktop',[-7.15,-16.11]);
-  const table = nearestStation(stations,-7.15,-18.4), slot = nearestStation(stations,-6.75,-13.41);
+  // Positions move when the salon expands. Saved wagers still use the same IDs.
+  const vipTable=(stations:Station[])=>stations.find(s=>s.id==='table--7.15_-18.4')!;
+  const {stations,live} = await boot(page,'desktop',list=>vipTable(list).seats[1]!.exit);
+  const table=vipTable(stations), slot=stations.find(s=>s.id==='vip-slot')!;
   await page.getByRole('button',{name:live?/Sit at Salon (Double Deck|Shoe)/:'Sit at Blackjack'}).click();
   const {leave} = await atSeat(page,table,false);
   if(live){

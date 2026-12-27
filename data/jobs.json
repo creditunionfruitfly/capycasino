@@ -24,7 +24,7 @@
       "displayName": "Griddle Stack",
       "prompt": "Stack a veggie burger to match the order ticket.",
       "thumbnail": "assets/art/labor/griddle-stack.webp",
-      "status": "coming-soon",
+      "status": "playable",
       "musicCue": "job_chip_runner"
     },
     {
@@ -32,7 +32,7 @@
       "displayName": "Bento by Bike",
       "prompt": "Ride the cycle lane to deliver a bento to the right doorstep.",
       "thumbnail": "assets/art/labor/bento-by-bike.webp",
-      "status": "coming-soon",
+      "status": "playable",
       "musicCue": "job_valet_dash"
     },
     {
@@ -40,7 +40,7 @@
       "displayName": "Mop Sweep",
       "prompt": "Sweep the mop over the spill and leave the dry tiles alone.",
       "thumbnail": "assets/art/labor/mop-sweep.webp",
-      "status": "coming-soon",
+      "status": "playable",
       "musicCue": "job_housekeeping"
     },
     {
@@ -48,7 +48,7 @@
       "displayName": "Stem Trim",
       "prompt": "Snip a flower stem at the ribbon mark.",
       "thumbnail": "assets/art/labor/stem-trim.webp",
-      "status": "coming-soon",
+      "status": "playable",
       "musicCue": "job_card_shuffler"
     },
     {
@@ -56,7 +56,7 @@
       "displayName": "Parcel Post",
       "prompt": "Read the stamp and send the parcel down the matching chute.",
       "thumbnail": "assets/art/labor/parcel-post.webp",
-      "status": "coming-soon",
+      "status": "playable",
       "musicCue": "job_count_room"
     },
     {
@@ -64,7 +64,7 @@
       "displayName": "Sock Hop",
       "prompt": "Find the patterned sock that matches its mate.",
       "thumbnail": "assets/art/labor/sock-hop.webp",
-      "status": "coming-soon",
+      "status": "playable",
       "musicCue": "job_cocktail_shift"
     },
     {
@@ -72,7 +72,7 @@
       "displayName": "Shelf Shuffle",
       "prompt": "Slide the returned book into the gap where it belongs.",
       "thumbnail": "assets/art/labor/shelf-shuffle.webp",
-      "status": "coming-soon",
+      "status": "playable",
       "musicCue": "job_slot_tech"
     },
     {
@@ -80,7 +80,7 @@
       "displayName": "Seedling Squad",
       "prompt": "Hold the watering can until the seedling has had its fill.",
       "thumbnail": "assets/art/labor/seedling-squad.webp",
-      "status": "coming-soon",
+      "status": "playable",
       "musicCue": "job_onsen_attendant"
     }
   ]

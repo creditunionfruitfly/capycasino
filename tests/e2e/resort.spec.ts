@@ -13,7 +13,11 @@ async function advanceTicks(page: Page, count: number) {
 }
 
 test('shows the splash before JavaScript, registers a new guest, walks and returns to title', async ({ page,isMobile }, info) => {
-  if (!isMobile) await page.setViewportSize(desktopCaptureViewport);
+  if (!isMobile) {
+    // Keep both full captures. Floor and title readback alone took 66 s in #91.
+    test.setTimeout(180_000);
+    await page.setViewportSize(desktopCaptureViewport);
+  }
   const errors: string[] = [];
   page.on('pageerror', e=>errors.push(e.message));
   page.on('console', m=>{ if(m.type()==='error') errors.push(m.text()); });
@@ -173,12 +177,26 @@ test('migrates the guest register, resumes a named run and stages a replacement'
   await name.press('ArrowLeft');
   expect((await stored()).ticks).toBe(137);
   expect(await page.locator('body').getAttribute('data-play-ticks')).toBeNull();
+  // Capture registration as soon as play starts. A later guest turn at
+  // tick 150 can save before the last HUD assertion on a slow runner.
+  const registration=await page.evaluateHandle(key=>{
+    const snapshot={save:null};
+    const watch=new MutationObserver(()=>{
+      snapshot.save=JSON.parse(localStorage.getItem(key)!);
+      watch.disconnect();
+    });
+    watch.observe(document.body,{attributes:true,attributeFilter:['data-play-ticks']});
+    return snapshot;
+  },key);
   await name.press('Enter');
   await expect(page.locator('#player-name')).toHaveText(longName);
   await expect(page.locator('#player-balance')).toHaveText('CB$ 100,000');
   await expect(page.getByRole('meter',{name:'Heat'})).toHaveJSProperty('value',0);
   await expect(page.locator('#loss-count')).toHaveText('3 of 3 poker losses left');
-  expect(await stored()).toMatchObject({schemaVersion:4,name:longName,seed:'old-guest-book',ticks:137});
+  const expected={schemaVersion:5,runNumber:1,name:longName,seed:'old-guest-book'};
+  expect((await registration.jsonValue()).save).toMatchObject({...expected,ticks:137});
+  await registration.dispose();
+  expect(await stored()).toMatchObject(expected);
   const place = (await page.locator('.place').boundingBox())!, menu = (await page.locator('#floor-menu').boundingBox())!;
   expect(place.x + place.width).toBeLessThan(menu.x);
   if (isMobile) expect(place.y + place.height).toBeLessThan((await page.locator('#stick').boundingBox())!.y);

@@ -2,21 +2,24 @@ import manifest from '../../audio/cues.json' with { type: 'json' };
 import { audioBytes, barSeconds, nextBar, renderedTheme, type Cue, type Deck, type MusicMode, type Theme } from './music.ts';
 
 import { renderVoiceLine, voiceLineTiming, voiceSpeaker } from './dialogue.ts';
+import { laborCaption, laborClip, laborSheet, pour, type LaborSound } from './labor-foley.ts';
 import { contactCaption, contactClip, settlementCue, type StationContact } from './station-foley.ts';
 
 const buses = ['music', 'effects', 'voices', 'ambience', 'ui'] as const;
 type Bus = typeof buses[number];
 export type ResortVolumes = Record<Bus | 'master', number> & { mono: boolean; muted: boolean };
 type Mix = Record<Bus, GainNode> & { master: GainNode };
-type Track = { cue: Cue; mode: MusicMode; at: number; slot: number; deck: Deck; fade: number };
+type Track = { cue: Cue; theme: Theme; mode: MusicMode; at: number; slot: number; deck: Deck; fade: number };
 
+export const cashOutCue = manifest.stingers.find(cue => cue.id === 'cash_out')!;
 const score: { cues: Cue[]; zoneCues?: Record<string, string> } = manifest;
 export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone') {
   let ctx: AudioContext | undefined, mix: Mix | undefined;
   let volumes: ResortVolumes = { master: 1, music: 1, effects: 1, voices: 1, ambience: 1, ui: 1, mono: false, muted: false };
   let title = true, zone = 'Grand Lobby', disposed = false, pageHidden = false;
   let current: Track | undefined, outgoing: Track | undefined;
-  let pending: { cue: Cue; theme: Theme; at: number } | undefined;
+  let pending: { cue: Cue; theme: Theme; at: number; immediate: boolean } | undefined;
+  let labor: string | undefined, floorTheme: { cue: Cue; theme: Theme } | undefined;
   let requested = '', loading: Promise<void> | undefined, request = new AbortController();
   const synthLife = new AbortController();
   let synth: ReturnType<typeof import('./midi-theme.ts').openSynth> | undefined;
@@ -28,7 +31,9 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
   function setVolumes(value: ResortVolumes) {
     volumes = { ...value };
     if (value.muted || value.master <= 0 || value.voices <= 0) silenceVoice();
+    if (value.muted || value.master <= 0 || value.effects <= 0) stopLabor();
     if (!mix || !ctx) return;
+    if (value.muted || value.master <= 0 || value.effects <= 0) stopStinger();
     mix.master.channelCountMode = 'explicit';
     mix.master.channelCount = value.mono ? 1 : 2;
     for (const bus of ['master', ...buses] as const) {
@@ -89,7 +94,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
 
   function select() {
     if (!ctx || disposed) return;
-    const id = title ? 'menu' : score.zoneCues?.[zone] ?? 'main_pit';
+    const id = labor ?? (title ? 'menu' : score.zoneCues?.[zone] ?? 'main_pit');
     const cue = score.cues.find(c => c.id === id && c.status === 'ready' && c.trigger !== 'deferred')
       ?? score.cues.find(c => c.id === 'lounge_m0');
     if (!cue || requested === cue.id) return loading;
@@ -100,14 +105,24 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     pending = undefined;
     error = null;
     if (cue === current?.cue && !(renderedOnly && current.mode === 'midi')) return;
-    loading = prepare(cue, signal).then(theme => {
+    // Keep only the room we just left, so abandoning a shift can restore
+    // its music even if the connection dropped during work.
+    const cached = floorTheme?.cue === cue && !(renderedOnly && floorTheme.theme.mode === 'midi')
+      ? floorTheme.theme : undefined;
+    loading = (cached ? Promise.resolve(cached) : prepare(cue, signal)).then(theme => {
       if (signal.aborted) return;
       const now = ctx!.currentTime + 0.035;
-      const at = current ? nextBar(current.at, barSeconds(current.cue), now) : now;
-      pending = { cue, theme, at };
+      const immediate = cue.trigger === 'labor' || current?.cue.trigger === 'labor';
+      const at = current && !immediate ? nextBar(current.at, barSeconds(current.cue), now) : now;
+      pending = { cue, theme, at, immediate };
       tick();
     }).catch(reason => {
-      if (!signal.aborted) error = reason instanceof Error ? reason.message : String(reason);
+      if (signal.aborted) return;
+      error = reason instanceof Error ? reason.message : String(reason);
+      if (current?.cue.trigger === 'labor' && current.cue.id !== labor) {
+        current.deck.stop(); outgoing?.deck.stop();
+        current = outgoing = undefined;
+      }
     });
     return loading;
   }
@@ -127,17 +142,20 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       if (renderedOnly && current.mode !== 'midi') synthLife.abort();
     }
     if (pending && !outgoing && now + 0.065 >= pending.at) {
-      const { cue, theme, at } = pending;
+      const { cue, theme, at, immediate } = pending;
       // A throttled main thread may miss a whole boundary. Keep the old band playing to the next one.
-      if (current && now > at + 0.02) pending.at = nextBar(current.at, barSeconds(current.cue), now + 0.035);
+      if (current && !immediate && now > at + 0.02) pending.at = nextBar(current.at, barSeconds(current.cue), now + 0.035);
       else {
         pending = undefined;
-        const start = Math.max(now, at), fade = current ? Math.min(0.5, barSeconds(current.cue) / 4) : 0;
+        const start = Math.max(now, at);
+        const fade = !current ? 0 : immediate ? .22 : Math.min(0.5, barSeconds(current.cue) / 4);
         const slot = current?.slot === 0 ? 1 : 0;
         const deck = theme.start(start, fade, slot);
+        if (cue.trigger !== 'labor') floorTheme = undefined;
+        else if (current && current.cue.trigger !== 'labor') floorTheme = {cue: current.cue, theme: current.theme};
         outgoing = current;
         outgoing?.deck.fadeOut(start, start + fade);
-        current = { cue, mode: theme.mode, at: start, slot, deck, fade };
+        current = { cue, theme, mode: theme.mode, at: start, slot, deck, fade };
       }
     }
     outgoing?.deck.tick(now, now + 0.2);
@@ -228,8 +246,51 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     return speaker.caption;
   }
   function effectsEnabled() {
-    return !disposed && !hidden() && ctx?.state === 'running' && !volumes.muted && volumes.master > 0 && volumes.effects > 0;
+    return !disposed && ctx?.state === 'running' && !hidden() && !volumes.muted && volumes.master > 0 && volumes.effects > 0;
   }
+  const workshop = new Set<AudioBufferSourceNode>();
+  let laborEpoch = 0, action = 0, stopPour: (() => void) | undefined;
+  function stopLabor() {
+    laborEpoch++;
+    stopPour?.();
+    stopPour = undefined;
+    for (const sound of workshop) sound.stop();
+    workshop.clear();
+  }
+  function setLabor(id?: string) {
+    if (disposed) return;
+    const cue = score.cues.find(c => c.id === id && c.trigger === 'labor' && c.status === 'ready');
+    if (labor === cue?.id) return;
+    stopLabor();
+    labor = cue?.id;
+    if (labor && effectsEnabled()) void readSound(laborSheet).catch(() => {});
+    void select();
+  }
+  function playLabor(name: LaborSound) {
+    const caption = laborCaption(name);
+    if (!labor || !effectsEnabled()) return caption;
+    const loop = name === 'seedling-pour';
+    if (loop && stopPour) return caption;
+    stopPour?.();
+    stopPour = undefined;
+    const clip = laborClip(name), epoch = laborEpoch, sequence = ++action;
+    const deadline = ctx!.currentTime + .35;
+    void readSound(clip.path).then(buffer => {
+      if (epoch !== laborEpoch || !effectsEnabled()) return;
+      if (loop) {
+        // A release or cancellation can arrive while the sheet is decoding.
+        if (sequence === action) stopPour = pour(ctx!, mix!.effects, buffer);
+      } else if (ctx!.currentTime <= deadline && workshop.size < 3) {
+        const sound = playSound(buffer, 'effects', clip);
+        if (sound) {
+          workshop.add(sound);
+          sound.addEventListener('ended', () => workshop.delete(sound), {once: true});
+        }
+      }
+    }).catch(() => {});
+    return caption;
+  }
+
   function playContact(name: StationContact, position?: [number, number, number]) {
     if (effectsEnabled()) {
       const { path, offset, duration } = contactClip(name);
@@ -247,21 +308,32 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     return contactCaption(name);
   }
   function playSettlement(stakeCents: number, grossCents: number, jackpot = false, position?: [number, number, number]) {
-    const cue = settlementCue(stakeCents, grossCents, jackpot);
-    if (!cue) return '';
-    const sequence = ++settlementNumber, epoch = soundEpoch;
+    return playStinger(settlementCue(stakeCents, grossCents, jackpot), position);
+  }
+  function stopStinger() {
+    settlementNumber++;
     settlement?.stop();
     settlement = undefined;
-    if (effectsEnabled()) {
-      const deadline = ctx!.currentTime + 1;
-      void readSound(cue.fallback.opus).catch(() => {
-        if (disposed) throw Error('Audio closed');
+  }
+  function playStinger(cue: typeof cashOutCue | undefined, position?: [number, number, number], signal?: AbortSignal) {
+    if (!cue) return '';
+    stopStinger();
+    if (effectsEnabled() && !signal?.aborted) {
+      const sequence = settlementNumber, deadline = ctx!.currentTime + 1;
+      const eligible = () => sequence === settlementNumber && effectsEnabled() && ctx!.currentTime <= deadline;
+      signal?.addEventListener('abort', () => {
+        if (sequence === settlementNumber) stopStinger();
+      }, { once: true });
+      void readSound(cue.fallback.opus).catch(error => {
+        if (!eligible()) throw error;
         return readSound(cue.fallback.aac);
       }).then(buffer => {
-        if (!effectsEnabled() || sequence !== settlementNumber || epoch !== soundEpoch || ctx!.currentTime > deadline) return;
+        if (!eligible()) return;
+        // The cashier can switch to the title as a room's final bar finishes.
         const now = ctx!.currentTime;
-        const beat = current && 60 / current.cue.tempoBpm;
-        const at = current && beat && current.at <= now ? current.at + Math.ceil((now-current.at) / beat) * beat : now;
+        const track = current && current.at <= now ? current : outgoing ?? current;
+        const beat = track && 60 / track.cue.tempoBpm;
+        const at = track && beat ? track.at + Math.max(0, Math.ceil((now-track.at) / beat)) * beat : now;
         settlement = playSound(buffer, 'effects', { position, stinger: true, at });
       }).catch(() => {});
     }
@@ -274,8 +346,9 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     lastTick = 0;
     if (hidden()) {
       soundEpoch++;
+      stopLabor();
       silenceVoice();
-      settlement?.stop();
+      stopStinger();
       for (const source of contactsPlaying) source.stop();
       void ctx.suspend().catch(() => {});
     }
@@ -302,6 +375,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
         window.addEventListener('pagehide', hide);
         window.addEventListener('pageshow', show);
         window.addEventListener('online', retry);
+        window.addEventListener('blur', stopLabor);
         timer = window.setInterval(tick, 30);
       }
       await ctx.resume();
@@ -310,8 +384,9 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       await select();
       if (error) throw new Error(error);
     },
-    playSound, playContact, playSettlement, playVoice, stopVoice,
+    playSound, playContact, playSettlement, playVoice, stopVoice, setLabor, playLabor, stopLabor,
     playInteraction(kind: 'pie-open' | 'pie-choose' | 'chip') { return playContact(kind); },
+    playCashOut(signal?: AbortSignal) { return playStinger(cashOutCue, undefined, signal); },
     async auditionEffects() {
       if (ctx?.state !== 'running' || !mix || disposed || hidden()) return false;
       try {
@@ -324,7 +399,11 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       } catch { preview = undefined; return false; }
     },
     setVolumes,
-    setTitle(onTitle: boolean) { title = onTitle; void select(); },
+    setTitle(onTitle: boolean) {
+      title = onTitle;
+      if (title && labor) setLabor();
+      else void select();
+    },
     setZone(name: string) { zone = name; void select(); },
     getPlaybackState() {
       const track = current && ctx!.currentTime >= current.at ? current : outgoing;
@@ -336,6 +415,8 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     dispose() {
       if (disposed) return;
       disposed = true;
+      stopLabor();
+      floorTheme = undefined;
       stopVoice();
       request.abort();
       lifetime.abort();
@@ -344,6 +425,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       window.removeEventListener('pagehide', hide);
       window.removeEventListener('pageshow', show);
       window.removeEventListener('online', retry);
+      window.removeEventListener('blur', stopLabor);
       current?.deck.stop();
       outgoing?.deck.stop();
       synthLife.abort();

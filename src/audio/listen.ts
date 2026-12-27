@@ -2,6 +2,7 @@ import cast from '../../audio/dialogue.json' with { type: 'json' };
 import { isVoiceSpeaker, renderVoiceLine, voiceLineTiming } from './dialogue.ts';
 import cues from '../../audio/cues.json' with { type: 'json' };
 import flags from '../../data/flags.json' with { type: 'json' };
+import { isLaborSound, laborCaption, laborClip, type LaborSound } from './labor-foley.ts';
 import { contactClip, contactCaption, isStationContact, type StationContact } from './station-foley.ts';
 import { audioBytes } from './music.ts';
 import { assetUrl } from '../core/assets.ts';
@@ -33,8 +34,8 @@ export function mountListen(params = new URLSearchParams(location.search)): void
     document.body.append(panel);
     return;
   }
-  if (isStationContact(requested)) {
-    title.textContent = 'Station sound audition';
+  if (isStationContact(requested) || isLaborSound(requested)) {
+    title.textContent = isLaborSound(requested) ? 'Labor sound audition' : 'Station sound audition';
     panel.setAttribute('aria-label', title.textContent);
     auditionContact(panel, requested);
     document.body.append(panel);
@@ -71,7 +72,7 @@ export function mountListen(params = new URLSearchParams(location.search)): void
   document.body.append(panel);
 }
 
-function auditionContact(panel: HTMLElement, name: StationContact) {
+function auditionContact(panel: HTMLElement, name: StationContact | LaborSound) {
   const button = document.createElement('button');
   const status = document.createElement('p');
   button.textContent = 'Play ' + name.replaceAll('-', ' ');
@@ -90,14 +91,14 @@ function auditionContact(panel: HTMLElement, name: StationContact) {
     try {
       ctx ??= new AudioContext();
       await ctx.resume();
-      const { path, offset, duration } = contactClip(name);
+      const { path, offset, duration } = isLaborSound(name) ? laborClip(name) : contactClip(name);
       buffer ??= await ctx.decodeAudioData(await audioBytes(path, life.signal));
       const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(ctx.destination);
       source.onended = () => { source.disconnect(); button.disabled = false; };
       source.start(0, offset, duration);
-      status.textContent = contactCaption(name);
+      status.textContent = isLaborSound(name) ? laborCaption(name) : contactCaption(name);
     } catch {
       status.textContent = 'Sound unavailable.';
       button.disabled = false;

@@ -7,7 +7,7 @@ import roster from '../../../data/resort-staff.json' with { type: 'json' };
 export const springs=[
   {id:'yuzu-spring',label:'Yuzu Spring',zone:'Yuzu Onsen Spa',center:[11.65,.335,-18.2],radii:[2.65,2],seat:[11.65,-17.5],yaw:0,exit:[11.65,-15.77]},
   {id:'garden-spring',label:'Garden Spring',zone:'Yuzu Onsen Spa',center:[6.4,.335,-22.4],radii:[1.38,1.5],seat:[6.4,-21.96],yaw:.35,exit:[6.4,-20.47]},
-  {id:'vip-spring',label:'Private Spring',zone:'Hot Spring VIP Lounge',center:[-6.05,.335,-21.6],radii:[1.24,1.18],seat:[-6.42,-21.6],yaw:-Math.PI/2,exit:[-7.79,-21.6]},
+  {id:'vip-spring',label:'Private Spring',zone:'Hot Spring VIP Lounge',center:[-7.4,.335,-30.7],radii:[2.14,1.92],seat:[-7.98,-30.7],yaw:-Math.PI/2,exit:[-10.2,-30.7]},
 ];
 const sides=32, basinFloor=-1.17;
 function point(spring,i,inset,y) {
@@ -186,23 +186,23 @@ function whiskeyService(m,x,y,z,large){
 function salon(m,layout){
   m.section='Hot Spring VIP Lounge';
   clubSeat(m,-14.6,-11.83,Math.PI/2,2.24,true);
-  clubSeat(m,-14.85,-17.96,Math.PI/2,.83,false);
-  clubSeat(m,-13.25,-17.92,-Math.PI/2,.83,false);
+  clubSeat(m,-6.9,-24.5,Math.PI/2,.83,false);
+  clubSeat(m,-5.3,-24.46,-Math.PI/2,.83,false);
   // Cheese approaches on the east side. The booth table is offset toward the vacant half of the banquette.
-  sideTable(m,-13.84,-12.12,.34,.45,.74);
-  cigarTray(m,layout,-13.86,.74,-11.94,.52,false);
-  whiskeyService(m,-13.80,.74,-12.32,true);
-  sideTable(m,-14.05,-17.94,.315,.43,.755);
-  cigarTray(m,layout,-14.02,.755,-18.1,2.26,true);
-  whiskeyService(m,-14.04,.755,-17.79,true);
+  sideTable(m,-13.84,-12.26,.34,.45,.74);
+  cigarTray(m,layout,-13.86,.74,-12.08,.52,false);
+  whiskeyService(m,-13.80,.74,-12.46,true);
+  sideTable(m,-6.1,-24.48,.315,.43,.755);
+  cigarTray(m,layout,-6.07,.755,-24.64,2.26,true);
+  whiskeyService(m,-6.09,.755,-24.33,true);
   // Citrus already has its own timber table at y=.79.
   m.section='Citrus Bar';
   cigarTray(m,layout,-2.20,.79,-15.70,.78,false);
   whiskeyService(m,-2.17,.79,-16.02,true);
   layout.castColliders.push(
-    [-15.06,-12.95,-14.2,-10.71],[-14.18,-12.57,-13.50,-11.67],
-    [-15.31,-18.375,-14.46,-17.545],[-13.64,-18.335,-12.79,-17.505],
-    [-14.365,-18.37,-13.735,-17.51],
+    [-15.06,-12.95,-14.2,-10.71],[-14.18,-12.71,-13.50,-11.81],
+    [-7.36,-24.915,-6.51,-24.085],[-5.69,-24.875,-4.84,-24.045],
+    [-6.415,-24.91,-5.785,-24.05],
   );
 }
 
@@ -261,7 +261,7 @@ export async function buildCastEnvironment(m,layout,output){
   writeFileSync(output+'/cast-environment.glb',Buffer.from(bytes));
   writeFileSync(output+'/cast-environment.glb.prov.yaml',[
     'source: Original cut-stone spring baths, Deco salon furniture, cigar still lifes and ticket desks',
-    'tool: tools/art/resort/cast-environment.mjs', "date: '2026-12-26'", 'license: original','author_role: artist','',
+    'tool: tools/art/resort/cast-environment.mjs', "date: '2026-12-27'", 'license: original','author_role: artist','',
   ].join('\n'));
   console.log('Cast environment:',root.children.length,'material batches,',bytes.byteLength,'bytes.');
 }

@@ -1,6 +1,6 @@
 # Shelf Shuffle
 
-A capy bookseller puts the day’s returns back in order. A stepped pile of books and a shop apron anchor the Coming soon preview.
+A capy bookseller puts the day’s returns back in order. Read the red return on the left, then compare the numbers on the shelf.
 
 **Round.** “Shelve it!” A returned book carries a large spine number. Slide it into the gap that keeps the shelf in ascending order. A second return follows whether the first fit or went to the repair trolley. Later shelves contain more gaps; the neighboring spines always establish a unique answer.
 

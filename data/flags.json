@@ -135,7 +135,7 @@
     },
     {
       "id": "labor",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "audio",
@@ -163,38 +163,42 @@
     },
     {
       "id": "griddle-stack",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "bento-by-bike",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "mop-sweep",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "stem-trim",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "parcel-post",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "sock-hop",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "shelf-shuffle",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "seedling-squad",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "resort-cast",
+      "enabled": true
+    },
+    {
+      "id": "cash-out",
       "enabled": true
     }
   ]

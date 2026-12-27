@@ -161,15 +161,58 @@
       <dialog id="labor-board" aria-labelledby="labor-title" aria-describedby="labor-limit">
         <header><h2 id="labor-title">Labor board</h2><p id="labor-limit"></p><button type="button" id="close-labor">Close</button></header>
         <div id="labor-gigs" role="group" aria-label="Gigs"></div>
+        <button id="labor-play" type="button" aria-haspopup="dialog" aria-controls="work" hidden>Play</button>
         <div id="labor-detail" role="status" aria-atomic="true">
           <div><strong id="labor-name"></strong><span id="labor-status" hidden>Coming soon</span></div>
           <p id="labor-prompt">All eight gigs are coming soon. Choose one to preview.</p>
         </div>
       </dialog>
+      <dialog id="work" aria-labelledby="work-title">
+        <section id="work-card">
+          <figure><img id="work-image" alt="" width="384" height="288"><b id="work-stamp" hidden></b></figure>
+          <div class="work-bill">
+            <p id="work-rail"></p><h2 id="work-title"></h2>
+            <p id="work-copy"></p>
+            <div id="work-settings">
+              <label><input type="checkbox" id="work-assist"><span><b>Assist · full pay</b> <span id="work-help"></span></span></label>
+              <label hidden><input type="checkbox" id="work-toggle"> Tap to start and stop pouring</label>
+            </div>
+            <div id="work-access" hidden>
+              <label><input type="checkbox" id="work-left"> Left-handed controls</label>
+              <label>Shift text size
+                <select id="work-size">
+                  <option value="100">100%</option>
+                  <option value="125">125%</option>
+                  <option value="150">150%</option>
+                </select>
+              </label>
+            </div>
+            <p id="work-note" role="status"></p>
+            <div class="work-choices">
+              <button type="button" id="work-primary"></button><button type="button" id="work-secondary">Back to board</button>
+              <button type="button" id="work-options" aria-controls="work-access">Options</button>
+            </div>
+          </div>
+        </section>
+        <section id="work-bench" hidden>
+          <header>
+            <strong id="work-round"></strong><time id="work-time"></time>
+            <div id="work-goals"><span></span><span></span></div>
+            <strong id="work-marks"></strong><button type="button" id="work-pause">Pause</button>
+          </header>
+          <div id="work-progress"><div></div></div>
+          <canvas id="work-sheet" width="960" height="384" tabindex="0" aria-describedby="work-readout"></canvas>
+          <div id="work-line"><b id="work-verb"></b><strong id="work-request"></strong><span id="work-caption"></span></div>
+          <div id="work-pad" role="group" aria-label="Shift controls"></div>
+          <div id="work-readout" aria-live="polite" aria-atomic="true"></div>
+        </section>
+      </dialog>
       <div id="rotate" hidden role="status"><h2>Turn to landscape</h2><p>Rotate your phone to walk the casino floor.</p><button class="gold-button" id="rotate-return">Return to title</button></div>
       <dialog id="floor-directory" class="station-dialog" aria-labelledby="directory-title">
         <div class="directory-plan">
-          <h2 id="directory-title">Floor directory</h2>
+          <header><h2 id="directory-title"><span>Floor&nbsp;</span>directory</h2>
+            <button type="button" id="directory-cashier" aria-label="Walk to nearest cashier" hidden>Cashier</button>
+          </header>
           <div class="directory-wings" aria-hidden="true"><span>West wing</span><span>Atrium</span><span>East wing</span></div>
           <svg id="directory-map" role="img" aria-label="Resort floor plan">
             <path id="directory-fixtures" fill="#35655a"/>
@@ -197,6 +240,32 @@
             <button type="button" id="directory-close">Close</button>
           </div>
         </div>
+      </dialog>
+      <dialog id="cashier" aria-labelledby="cashier-title" aria-describedby="cashier-note">
+        <header class="overline">
+          <span id="cashier-desk"></span>
+          <svg aria-hidden="true" viewBox="0 0 56 28" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 24h52M8 27h40M8 22a20 20 0 0 1 40 0M14 22a14 14 0 0 1 28 0M28 22V0m0 22L17 2m11 20L7 8m21 14L1 16m27 6L39 2M28 22L49 8M28 22l27-6"/>
+            <path d="M21 22a7 7 0 0 1 14 0Z" fill="currentColor"/>
+          </svg>
+          <span id="cashier-edition"></span>
+        </header>
+        <h2 id="cashier-title"></h2>
+        <p id="cashier-note"></p>
+        <ul id="cashier-pending"></ul>
+        <dl id="cashier-account">
+          <div><dt>Balance</dt><dd id="cashier-balance"></dd></div>
+          <div><dt>Debt</dt><dd id="cashier-debt"></dd></div>
+          <div><dt>Net score</dt><dd id="cashier-score"></dd></div>
+          <div id="cashier-record"><dt>Local best</dt><dd id="cashier-best"></dd></div>
+        </dl>
+        <p id="cashier-seed">Seed <bdi></bdi></p>
+        <p id="cashier-error" role="alert"></p>
+        <footer>
+          <button type="button" id="cashier-back">Cancel</button>
+          <button type="button" class="gold-button" id="cashier-confirm">Confirm cash-out</button>
+          <button type="button" id="gazette-new">Start a new game</button>
+        </footer>
       </dialog>
       <dialog id="conversation" aria-labelledby="speaker">
         <div id="pie-menu" role="group" aria-label="Conversation choices"></div>
