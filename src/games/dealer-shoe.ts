@@ -3,6 +3,7 @@ import type { Rng } from '../core/rng.ts';
 import type { Piece, StationState, TableProfile } from './station-types.ts';
 
 export interface DealerProfile extends TableProfile {
+  sourceStation?: string;
   decks?: number;
   cutCards?: number;
   pairGrossPay?: number;
@@ -46,6 +47,7 @@ export function shoe(profile: DealerProfile, state: StationState, rng: Rng, fres
   }
   state.memory.shoeKey = key;
   state.memory.shoe = cards;
+  delete state.memory.hiLo;
   return cards;
 }
 

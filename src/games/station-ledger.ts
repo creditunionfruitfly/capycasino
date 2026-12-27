@@ -1,4 +1,5 @@
 import { createRng } from '../core/rng.ts';
+import {newShoe, recordCards, shoeRead, type CardPolicy} from '../heat/shoes.ts';
 import type { GameAdapter, SpotStake, StationRound, StationState, TableProfile } from './station-types.ts';
 
 export type StationLedger = Record<string, StationState>;
@@ -57,7 +58,7 @@ export function validLedger(value:unknown): value is StationLedger {
 
 /** All variables used for the draw, reservation and award change in a single save revision. */
 export function wagerTransition(seed:string, balanceCents:number, ledger:StationLedger, cmd:WagerCommand,
-  profile:TableProfile, adapter:GameAdapter, tick=0) {
+  profile:TableProfile, adapter:GameAdapter, tick=0, policy?:CardPolicy) {
   if (!stationId(cmd.station) || cmd.station === 'floor-meters') throw Error('Unknown station.');
   if (profile.id && profile.id !== cmd.profileId) throw Error('The posted rules changed.');
   const station: StationState = ledger[cmd.station] ?? {sequence:0,memory:{}};
@@ -84,6 +85,11 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
   const rng = createRng(seed).fork('station:'+cmd.station).fork('round:'+id).fork('step:'+step);
   // Adapters may update private shoe or meter arrays. Their work stays isolated until the save succeeds.
   const working = structuredClone(station);
+  if(policy && !decision && !cmd.station.startsWith('npc-')){
+    if(shoeRead(ledger,cmd.station,profile,tick,policy)?.locked)throw Error('Wait for the dealer to finish this hand.');
+    working.cardPolicy=policy;
+    if(newShoe(profile,working.memory,policy))delete working.memory.shoe;
+  }
   if (cmd.sideBets && Object.keys(cmd.sideBets).length) {
     const invalid=Object.entries(cmd.sideBets).some(([name,v])=>{
       const limit=profile.sideBets?.[name];
@@ -110,6 +116,7 @@ export function wagerTransition(seed:string, balanceCents:number, ledger:Station
     pieces:result.pieces,actions:result.actions ?? [],privateState:result.privateState ?? {},
     ...(gross === undefined ? {} : {grossCents:gross})};
   const updated = {sequence:id,memory:result.state ?? working.memory,round};
+  recordCards(profile,updated.memory,round.pieces,decision?previous!.pieces:undefined);
   if (!validLedger({[cmd.station]:updated})) throw Error('Invalid game state.');
   const wagers = {...ledger,[cmd.station]:updated};
   if (result.shared) wagers['floor-meters'] = {sequence:0,memory:result.shared};
