@@ -166,6 +166,35 @@
           <p id="labor-prompt">All eight gigs are coming soon. Choose one to preview.</p>
         </div>
       </dialog>
+      <dialog id="work" aria-labelledby="work-title">
+        <section id="work-card">
+          <figure><img id="work-image" alt="" width="384" height="288"><b id="work-stamp" hidden></b></figure>
+          <div class="work-bill">
+            <p id="work-rail"></p><h2 id="work-title"></h2>
+            <p id="work-copy"></p>
+            <div id="work-settings">
+              <label><input type="checkbox" id="work-assist"><span><b>Assist · full pay</b> <span id="work-help"></span></span></label>
+              <label hidden><input type="checkbox" id="work-toggle"> Tap to start and stop pouring</label>
+            </div>
+            <p id="work-note" role="status"></p>
+            <div class="work-choices">
+              <button type="button" id="work-primary"></button><button type="button" id="work-secondary">Back to board</button>
+            </div>
+          </div>
+        </section>
+        <section id="work-bench" hidden>
+          <header>
+            <strong id="work-round"></strong><time id="work-time"></time>
+            <div id="work-goals"><span></span><span></span></div>
+            <strong id="work-marks"></strong><button type="button" id="work-pause">Pause</button>
+          </header>
+          <div id="work-progress"><div></div></div>
+          <canvas id="work-sheet" width="960" height="384" tabindex="0" aria-describedby="work-readout"></canvas>
+          <div id="work-line"><b id="work-verb"></b><strong id="work-request"></strong><span id="work-caption"></span></div>
+          <div id="work-pad" role="group" aria-label="Shift controls"></div>
+          <div id="work-readout" aria-live="polite" aria-atomic="true"></div>
+        </section>
+      </dialog>
       <div id="rotate" hidden role="status"><h2>Turn to landscape</h2><p>Rotate your phone to walk the casino floor.</p><button class="gold-button" id="rotate-return">Return to title</button></div>
       <dialog id="floor-directory" class="station-dialog" aria-labelledby="directory-title">
         <div class="directory-plan">
