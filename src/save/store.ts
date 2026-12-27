@@ -1,4 +1,5 @@
 import { cashOutTotals, freshRun, lossLimit, maxHeat, normalizeName, pendingWagers, ticksPerMinute, type SaveData } from '../core/player-run.ts';
+import { validPit } from '../heat/valid-pit.ts';
 import { validLedger } from '../games/station-ledger.ts';
 import jobs from '../../data/jobs.json' with { type: 'json' };
 import { PlayClock } from '../core/clock.ts';
@@ -44,6 +45,11 @@ export function migrateSave(value: unknown): SaveData | null {
   if (!whole(runNumber) || !runNumber || (bestScoreCents !== null && !whole(bestScoreCents))) return null;
   const data: SaveData = { schemaVersion: 5, runNumber, bestScoreCents, seed: value.seed, ticks, name, balanceCents, wagers, heat, coolingTicks, consecutiveLosses,
     consecutiveLaborGigs, lastLaborCompletionTick };
+  if (value.schemaVersion === 5 && value.pit !== undefined) {
+    if (!validPit(value.pit, ticks, heat)) return null;
+    if (cashOut !== undefined && (value.pit.warning || value.pit.custody)) return null;
+    data.pit = value.pit;
+  }
   if (cashOut !== undefined) {
     const totals = cashOutTotals(balanceCents);
     if (!record(cashOut) || !name || consecutiveLosses === lossLimit || pendingWagers(wagers).length
