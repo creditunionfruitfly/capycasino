@@ -1,4 +1,4 @@
-import { freshRun, lossLimit, maxHeat, normalizeName, ticksPerMinute, type SaveData } from '../core/player-run.ts';
+import { cashOutTotals, freshRun, lossLimit, maxHeat, normalizeName, pendingWagers, ticksPerMinute, type SaveData } from '../core/player-run.ts';
 import { validLedger } from '../games/station-ledger.ts';
 import jobs from '../../data/jobs.json' with { type: 'json' };
 import { PlayClock } from '../core/clock.ts';
@@ -20,7 +20,7 @@ function record(value: unknown): value is Record<string, unknown> {
 function whole(value: unknown, max = Number.MAX_SAFE_INTEGER): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max;
 }
-/** V0 stored seconds, V1 ticks, V2 player stats, V3 Labor shifts, and V4 currency in cents and station rounds. */
+/** V0 seconds, V1 ticks, V2 player stats, V3 Labor, V4 cents and station rounds, V5 run numbers and scores. */
 export function migrateSave(value: unknown): SaveData | null {
   if (!record(value) || typeof value.seed !== 'string' || !value.seed) return null;
   if (value.schemaVersion === 0 || value.schemaVersion === 1) {
@@ -32,7 +32,7 @@ export function migrateSave(value: unknown): SaveData | null {
   const legacy = value.schemaVersion === 2 || value.schemaVersion === 3;
   const balanceCents = legacy && typeof balance === 'number' ? Math.round(balance * 100) : value.balanceCents;
   const wagers = legacy ? {} : value.wagers;
-  if ((!legacy && value.schemaVersion !== 4) || !whole(ticks) || typeof name !== 'string' || normalizeName(name) !== name
+  if ((!legacy && value.schemaVersion !== 4 && value.schemaVersion !== 5) || !whole(ticks) || typeof name !== 'string' || normalizeName(name) !== name
     || !whole(balanceCents) || !validLedger(wagers) || (legacy && (typeof balance !== 'number' || balance < 0))
     || !whole(heat, maxHeat) || !whole(coolingTicks, ticksPerMinute - 1) || (heat === 0 && coolingTicks !== 0)
     || !whole(consecutiveLosses, lossLimit)) return null;
@@ -40,8 +40,18 @@ export function migrateSave(value: unknown): SaveData | null {
   const lastLaborCompletionTick = value.schemaVersion === 2 ? 0 : value.lastLaborCompletionTick;
   if (!whole(consecutiveLaborGigs, jobs.workLimit.maxConsecutiveGigs) || !whole(lastLaborCompletionTick, ticks)
     || ((consecutiveLaborGigs === 0) !== (lastLaborCompletionTick === 0))) return null;
-  return { schemaVersion: 4, seed: value.seed, ticks, name, balanceCents, wagers, heat, coolingTicks, consecutiveLosses,
+  const { runNumber, bestScoreCents, cashOut } = value.schemaVersion === 5 ? value : freshRun(value.seed);
+  if (!whole(runNumber) || !runNumber || (bestScoreCents !== null && !whole(bestScoreCents))) return null;
+  const data: SaveData = { schemaVersion: 5, runNumber, bestScoreCents, seed: value.seed, ticks, name, balanceCents, wagers, heat, coolingTicks, consecutiveLosses,
     consecutiveLaborGigs, lastLaborCompletionTick };
+  if (cashOut !== undefined) {
+    const totals = cashOutTotals(balanceCents);
+    if (!record(cashOut) || !name || consecutiveLosses === lossLimit || pendingWagers(wagers).length
+      || cashOut.reason !== totals.reason || cashOut.balanceCents !== totals.balanceCents || cashOut.debtCents !== totals.debtCents
+      || cashOut.scoreCents !== totals.scoreCents || bestScoreCents === null || bestScoreCents < totals.scoreCents) return null;
+    data.cashOut = totals;
+  }
+  return data;
 }
 export class SaveStore {
   readonly key: string;
@@ -64,7 +74,7 @@ export class SaveStore {
       if (raw === null) return { data: fresh, status: 'new' };
       let value: unknown;
       try { value = JSON.parse(raw); } catch { value = null; }
-      if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > 4) {
+      if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > fresh.schemaVersion) {
         this.#writable = false;
         return { data: fresh, status: 'future' };
       }

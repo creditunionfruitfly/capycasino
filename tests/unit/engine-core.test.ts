@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { freshRun } from '../../src/core/player-run.ts';
+import { freshRun, PlayerRun } from '../../src/core/player-run.ts';
 import { PlayClock } from '../../src/core/clock.ts';
 import { SaveStore, migrateSave, saveKey } from '../../src/save/store.ts';
 import { createRng } from '../../src/core/rng.ts';
@@ -53,6 +53,35 @@ describe('channel saves', () => {
       expect(migrateSave({ schemaVersion: 1, seed: 'a', ticks })).toBeNull();
     }
   });
+  it('saves a closure and local best together, preserving the old run on failure and rejecting stale same-seed tabs', async () => {
+    const port = memory();
+    const old = { ...freshRun('repeat'), name: 'Pepper' };
+    const { runNumber, bestScoreCents, ...legacy } = old;
+    port.setItem(saveKey('main'), JSON.stringify({ ...legacy, schemaVersion: 4 }));
+    port.setItem(saveKey('m0'), JSON.stringify({ schemaVersion: 0, seed: 'frozen', playSeconds: 7 }));
+    const frozen = port.getItem(saveKey('m0'));
+    const main = new SaveStore('main', port);
+    const current = new PlayerRun((await main.load('unused')).data);
+    expect(current.data).toEqual({ ...legacy, runNumber, bestScoreCents });
+    const closed = current.cashOut()!;
+    const set = port.setItem;
+    port.setItem = () => { throw Error('Quota'); };
+    expect(await main.write(closed.data)).toBe(false);
+    expect((await new SaveStore('main', port).load('other')).data).toEqual(old);
+    port.setItem = set;
+    expect(await main.write(closed.data)).toBe(true);
+    expect((await new SaveStore('main', port).load('other')).data).toEqual(closed.data);
+    const next = () => ({ ...freshRun('repeat', closed.data), name: old.name });
+    expect(await main.write(next())).toBe(true);
+    const stale = new SaveStore('main', port);
+    const second = new PlayerRun((await stale.load('unused')).data).cashOut()!;
+    expect(await main.write(second.data)).toBe(true);
+    const third = { ...next(), runNumber: 3 };
+    expect(await main.write(third)).toBe(true);
+    expect(await stale.write(second.data)).toBe(false);
+    expect((await new SaveStore('main', port).load('other')).data).toEqual(third);
+    expect(port.getItem(saveKey('m0'))).toBe(frozen);
+  });
   it('recovers corrupt saves and handles denied or full storage', async () => {
     const port = memory();
     port.data.set('capycasino:main:run', '{bad');
@@ -66,7 +95,7 @@ describe('channel saves', () => {
   });
   it('preserves future saves instead of overwriting them', async () => {
     const port = memory();
-    const raw = JSON.stringify({ schemaVersion: 5, seed: 'future', ticks: 30 });
+    const raw = JSON.stringify({ schemaVersion: 6, seed: 'future', ticks: 30 });
     port.data.set('capycasino:main:run', raw);
     const store = new SaveStore('main', port);
     const loaded = await store.load('a');

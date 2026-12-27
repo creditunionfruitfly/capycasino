@@ -39,7 +39,7 @@ async function startEngine() {
   let run = new PlayerRun(loaded.data);
   let clock = new PlayClock(run.data.ticks);
   let savedTicks = clock.ticks;
-  let committing = false, guestsWaiting = 0;
+  let committing = false, guestsWaiting = 0, recorded = loaded.status === 'loaded';
   let released = Promise.resolve();
   function beginCommit() {
     committing=true;
@@ -59,6 +59,10 @@ async function startEngine() {
     : loaded.status === 'unavailable' ? 'Storage is unavailable. This visit is session only.' : ''));
   async function write(candidate: PlayerRun) {
     const stored = await saves.write(candidate.data);
+    if (stored) {
+      recorded = true;
+      if (body.dataset.saveWritable === 'false') showNotice('');
+    }
     body.dataset.saveWritable = String(stored);
     if (!stored) {
       const reason = saves.notice || (loaded.status === 'future' ? 'Your newer save is preserved.' : 'Progress could not be saved.');
@@ -67,7 +71,7 @@ async function startEngine() {
     return stored;
   }
   function persist(): void {
-    if (committing || (!lightTest && !run.data.name) || savedTicks === clock.ticks) return;
+    if (committing || run.data.cashOut || (!lightTest && !run.data.name) || savedTicks === clock.ticks) return;
     savedTicks = clock.ticks;
     void write(run);
   }
@@ -90,9 +94,32 @@ async function startEngine() {
   });
   window.addEventListener('pagehide', persist);
   advanceFrame = frame;
+  async function commit(candidate: PlayerRun) {
+    if (committing || guestsWaiting) return false;
+    const release = beginCommit();
+    try {
+      const stored = await write(candidate);
+      // An unsaved first visit can explore. Closing or replacing a saved run must be durable.
+      if (!stored && (recorded || candidate.data.cashOut || saves.notice.startsWith('Another tab'))) return false;
+      run = candidate; clock = new PlayClock(run.data.ticks); savedTicks = clock.ticks;
+      body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
+      body.dataset.playTicks = String(clock.ticks);
+      previous = undefined;
+      interpolation = 1;
+      return true;
+    } finally { release(); }
+  }
   return {
     get current() { return run; },
-    fresh: () => new PlayerRun(freshRun(runSeed())),
+    fresh: () => new PlayerRun(freshRun(runSeed(), run.data)),
+    commit,
+    async cashOut(quotedBalanceCents: number) {
+      const expected = run;
+      while (committing) await released;
+      if (run !== expected || run.data.balanceCents !== quotedBalanceCents) return false;
+      const candidate = run.cashOut();
+      return candidate ? commit(candidate) : false;
+    },
     async npcWager(playerStation:string|undefined,resolve:NpcResolver) {
       if(committing || guestsWaiting || !run.data.name || run.ended || !npcTurnDue(run.data.wagers,run.data.ticks))return;
       const release=beginCommit();
@@ -118,20 +145,6 @@ async function startEngine() {
         if (!await write(candidate)) throw Error(saves.notice || 'Could not save this wager. Try again.');
         run.applyWager(result);
         return visibleRound(result.round);
-      } finally { release(); }
-    },
-    async commit(candidate: PlayerRun) {
-      if (committing||guestsWaiting) return false;
-      const release=beginCommit();
-      try {
-        const stored=await write(candidate);
-        if (!stored && (loaded.status==='loaded' || saves.notice.startsWith('Another tab'))) return false;
-        run = candidate; clock = new PlayClock(run.data.ticks); savedTicks = clock.ticks;
-        body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
-        body.dataset.playTicks = String(clock.ticks);
-        previous = undefined;
-        interpolation = 1;
-        return true;
       } finally { release(); }
     },
   };

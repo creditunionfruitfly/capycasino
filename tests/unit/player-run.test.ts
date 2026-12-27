@@ -22,7 +22,8 @@ describe('player run', () => {
     const player = { seed: 'legacy', name: 'Miso', ticks: 1900, balance: 99210.5,
       heat: 42, coolingTicks: 17, consecutiveLosses: 2 };
     const {balance,...stats} = player;
-    expect(migrateSave({ ...player, schemaVersion: 2 })).toEqual({ ...stats, balanceCents:balance*100, wagers:{}, schemaVersion: 4,
+    expect(migrateSave({ ...player, schemaVersion: 2 })).toEqual({ ...stats, balanceCents:balance*100, wagers:{}, schemaVersion: 5,
+      runNumber: 1, bestScoreCents: null,
       consecutiveLaborGigs: 0, lastLaborCompletionTick: 0 });
   });
 
@@ -115,12 +116,53 @@ describe('player run', () => {
     const resumed = new PlayerRun(migrateSave(run.data)!);
     expect(resumed.ended).toBe(true);
     expect(resumed.lossesRemaining).toBe(0);
+    expect(resumed.cashOut()).toBeUndefined();
     resumed.advanceTo(10, true);
     resumed.applyHeatSignal('luck');
     resumed.finishBattle('win');
     expect(resumed.changeBalance(100)).toBe(false);
     expect(resumed.setName('extra')).toBe(false);
     expect(resumed.data).toEqual(run.data);
+  });
+
+  it('stages a separate closing balance in cents, freezes the result and carries only the best across runs', () => {
+    const run = new PlayerRun(freshRun('daily:2026-12-27'));
+    expect(run.cashOut()).toBeUndefined();
+    run.setName('Basil');
+    const shift = run.startLaborShift('griddle-stack')!;
+    expect(run.cashOut()).toBeUndefined();
+    shift.abandon();
+    run.advanceTo(88, false);
+    run.changeBalance(0.07);
+    const closed = run.cashOut()!;
+    expect(run.ended).toBe(false);
+    expect(run.data.bestScoreCents).toBeNull();
+    expect(closed.data.cashOut).toEqual({ reason: 'cash-out', balanceCents: 10000007, debtCents: 0, scoreCents: 10000007 });
+    const loaded = new PlayerRun(migrateSave(JSON.parse(JSON.stringify(closed.data)))!);
+    expect(loaded.ended).toBe(true);
+    expect(loaded.lossesRemaining).toBe(3);
+    expect(loaded.cashOut()).toBeUndefined();
+    expect(loaded.startLaborShift('griddle-stack')).toBeUndefined();
+    loaded.applyWager({ balanceCents: 123, wagers: {} });
+    loaded.finishBattle('loss');
+    loaded.advanceTo(90, true);
+    expect(loaded.data).toEqual(closed.data);
+    const next = new PlayerRun(freshRun(run.data.seed, loaded.data));
+    expect(next.data).toEqual({ ...freshRun(run.data.seed), runNumber: 2, bestScoreCents: 10000007 });
+    next.setName('Basil');
+    expect(next.cashOut()!.data.bestScoreCents).toBe(10000007);
+    next.changeBalance(100);
+    expect(next.cashOut()!.data.bestScoreCents).toBe(10010000);
+  });
+
+  it('distinguishes a zero score from no score and rejects inconsistent summaries', () => {
+    const { data } = new PlayerRun({ ...freshRun('guest'), name: 'Fig', balanceCents: 0 }).cashOut()!;
+    expect(migrateSave(data)?.bestScoreCents).toBe(0);
+    for (const invalid of [{ name: '' }, { runNumber: 0 }, { runNumber: 1.5 }, { consecutiveLosses: 3 }, { bestScoreCents: null },
+      { bestScoreCents: -1 }, { balanceCents: 1 }, ...[{ scoreCents: 1 }, { debtCents: 1 }, { reason: 'loss' }]
+        .map(change => ({ cashOut: { ...data.cashOut, ...change } }))]) {
+      expect(migrateSave({ ...data, ...invalid })).toBeNull();
+    }
   });
 
   it('rejects malformed player fields before replacing a save', () => {
