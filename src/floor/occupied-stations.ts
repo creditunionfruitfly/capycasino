@@ -27,7 +27,7 @@ export function occupiedStations(stations:Station[],session:RunSession,resolve:N
       for(const {station,seat} of occupied){
         // The actor and their receipts are created only for an enabled, actually played program.
         const hand=wagers['npc-'+station.id]?.round;
-        if(!hand||guest===station.id||cabinetEmpty(wagers,station.id))continue;
+        if(!hand||guest===station.id||(watching&&cabinetEmpty(wagers,station.id)))continue;
         const time=ticks/30, cabinet=station.kind==='cabinet';
         poseCache.push({actor:'gambler-'+station.id,appearance:'regulars',position:seat.position,
           yaw:seat.yaw,height:0,action:cabinet && ticks%120<28?'lever-pull':'seated-idle',time});
