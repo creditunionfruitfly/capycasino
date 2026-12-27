@@ -1,0 +1,116 @@
+{
+  "path": "audio/sfx/labor.wav",
+  "sampleRate": 24000,
+  "clips": {
+    "griddle-catch": {
+      "startFrame": 0,
+      "frames": 3720,
+      "caption": "[layer lands on bun]"
+    },
+    "griddle-miss": {
+      "startFrame": 3720,
+      "frames": 4992,
+      "caption": "[layer slips onto counter]"
+    },
+    "griddle-wrap": {
+      "startFrame": 8712,
+      "frames": 12240,
+      "caption": "[paper folds, counter bell rings]"
+    },
+    "bike-clear": {
+      "startFrame": 20952,
+      "frames": 6480,
+      "caption": "[freewheel whirs past cart]"
+    },
+    "bike-bump": {
+      "startFrame": 27432,
+      "frames": 5520,
+      "caption": "[handcart rattles]"
+    },
+    "bike-bell": {
+      "startFrame": 32952,
+      "frames": 11760,
+      "caption": "[bicycle bell rings]"
+    },
+    "bike-shutter": {
+      "startFrame": 44712,
+      "frames": 5520,
+      "caption": "[shutters clack shut]"
+    },
+    "mop-swish": {
+      "startFrame": 50232,
+      "frames": 6840,
+      "caption": "[wet mop swishes]"
+    },
+    "mop-lift": {
+      "startFrame": 57072,
+      "frames": 4320,
+      "caption": "[mop lifts and drips]"
+    },
+    "stem-tick": {
+      "startFrame": 61392,
+      "frames": 1392,
+      "caption": "[ribbon approaches]"
+    },
+    "stem-snip": {
+      "startFrame": 62784,
+      "frames": 4080,
+      "caption": "[shears snip stem]"
+    },
+    "stem-miss": {
+      "startFrame": 66864,
+      "frames": 3480,
+      "caption": "[shears scrape off the mark]"
+    },
+    "parcel-chute": {
+      "startFrame": 70344,
+      "frames": 7440,
+      "caption": "[chute flap clicks]"
+    },
+    "parcel-return": {
+      "startFrame": 77784,
+      "frames": 6480,
+      "caption": "[parcel drops into return bag]"
+    },
+    "sock-peg": {
+      "startFrame": 84264,
+      "frames": 3000,
+      "caption": "[wooden peg clicks]"
+    },
+    "sock-drop": {
+      "startFrame": 87264,
+      "frames": 5280,
+      "caption": "[sock flops into basket]"
+    },
+    "shelf-slide": {
+      "startFrame": 92544,
+      "frames": 7680,
+      "caption": "[book slides home with a thump]"
+    },
+    "shelf-return": {
+      "startFrame": 100224,
+      "frames": 5376,
+      "caption": "[book rattles on trolley]"
+    },
+    "seedling-pour": {
+      "startFrame": 105600,
+      "frames": 18720,
+      "caption": "[water trickles from can]"
+    },
+    "seedling-stop": {
+      "startFrame": 124320,
+      "frames": 4320,
+      "caption": "[leaves rustle under droplets]"
+    },
+    "seedling-overflow": {
+      "startFrame": 128640,
+      "frames": 8760,
+      "caption": "[water spills over rim]"
+    },
+    "seedling-short": {
+      "startFrame": 137400,
+      "frames": 5280,
+      "caption": "[last drops patter on dry soil]"
+    }
+  }
+}

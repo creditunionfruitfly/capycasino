@@ -1,5 +1,6 @@
 // Validate the score catalogue, authored MIDI, rendered performances and synthesized dialogue.
 import voices from '../../audio/dialogue.json' with { type: 'json' };
+import labor from '../../audio/labor-foley.json' with { type: 'json' };
 import contacts from '../../audio/station-contacts.json' with { type: 'json' };
 import { settlementCue } from '../../src/audio/station-foley.ts';
 import { createHash } from 'node:crypto';
@@ -25,10 +26,11 @@ check(cues.voiceCaps.desktop === 64 && cues.voiceCaps.phone === 32 && cues.voice
 check(cues.layers.map((layer) => layer.id).join(',') === 'heat_25,heat_50,heat_75,surround,debt_red', 'Heat/debt layers missing');
 check(cues.stingers.some((s) => s.id === 'net_loss') && cues.stingers.some((s) => s.id === 'jackpot'), 'net-result stingers missing');
 const jobs = JSON.parse(readFileSync('data/jobs.json', 'utf8')) as { jobs: { id: string; musicCue: string }[] };
-const laborLoops = cues.cues.filter(cue => cue.id.startsWith('job_') && cue.trigger === 'deferred' && cue.loop);
+const laborLoops = cues.cues.filter(cue => cue.id.startsWith('job_') && cue.trigger === 'labor' && cue.loop);
+check(laborLoops.length === jobs.jobs.length, 'expected one loop for each job');
 const assignedLoops = new Set<string>();
 for (const { id, musicCue } of jobs.jobs) {
-  check(laborLoops.filter(cue => cue.id === musicCue).length === 1, `${id}: musicCue must identify one deferred labor loop`);
+  check(laborLoops.filter(cue => cue.id === musicCue).length === 1, `${id}: musicCue must identify one labor loop`);
   check(!assignedLoops.has(musicCue), `${id}: labor cue ${musicCue} is already assigned`);
   assignedLoops.add(musicCue);
 }
@@ -52,21 +54,45 @@ for (const cue of [...cues.layers,...cues.stingers]) {
 const chip = readFileSync('public/assets/audio/sfx/chip-clack.wav');
 check(chip.toString('ascii',0,4)==='RIFF' && chip.toString('ascii',8,12)==='WAVE' && chip.length<32000 && chip.length>1000,'chip clack preview is missing or exceeds its budget');
 
-const contactBytes = readFileSync('public/assets/' + contacts.path);
-check(contactBytes.toString('ascii', 8, 16) === 'WAVEfmt ' && contactBytes.readUInt16LE(20) === 1 &&
-  contactBytes.readUInt16LE(22) === 1 && contactBytes.readUInt32LE(24) === contacts.sampleRate &&
-  contactBytes.readUInt16LE(34) === 16 && contactBytes.toString('ascii', 36, 40) === 'data',
-  'station contacts must be mono 16-bit PCM at the advertised sample rate');
-let nextFrame = 0;
-for (const [name, clip] of Object.entries(contacts.clips)) {
-  check(clip.startFrame === nextFrame && clip.frames > 0 && /^\[.+\]$/.test(clip.caption), name + ': invalid contact cue');
-  nextFrame += clip.frames;
-  const samples = contactBytes.subarray(44 + 2 * clip.startFrame, 44 + 2 * nextFrame);
-  let peak = 0;
-  for (let i = 0; i + 1 < samples.length; i += 2) peak = Math.max(peak, Math.abs(samples.readInt16LE(i)));
-  check(peak > 50 && peak < 32000 && samples.length === clip.frames * 2, name + ': silent, clipped or truncated');
+for (const sheet of [contacts, labor]) {
+  const path = 'public/assets/' + sheet.path;
+  const bytes = readFileSync(path);
+  check(existsSync(path + '.prov.yaml'), sheet.path + ': missing provenance');
+  check(bytes.toString('ascii',0,4)==='RIFF' && bytes.toString('ascii',8,16)==='WAVEfmt ' &&
+    bytes.readUInt16LE(20)===1 && bytes.readUInt16LE(22)===1 && bytes.readUInt32LE(24)===sheet.sampleRate &&
+    bytes.readUInt16LE(34)===16 && bytes.toString('ascii',36,40)==='data' && bytes.readUInt32LE(40)===bytes.length-44,
+    sheet.path + ': expected mono 16-bit PCM at the indexed sample rate');
+  let next = 0;
+  const sounds = new Set<string>();
+  for (const [name, clip] of Object.entries(sheet.clips)) {
+    check(clip.startFrame === next && Number.isInteger(clip.frames) && clip.frames > 0 &&
+      /^\[.+\]$/.test(clip.caption), name + ': invalid contact cue');
+    next += clip.frames;
+    const samples = bytes.subarray(44 + 2 * clip.startFrame, 44 + 2 * next);
+    let peak = 0, energy = 0;
+    for (let i = 0; i + 1 < samples.length; i += 2) {
+      const value = samples.readInt16LE(i);
+      peak = Math.max(peak, Math.abs(value));
+      energy += value * value;
+    }
+    check(peak > 50 && peak < 32000 && samples.length === clip.frames * 2, name + ': silent, clipped or truncated');
+    if (sheet === labor) {
+      const rms = Math.sqrt(energy / clip.frames);
+      check(rms > 700 && rms < 1800 && peak < 14500, name + ': workshop mix out of range');
+      sounds.add(createHash('sha256').update(samples).digest('hex'));
+    }
+  }
+  check(44 + 2 * next === bytes.length, sheet.path + ': unindexed audio');
+  if (sheet === labor) {
+    check(bytes.length < 300000 && sheet.sampleRate === 24000, 'unexpected workshop sheet size or rate');
+    check(sounds.size === 22 && new Set(Object.values(labor.clips).map(c => c.caption)).size === 22,
+      'expected 22 distinct workshop effects and captions');
+    for (const {id} of jobs.jobs) {
+      const prefix = id === 'bento-by-bike' ? 'bike-' : id.split('-')[0] + '-';
+      check(Object.keys(labor.clips).filter(name => name.startsWith(prefix)).length >= 2, id + ': missing workshop effects');
+    }
+  }
 }
-check(44 + 2 * nextFrame === contactBytes.length, 'unindexed audio at end of station contacts');
 for (const [gross, jackpot, cue] of [
   [0, false, 'net_loss'], [99, true, 'net_loss'], [100, true, 'break_even'], [101, false, 'win_small'],
   [600, false, 'win_small'], [601, false, 'win_medium'], [5100, false, 'win_medium'],
