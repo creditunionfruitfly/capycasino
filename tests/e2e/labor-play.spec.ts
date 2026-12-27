@@ -2,6 +2,7 @@ import { expect,test,type Page } from '@playwright/test';
 import catalog from '../../data/jobs.json' with {type:'json'};
 import { freshRun } from '../../src/core/player-run.ts';
 import { shift,type JobId,type Order } from '../../src/labor/shift.ts';
+import { roundTicks,workUntil } from '../../src/labor/round.ts';
 import { enterResort,seedSave } from './guest.ts';
 import { shiftTime } from './shift-time.ts';
 
@@ -86,7 +87,7 @@ async function workOrder(p:Page,r:Order,advance:Advance,phone:boolean){
         if(phone)await press(0);else await p.keyboard.up('Space');
       }
   }
-  await until(261);
+  await until(workUntil);
 }
 
 test('all eight shifts pay exactly once, then the tenth starts a shared break',async({page,isMobile},info)=>{
@@ -126,8 +127,10 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
       for(let j=0;j<12;j++){
         await workOrder(page,game.order,advance,isMobile);
         expect(await page.locator('#work-marks').textContent(),job.displayName+' round '+(j+1)).toBe(2*j+2+' / 24');
-        await advance(39);
-        for(let k=0;k<300;k++)game.step();
+        // The browser handles touch gestures on its own clock. Present the
+        // final marks in real time so a swipe and the wage tap stay separate.
+        await advance(roundTicks-workUntil,isMobile&&j===11);
+        for(let k=0;k<roundTicks;k++)game.step();
       }
     }else await advance(3600);
     await expect(page.locator('#work')).toHaveAttribute('data-view','paid');
