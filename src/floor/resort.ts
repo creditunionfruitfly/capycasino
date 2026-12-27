@@ -227,6 +227,9 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   photoButton.onclick=openPhoto;
   canvas.addEventListener('webglcontextlost',()=>{
     contextLost=true; labor.environment(!rotate.hidden,true); photo.close(); input.reset(); setPlaying(false);
+    // No animation frame reaches the director while the context is lost.
+    // Revoke its input now, including any outstanding paid skip quote.
+    if(security?.open)security.frame(false,false);
   });
   canvas.addEventListener('webglcontextrestored',()=>{
     contextLost=false; labor.environment(!rotate.hidden,false); dirty=true; setPlaying(active());
