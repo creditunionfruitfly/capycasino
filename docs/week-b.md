@@ -10,6 +10,11 @@ M0 is the only frozen milestone. M1–M3 still need acceptance.
 
 ## Week A reserve
 
+[Release #70](https://github.com/creditunionfruitfly/capycasino/pull/70)
+reached [main at 0239b4b](https://github.com/creditunionfruitfly/capycasino/commit/0239b4bb3dafd4cd6e7962d14c37e73bf6b56c47)
+with [Pages and live smoke green](https://github.com/creditunionfruitfly/capycasino/actions/runs/52051267923).
+It includes the [seat transition checks](https://github.com/creditunionfruitfly/capycasino/pull/71).
+
 The Grand Promenade release adds a finer carpet on every tier, desktop
 Deco detail, an opt-in hybrid path tracer, a searchable Directory with
 walking routes and a paused Postcard camera. Start from the released
@@ -29,6 +34,8 @@ squash merges. Keep the standard path playable with Ultra off.
   320 original stations and 364 seats keep their identities.
 - **Labor.** The [eight jobs](../README.md#labor-spec) have distinct
   engines, controls, assist modes, sprite sheets, sound cues and captions.
+  The [gallery](../art/review/labor/README.md) shows each stage. Shift
+  options include larger text and left-handed play.
   The board opens from the floor or a seat. A full shift advances the run by
   3,600 ticks. One save posts the wage and the shared streak. The tenth
   shift pays at its normal rate, then a one-hour active-play break begins.

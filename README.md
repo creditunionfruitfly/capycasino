@@ -394,11 +394,13 @@ A small **Labor** button below the left player HUD opens a centered arcade board
 | [Shelf Shuffle](docs/labor-shelf-shuffle.md) · Bookselling | Find the gap in a numbered shelf and slide the returned book home. |
 | [Seedling Squad](docs/labor-seedling-squad.md) · Plant nursery | Water a seedling and lift the spout when its gauge reaches the marked band. |
 
+**Shift options.** Before a shift, choose **Options** for 100%, 125% or 150% text. Left-handed controls move Pause and the bike bell to the left while preserving the order of the lanes. These choices apply to all eight gigs during this visit. Seedling Squad also lets you tap once to start watering and again to stop. The [shift gallery](art/review/labor/README.md) shows the controls and finished stages.
+
 **Playing a shift.** Each gig plays inside its own modal with an original Canvas 2D stage, props and capybara work sprites. A shift lasts 120 seconds of play time. Twelve ten-second rounds each give a short verb prompt, a few seconds to act, and a readable result before the next prompt. Later rounds vary the work order within that gig. Sprite poses run at 12 fps over the fixed 30 Hz simulation. Each gig supports touch and keyboard, gives visual cues for sounds, and offers an assist at full wage. Reduced motion keeps targets and timing cues legible.
 
 **Work limit.** Complete up to **10 gigs** back to back across the whole Labor board. Each finished two-minute shift counts once, including when you repeat the same gig. The tenth pays its usual wage and starts a **one-hour cooldown** before another shift can begin. Taking a full hour of active play between gigs also clears a partial streak. Switching jobs, closing the board or reloading preserves the count. You can browse every tile throughout the break. An unfinished shift or a visit to the board uses no allowance.
 
-The board shows how much of the break remains. The cooldown follows the resort play clock and pauses in the Labor picker, in menus, or while the game is closed. Return to the floor to advance it. The limit and duration live in `data/jobs.json`.
+Choose a job to see your completed shift count. The board shows how much of the break remains. The cooldown follows the resort play clock and pauses in the Labor picker, in menus, or while the game is closed. Return to the floor to advance it. The limit and duration live in `data/jobs.json`.
 
 **Wages.** Each round has two visible scoring goals, worth one mark each. At the end of the shift, take the whole percentage of marks earned out of 24 and apply the thresholds in `data/jobs.json`. Pay once for the completed shift. A single round, a preview or an abandoned shift pays nothing. All eight gigs use the same table and are open from the outset.
 
