@@ -174,10 +174,16 @@ test('approaches a blackjack chair, frames the felt, and restores floor controls
       await expect(game.getByRole('button',{name:'Stand',exact:true})).toBeEnabled();
       if(isMobile)await game.getByRole('button',{name:'Stand',exact:true}).tap();else await page.keyboard.press('s');
     }
-    await expect(page.locator('#station-receipt')).toContainText('Gross');
+    // The resumed decision shares the save queue with the pit and the
+    // other guests. Wait for a posted return before rereading the ledger.
+    await expect(page.locator('#station-receipt')).toContainText('Gross',{timeout:30_000});
     const round=await saved();expect(round.id).toBe(hand.id);
-    const balance=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).balanceCents,key);
-    expect(balance).toBe(8123400-round.stakeCents+round.grossCents);
+    const {balanceCents,pit}=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
+    expect(balanceCents).toBe(8123400-round.stakeCents+round.grossCents);
+    // A Labor break and a return to the same hand do not create a second
+    // opening stake, a second table or a duplicate count sample.
+    expect(pit.hands).toEqual([[2500,expect.any(Number)]]);
+    expect(pit.tables).toEqual([[table.id,expect.any(Number)]]);
     await page.keyboard.press('Escape');await expect(leave).toBeHidden();return;
   }
   await expect(preview.getByRole('heading')).toHaveText('Blackjack');
@@ -278,7 +284,8 @@ test('aims at an individual cabinet, honors reduced motion, and ignores a drag',
   } else {
     await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.move(x+35,y); await page.mouse.up();
   }
-  await expect.poll(async () => Math.abs((await stats(page)).yaw-initialYaw)).toBeGreaterThan(.12);
+  // Like hover picking, a camera drag becomes observable on a rendered frame.
+  await expect.poll(async () => Math.abs((await stats(page)).yaw-initialYaw),{timeout:30_000}).toBeGreaterThan(.12);
   expect((await stats(page)).seatPhase).toBe('roaming');
   await select(page,machine.target,isMobile);
   const {leave} = await atSeat(page,machine,isMobile);
