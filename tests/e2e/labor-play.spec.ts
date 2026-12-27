@@ -1,4 +1,4 @@
-import { expect,test,type Page } from '@playwright/test';
+import { expect,test,type CDPSession,type Page } from '@playwright/test';
 import catalog from '../../data/jobs.json' with {type:'json'};
 import { freshRun } from '../../src/core/player-run.ts';
 import { shift,type JobId,type Order } from '../../src/labor/shift.ts';
@@ -8,8 +8,8 @@ import { shiftTime } from './shift-time.ts';
 
 const ticks=(page:Page)=>page.evaluate(()=>Number(document.body.dataset.playTicks));
 const seed='morning-shift';
-type Advance=(ticks:number)=>Promise<void>;
-async function workOrder(p:Page,r:Order,advance:Advance,phone:boolean){
+type Advance=(ticks:number,realTime?:boolean)=>Promise<void>;
+async function workOrder(p:Page,r:Order,advance:Advance,phone?:CDPSession){
   const key=(k:string)=>p.keyboard.press(k);
   const press=async (n:number)=>p.locator('#work-pad button').nth(n).tap({force:true});
   const box=(await p.locator('#work-sheet').boundingBox())!;
@@ -37,13 +37,21 @@ async function workOrder(p:Page,r:Order,advance:Advance,phone:boolean){
       break;
     case 'mop-sweep':{
       if(phone){
-        const cdp=await p.context().newCDPSession(p);
+        const cdp=phone;
+        const release=await p.locator('#work-sheet').evaluateHandle(el=>{
+          const last={type:''};
+          el.addEventListener('pointerup',e=>last.type=(e as PointerEvent).pointerType,{once:true});
+          return last;
+        });
         const point=(u:number,v:number)=>[{x:x(u),y:y(v)}];
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:point(r.x,r.y)});
         for(const t of r.sections.flat())
           await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:point(t.x,t.y)});
+        // Rest the mop before lifting. A fast flick can consume the next tap.
+        clock=6;await advance(clock,true);
         await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-        await cdp.detach();
+        expect((await release.jsonValue()).type).toBe('touch');
+        await release.dispose();
       }else{
         const hold=async(name:string,count:number)=>{
           await p.keyboard.down(name);await until(clock+count);await p.keyboard.up(name);
@@ -105,6 +113,14 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
   await hit('#floor-labor');
   await advance(0);
   const first=await ticks(page);
+  // Keep the drag session alive through the return to the board.
+  const touch=isMobile?await page.context().newCDPSession(page):undefined;
+  // Retain gesture targets in failure traces, including swallowed clicks.
+  if(touch)await page.evaluate(()=>{
+    for(const type of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(type,e=>{
+      if(document.querySelector('#work[open][data-view=paid]'))console.debug('Payroll input',type,(e.target as Element).id);
+    },true);
+  });
   for(let n=0;n<10;n++){
     const idx=n<8?n:n-4,job=catalog.jobs[idx]!;
     const game=shift(job.id as JobId,seed,first+3600*n,{assist:isMobile,toggle:isMobile},()=>{});
@@ -149,7 +165,7 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
       await page.screenshot({path:info.outputPath(job.id+'.png')});
       for(let j=0;j<12;j++){
-        await workOrder(page,game.order,advance,isMobile);
+        await workOrder(page,game.order,advance,touch);
         expect(await page.locator('#work-marks').textContent(),job.displayName+' round '+(j+1)).toBe(2*j+2+' / 24');
         // The browser handles touch gestures on its own clock. Present the
         // final marks in real time so a swipe and the wage tap stay separate.
@@ -172,6 +188,7 @@ test('all eight shifts pay exactly once, then the tenth starts a shared break',a
     await expect(page.locator('#labor-board')).toBeVisible();
     if(n<9)await expect(page.locator('#labor-status')).toHaveText((n+1)+'/10 shifts');
   }
+  await touch?.detach();
   await expect(page.locator('#labor-limit')).toContainText('60 min remaining');
   await expect(page.locator('#labor-play')).toBeHidden();
   await page.reload();await enterResort(page);
