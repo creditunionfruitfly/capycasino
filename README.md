@@ -414,6 +414,8 @@ A perfect shift pays for one time-out skip. Ten perfect shifts earn 10,000 CB$ i
 
 - **On the floor (third person):** a follow camera 3.2 m behind and 1.7 m above the player, looking over the shoulder, spring-damped. Collision with walls, pillars and slot banks pulls it in. Mouse drag or the right side of a touch screen orbits it; walking re-centers it behind you.
 - **Moving:** WASD moves relative to the camera. The left and right arrow keys turn the view, and up and down tilt it. Hold Shift to trot. On touch, a virtual stick under the left thumb, tap-to-walk on the floor, and a double tap to trot.
+- **Directory.** Search by game, family or room. The map previews the walking route, distance and location of the selected game. The Directory keeps a saved wager or receipt tied to the correct station. On trips of at least 8 m, your capy can trot on long straight sections and slow down for turns and seats. Reduce motion keeps a walk. Steer manually to cancel the approach.
+- **Postcard.** While roaming, press P or open Menu and select Postcard. Play pauses. Drag or use the arrows to frame the room, adjust Zoom and choose whether your capy appears. Save PNG downloads the view without controls. Reset restores the original framing. Done, P or Escape returns to the floor.
 - **Interacting:** within 1.5 m of a seat, machine, character, booth or door, a prompt bubble appears. Press E or Enter, or tap the bubble.
 - **Choosing a seat.** Hover over a game with a chair or stool to give that station a slight, steady glow. Click or tap the station to take a seat. At a bank, each cabinet has its own stool and highlight. In the Keno Lounge and Sportsbook, select the gaming booth to face the board. A camera drag keeps its usual look control. The nearby interaction also supports E or Enter.
 - **Sitting down.** The capy approaches the seat, turns to face the game and lowers into the chair. An eased 0.6-second camera move carries the view from behind the capy to seated eye height. At a physical table the felt fills the foreground. At a cabinet the player's own screen or reels face the camera. Reduced motion uses a direct camera cut.
@@ -423,6 +425,19 @@ A perfect shift pays for one time-out skip. Ten perfect shifts earn 10,000 CB$ i
 - **Phones:** landscape only, with the orientation guard from [Platforms and tiers](#platforms-and-tiers). Every control has a touch target of at least 44 by 44 CSS pixels.
 
 ## Rendering spec
+
+**Ultra · Path tracing** is a single checkbox in Menu or Controls & access on
+a supported desktop. It starts off and remembers your choice on this device
+for the current save channel. The camera renders the full scene. Secondary
+rays trace the static rooms for area-light shadows, two diffuse bounces and
+glossy highlights. Moving guests appear in screen-space marble reflections.
+The image refines in place and adapts to slower frames. Turning Ultra off
+releases its graphics resources. See [the rendering decision](docs/decisions/0003-resort-ultra.md).
+
+Standard and Ultra on desktop share the additional faceted chandelier drops,
+ceiling coffers, fluted columns, arch and brass capy crest, compass inlay,
+and the detail on gaming furniture. The detail pack and path-tracing pipeline
+stay off Phone and Low. Every tier gets the woven carpet and contact shadows.
 
 - **`GouraudMaterial`:** a `ShaderMaterial` that includes three.js's skinning, morph and fog chunks. The vertex shader loops over the N light uniforms (8 on desktop, 4 on phones) and sums Lambert diffuse with a smooth falloff to each light's range. The fragment shader multiplies albedo (a vertex color or the palette atlas) by baked light (a lightmap texel or the probe ambient) plus the interpolated vertex light, then adds the material's per-pixel term. There is no per-pixel specular: Gouraud smears highlights across low-poly faces, so shine comes from the material terms instead.
 - **Choosing lights:** each frame the CPU ranks the point lights near every moving object by intensity over distance squared and uploads the top N. A light that drops out of the top N fades over 0.25 seconds instead of popping. Static scenery never uses this path; its light is baked.
@@ -438,7 +453,7 @@ A perfect shift pays for one time-out skip. Ten perfect shifts earn 10,000 CB$ i
 | Gas neon | Tubes on walls and signs | A white-hot core fading to the gas or phosphor color at the edges, plus bloom; power-on stutter and slight flicker | A camera-facing glow card instead of bloom |
 | Glass and crystal | Slot glass, chandelier drops, amber dice | Back faces first, tinted, then front faces with reflection; additive sparkle on crystal | No sparkle |
 | Marble | The lobby and the VIP lounge floor | A faint cubemap reflection | Reflection off |
-| Casino carpet | An original pattern of yuzu, lily pads and capybara silhouettes | None | Same |
+| Casino carpet | Yuzu, lily pads and capybara silhouettes in a 1.35 m repeat | Woven borders, rosettes and fiber relief | Same pattern in the smaller atlas |
 | Chips and cards | Clay chips with edge inserts and a capybara inlay; one card atlas | Instanced stacks; a four-color deck option | Same |
 | Water and steam | Onsen pools with floating yuzu | Vertex waves, cubemap reflection, steam billboards | Fewer steam cards |
 
@@ -761,6 +776,9 @@ jobs:
 ```
 
 ## Milestones and Codex budget
+
+See the [Week B handoff](docs/week-b.md) for the pre-reserve completion
+audit, branch register and open acceptance work.
 
 The build spends two banked weekly Codex allowances (A and B), each split by milestone with a 20% reserve. Check `/status` daily. Every milestone exits on the live Pages build: its criteria are checked there, then the Master tags `v0.<n>.0`, which freezes it at `/capycasino/m<n>/` as the baseline the next milestone starts from.
 

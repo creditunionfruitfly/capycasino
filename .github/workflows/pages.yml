@@ -91,7 +91,8 @@ jobs:
   live-smoke:
     needs: [build, deploy]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Both browser projects run under software WebGL, as in the preview job.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

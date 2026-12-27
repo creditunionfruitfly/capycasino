@@ -44,14 +44,53 @@ uniform vec3 albedo, ambient, emissive;
 uniform sampler2D palette;
 uniform bool usePalette;
 uniform float sheen;
+#ifdef RESORT_ACTOR
+uniform bool ultra;
+#endif
 varying vec3 illumination, surfaceNormal, surfaceView;
 varying vec2 paletteUv;
 void main() {
   vec4 diffuseColor = vec4(albedo, 1.0);
   if (usePalette) diffuseColor *= texture2D(palette, paletteUv);
   #include <color_fragment>
-  float rim = pow(1.0 - abs(dot(normalize(surfaceNormal), normalize(surfaceView))), 3.0);
+  vec3 n=normalize(surfaceNormal);
+  float rim = pow(1.0 - clamp(abs(dot(n,normalize(surfaceView))),0.,1.), 3.0);
   gl_FragColor = vec4(diffuseColor.rgb * (ambient + illumination) + emissive + sheen * rim * albedo, diffuseColor.a);
+  #ifdef CARD_STOCK
+  // Preserve suit ink under bright bulbs, including the four-color deck.
+  gl_FragColor=vec4(diffuseColor.rgb*(.81+.10*min(illumination,vec3(1.))),.70);
+  #endif
+  #ifdef INLAID_CHIP
+  vec3 ivory=vec3(.93,.82,.61);
+  if(paletteUv.y>1.5){
+    vec2 p=2.*(paletteUv-vec2(.5,2.5));
+    float r=length(p), aa=clamp(fwidth(r),.015,.16);
+    float inlay=1.-smoothstep(.03,.03+aa,abs(r-.60));
+    float edge=smoothstep(.72,.72+aa,r)*smoothstep(.15,.62,cos(8.*atan(p.y,p.x+.00001)));
+    // A small brass capy inside the colored rim.
+    float body=length((p-vec2(-.1,-.03))/vec2(.29,.19));
+    float snout=length((p-vec2(.17,.09))/vec2(.22,.135));
+    float ear=length(p-vec2(.10,.23))/.070;
+    float seal=1.-smoothstep(.94,1.18,min(body,min(snout,ear)));
+    vec3 stamp=mix(vec3(.048,.105,.092),vec3(.95,.60,.18),seal);
+    gl_FragColor.rgb=mix(stamp,gl_FragColor.rgb,smoothstep(.46,.46+aa,r));
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,ivory,max(inlay,edge));
+  }else{
+    float insert=smoothstep(.24,.48,cos(50.26548*paletteUv.x));
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,ivory,insert)*(.50+.40*paletteUv.y);
+  }
+  #endif
+  #ifdef RESORT_ACTOR
+  // Broad bounce from the floor, a warm overhead key and a cool edge
+  // keep the facets legible when the closest fixture is behind a guest.
+  float key=max(0.,dot(n,normalize(vec3(-.55,.72,.55))));
+  float edge=pow(1.-clamp(abs(dot(n,normalize(surfaceView))),0.,1.),1.8);
+  vec3 fill=mix(vec3(.085,.035,.016),vec3(.14,.165,.205),smoothstep(-.6,.35,n.y));
+  vec3 accent=mix(vec3(.12,.45,.59),vec3(1.,.6,.21),smoothstep(-.9,.35,n.y-n.x*.45));
+  gl_FragColor.rgb+=diffuseColor.rgb*(fill+key*vec3(.50,.35,.16))
+    +edge*accent*(.105+diffuseColor.rgb*.55);
+  if(ultra)gl_FragColor.a=.57;
+  #endif
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>

@@ -1,6 +1,6 @@
 source: original resort design derived from docs/floor-spec.md and art/STYLE.md
 tool: tools/art/resort/build-floor.mjs
-date: '2026-12-11'
+date: '2026-12-26'
 license: original
 author_role: artist
 notes: Hand-authored metric profiles and fixtures with optional replacement ranges for the original spring silhouettes.

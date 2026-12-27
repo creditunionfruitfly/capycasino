@@ -25,15 +25,22 @@ export class Walker {
     this.pitch = clamp(this.pitch + pitch, -0.19, 0.8);
   }
 
-  step(right: number, forward: number, trot: boolean, dt: number) {
+  step(right: number, forward: number, trot: boolean, dt: number, autoTrot=false) {
     let dx = right * Math.cos(this.yaw) - forward * Math.sin(this.yaw);
     let dz = -forward * Math.cos(this.yaw) - right * Math.sin(this.yaw);
     if (right || forward) this.target = undefined;
     if (this.target) { dx = this.target[0] - this.x; dz = this.target[1] - this.z; }
     const length = Math.hypot(dx, dz);
+    let pace=trot ? 3.6 : 1.6;
+    if (autoTrot && this.target && !trot) {
+      // Ease back to a walk before each bend or chair, then accelerate over
+      // a quarter second in the next aisle. Manual input already cleared target.
+      const t=clamp((length-.7)/1.8,0,1);
+      pace=Math.min(1.6+2*t*t*(3-2*t),Math.max(1.6,this.speed)+8*dt);
+    }
     this.speed = 0;
     if (length < 0.01) { this.target = undefined; return; }
-    const stride = Math.min(trot ? 3.6 * dt : 1.6 * dt, this.target ? length : Infinity);
+    const stride = Math.min(pace * dt, this.target ? length : Infinity);
     const scale = stride / (this.target ? length : Math.max(1, length));
     const clear = (x: number, z: number) => !this.layout.colliders.some(([l,b,r,t]) =>
       x > l - 0.32 && x < r + 0.32 && z > b - 0.32 && z < t + 0.32);
@@ -45,6 +52,7 @@ export class Walker {
     if (clear(this.x, nextZ)) this.z = nextZ;
     this.speed = Math.hypot(this.x - fromX, this.z - fromZ) / dt;
     if (this.speed < 0.001) { this.target = undefined; return; }
+    if (autoTrot && this.target && Math.hypot(this.target[0]-this.x,this.target[1]-this.z)<.01) this.target=undefined;
     this.facing += turn(this.facing, Math.atan2(dx, dz)) * (1 - Math.exp(-14 * dt));
   }
 

@@ -1,5 +1,5 @@
 /* global document, KeyboardEvent, requestAnimationFrame, window */
-// Run against vite preview or set LIVE_URL. Capture hardware by default. SOFTWARE_GL=1 uses SwiftShader.
+// Run against vite preview or set LIVE_URL. Capture hardware by default. SOFTWARE_GL=1 uses SwiftShader. ULTRA=1 opts into desktop path tracing.
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync,writeFileSync } from 'node:fs';
@@ -58,6 +58,14 @@ try {
     await page.getByRole('button',{name:'Enter the resort'}).click();
     await page.locator('#floor-menu').waitFor();
     await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
+    const ultra=process.env.ULTRA==='1' && tier==='desktop';
+    if(ultra){
+      await page.locator('#floor-menu').click();
+      await page.locator('#ultra-lighting').check();
+      await page.waitForFunction(()=>JSON.parse(document.body.dataset.floorStats).ultra?.samples>=12);
+      await page.screenshot({path:output+'/ultra-menu.png'});
+      await page.locator('#close-guide').click();
+    }
     for(const station of ['entrance','pit','slots']){
       if(station!=='entrance') {
         await page.evaluate(async path=>{
@@ -122,7 +130,8 @@ try {
         }
         await cdp.detach();
       }
-      results.push({tier,station,...sample,errors});console.log(JSON.stringify(results.at(-1)));
+      if(ultra && !sample.ultra)errors.push('Unexpected fallback to standard rendering');
+      results.push({...sample,tier,station,errors});console.log(JSON.stringify(results.at(-1)));
     }
     await page.close();
   }

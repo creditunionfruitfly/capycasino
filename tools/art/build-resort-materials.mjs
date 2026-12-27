@@ -10,12 +10,25 @@ const wrap = v => fract(v + .5) - .5;
 const oval = (x, y, a, b) => (x / a) ** 2 + (y / b) ** 2 < 1;
 const gray = (value, height) => [value, value, value, height];
 const noise = (x, y) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
-const carpetColors = [[76,30,40], [106,49,55], [164,114,74], [222,166,91], [92,125,93], [44,61,53]];
+const carpetColors = [[66,23,37], [99,35,47], [164,106,66], [230,174,92], [102,145,104], [48,39,35],
+  [130,53,56], [79,26,39], [211,154,87]];
 function carpet(u, v) {
-  const diagonal = Math.abs(wrap(u + v)) + Math.abs(wrap(u - v));
-  let ink = diagonal < .47 ? 1 : 0;
-  if (Math.abs(diagonal - .48) < .012 || Math.abs(diagonal - .54) < .006) ink = 2;
   const x = wrap(u), y = wrap(v);
+  // Four lozenges per repeat. A scalloped fan sits in each cut corner.
+  const p = Math.abs(wrap(u*2)), q = Math.abs(wrap(v*2));
+  const r = Math.hypot(p,q), edge = Math.max(p,q,(p+q)*.645);
+  let ink = (Math.abs(x)<.25)===(Math.abs(y)<.25) ? 1 : 0;
+  if (r>.316) ink = edge>.463 ? 7 : 6;
+  if (Math.abs(r-.325)<.006 || Math.abs(edge-.451)<.009) ink = 2;
+  const arc = Math.hypot(.5-p,.5-q), flutes = Math.cos(10*Math.atan2(.5-q,.5-p));
+  if (arc<.243+.024*flutes) ink = arc<.104 || flutes>.86 ? 2 : 7;
+  if (arc<.079) ink = p+q>.944 ? 8 : 1;
+  if (Math.abs(Math.max(p,q)-.412)+Math.min(p,q)*.65<.041) ink = 8;
+  // A rosette fills the fourth cartouche between the three familiar symbols.
+  if (Math.abs(x)<.25 && Math.abs(y)>.25) {
+    const petal = Math.cos(8*Math.atan2(q,p));
+    if (r < .204+.068*petal) ink = r<.063 || r>.162+.068*petal ? 8 : 6;
+  }
   // Lily pad and a yuzu with its leaf at the lattice intersections.
   if (oval(x,y,.116,.082) && !(x > .015 && Math.abs(y + x * .3) < x * .27)) ink = 4;
   const a = wrap(u - .5), b = wrap(v - .5);
@@ -27,8 +40,9 @@ function carpet(u, v) {
     || oval(h - .037,k + .06,.014,.015) || oval(h - .071,k + .023,.051,.02)
     || oval(h + .052,k - .041,.032,.014) || oval(h - .05,k - .039,.018,.017)) ink = 3;
   if (oval(h - .075,k + .041,.006,.005)) ink = 5;
-  const woven = sin(u*80)*cos(v*64);
-  return [...carpetColors[ink].map(c => c + woven*3), 116 + 28*woven + 8*ink];
+  const thread = sin(u*64+v*16)*cos(v*52-u*12);
+  const light = (ink===3 || ink===4 ? 12*cos(4*u+v) : 3*cos(8*u)*sin(8*v)) + thread*6;
+  return [...carpetColors[ink].map(c => c+light), 110+thread*24+(ink===0 || ink===1 ? 0 : 38)];
 }
 function sample(name, u, v) {
   const n = noise(Math.floor(u*96), Math.floor(v*96)) - .5;
@@ -103,9 +117,21 @@ function probe(face, u, v) {
 for (const [tier, size] of [['desktop',256],['phone',128]]) {
   const gutter = size/32;
   const tileUv = x => fract(((x % size)+.5-gutter)/(size-2*gutter));
-  const atlas = png(size*4, size*5, (x,y) => sample(tiles[Math.floor(y/size)*4+Math.floor(x/size)],tileUv(x),tileUv(y)));
+  const atlas = png(size*4, size*5, (x,y) => {
+    const name = tiles[Math.floor(y/size)*4+Math.floor(x/size)];
+    if (name!=='carpet') return sample(name,tileUv(x),tileUv(y));
+    // Integrate fine gold thread at both atlas resolutions, including the wrapped gutter.
+    const color = [0,0,0,0], u=tileUv(x), v=tileUv(y), step=.25/(size-2*gutter);
+    for (let i=0;i<16;i++) {
+      const c = carpet(u+(i%4-1.5)*step,v+((i>>2)-1.5)*step);
+      for (let k=0;k<4;k++) color[k]+=c[k]/16;
+    }
+    return color;
+  });
   const cube = png(size*6, size, (x,y) => probe(Math.floor(x/size),((x%size)+.5)/size,(y+.5)/size));
   for (const [id, bytes] of [['surfaces',atlas],['reflections',cube]]) {
-    writeAsset(`${id}-${tier}.png`,bytes,'Original resort material studies and Deco light probe','tools/art/build-resort-materials.mjs');
+    const rug = id==='surfaces';
+    writeAsset(`${id}-${tier}.png`,bytes,rug?'Original resort finishes and woven capy, lily and yuzu carpet':'Original resort material studies and Deco light probe',
+      'tools/art/build-resort-materials.mjs', rug?'2026-12-26':undefined);
   }
 }

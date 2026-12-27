@@ -76,6 +76,13 @@ test('video poker uses quarter chips and keeps the focused card through a hold a
   await page.locator('[data-spot="Hand"]').click();
   await expect(page.locator('#chip-total')).toHaveText('CB$ 0.25');
   await page.locator('#station-actions').getByText('Deal',{exact:true}).click();
+  await expect(page.locator('[data-card-index="1"]')).toBeVisible();
+  await page.locator('#floor-directory-button').click();
+  await expect(page.locator('#directory-game')).toHaveValue('jacks-or-better');
+  await expect(page.locator('#directory-go')).toHaveText('Return to wager');
+  await page.locator('#directory-search').fill('poker room');
+  await expect(page.locator('#directory-route')).not.toHaveAttribute('points','');
+  await page.locator('#directory-close').click();
   const first=page.locator('[data-card-index="1"]');
   // Both Deal and Hold lock controls for 14 play ticks. Software WebGL can
   // need more than the default five seconds to render those ticks in CI.

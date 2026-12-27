@@ -3,6 +3,15 @@ import type { Layout, Rect } from './navigation.ts';
 export type Point = [number, number];
 const margin = 0.32; // The Walker has a 0.32 m radius.
 
+export function pathLength(path: Point[]) {
+  let metres=0;
+  for (let i=1;i<path.length;i++) {
+    const [x,z]=path[i-1]!, [u,v]=path[i]!;
+    metres+=Math.hypot(x-u,z-v);
+  }
+  return metres;
+}
+
 function crosses([x,z]: Point, [u,v]: Point, [l,b,r,t]: Rect) {
   const dx = u-x, dz = v-z;
   if (Math.max(x,u) < l-margin || Math.min(x,u) > r+margin ||

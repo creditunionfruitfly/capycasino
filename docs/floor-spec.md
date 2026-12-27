@@ -1,6 +1,6 @@
 # Capy Casino — Master Game & Floor Specification
 
-The floor directory lists each title, table program and tournament in the resort. [Floor program catalog](../data/floor-programs.json) · [Calculated returns and strategy assumptions](../data/floor-returns.json)
+The floor directory lists each title, table program and tournament in the resort. Search by title, family or room. Choose a game to see its route, walking distance and minimum or entry price before committing to a walk. [Floor program catalog](../data/floor-programs.json) · [Calculated returns and strategy assumptions](../data/floor-returns.json)
 
 All stakes and settlements use saved play money. The tables below describe the resort's inventory and reference odds. Each seat's Rules & Odds card gives the actual pays, rounding and measured or enumerated return for the posted program.
 

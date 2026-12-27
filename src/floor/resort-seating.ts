@@ -2,7 +2,7 @@ import { Box3, LoopOnce, Matrix4, Quaternion, Raycaster, Vector2, Vector3,
   type AnimationAction, type Object3D, type PerspectiveCamera } from 'three';
 import { bindTablePreview } from './table-preview.ts';
 import type { Walker } from './navigation.ts';
-import { seatPaths, type Point } from './seat-path.ts';
+import { pathLength, seatPaths, type Point } from './seat-path.ts';
 
 export interface Station {
   id: string;
@@ -15,6 +15,12 @@ export interface Station {
   seats: {position: Point; yaw: number; exit: Point}[];
 }
 type Choice = {station: Station; index: number};
+const bankZones: Record<string,string> = {
+  'Yuzu Fever':'Yuzu Fever Steppers', 'Watermelon Sevens':'Video Slots', 'Lily Pad Link':'Lily Pad Link Progressives',
+  'Grand Capybara':'Grand Capybara Mega-Jackpot', 'Video Poker':'Video Poker', 'Electronic Tables':'Electronic Table Games',
+  'VIP Video Slot':'Hot Spring VIP Lounge',
+};
+export const stationZone = (station: Station) => station.zone ?? bankZones[station.label];
 type Phase = 'roaming' | 'approaching' | 'sitting' | 'seated';
 const smooth = (v: number) => v*v*(3-2*v);
 const clamp = (x: number,n: number) => Math.min(n,Math.max(-n,x));
@@ -28,7 +34,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
   const bounds=stations.map(station=>new Box3(new Vector3().fromArray(station.bounds),new Vector3().fromArray(station.bounds,3)).expandByScalar(.001));
   const origin=new Vector3(), startAngle=new Quaternion(), eye=new Vector3(), target=new Vector3();
   const up=new Vector3(0,1,0), baseAngle=new Quaternion(), lookMatrix=new Matrix4();
-  let request:string|undefined;
+  let request:string|undefined, longWalk=false;
   let selected: Choice | undefined, hovered: Choice | undefined, nearby: Choice | undefined;
   let phase: Phase='roaming', path: Point[] = [], pointer: Point | undefined;
   let time=0, look=0, playerY=0, cursorDirty=false, refresh=0;
@@ -72,9 +78,19 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
   }
   function clearPrompt() { nearby=undefined; prompt.hidden=true; }
   function clearPointer() { pointer=undefined; setHover(); }
-  function select(choice: Choice, profileId?:string) {
-    const route=paths.route(position(),choice.station.seats[choice.index]!.exit);
+  // A trip from a chair starts at its aisle exit, just as stand() does. Plan
+  // without moving so browsing the Directory never discards the current seat.
+  function approach(station: Station) {
+    const from=selected && phase!=='approaching' ? selected.station.seats[selected.index]!.exit : position();
+    const choices=station.seats.map(({exit},index)=>({exit,index,d:Math.hypot(from[0]-exit[0],from[1]-exit[1])}));
+    for (const {exit,index} of choices.sort((a,b)=>a.d-b.d)) {
+      const route=paths.route(from,exit);
+      if (route) return {from,route,choice:{station,index}};
+    }
+  }
+  function select(choice: Choice, profileId?:string, route=paths.route(position(),choice.station.seats[choice.index]!.exit)) {
     if (!route) return false;
+    longWalk=!!profileId && pathLength([position(),...route])>=8;
     request=profileId; selected=choice; phase='approaching'; path=route; walker.target=path.shift();
     clearPrompt(); clearPointer(); return true;
   }
@@ -131,23 +147,24 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
   return {
     get stationId() {return phase==='seated'?selected?.station.id:undefined;},
     get approaching() { return phase==='approaching'; },
+    get autoTrot() { return phase==='approaching' && longWalk; },
     get playerY() { return playerY; },
     get seatZone() {
-      if(phase!=='seated'||!selected)return;
-      const station=selected.station;
-      const bank:Record<string,string>={'Yuzu Fever':'Yuzu Fever Steppers','Watermelon Sevens':'Video Slots','Lily Pad Link':'Lily Pad Link Progressives',
-        'Grand Capybara':'Grand Capybara Mega-Jackpot','Video Poker':'Video Poker','Electronic Tables':'Electronic Table Games','VIP Video Slot':'Hot Spring VIP Lounge'};
-      return station.zone??bank[station.label];
+      if(phase==='seated' && selected)return stationZone(selected.station);
     },
     get soaking() { return phase==='seated' && selected?.station.kind==='spring'; },
     get mounted() { return phase==='seated' || phase==='sitting'; },
     get info() { return {seatPhase:phase,station:selected?.station.id??null,seatIndex:selected?.index??null,
       hoveredStation:hovered?.station.id??null,sitTime:action.time,sitClip:selected?.station.kind!=='rail'&&(action.isRunning()||phase==='seated')?action.getClip().name:null}; },
-    go(id:string,program:string) {
-      const station=stations.find(s=>s.id===id);if(!station)return false;
+    routeTo(station: Station) {
+      const trip=approach(station);
+      return trip && [trip.from,...trip.route];
+    },
+    go(station: Station, program: string) {
+      const trip=approach(station);
+      if (!trip) return false;
       if(phase!=='roaming')stand();
-      const indices=station.seats.map((seat,i)=>({i,d:Math.hypot(walker.x-seat.exit[0],walker.z-seat.exit[1])})).sort((a,b)=>a.d-b.d);
-      return indices.some(({i})=>select({station,index:i},program));
+      return select(trip.choice,program,trip.route);
     },
     reset, stand, clearPrompt, previewShortcut: preview.shortcut,
     pointer(at?: Point) { pointer=at; cursorDirty=true; if (!at) setHover(); },

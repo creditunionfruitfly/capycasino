@@ -168,9 +168,35 @@
       </dialog>
       <div id="rotate" hidden role="status"><h2>Turn to landscape</h2><p>Rotate your phone to walk the casino floor.</p><button class="gold-button" id="rotate-return">Return to title</button></div>
       <dialog id="floor-directory" class="station-dialog" aria-labelledby="directory-title">
-        <h2 id="directory-title">Floor directory</h2><label>Game <select id="directory-game"></select></label>
-        <p id="directory-post"></p><div><button type="button" id="directory-go">Go to station</button>
-        <button type="button" id="directory-close">Close</button></div>
+        <div class="directory-plan">
+          <h2 id="directory-title">Floor directory</h2>
+          <div class="directory-wings" aria-hidden="true"><span>West wing</span><span>Atrium</span><span>East wing</span></div>
+          <svg id="directory-map" role="img" aria-label="Resort floor plan">
+            <path id="directory-fixtures" fill="#35655a"/>
+            <path id="directory-stations" fill="#92b097" stroke="#12302d" stroke-width=".22"/>
+            <polyline id="directory-route" fill="none" stroke="#ffda90" stroke-width=".72" stroke-linecap="round" stroke-linejoin="round"/>
+            <path id="directory-seat" stroke="#ffda90" stroke-width=".45" stroke-dasharray=".45 .35"/>
+            <g id="directory-pin" fill="#ffda90" stroke="#40291a" stroke-width=".4">
+              <path d="M0 0l-2.6-3.3L0-6l2.6 2.7Z"/><circle cy="-3.2" r=".78" fill="#66341a"/>
+            </g>
+            <circle id="directory-guest" r="1.55" fill="#83ffe0" stroke="#072c28" stroke-width=".58"/>
+          </svg>
+          <div class="directory-key"><span>You</span><span>Game</span><span id="directory-distance"></span></div>
+        </div>
+        <div class="directory-controls">
+          <div><label for="directory-search">Search</label><span id="directory-count" role="status"></span></div>
+          <div class="directory-query">
+            <input id="directory-search" type="search" placeholder="Game or room" autocomplete="off" spellcheck="false" aria-controls="directory-game">
+            <button id="directory-clear" type="button" aria-label="Clear search" hidden>×</button>
+          </div>
+          <label for="directory-game">Game</label>
+          <select id="directory-game" aria-describedby="directory-post directory-distance"></select>
+          <p id="directory-post" role="status"></p>
+          <div class="directory-actions">
+            <button type="button" class="gold-button" id="directory-go">Go to station</button>
+            <button type="button" id="directory-close">Close</button>
+          </div>
+        </div>
       </dialog>
       <dialog id="conversation" aria-labelledby="speaker">
         <div id="pie-menu" role="group" aria-label="Conversation choices"></div>
@@ -182,13 +208,19 @@
       </dialog>
       <dialog id="station-rules" class="station-dialog" aria-label="Rules and odds"></dialog>
       <dialog id="guide" aria-labelledby="guide-title">
-        <p class="overline">Capy Casino</p><h2 id="guide-title">Settings &amp; controls</h2>
-        <dl><dt>Walk</dt><dd>W A S D · Shift to trot</dd>
-        <dt>Look</dt><dd>Arrow keys or drag the view</dd>
-        <dt>Sit</dt><dd>Click or tap a game or its chair. Nearby, press E or Enter. Select Leave or press Esc to stand.</dd>
-        <dt>Touch</dt><dd>Move with the stick or tap the floor. Double tap to trot. Drag to look.</dd></dl>
-        <label><input id="reduce-motion" type="checkbox"> Reduce motion</label>
-        <label><input type="checkbox" id="four-color-deck" checked> Four-color deck</label>
+        <div class="guide-controls">
+          <p class="overline">Capy Casino</p><h2 id="guide-title">Settings &amp; controls</h2>
+          <div class="ultra-setting">
+            <label><input id="ultra-lighting" type="checkbox" aria-describedby="ultra-note"> Ultra · Path tracing</label>
+            <small id="ultra-note" role="status"></small>
+          </div>
+          <dl><dt>Walk</dt><dd>W A S D · Shift to trot</dd>
+          <dt>Look</dt><dd>Arrow keys or drag the view</dd>
+          <dt>Sit</dt><dd>Click or tap a game or its chair. Nearby, press E or Enter. Select Leave or press Esc to stand.</dd>
+          <dt>Touch</dt><dd>Move with the stick or tap the floor. Double tap to trot. Drag to look.</dd></dl>
+          <label><input id="reduce-motion" type="checkbox"> Reduce motion</label>
+          <label><input type="checkbox" id="four-color-deck" checked> Four-color deck</label>
+        </div>
         <fieldset id="audio-settings" hidden>
           <legend>Audio</legend>
           <div id="main-mix"></div>
@@ -200,9 +232,23 @@
           </details>
           <label><input type="checkbox" id="muted"> Mute all audio</label>
         </fieldset>
-        <button type="button" class="gold-button" id="close-guide">Return</button>
-        <button type="button" class="link-button" id="title-return" hidden>Return to title</button>
+        <div class="guide-actions">
+          <button type="button" class="gold-button" id="close-guide">Return</button>
+          <button type="button" id="open-postcard" aria-haspopup="dialog" aria-keyshortcuts="P" hidden>Postcard <kbd>P</kbd></button>
+          <button type="button" class="link-button" id="title-return" hidden>Return to title</button>
+        </div>
         <footer><span id="build-stamp"></span></footer>
+      </dialog>
+      <dialog id="postcard" aria-label="Postcard camera" aria-describedby="postcard-help">
+        <div class="postcard-tools">
+          <div id="postcard-help"><b>Postcard</b> Drag or use arrows to frame</div>
+          <label>Zoom <input type="range" min="70" max="200" step="5" value="100"></label>
+          <button type="button" id="postcard-guest">Hide capy</button>
+          <button type="button" id="postcard-reset">Reset</button>
+          <button type="button" id="postcard-save" class="gold-button">Save PNG</button>
+          <button type="button" id="postcard-close">Done</button>
+          <span role="status"></span>
+        </div>
       </dialog>
     </main>
     <div id="unsupported" hidden>

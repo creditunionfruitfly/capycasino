@@ -70,7 +70,7 @@ export function bindFloorInput(canvas: HTMLCanvasElement, stick: HTMLButtonEleme
   }
   window.addEventListener('blur', reset);
   const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b));
-  return { reset, step(dt: number, seatedLook?: (yaw: number, pitch: number) => void) {
+  return { reset, step(dt: number, seatedLook?: (yaw: number, pitch: number) => void, autoTrot=false) {
     const horizontal = lookX + axis('ArrowLeft','ArrowRight') * 1.7 * dt;
     const vertical = lookY + axis('ArrowDown','ArrowUp') * 0.9 * dt;
     lookX = lookY = 0;
@@ -84,6 +84,6 @@ export function bindFloorInput(canvas: HTMLCanvasElement, stick: HTMLButtonEleme
     }
     walker.look(horizontal,vertical);
     walker.step(right, forward,
-      keys.has('ShiftLeft') || keys.has('ShiftRight') || Boolean(walker.target && tapTrot), dt);
+      keys.has('ShiftLeft') || keys.has('ShiftRight') || Boolean(walker.target && tapTrot), dt, autoTrot);
   } };
 }
