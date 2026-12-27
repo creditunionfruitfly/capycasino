@@ -75,6 +75,7 @@ export function securityLens(scene:Scene) {
       card.position.copy(camera.position);card.quaternion.copy(camera.quaternion);
       card.translateZ(-depth);card.scale.set(h*camera.aspect,h,1);card.visible=true;
     },
+    hide(){card.visible=false;},
     dispose(){scene.remove(card);card.geometry.dispose();card.material.dispose();texture.dispose();},
   };
 }

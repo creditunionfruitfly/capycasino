@@ -105,5 +105,10 @@ export function blocking(layout:Layout) {
     last=tick;
     return {at:current,yaw:facing(current,path[0]??guest),walking:!!path.length};
   }
-  return {formation,approach,follow,reset(){actor='';}};
+  // An encounter usually cuts back to the same guest one frame later.
+  // Keep the speaker where the camera left them, already facing the guest.
+  function hold(id:string,tick:number,at:Point) {
+    actor=id;last=tick;mark=current=at;path=[];
+  }
+  return {formation,approach,follow,hold,reset(){actor='';}};
 }
