@@ -64,3 +64,8 @@ Total allocation is 5% of Week A.
 - [Table play, cabinet displays and conversations](M2-UX.md)
 - [Grand Promenade, lighting and Directory](Reserve-A.md)
 - [Week B priorities and acceptance gaps](../week-b.md) · [Branch and PR register](../week-b-branches.md)
+
+## Week B opening tasks
+
+- [Finish a run at the cage](M1-25.md) · Engine Engineer, M1 carryover
+- [First playable Griddle Stack shift](M4-1.md) · Engine Engineer, M4

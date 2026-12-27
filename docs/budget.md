@@ -42,3 +42,9 @@ The 26 December Week A reserve pass covers Grand Promenade art, the Directory,
 Ultra lighting, camera and menu work, branch reconciliation and release QA.
 Master, Artist and Engine used GPT-6 from the 20% reserve pool. The session
 did not report a metered share. Week B allocations remain unchanged.
+
+The resumed Reserve-A release and Week B handoff use the same Week A
+reserve pool and GPT-6. Work includes the Ultra test split, three complete
+Directory walkthroughs and release verification. Metered usage remains
+unavailable. The proposed M1 carryover and M4 shift have no implementation
+charge in this pass.

@@ -1,6 +1,33 @@
 # Week B branch register
 
-[Handoff and priorities](week-b.md) · 26 December 2026, before the reserve pass · main [`34eec58`](https://github.com/creditunionfruitfly/capycasino/commit/34eec586b73568e6a5eac5bb53e93ee26b9c85ff)
+[Handoff and priorities](week-b.md) · [Grand Promenade evidence](tasks/Reserve-A.md#release-evidence)
+
+## Grand Promenade
+
+The reserve pass added eight remote branches and nine local branches.
+That brought the totals to **72 remote** and **68 local** at assembly.
+The seven role branches below feed one release branch,
+`master/reserve-a-grand-promenade`. Count their changes once when
+reconciling the release with main.
+
+| PR | Source branch | Delivery | Release branch commit and check |
+| --- | --- | --- | --- |
+| [#63](https://github.com/creditunionfruitfly/capycasino/pull/63) | `engine/reserve-a-transport` | Static room grid and two-bounce paths | [`d83cd8e`](https://github.com/creditunionfruitfly/capycasino/commit/d83cd8e782223bbbc89fc2580690b5dd44579619) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52000502555/job/160779414945) |
+| [#64](https://github.com/creditunionfruitfly/capycasino/pull/64) | `engine/reserve-a-directory` | Directory search, map and guided walks | [`180e3b0`](https://github.com/creditunionfruitfly/capycasino/commit/180e3b02e1a2b7524d1f59894998a5e5f0110e18) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52000995209/job/160780951031) |
+| [#65](https://github.com/creditunionfruitfly/capycasino/pull/65) | `artist/reserve-a-marquetry` | Finer capy carpet and desktop Deco detail | [`4cda314`](https://github.com/creditunionfruitfly/capycasino/commit/4cda3147596f6ca3789151793688d0ba8c0da738) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52001517126/job/160782632632) |
+| [#66](https://github.com/creditunionfruitfly/capycasino/pull/66) | `engine/reserve-a-hdr` | HDR integration, filtering and adaptive quality | [`142885c`](https://github.com/creditunionfruitfly/capycasino/commit/142885cc4f11c53f956482559e88e78230f624d9) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52004799356/job/160793158844) |
+| [#67](https://github.com/creditunionfruitfly/capycasino/pull/67) | `artist/reserve-a-review` | Seven original review views with provenance | [`ee5a628`](https://github.com/creditunionfruitfly/capycasino/commit/ee5a6285552fa14b01b7a4a43744390ca3ef40ab) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52005268694/job/160794656744) |
+| [#68](https://github.com/creditunionfruitfly/capycasino/pull/68) | `engine/reserve-a-activation` | Opt-in Ultra controls and desktop activation | [`9fb3499`](https://github.com/creditunionfruitfly/capycasino/commit/9fb3499c5de0cea8bdd0c191220ad0b0eca965f6) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52026362428/job/160862174277) |
+| [#69](https://github.com/creditunionfruitfly/capycasino/pull/69) | `engine/reserve-a-postcards` | Postcard, HUD, chip inlays and card clarity | [`4cd247e`](https://github.com/creditunionfruitfly/capycasino/commit/4cd247eee5730b3442244062992854c73679f8cf) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52034064887/job/160887159677) |
+
+The additional local-only branch, `engine/reserve-a-lighting`, is the
+original working copy. It includes #63's head and six subsequent changes
+with matching stable patch IDs in #66, #68 and #69. The shader files also
+match byte for byte. No separate lighting merge is needed.
+
+## Audit before the reserve pass
+
+The cutoff on 26 December 2026 was main [`34eec58`](https://github.com/creditunionfruitfly/capycasino/commit/34eec586b73568e6a5eac5bb53e93ee26b9c85ff).
 
 Follow a PR number to review the original change or a commit to see what
 landed on main. The local column compares each local branch with origin.
