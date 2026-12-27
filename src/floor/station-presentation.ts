@@ -49,7 +49,7 @@ export function stationPresentation(scene:Scene,tier:'desktop'|'phone'|'low') {
         }
       }
     }
-    draft=new Group();
+    draft=new Group(); draft.userData.tier=tier;
     draft.position.set(x,0,z);draft.rotation.y=Math.atan2(seat.position[0]-x,seat.position[1]-z);
     scene.add(draft);
     piles.forEach(({name,value,count},i)=>{

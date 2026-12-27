@@ -12,7 +12,7 @@ void main(){
   vec3 sum=vec3(0.);
   for(int y=0;y<2;y++) for(int x=0;x<2;x++){
     vec4 c=texture2D(sceneColor,st+(vec2(x,y)-.5)*pixel*2.);
-    float bloom=abs(c.a-.57)<.025 ? .12 : 1.;
+    float bloom=abs(c.a-.57)<.025 || abs(c.a-.70)<.012 ? .12 : 1.;
     sum+=c.rgb*bloom*smoothstep(.78,1.6,max(max(c.r,c.g),c.b));
   }
   gl_FragColor=vec4(sum*.25,1.);
@@ -143,6 +143,7 @@ void main(){
   // Preserve the warmth in the midtones while rolling the bulbs into ivory.
   rgb=max(rgb*vec3(1.25,1.39,1.57)-.003,vec3(0.));
   rgb=rgb*(1.+.16*rgb)/(1.+.7*rgb);
+  if(abs(surface.a-.70)<.012)rgb=mix(rgb,surface.rgb,.91);
   gl_FragColor=vec4(rgb,1.);
   #include <colorspace_fragment>
 }

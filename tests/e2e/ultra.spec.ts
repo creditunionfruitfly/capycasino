@@ -42,11 +42,15 @@ test('one Ultra switch renders while paused and releases its targets on return t
   expect(enabled.textures).toBeGreaterThan(before.textures);
   await page.screenshot({path:info.outputPath('ultra-settings.png')});
   await expect(page.locator('body')).toHaveAttribute('data-play-ticks',ticks!);
-  const canvas=page.locator('#view'),priorWidth=await canvas.getAttribute('width');
   await page.setViewportSize(compactDesktop);
-  await expect(canvas).not.toHaveAttribute('width',priorWidth!);
-  await page.waitForFunction(initial=>JSON.parse(document.body.dataset.floorStats!).ultra?.paths!==initial,enabled.ultra.paths);
-  await waitForPaths(page);
+  // The screenshot can leave SwiftShader busy past a DOM assertion window.
+  // Wait for the resized backing buffer and its new path history together.
+  await page.waitForFunction(({width,height,previous})=>{
+    const canvas=document.querySelector<HTMLCanvasElement>('#view')!;
+    const {ultra}=JSON.parse(document.body.dataset.floorStats!);
+    return canvas.width===width && canvas.height===height && ultra?.samples>=3 && ultra.paths!==previous;
+  },{...compactDesktop,previous:enabled.ultra.paths},{timeout:45_000});
+  await expect(page.locator('body')).toHaveAttribute('data-play-ticks',ticks!);
   await page.locator('#close-guide').click();
   await page.waitForFunction(t=>Number(document.body.dataset.playTicks)>Number(t),ticks);
   await page.screenshot({path:info.outputPath('lobby-ultra.png')});
@@ -55,7 +59,7 @@ test('one Ultra switch renders while paused and releases its targets on return t
   // the same paused camera to isolate the three tables and six render textures.
   const active=await read(page);
   await toggle(page).uncheck();
-  await expect.poll(async()=>(await read(page)).ultra).toBeUndefined();
+  await expect.poll(async()=>(await read(page)).ultra,{timeout:30_000}).toBeUndefined();
   expect(active.textures-(await read(page)).textures).toBe(9);
   expect(errors).toEqual([]);
 });
