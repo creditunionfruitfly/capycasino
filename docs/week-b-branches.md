@@ -2,7 +2,54 @@
 
 [Handoff and priorities](week-b.md) · [Grand Promenade evidence](tasks/Reserve-A.md#release-evidence)
 
+## Week B kickoff
+
+The [shift record](tasks/M4-2.md#playtest-record) and [cashier record](tasks/M1-25.md)
+cover the complete playthrough. The following PRs feed
+`master/m4-shift-work`. The one nested Artist PR, #77, went to
+`master/m1-26-west` first. Its work reached the combined branch in #82.
+Count its assets once. Keep the role branches for their review history.
+
+The [activation PR #94](https://github.com/creditunionfruitfly/capycasino/pull/94)
+sets all eight catalog entries to playable and opens both windows.
+It comes from `master/m4-2-start-shifts`. The handoff is on
+`master/m4-2-handoff`. Each is reviewed against the combined branch.
+
+| PR | Source branch | Delivery | Merge commit and check |
+| --- | --- | --- | --- |
+| [#72](https://github.com/creditunionfruitfly/capycasino/pull/72) | `composer/m4-2-workshop` | Give each Labor shift distinct workshop effects | [`2258c58`](https://github.com/creditunionfruitfly/capycasino/commit/2258c582512f262e7979d0fc4293549d0fa7c777) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52074723606/job/161017342939) |
+| [#73](https://github.com/creditunionfruitfly/capycasino/pull/73) | `engine/m4-2-rounds` | Simulate diner, delivery, mop and florist orders | [`1c70f49`](https://github.com/creditunionfruitfly/capycasino/commit/1c70f4996c195723df5475e20cb9b899bb575337) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52074868792/job/161017805173) |
+| [#74](https://github.com/creditunionfruitfly/capycasino/pull/74) | `engine/m1-25-cage-ledger` | Close settled runs and retain channel high scores atomically | [`76d5f07`](https://github.com/creditunionfruitfly/capycasino/commit/76d5f07ae1caf9fabbec69b9a367e8f6aa8207be) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52075023017/job/161018318289) |
+| [#75](https://github.com/creditunionfruitfly/capycasino/pull/75) | `engine/m1-26-concourse` | Retain the full VIP room from its north gallery | [`24b401e`](https://github.com/creditunionfruitfly/capycasino/commit/24b401e58edfc14cbff4bac5eac89fb0959edf44) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52075396985/job/161019511070) |
+| [#76](https://github.com/creditunionfruitfly/capycasino/pull/76) | `artist/m4-2-work-sprites` | Draw eight animated work crews and their tools | [`45559ba`](https://github.com/creditunionfruitfly/capycasino/commit/45559ba69769f94e714ad25208de98de23411e02) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52076341924/job/161022524100) |
+| [#77](https://github.com/creditunionfruitfly/capycasino/pull/77) | `artist/m1-26-west` | Open the west cashier hall and private spring gallery | [`d0743dc`](https://github.com/creditunionfruitfly/capycasino/commit/d0743dc4697e66608eeb8cf52cfde6ad00f3d205) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52077349135/job/161025706633) |
+| [#78](https://github.com/creditunionfruitfly/capycasino/pull/78) | `engine/m4-2-orders` | Run twelve orders and score all eight shifts | [`762610a`](https://github.com/creditunionfruitfly/capycasino/commit/762610ad90186c109f4b397bffe3e8808ce2a500) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52078733787/job/161030151364) |
+| [#79](https://github.com/creditunionfruitfly/capycasino/pull/79) | `engine/m4-2-work-audio` | Switch job loops and route workshop effects | [`4112493`](https://github.com/creditunionfruitfly/capycasino/commit/4112493d6a10a92f20ad54698038038c46ba6ced) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52078855848/job/161046758301) |
+| [#80](https://github.com/creditunionfruitfly/capycasino/pull/80) | `engine/m1-25-cashiers` | Close a settled run at either cashier window | [`951699c`](https://github.com/creditunionfruitfly/capycasino/commit/951699c89b9ca31e7883977b2b6982ddcb0e7050) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52079168796/job/161031558187) |
+| [#81](https://github.com/creditunionfruitfly/capycasino/pull/81) | `composer/m1-25-door-button` | Mark the existing closing cue for the cashier | [`c29425a`](https://github.com/creditunionfruitfly/capycasino/commit/c29425a8a2468efd34b6de8a37eb94f0e5b27ee4) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52079389355/job/161032279657) |
+| [#82](https://github.com/creditunionfruitfly/capycasino/pull/82) | `master/m1-26-hall` | Open the west concourse and align the cashier and VIP staff | [`a05ff40`](https://github.com/creditunionfruitfly/capycasino/commit/a05ff40aad19b0968884a8a8c2ba8d7fdb7c3224) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52094353823/job/161080301388) |
+| [#83](https://github.com/creditunionfruitfly/capycasino/pull/83) | `engine/m4-2-service-scenes` | Paint the diner, bike lane, hall and florist | [`7748d6a`](https://github.com/creditunionfruitfly/capycasino/commit/7748d6a35e003a9e00c7eaf24d4f6f0eb09ff07e) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52094338828/job/161080251543) |
+| [#84](https://github.com/creditunionfruitfly/capycasino/pull/84) | `engine/m4-2-stage-input` | Map controls and accessible prompts for every job | [`2d2eb44`](https://github.com/creditunionfruitfly/capycasino/commit/2d2eb44a1ff9be0e48893b8ff575cb9d75a05e63) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52081901453/job/161040426038) |
+| [#85](https://github.com/creditunionfruitfly/capycasino/pull/85) | `engine/m4-2-shift-pay` | Save a wage and break together with outstanding receipts | [`6fd1a16`](https://github.com/creditunionfruitfly/capycasino/commit/6fd1a16fe8cf35348939dbc68aa181660e728ff8) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52081920562/job/161040484863) |
+| [#86](https://github.com/creditunionfruitfly/capycasino/pull/86) | `engine/m1-25-swiftshader` | Wait for the ready floor and saved video poker hold | [`5c45de1`](https://github.com/creditunionfruitfly/capycasino/commit/5c45de126767dc29a35cd86a4521c6de0756ac25) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52083188251/job/161044506630) |
+| [#87](https://github.com/creditunionfruitfly/capycasino/pull/87) | `master/m4-2-browser-window` | Allow the complete browser matrix on slow software runners | [`aa7b2a5`](https://github.com/creditunionfruitfly/capycasino/commit/aa7b2a5ae1237860a589ab2536e17193a1406128) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52083567570/job/161045710053) |
+| [#88](https://github.com/creditunionfruitfly/capycasino/pull/88) | `artist/m4-2-shift-gallery` | Show all eight shifts, seat return and cashier settlement | [`e01c22d`](https://github.com/creditunionfruitfly/capycasino/commit/e01c22dce5ae63d9cedd0cc4de906cdc02140c84) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52085150494/job/161050803197) |
+| [#89](https://github.com/creditunionfruitfly/capycasino/pull/89) | `engine/m1-25-gazette-cue` | Guide held hands and sound a saved closing edition | [`a0ca178`](https://github.com/creditunionfruitfly/capycasino/commit/a0ca178ef2a8d073ab2d265f6952aca50d2f9524) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52088247140/job/161060671177) |
+| [#90](https://github.com/creditunionfruitfly/capycasino/pull/90) | `engine/m4-2-stores` | Paint the post office, laundry, bookshop and nursery | [`1a870e1`](https://github.com/creditunionfruitfly/capycasino/commit/1a870e1ac1a856f10c4394c42b363dbd87af782d) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52099327261/job/161096285944) |
+| [#91](https://github.com/creditunionfruitfly/capycasino/pull/91) | `engine/m4-2-workshop` | Run the shift, pause and payroll screens | [`b9fa43d`](https://github.com/creditunionfruitfly/capycasino/commit/b9fa43d8334d66c9f2e2e2b2f2297f79369d60f1) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52102788828/job/161107417188) |
+| [#92](https://github.com/creditunionfruitfly/capycasino/pull/92) | `engine/m4-2-floor-shifts` | Connect the board and run timed shifts from the floor or a seat | [`e6c9fa3`](https://github.com/creditunionfruitfly/capycasino/commit/e6c9fa3d760af4f72978f77e434916bfc6b99971) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52119138257/job/161159698938) |
+| [#93](https://github.com/creditunionfruitfly/capycasino/pull/93) | `engine/m4-2-arcade-handoff` | Add accessible controls and verify the handoff to tables and cashiers | [`e508584`](https://github.com/creditunionfruitfly/capycasino/commit/e508584f97fc46a8acc79d592c1d95be678bec30) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52129604025/job/161193072132) |
+
 ## Grand Promenade
+
+[The Pages deployment and live smoke](https://github.com/creditunionfruitfly/capycasino/actions/runs/52051267923)
+passed for `0239b4b`. PR #71 went into the release branch before #70
+merged to main. The release and main had the same file tree.
+
+| PR | Source branch | Delivery | Merge commit and check |
+| --- | --- | --- | --- |
+| [#71](https://github.com/creditunionfruitfly/capycasino/pull/71) | `engine/reserve-a-render-smoke` | Wait for the selected cast and seat transitions | [`463b762`](https://github.com/creditunionfruitfly/capycasino/commit/463b76280fa72b1279b6c5d8beac270adc478749) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52043433470/job/160917309106) |
+| [#70](https://github.com/creditunionfruitfly/capycasino/pull/70) | `master/reserve-a-grand-promenade` | Light the Grand Promenade and streamline floor play | [`0239b4b`](https://github.com/creditunionfruitfly/capycasino/commit/0239b4bb3dafd4cd6e7962d14c37e73bf6b56c47) · [CI](https://github.com/creditunionfruitfly/capycasino/actions/runs/52047433731/job/160930269973) |
 
 The reserve pass added eight remote branches and nine local branches.
 That brought the totals to **72 remote** and **68 local** at assembly.
