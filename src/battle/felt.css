@@ -39,7 +39,10 @@
 }
 .duel-felt::before { content:""; position:absolute; inset:7% 3%; border:3px double #c7b16880; border-radius:inherit }
 .duel-stage .portrait { display:grid; justify-items:center; position:relative; align-content:end; height:100% }
-.duel-stage canvas { position:absolute; bottom:calc(var(--card)*.89 + 1.5dvh); width:min(110%,36dvh,360px); z-index:-1; filter:drop-shadow(0 7px 4px #15090b88) }
+.duel-stage canvas {
+  position:absolute; width:min(110%,36dvh,360px); z-index:-1; filter:drop-shadow(0 7px 4px #15090b88);
+  bottom:calc(var(--card)*1.3 + 1.5dvh);
+}
 .duel-stage .middle { align-self:end; display:grid; justify-items:center; gap:clamp(5px,1.7dvh,20px) }
 .duel .pot { font:700 clamp(17px,2.4vw,34px)/1 Georgia,serif; display:flex; align-items:center; justify-content:center; gap:.6em; color:#ffdfa3; text-shadow:0 2px 0 #120a0a;
   border-block:1px solid #bc995f; padding:.26em 1.15em .3em; background:linear-gradient(90deg,transparent,#190e13b5 22% 78%,transparent) }
@@ -90,6 +93,11 @@
 .duel-guide input { width:21px; height:21px; accent-color:#f5cc82 }
 @media(max-height:530px),(max-width:800px) {
   .duel { --gut:7px; padding-block:5px 7px; grid-template-rows:auto minmax(122px,1fr) auto auto }
+  /* The wrist rests just above the card backs. Limit the lift when text or
+     controls wrap so the square portrait stays below the Nerve bars. */
+  .duel-stage canvas {
+    bottom:clamp(var(--card)*.89 + 1.5dvh,100% - 36dvh - 4px,var(--card)*1.44 + 1.5dvh);
+  }
   .duel-score .corner { gap:2px 6px; padding:5px 9px; border-radius:6px }
   .duel-score b { font-size:clamp(13px,2.2vw,17px) }
   .duel-score span { font-size:11px }

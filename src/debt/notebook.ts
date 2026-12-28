@@ -2,7 +2,9 @@ import script from '../../data/enforcers.json' with {type:'json'};
 import menu from '../../data/ledger.json' with {type:'json'};
 import cfg from '../../data/debt.json' with {type:'json'};
 import economy from '../../data/economy.json' with {type:'json'};
+import cast from '../../data/cast.json' with {type:'json'};
 import {PlayClock} from '../core/clock.ts';
+import {pokerFaceFor} from './collection.ts';
 import type {RunSession} from '../main.ts';
 import type {ResortAudio} from '../floor/resort-audio-controls.ts';
 import {atDesk,bars,price,serve,type Service,type Site} from './counter.ts';
@@ -70,8 +72,9 @@ export function notebook(session:RunSession,audio:ResortAudio|undefined,ui:Hooks
     ui.pause();draw();
     const g=session.current.data,b=g.ledger!;
     const invited=b.unread&&!where;
+    const greeting=g.ticks<b.spotAt?script.cheese.wait:script.cheese.greeting;
     const message=invited?script.cheese.invitation:
-      where?.startsWith('booth-')?atDesk(g,where,session.rope)?script.cheese.greeting:script.cheese.leaving:
+      where?.startsWith('booth-')?atDesk(g,where,session.rope)?greeting:script.cheese.leaving:
       where?.startsWith('cashier-')?'Pay any part of your balance. It comes off both cash and debt.':
       where?'Pay in CB$ or use your comp credit. One of each bar item fits in your pockets.':
       b.order?'The Big Cheese has sent someone. Clear your account at the cage or his booth.':
@@ -120,12 +123,20 @@ export function notebook(session:RunSession,audio:ResortAudio|undefined,ui:Hooks
     const caption=node('p',level?'In the red · Tier '+level:b.owed?'On account':'In good standing');
     caption.className='book-stamp';caption.dataset.tier=String(level);
     cover.replaceChildren(caption,node('small','Outstanding debt'),node('h3',cash(b.owed)),
-      pair('Cash',cash(g.balanceCents)),pair('Next spot',b.spotAt<=now?'Ready':countdown(b.spotAt-now)),
-      pair('Next juice',b.interestAt===undefined?'—':countdown(b.interestAt-now)),
-      pair('Nerve',b.nerve+' / 100'),pair('Poker losses',g.consecutiveLosses+' / '+cfg.killScreen.straightLosses),
-      pair('Comp credit',cash(b.compCents)),pair('VIP',b.invited?'Invited':vipAllowed(g)?'Admitted':'Behind the rope'));
+      pair('Cash',cash(g.balanceCents)),pair('Nerve',b.nerve+' / 100'));
+    // Keep the next visit and truce visible on a short landscape screen.
     if(b.order)cover.append(pair('Enforcer',b.order.due<=now?'Due now':countdown(b.order.due-now)));
-    else if(b.owed)cover.append(pair('Overdue in',countdown(overdueAt(b)-now)));
+    for(const [actor,until] of Object.entries(b.rest)){
+      if(until<=now)continue;
+      const name=cast.cast.find(c=>c.id===actor)?.displayName;
+      if(name)cover.append(pair(name+' off duty',countdown(until-now)));
+    }
+    if(b.wins)cover.append(pair('Poker Face',Math.round(100*pokerFaceFor(b))+'%'));
+    cover.append(pair('Next spot',b.spotAt<=now?'Ready':countdown(b.spotAt-now)),
+      pair('Next juice',b.interestAt===undefined?'—':countdown(b.interestAt-now)),
+      pair('Poker losses',g.consecutiveLosses+' / '+cfg.killScreen.straightLosses),
+      pair('Comp credit',cash(b.compCents)),pair('VIP',b.invited?'Invited':vipAllowed(g)?'Admitted':'Behind the rope'));
+    if(!b.order&&b.owed)cover.append(pair('Overdue in',countdown(overdueAt(b)-now)));
     const stock=b.items.map(k=>menu.bar[k].name);
     cover.append(node('p',stock.length?stock.join(' · '):'Pockets empty'));
     if(!vipAllowed(g))cover.append(node('p',vipNotice));
