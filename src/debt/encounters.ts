@@ -35,7 +35,7 @@ export function collections(session:RunSession,audio:ResortAudio|undefined,reduc
   const sound=(what:DebtSound)=>audio?.playDebt(what)??debtCaption(what);
   let phase:Phase='approach',clock=0,won=false,busy=false,foe:Enforcer='mudslide';
   let table:ReturnType<typeof felt>|undefined,paper:ReturnType<typeof gazette>|undefined;
-  let type:((elapsed:number)=>void)|undefined,waiting:Enforcer|undefined;
+  let type:(()=>void)|undefined,waiting:Enforcer|undefined;
   function enter(next:Phase){
     audio?.stopVoice();type=undefined;clock=0;phase=next;
     host.dataset.scene=phase;host.scrollTop=0;
@@ -74,7 +74,7 @@ export function collections(session:RunSession,audio:ResortAudio|undefined,reduc
         if(reduce.checked||pos>=reveals.length){words.textContent=text;type=undefined;}
         else if(pos)words.textContent=text.slice(0,reveals[pos-1]!.end);
       };
-      type(clock);
+      type();
     };
     const syllables=audio?.playVoice(foe,text,begin);
     if(!audio)begin();
@@ -129,7 +129,7 @@ export function collections(session:RunSession,audio:ResortAudio|undefined,reduc
     const ok=await session.ledger(next=>move==='settle'?settle(next,visit):act(next,visit,game!.history.length,move));
     busy=false;
     if(!ok){
-      table.update('That choice did not save. Nothing was charged. Try again.');
+      table.update(document.getElementById('save-notice')?.textContent||'That choice did not save. Nothing was charged. Try again.');
       return;
     }
     const line=lines.enforcers[foe];
@@ -156,11 +156,11 @@ export function collections(session:RunSession,audio:ResortAudio|undefined,reduc
     if(host.open){
       if(phase==='ending'){
         paper?.(clock,reduce.checked);
-        if(table&&clock>=15){table.dispose();table=undefined;}
+        if(table&&clock>=31){table.dispose();table=undefined;}
         return;
       }
       if(phase==='fight'){table?.frame(clock);return;}
-      type?.(clock);
+      type?.();
       return {phase,actor:foe,elapsed:clock,won};
     }
     const level=order?.tier??0;

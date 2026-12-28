@@ -74,6 +74,7 @@ async function startEngine() {
   let previous: number | undefined;
   resetFrame=()=>{previous=undefined;clock.resetFrame();};
   body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
+  body.dataset.playTicks = String(clock.ticks);
   body.dataset.saveStatus = loaded.status;
   const notice = document.getElementById('save-notice')!;
   function showNotice(message: string) {
@@ -105,7 +106,7 @@ async function startEngine() {
       if (!staged || !await write(staged.candidate)) return false;
       return staged.apply();
     });
-  }) : undefined;
+  }, rope) : undefined;
   function persist(): void {
     if (committing || run.data.cashOut || (!lightTest && !run.data.name) || savedTicks === clock.ticks) return;
     savedTicks = clock.ticks;

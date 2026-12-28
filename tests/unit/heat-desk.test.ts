@@ -56,6 +56,17 @@ it('requires a wager and five uninterrupted play minutes at a plain game',async(
   expect(run.data.heat).toBe(20);
 });
 
+it('revokes services inside the open report if a tip drops the guest below VIP',async()=>{
+  const run=new PlayerRun({...guest(),balanceCents:25000000,heat:10});
+  const desk=heatDesk(()=>run.data,async change=>run.stageObservation(change)?.apply()??false,true);
+  await desk.sit({...chair('salon-prive'),station:'table--12_-15.25'});
+  expect(desk.serviceSeat).toBeDefined();
+  expect((await desk.request('tip'))?.tipped).toBe(true);
+  expect(desk.serviceSeat).toBeUndefined();
+  expect(await desk.request('turn')).toBeUndefined();
+  expect(run.data.pit?.turned).toBeUndefined();
+});
+
 it('cannot grant information or charge for a request without an accepted save',async()=>{
   const run=new PlayerRun({...guest(),heat:5});
   let stored=true;

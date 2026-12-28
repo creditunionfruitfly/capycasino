@@ -51,15 +51,25 @@ export function gazette(host:HTMLDialogElement,g:SaveData,again:()=>void,end:()=
   }
   buttons[0]!.onclick=again;buttons[1]!.onclick=end;
   const canvas=pondShot.querySelector('canvas')!,paint=pond(canvas);
-  let seen=false,printed=false;
+  let seen=false,printed=false,last:HTMLElement|undefined;
   return (ticks:number,reduced:boolean)=>{
     const water=reprint?0:ticks-PlayClock.hz*.5;
     if(water<0)return;
     if(!seen){
       seen=true;
-      host.replaceChildren(pondShot);host.dataset.scene='pond';
+      if(!reprint&&!reduced){
+        last=host.querySelector<HTMLElement>('.duel')??undefined;
+        last?.classList.add('last-frame');
+        host.append(pondShot);
+      }else host.replaceChildren(pondShot);
+      host.dataset.scene='pond';
       host.setAttribute('aria-label','Capy Gazette');
       if(!reprint)pondShot.querySelector('small')!.textContent=debtCaption('ending');
+    }
+    if(last){
+      last.style.filter='sepia('+Math.min(1,water/8)+')';
+      last.style.opacity=String(Math.min(1,Math.max(0,(16-water)/10)));
+      if(reduced||water>=16){last.remove();last=undefined;}
     }
     paint(water,reduced);
     if(!printed&&(reduced||reprint||water>=PlayClock.hz*1.65)){

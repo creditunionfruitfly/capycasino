@@ -1,3 +1,5 @@
+#debt-rotate { text-align:center; background:#102d28; color:var(--paper); border:1px solid var(--gold); padding:25px }
+#debt-rotate::backdrop { background:#0d2925fa }
 #collection {
   padding:0; margin:0; width:100vw; height:100dvh; max-width:none; max-height:none;
   border:0; box-sizing:border-box; color:var(--paper); background:transparent; overflow:auto;

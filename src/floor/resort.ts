@@ -160,6 +160,12 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   let contextLost=false;
   function active():boolean { return !visits?.open && !security?.open && floorOpen(); }
   function floorOpen():boolean { return !book?.open && !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  // A native dialog must cover the notebook and the nested item guide,
+  // which otherwise sit above the regular portrait overlay.
+  const upright=document.createElement('dialog');
+  upright.id='debt-rotate';upright.setAttribute('aria-label','Turn to landscape');
+  upright.innerHTML='<h2>Turn to landscape</h2><p>Your place is saved. Rotate your phone to continue.</p>';
+  upright.oncancel=e=>e.preventDefault();document.getElementById('resort')!.append(upright);
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden){talk.close();photo.close();}
@@ -199,6 +205,9 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const visits=session.battles?collections(session,audio,reduce,fourColor,{
     freeze(){
       setPlaying(false);leaveSeat();seating.clearPrompt();dirty=true;
+      if(walking)walking.weight=0;
+      if(idle)idle.weight=1;
+      mixer.update(0);
     },
     resume(){
       input.reset();dirty=true;findZone();updateHud(session.current);setPlaying(active());
@@ -413,6 +422,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
     if(labor.workshop){labor.workshop.paint();return;}
+    if(portrait.matches&&(book?.open||visits?.open)){
+      if(!upright.open){audio?.stopVoice();upright.showModal();}
+      if(!firstFrame)return;
+    }else if(upright.open){upright.close();dirty=true;}
     const elapsed=Math.max(0,Math.min(5,frameMs*.03));
     const envelope=book?.frame(elapsed,reduce.checked);
     const cue=security?.frame(!visits?.open&&floorOpen(),game.ready);

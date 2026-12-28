@@ -23,6 +23,7 @@
 #resort .pond-scene button { padding:5px 13px; min-height:44px; color:#392415; border:1px solid #503014; background:transparent; font-weight:700 }
 #resort .pond-scene button:first-child { color:#fff1ca; background:#392415 }
 #resort .pond-scene button:focus-visible { outline-color:#92322e }
+.duel.last-frame { position:fixed; inset:0; pointer-events:none; z-index:1 }
 .fresh-ink { animation:stop-press .92s cubic-bezier(.23,.7,.28,1) both }
 @keyframes stop-press { from { transform:rotate(-390deg) scale(.02); opacity:.2 } 76% { transform:rotate(4deg) scale(1.02) } to { transform:none } }
 @media(max-height:570px) {
