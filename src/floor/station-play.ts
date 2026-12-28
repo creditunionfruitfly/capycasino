@@ -1,4 +1,5 @@
 import {buildChipLayout,chipGame,isCraps} from './chip-layout.ts';
+import {vipEnabled,vipNotice,vipVisitAllowed} from '../debt/vip.ts';
 import {tableComp} from '../heat/watch.ts';
 import heatRules from '../../data/heat.json' with {type:'json'};
 import indices from '../../data/heat-indices.json' with {type:'json'};
@@ -114,6 +115,9 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   let serviceOpen=true;
   let leverRequest=false,dueTick=0,readyTick=0,busy=false,settling=false, requested:string|undefined,lastDraw='',lastBoard='',lastTick=-1;
   const data=()=>session.current.data;
+  const guard=vipEnabled(overrides);
+  const barred=()=>guard && !!station && !vipVisitAllowed(data(),station.id,profile?.id);
+  let blocked=false;
   const open=(p:ResolvedProfile)=>isGameOpen(p,overrides);
   const selected=(s:Station)=>profileForStation(s,data().ticks,data().wagers,requested);
   function rules(){if(!profile||!station)return;rulebook.replaceChildren(...rulesContent(stadiumRules(profile,data().ticks,data().wagers,station.id),profile,!!session.heat),button('Close',()=>rulebook.close()));rulebook.showModal();}
@@ -133,6 +137,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   }
   function display(round?:PublicRound,fresh=false,lever=false) {
     if(!station||!profile)return;
+    blocked=barred();
     const pending=round && round.grossCents===undefined;
     const source=sourceFor(profile);
     const board=source?liveTableBoard(data().wagers['floor-meters']?.memory??{},source,data().ticks):[];
@@ -149,8 +154,8 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     const label=profile.entryCents?'Start next session':profile.gameId==='poker-room'?'Buy in':profile.decisions.includes('Roll')?'Roll':profile.decisions.includes('Spin')?'Spin':ticket?'Buy ticket':'Deal';
     const revision=data().wagers[station.id];
     const physical=chipGame(station,profile);
-    const editable=physical&&(!pending||isCraps(profile));
-    controls.hidden=physical||Boolean(pending);
+    const editable=physical&&!blocked&&(!pending||isCraps(profile));
+    controls.hidden=blocked||physical||Boolean(pending);
     pads.hidden=tray.hidden=total.hidden=!editable;
     if(!editable||fresh||!layout)view.preview();
     if(!editable)layout=undefined;
@@ -167,7 +172,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     const choose=(name:string)=>void command(pending?name:undefined,revision?.sequence??0,revision?.round?.step??0);
     serviceOpen=!session.heat||session.current.compsAvailable;
     const options=pending&&!serviceOpen?round.actions.filter(id=>id!==tableComp):round?.actions;
-    const offered=pending?(editable?['Roll']:options!):[label];
+    const offered=blocked?[]:pending?(editable?['Roll']:options!):[label];
     const hands=hasCards?miniHands(readout,pieces,offered,choose,el<HTMLInputElement>('four-color-deck').checked):undefined;
     const available=hands?.remaining??offered;
     if(hasCards){
@@ -188,7 +193,11 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     syncActions();
     const caption=view.show(station,profile,round&&visibleRound(round),fresh,board,lever);
     lastBoard=JSON.stringify(board);
-    if(caption)notice.textContent=caption;
+    if(blocked){
+      notice.textContent=vipNotice;
+      if(session.heat?.seat)void session.heat.sit();
+    }
+    else if(caption)notice.textContent=caption;
     lastDraw=round?round.id+'/'+round.step:'';
   }
   function buildSides(){
@@ -222,7 +231,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     if(['keno','sportsbook-and-racebook'].includes(p.gameId)){
       ticket=bindTicketControls(extras,p.id,data().seed,()=>data().ticks);bet.parentElement!.hidden=true;
     }
-    if(station && session.heat){
+    if(station && session.heat && !barred()){
       const table=station.kind==='table'||station.kind==='rail';
       void session.heat.sit({station:station.id,profile:p,table,played:false});
     }
@@ -233,6 +242,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
   }
   async function command(action:string|undefined,sequence:number,step:number) {
     if(!station||!profile||busy || data().ticks<readyTick || data().ticks<dueTick)return;
+    if(barred()){notice.textContent=vipNotice;return;}
     const currentStation=station,p=profile,adapter=adapterFor(p),lever=leverRequest;
     if(!adapter)return;
     if(!action){
@@ -271,6 +281,10 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     return true;
   }
   function step(ticks:number) {
+    if(station && profile && !busy && blocked!==barred()){
+      if(blocked)setProgram(profile);
+      else display(data().wagers[station.id]?.round);
+    }
     if(profile && !busy && session.heat && (stake.readOnly||data().pit?.flat))flatStake();
     if(readyTick && ticks>=readyTick){readyTick=0;syncActions();}
     if(ticks%30 || ticks===lastTick)return;
@@ -295,7 +309,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
         break;
       }
     }
-    if(!station||!profile||busy)return;
+    if(!station||!profile||busy||blocked)return;
     const r=data().wagers[station.id]?.round;
     if(!r || r.grossCents!==undefined){
       const live=selected(station);
