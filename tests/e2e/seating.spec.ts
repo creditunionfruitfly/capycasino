@@ -37,7 +37,7 @@ async function select(page: Page, point: Point, touch: boolean) {
   else await page.mouse.click(x,y);
 }
 
-async function boot(page: Page, tier: string, start: Position | ((stations:Station[])=>Position)) {
+async function boot(page: Page, tier: string, start: Position | ((stations:Station[])=>Position),vip=false) {
   if (tier === 'desktop') await page.setViewportSize(desktopCaptureViewport);
   // Start in the aisle beside this fixture. Keep the served station data,
   // colliders, character, camera and normal input for the entire approach.
@@ -50,8 +50,8 @@ async function boot(page: Page, tier: string, start: Position | ((stations:Stati
     await route.fulfill({response,json:{...layout,spawn}});
   });
   const layoutResponse = page.waitForResponse(layoutURL);
-  const key = await seedSave(page,{schemaVersion:2,name:'Linden',seed:'seating',ticks:0,balance:81234,heat:0,coolingTicks:0,consecutiveLosses:1});
-  await page.goto('?stats=1&tier='+tier);
+  const key = await seedSave(page,{schemaVersion:2,name:'Linden',seed:'seating',ticks:0,balance:vip?251000:81234,heat:0,coolingTicks:0,consecutiveLosses:1});
+  await page.goto('?stats=1&tier='+tier+(vip?'&flags=vip':''));
   await enterResort(page);
   await page.waitForFunction(() => Boolean(document.body.dataset.floorStats));
   const layout = await (await layoutResponse).json() as {stations: Station[]};
@@ -333,7 +333,7 @@ test('leaves the VIP blackjack table and takes the adjacent slot stool',async ({
   test.skip(isMobile,'The cabinet touch interaction is covered in its own test.');
   // Positions move when the salon expands. Saved wagers still use the same IDs.
   const vipTable=(stations:Station[])=>stations.find(s=>s.id==='table--7.15_-18.4')!;
-  const {stations,live} = await boot(page,'desktop',list=>vipTable(list).seats[1]!.exit);
+  const {stations,live} = await boot(page,'desktop',list=>vipTable(list).seats[1]!.exit,true);
   const table=vipTable(stations), slot=stations.find(s=>s.id==='vip-slot')!;
   await page.getByRole('button',{name:live?/Sit at Salon (Double Deck|Shoe)/:'Sit at Blackjack'}).click();
   const {leave} = await atSeat(page,table,false);
