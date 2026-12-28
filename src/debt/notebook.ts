@@ -124,18 +124,20 @@ export function notebook(session:RunSession,audio:ResortAudio|undefined,ui:Hooks
     const caption=node('p',level?'In the red · Tier '+level:b.owed?'On account':'In good standing');
     caption.className='book-stamp';caption.dataset.tier=String(level);
     cover.replaceChildren(caption,node('small','Outstanding debt'),node('h3',cash(b.owed)),
-      pair('Cash',cash(g.balanceCents)),pair('Next spot',b.spotAt<=now?'Ready':countdown(b.spotAt-now)),
-      pair('Next juice',b.interestAt===undefined?'—':countdown(b.interestAt-now)),
-      pair('Nerve',b.nerve+' / 100'),pair('Poker losses',g.consecutiveLosses+' / '+cfg.killScreen.straightLosses),
-      pair('Comp credit',cash(b.compCents)),pair('VIP',b.invited?'Invited':vipAllowed(g)?'Admitted':'Behind the rope'));
-    if(b.wins)cover.append(pair('Poker Face',Math.round(100*pokerFaceFor(b))+'%'));
+      pair('Cash',cash(g.balanceCents)),pair('Nerve',b.nerve+' / 100'));
+    // Keep the next visit and truce visible on a short landscape screen.
+    if(b.order)cover.append(pair('Enforcer',b.order.due<=now?'Due now':countdown(b.order.due-now)));
     for(const [actor,until] of Object.entries(b.rest)){
       if(until<=now)continue;
       const name=cast.cast.find(c=>c.id===actor)?.displayName;
       if(name)cover.append(pair(name+' off duty',countdown(until-now)));
     }
-    if(b.order)cover.append(pair('Enforcer',b.order.due<=now?'Due now':countdown(b.order.due-now)));
-    else if(b.owed)cover.append(pair('Overdue in',countdown(overdueAt(b)-now)));
+    if(b.wins)cover.append(pair('Poker Face',Math.round(100*pokerFaceFor(b))+'%'));
+    cover.append(pair('Next spot',b.spotAt<=now?'Ready':countdown(b.spotAt-now)),
+      pair('Next juice',b.interestAt===undefined?'—':countdown(b.interestAt-now)),
+      pair('Poker losses',g.consecutiveLosses+' / '+cfg.killScreen.straightLosses),
+      pair('Comp credit',cash(b.compCents)),pair('VIP',b.invited?'Invited':vipAllowed(g)?'Admitted':'Behind the rope'));
+    if(!b.order&&b.owed)cover.append(pair('Overdue in',countdown(overdueAt(b)-now)));
     const stock=b.items.map(k=>menu.bar[k].name);
     cover.append(node('p',stock.length?stock.join(' · '):'Pockets empty'));
     if(!vipAllowed(g))cover.append(node('p',vipNotice));
