@@ -17,6 +17,7 @@ export class Walker {
   facing = Math.PI;
   speed = 0;
   target: [number, number] | undefined;
+  canEnter?: (x:number,z:number)=>boolean;
   readonly layout: Layout;
   constructor(layout: Layout) { this.layout = layout; [this.x, this.z] = layout.spawn; }
 
@@ -42,7 +43,7 @@ export class Walker {
     if (length < 0.01) { this.target = undefined; return; }
     const stride = Math.min(pace * dt, this.target ? length : Infinity);
     const scale = stride / (this.target ? length : Math.max(1, length));
-    const clear = (x: number, z: number) => !this.layout.colliders.some(([l,b,r,t]) =>
+    const clear = (x: number, z: number) => this.canEnter?.(x,z)!==false && !this.layout.colliders.some(([l,b,r,t]) =>
       x > l - 0.32 && x < r + 0.32 && z > b - 0.32 && z < t + 0.32);
     const [left, bottom, rightEdge, top] = this.layout.bounds;
     const nextX = clamp(this.x + dx * scale, left + 0.32, rightEdge - 0.32);
