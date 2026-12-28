@@ -74,7 +74,7 @@ async function startEngine() {
   let previous: number | undefined;
   resetFrame=()=>{previous=undefined;clock.resetFrame();};
   body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
-  body.dataset.playTicks = String(clock.ticks);
+  if (run.data.name) body.dataset.playTicks = String(clock.ticks);
   body.dataset.saveStatus = loaded.status;
   const notice = document.getElementById('save-notice')!;
   function showNotice(message: string) {
