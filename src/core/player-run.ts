@@ -4,12 +4,14 @@ import heat from '../../data/heat.json' with { type: 'json' };
 import jobs from '../../data/jobs.json' with { type: 'json' };
 import type { StationLedger } from '../games/station-ledger.ts';
 import { compsAllowed, cool, observe, reconcileTerms, type Pit } from '../heat/watch.ts';
+import type { Collection } from '../debt/collection.ts';
 import { advanceBook, type Ledger } from '../debt/ledger.ts';
 import { PlayClock } from './clock.ts';
 
 export interface SaveData {
   schemaVersion: 6;
   ledger?: Ledger;
+  collection?: Collection;
   runNumber: number;
   bestScoreCents: number | null;
   cashOut?: ReturnType<typeof cashOutTotals>;
@@ -77,7 +79,7 @@ export class PlayerRun {
    * write leaves the live histories, clock, balance and shoe untouched. */
   stageObservation(change: (next: SaveData) => boolean) {
     const live = this.#data;
-    if (this.ended) return;
+    if (this.ended || live.collection) return;
     // Observation only updates receipt counters. Share immutable history here
     // so every bet needn't copy pages of interest, items and cooldowns.
     const next = { ...live, pit: structuredClone(live.pit), ledger: live.ledger && { ...live.ledger } };
@@ -127,6 +129,8 @@ export class PlayerRun {
         live.balanceCents = next.balanceCents;
         live.consecutiveLosses = next.consecutiveLosses;
         live.ledger = next.ledger;
+        if (next.collection) live.collection = next.collection;
+        else delete live.collection;
         return true;
       },
     };
@@ -139,7 +143,7 @@ export class PlayerRun {
   /** Stage the entire change without touching the live run until storage commits. */
   cashOut(): PlayerRun | undefined {
     const data = this.#data;
-    if (data.pit?.custody || data.pit?.warning || data.heat >= maxHeat) return;
+    if (data.collection || data.pit?.custody || data.pit?.warning || data.heat >= maxHeat) return;
     if (!data.name || this.ended || this.#laborAttempt || pendingWagers(data.wagers).length) return;
     const cashOut = cashOutTotals(data.balanceCents, data.ledger?.owed);
     const bestScoreCents = Math.max(data.bestScoreCents ?? cashOut.scoreCents, cashOut.scoreCents);
@@ -160,7 +164,7 @@ export class PlayerRun {
 
   /** One attempt per run. Only a completed shift consumes an allowance. */
   startLaborShift(jobId: string) {
-    if (this.#data.pit?.custody || this.#data.pit?.warning) return;
+    if (this.#data.collection || this.#data.pit?.custody || this.#data.pit?.warning) return;
     if (!this.#data.name || this.ended || this.#laborAttempt || this.laborCooldownTicks > 0
       || !jobs.jobs.some(job => job.id === jobId)) return;
     const attempt = Symbol();
@@ -202,7 +206,7 @@ export class PlayerRun {
 
   /** Advance only from the fixed play clock. A signal restarts the quiet interval. */
   advanceTo(ticks: number, inOnsen: boolean, soaking = inOnsen): void {
-    if (this.ended) return;
+    if (this.ended || this.#data.collection) return;
     const state = this.#data;
     if (!Number.isSafeInteger(ticks) || ticks < state.ticks) throw new RangeError('Invalid play ticks');
     if (state.heat > 0 && !state.pit?.custody) {

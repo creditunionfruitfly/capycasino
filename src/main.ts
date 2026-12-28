@@ -1,6 +1,7 @@
 import features from '../data/flags.json' with { type: 'json' };
 import { heatDesk, initialHeat } from './heat/desk.ts';
 import { watchedWager } from './heat/play.ts';
+import { mayContinue } from './debt/collection.ts';
 import { receipt } from './debt/counter.ts';
 import { startBook } from './debt/ledger.ts';
 import { vipEnabled, vipNotice, vipWagerAllowed } from './debt/vip.ts';
@@ -49,6 +50,7 @@ async function startEngine() {
   const enabled = (id:string) => flags.includes(id) || features.flags.some(f => f.id===id && f.enabled);
   const rope = vipEnabled(flags);
   const books = !lightTest && (enabled('debt') || rope || !!loaded.data.ledger);
+  const battles = books && (enabled('battle') || !!loaded.data.collection);
   const opening = flags.includes('debt') ? query.get('owe') : null;
   if (books && !loaded.data.cashOut && loaded.data.consecutiveLosses < lossLimit)
     startBook(loaded.data, loaded.status === 'new' ? opening : null);
@@ -110,7 +112,7 @@ async function startEngine() {
     void write(run);
   }
   function frame(timestamp: number): void {
-    if (!document.hidden && (lightTest || playing) && previous !== undefined) {
+    if (!document.hidden && !run.data.collection && (lightTest || playing) && previous !== undefined) {
       clock.advance((timestamp - previous) / 1000, dt => {
         const inOnsen = stepScene(dt);
         run.advanceTo(clock.ticks, !!inOnsen, inOnsen === true);
@@ -147,7 +149,7 @@ async function startEngine() {
   return {
     get current() { return run; },
     heat,
-    rope, books, battles: books && enabled('battle'),
+    rope, books, battles,
     ledger(change: (next: SaveData) => boolean) {
       const expected = run;
       return guestCommit(async () => {
@@ -172,7 +174,7 @@ async function startEngine() {
       return candidate ? commit(candidate) : false;
     },
     async npcWager(playerStation:string|undefined,resolve:NpcResolver) {
-      if(committing || guestsWaiting || !run.data.name || run.ended || !npcTurnDue(run.data.wagers,run.data.ticks))return;
+      if(committing || guestsWaiting || !run.data.name || run.ended || run.data.collection || !npcTurnDue(run.data.wagers,run.data.ticks))return;
       const release=beginCommit();
       try {
         const next=npcRound(run.data.seed,run.data.wagers,run.data.ticks,playerStation,resolve,watching);
@@ -187,6 +189,7 @@ async function startEngine() {
       const expectedRun=run,seat=heat?.seat;
       return guestCommit(async () => {
         if(expectedRun!==run || !run.data.name || run.ended || command.station.startsWith('npc-'))throw Error('This guest wager is unavailable.');
+        if(battles && !mayContinue(run.data,command))throw Error('An enforcer is waiting. Finish the current hand first.');
         if(rope && !vipWagerAllowed(run.data,command))throw Error(vipNotice);
         const prior=run.data.wagers[command.station]?.round;
         if(heat){

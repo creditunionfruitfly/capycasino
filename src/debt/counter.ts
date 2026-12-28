@@ -22,7 +22,7 @@ export function atDesk(g:SaveData,site:Site,guard=true){
  * that booth. Recheck schedule, admission, terms and stock at commit. */
 export function serve(g:SaveData,site:Site|undefined,request:Service,guard=true){
   const b=g.ledger;
-  if(!b)return false;
+  if(!b||g.collection)return false;
   if(request.kind==='read'){
     if(!b.unread)return false;
     b.unread=false;return true;
