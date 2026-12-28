@@ -120,9 +120,9 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     const lead = room ? base : heatArrangement(base, heat);
     // Keep an already loaded reed at zero when the ledger clears. The next
     // room drops it, without restarting the current arrangement mid-phrase.
-    const retained = requested === lead.id + '/reed' || floorTheme?.cue.id === lead.id && floorTheme.cue.motif;
+    const retained = requested === lead.id + ':reed' || floorTheme?.cue.id === lead.id && floorTheme.cue.motif;
     const cue: Cue = motifGain() || retained ? debtArrangement(base, lead) : lead;
-    const key = cue.motif ? cue.id + '/reed' : cue.id;
+    const key = cue.motif ? cue.id + ':reed' : cue.id;
     if (requested === key) return loading;
     request.abort();
     request = new AbortController();
