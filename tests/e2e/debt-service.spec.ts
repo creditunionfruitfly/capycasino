@@ -2,7 +2,7 @@ import {expect,test,type Locator,type Page} from '@playwright/test';
 import {PlayClock} from '../../src/core/clock.ts';
 import {freshRun,ticksPerMinute,type SaveData} from '../../src/core/player-run.ts';
 import {ticksToCitrus} from '../../src/debt/vip.ts';
-import {enterResort,seedSave} from './guest.ts';
+import {desktopCaptureViewport,enterResort,seedSave} from './guest.ts';
 import {shiftTime} from './shift-time.ts';
 
 test.describe.configure({timeout:150_000});
@@ -29,6 +29,8 @@ async function near(page:Page,touch:boolean,at:[number,number]){
 test('a Citrus conversation opens a real spot, preserves the clock and posts a partial payment',async({page,isMobile},info)=>{
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
+  // The desktop journey loads WebGL twice and captures both payment surfaces.
+  if(!isMobile)test.setTimeout(240_000);
   const resumeAtCage=await near(page,isMobile,[-2.36,-14.57]);
   const advance=await shiftTime(page);
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -81,6 +83,9 @@ test('a Citrus conversation opens a real spot, preserves the clock and posts a p
   // Use both repayment surfaces. The desktop guest returns on the same save
   // at the public cage and checks the actual score quoted on either side.
   if(!isMobile){
+    // Keep the larger booth capture. Use the cashier suite's normal
+    // desktop canvas for the second load and both cashier captures.
+    await page.setViewportSize(desktopCaptureViewport);
     await resumeAtCage();
     await use(page.locator('#debt-tab'),false);
     await expect(book.locator('#book-title')).toHaveText('The black ledger');

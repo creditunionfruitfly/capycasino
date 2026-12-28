@@ -1,6 +1,7 @@
 import {buildChipLayout,chipGame,isCraps} from './chip-layout.ts';
 import {vipEnabled,vipNotice,vipVisitAllowed} from '../debt/vip.ts';
 import {tableComp} from '../heat/watch.ts';
+import collectionLines from '../../data/enforcers.json' with {type:'json'};
 import heatRules from '../../data/heat.json' with {type:'json'};
 import indices from '../../data/heat-indices.json' with {type:'json'};
 import {miniHands} from './mini-hands.ts';
@@ -254,7 +255,7 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
     if(!layout&&!action && Array.from(side.querySelectorAll('input')).some(input=>!input.reportValidity()))return;
     const sideBets=Object.fromEntries(Array.from(side.querySelectorAll('input')).filter(i=>i.valueAsNumber>0).map(i=>[i.dataset.side!,Math.round(i.valueAsNumber*100)]));
     focusedCard=(document.activeElement as HTMLElement|null)?.dataset.cardIndex;
-    const draft=layout?.wager();
+    const draft=layout?.wager(),nerve=data().ledger?.nerve;
     busy=true;notice.textContent='';syncActions();
     try{
       const round=await session.wager({station:station.id,profileId:p.id,bet:ticket?.bet??bet.value,selection:ticket?.selection,
@@ -267,7 +268,13 @@ export function bindStationPlay(session:RunSession, overrides:string[], view:Tab
       const delay=el<HTMLInputElement>('reduce-motion').checked?4:width&&count?54*(count/width-1)+26+width*3:
         round.pieces.some(v=>v.kind==='pocket'||v.kind==='wheel')?96:round.pieces.some(v=>v.kind==='die')?54:14;
       readyTick=data().ticks+delay;
-      if(currentStation===station && p===profile)display(round,true,lever);
+      if(currentStation===station && p===profile){
+        display(round,true,lever);
+        const after=data().ledger?.nerve;
+        if(!blocked&&after!==undefined&&nerve!==undefined&&after>nerve){
+          notice.textContent=[notice.textContent,collectionLines.counters.drink,'+'+(after-nerve)+' Nerve.'].filter(Boolean).join(' ');
+        }
+      }
     }catch(e){if(currentStation===station)notice.textContent=e instanceof Error?e.message:'The wager could not be saved.';}
     finally{busy=false;syncActions();}
   }
