@@ -490,6 +490,6 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     camera.updateMatrixWorld();
     seating.updateTargets(dt, camera.position.distanceToSquared(cameraFrom)>1e-10 || camera.quaternion.angleTo(angleFrom)>.00001);
     ranker.update(lights,staff?.lightAt??player.position,dt); findZone();
-    return seating.soaking || zone.textContent==='Yuzu Onsen Spa';
+    return seating.soaking ? true : zone.textContent==='Yuzu Onsen Spa' ? 'spa' as const : false;
   };
 }

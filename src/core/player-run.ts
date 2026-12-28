@@ -201,7 +201,7 @@ export class PlayerRun {
   }
 
   /** Advance only from the fixed play clock. A signal restarts the quiet interval. */
-  advanceTo(ticks: number, inOnsen: boolean): void {
+  advanceTo(ticks: number, inOnsen: boolean, soaking = inOnsen): void {
     if (this.ended) return;
     const state = this.#data;
     if (!Number.isSafeInteger(ticks) || ticks < state.ticks) throw new RangeError('Invalid play ticks');
@@ -211,7 +211,7 @@ export class PlayerRun {
       if (cooling >= ticksPerMinute) cool(state, Math.floor(cooling / ticksPerMinute));
       state.coolingTicks = state.heat === 0 ? 0 : cooling % ticksPerMinute;
     }
-    advanceBook(state, ticks, inOnsen);
+    advanceBook(state, ticks, soaking);
     state.ticks = ticks;
   }
 
