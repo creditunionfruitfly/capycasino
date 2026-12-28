@@ -56,6 +56,23 @@ it('resumes a dated order and fails closed on bad money, cooldowns, history or N
   }
 });
 
+it('rejects missing, early and repeated charges even when the totals match',()=>{
+  const run=stay('11000');
+  run.advanceTo(120*minute,false);
+  const ledger=run.data.ledger!,[first,a,b]=ledger.entries;
+  for(const entries of [[first,{...a,tick:0},b],[first,a,{...b,tick:a!.tick}],[first,{...a,tick:b!.tick}],[first]]){
+    const owed=entries.at(-1)!.balance;
+    expect(migrateSave({...run.data,ledger:{...ledger,entries,owed}})).toBeNull();
+  }
+  const small=stay('1');
+  small.stageLedger(next=>repay(next,99))!.apply();
+  small.advanceTo(300*minute,false);
+  expect(migrateSave(small.data)).toEqual(small.data);
+  small.stageLedger(borrow)!.apply();
+  small.advanceTo(360*minute,false);
+  expect(migrateSave(small.data)).toEqual(small.data);
+});
+
 it('does not lose hourly interest, soak progress or a receipt while a pending write commits',()=>{
   const run=stay('49000');
   run.data.ledger!.nerve=1;
@@ -67,6 +84,8 @@ it('does not lose hourly interest, soak progress or a receipt while a pending wr
   })!;
   expect(run.data.ledger!.invited).toBe(false);
   run.advanceTo(60*minute,true);
+  expect(wager.candidate.data.ledger!.entries).toHaveLength(1);
+  expect(migrateSave(wager.candidate.data)).toEqual(wager.candidate.data);
   expect(wager.apply()).toBe(true);
   expect(run.data.ledger).toMatchObject({nerve:16,invited:true,owed:5145000,hands:1});
   expect(migrateSave(run.data)).toEqual(run.data);

@@ -21,11 +21,24 @@ export function validBook(raw:unknown,t:number):raw is Ledger {
     ||!b.items.every(k=>['spritzer','cigar','yuzu'].includes(k))
     ||!obj(b.rest)||!Object.entries(b.rest).every(([k,v])=>actor(k)&&integer(v))
     ||b.lastOpponent!==undefined&&!actor(b.lastOpponent))return false;
-  let balance=0,last=0,next=0,since:number|undefined;
+  let balance=0,last=0,next=0,since:number|undefined,interest:number|undefined;
+  const cost=()=>Math.min(Number.MAX_SAFE_INTEGER-balance,Math.round(balance*cfg.juice.rate));
+  // A cent may round to no interest for many hours. No other boundary
+  // can be skipped, duplicated, or moved behind a same-tick payment.
+  function skipZero(until:number){
+    if(interest===undefined || interest>until || cost())return;
+    const count=1+Math.floor((until-interest)/interestPeriod);
+    interest=sum(interest,count*interestPeriod);
+  }
   for(const [i,line] of b.entries.entries()){
     if(!obj(line)||!integer(line.tick,t)||line.tick<last||!integer(line.balance)||!Number.isSafeInteger(line.cents))return false;
-    if(!balance)since=line.tick;
     last=line.tick;
+    skipZero(last);
+    if(interest!==undefined && interest<=last && line.kind!=='juice')return false;
+    if(!balance){
+      since=last;
+      interest=sum(last,interestPeriod);
+    }
     switch(line.kind){
       case 'opening':if(i!==0||line.cents<=0)return false;break;
       case 'spot':
@@ -34,16 +47,17 @@ export function validBook(raw:unknown,t:number):raw is Ledger {
         break;
       case 'repay':if(line.cents>=0)return false;break;
       case 'juice':
-        if(!balance||line.cents<=0||line.cents!==Math.min(Number.MAX_SAFE_INTEGER-balance,Math.round(balance*cfg.juice.rate))
-          ||(last-since!)%interestPeriod!==0)return false;
+        if(!balance||line.cents<=0||line.cents!==cost()||last!==interest)return false;
+        interest=sum(last,interestPeriod);
         break;
       default:return false;
     }
     balance+=line.cents;
     if(line.balance!==balance)return false;
-    if(!balance)since=undefined;
+    if(!balance){since=undefined;interest=undefined;}
   }
-  const interest=since===undefined?undefined:sum(since,(1+Math.floor((t-since)/interestPeriod))*interestPeriod);
+  skipZero(t);
+  if(interest!==undefined && interest<=t && t!==Number.MAX_SAFE_INTEGER)return false;
   if(b.owed!==balance||b.since!==since||b.spotAt!==next||b.interestAt!==interest)return false;
   const level=tier(b,t),o=b.order;
   if(!level)return o===undefined;

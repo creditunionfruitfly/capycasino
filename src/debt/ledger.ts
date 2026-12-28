@@ -82,7 +82,8 @@ function post(b:Ledger,tick:number,kind:Line['kind'],cents:number){
     b.interestAt=add(tick,interestPeriod);
   }
   b.owed+=cents;
-  b.entries.push({tick,kind,cents,balance:b.owed});
+  // Do not append to an earlier receipt snapshot that may still be saving.
+  b.entries=[...b.entries,{tick,kind,cents,balance:b.owed}];
   if(!b.owed){delete b.since;delete b.interestAt;}
 }
 /** Only used for a new, explicitly flagged playtest. This outstanding
