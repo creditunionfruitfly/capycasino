@@ -10,6 +10,7 @@ export interface Station {
   zone?: string;
   kind: 'table' | 'cabinet' | 'terminal' | 'booth' | 'spring' | 'rail' | 'counter';
   visit?: () => void;
+  visitLabel?: string;
   bounds: [number,number,number,number,number,number];
   target: [number,number,number];
   dealer?: [number,number];
@@ -198,7 +199,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       if (nearby) {
         const seat=nearby.station.seats[nearby.index]!;
         p.set(seat.position[0],1.1,seat.position[1]).project(camera);
-        const text=nearby.station.visit ? 'Cash out · '+nearby.station.label :
+        const text=nearby.station.visit ? nearby.station.visitLabel??'Cash out · '+nearby.station.label :
           (nearby.station.kind==='spring'?'Soak in ':nearby.station.kind==='rail'?'Play at ':'Sit at ')+live.title(nearby.station);
         if (nearby.station.visit) p.set(0,-.38,0);
         if (prompt.textContent!==text) prompt.textContent=text;
