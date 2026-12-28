@@ -1,0 +1,111 @@
+{
+  "cheese": {
+    "greeting": "You found my good lamp. Let’s take a look at your page.",
+    "offer": "One envelope. Ten thousand inside. Eleven thousand on the line. I do like round numbers.",
+    "spot": "Count it if you like. I counted it twice. Once in each direction.",
+    "wait": "An hour between envelopes. Keeps my licking paw from cramping.",
+    "repay": "A little lighter on your feet already, I bet.",
+    "clear": "Square. I’ll press a clover in your page to keep the place.",
+    "leaving": "The lamp’s getting cold. Catch me at the other booth.",
+    "locked": "The Big Cheese is in the VIP lounge. He’ll do business at Citrus again when he returns.",
+    "invitation": "That was quite a win. I’ve put your name on the velvet list for the rest of this run."
+  },
+  "counters": {
+    "spritzer": "One spritzer. Mind the fizz. It once carried off a very small hat.",
+    "cigar": "One cigar. The band is a very convincing shade of gold.",
+    "yuzu": "One lucky yuzu. Try to look surprised when it works.",
+    "plate": "A fresh plate of grass and watermelon. The toothpick is a whole branch.",
+    "drink": "A server sets down a little glass of iced citrus tea.",
+    "paid": "Posted to the black ledger. Keep the carbon copy.",
+    "clear": "Paid in full. Even the pencil mark has gone."
+  },
+  "endings": [
+    "HAT FOUND IN EXCELLENT CONDITION",
+    "LOCAL FISH DECLINE TO COMMENT",
+    "POND OPENS A SMALL LOST AND FOUND"
+  ],
+  "enforcers": {
+    "mudslide": {
+      "wait": "Finish your hand. I’ve still got half an ice cube.",
+      "approach": [
+        "Cheese sent me. I told him you’d be along before the ice melted.",
+        "They moved your file to the top shelf. I had to stand on the drinks trolley.",
+        "Your tab needed a second coaster. Let’s sit down."
+      ],
+      "reply": "Is that my drink?",
+      "punch": "It was. You took a while.",
+      "won": "Good hand. I owe you a drink. You still owe him the rest.",
+      "lost": "I’ll take the vig. You can have the little umbrella.",
+      "last": "Careful by the pond. That umbrella barely held me.",
+      "fold": "I’m saving that paw for the snacks.",
+      "push": "Even split. I’ll cut the cherry in half.",
+      "headline": "Umbrella recovered three lilies downstream"
+    },
+    "pinstripe": {
+      "wait": "Take your time. I’ve got a loose thread here.",
+      "approach": [
+        "The Big Cheese asked me to measure you for a little game.",
+        "Your tab’s longer than my inseam. And I wear a very high waist.",
+        "We had to let out the binding on your ledger. Twice."
+      ],
+      "reply": "Do I get to pick the suit?",
+      "punch": "Four to choose from. All dry-clean only.",
+      "won": "Perfect fit. I won’t touch a stitch for fifteen minutes.",
+      "lost": "A small alteration to your pocket. You’ll hardly notice.",
+      "last": "A bowler? With that jacket? Let’s run it past the fish.",
+      "fold": "That pattern does nothing for me.",
+      "push": "A tie. I’ve got six just like it.",
+      "headline": "Tailor insists bowler will shrink in cold water"
+    },
+    "knuckles": {
+      "wait": "Finish up. I’m counting the band in.",
+      "approach": [
+        "Cheese wants us to play a duet. I brought the percussion.",
+        "Listen to that number in your ledger. It needs a bigger drum.",
+        "Your bill’s a whole drum solo now. Take it from the top."
+      ],
+      "reply": "What am I playing?",
+      "punch": "Second chair. Try to keep it under you.",
+      "won": "That last beat got me. I came in a bar too soon.",
+      "lost": "One for the band. That’s the vig. Your tab stays put.",
+      "last": "The encore’s down by the water. Watch the cymbals.",
+      "fold": "Rest for two bars.",
+      "push": "Right on the same beat.",
+      "headline": "House drummer reports one suspicious splash"
+    },
+    "lefty": {
+      "wait": "Finish the hand. I’ve got one up my… well. You go first.",
+      "approach": [
+        "I’m here about a little matter of bookkeeping.",
+        "They sent me the long version of your bill. I’m still folding it.",
+        "Your ledger took up my whole sleeve. And I had plans for that sleeve."
+      ],
+      "reply": "What’s in the other cuff?",
+      "punch": "A clean handkerchief. Probably.",
+      "won": "You paid attention. I was hoping you’d pay something else.",
+      "lost": "Watch closely. The vig disappears. The debt stays exactly where it is.",
+      "last": "You’re missing a hat. Have you checked the pond?",
+      "fold": "I’d tip my hat, but something might fall out.",
+      "push": "Two of a kind. What a coincidence.",
+      "caught": "Fine. Twenty Nerve. And I’ll have these cuffs taken in.",
+      "wrong": "Lint. Extraordinary what turns up in a good suit.",
+      "headline": "One ace and a damp handkerchief turn up in reeds"
+    },
+    "accountant": {
+      "wait": "Conclude your transaction. I’m sharpening a second pencil.",
+      "approach": [
+        "I’ve been asked to balance your account in person.",
+        "I took the liberty of reserving a column for you.",
+        "At last. Your tab has rolled my calculator all the way back to Tuesday."
+      ],
+      "reply": "Can we round down?",
+      "punch": "We can sit down. That’s the extent of my discretion.",
+      "won": "I shall record that as a very educational expense.",
+      "lost": "Vig received. Principal unchanged. Would you like that in triplicate?",
+      "last": "I’ll list the hat under floating assets.",
+      "fold": "I’ve written this one off.",
+      "push": "Zero to carry. Lovely.",
+      "headline": "Auditor confirms pond is now one hat over budget"
+    }
+  }
+}
