@@ -127,11 +127,11 @@
     },
     {
       "id": "debt",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "battle",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "labor",
@@ -151,7 +151,7 @@
     },
     {
       "id": "vip",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "comps",
