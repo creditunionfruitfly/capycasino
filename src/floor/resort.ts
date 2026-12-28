@@ -34,6 +34,9 @@ import { bindCage, cashierStations, type Cashier } from './cage.ts';
 import { bindLaborBoard } from './labor-board.ts';
 import { resortSeating, type Station } from './resort-seating.ts';
 import { Walker, type Layout } from './navigation.ts';
+import {notebook} from '../debt/notebook.ts';
+import {services} from '../debt/services.ts';
+import {cheeseBooth} from '../debt/vip.ts';
 import {vipAllowed,vipEnabled} from '../debt/vip.ts';
 import {inVip} from './velvet.ts';
 import type { RunSession } from '../main.ts';
@@ -93,10 +96,11 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const tables=[...layout.stations,...standingStations.filter(s=>game.posted(s)),...springs];
   const signs=game.enabled?programSigns(scene,tables,game.posted):undefined;
   await signs?.ready;
-  const cashiers = cashierStations(query, label => {
-    input.reset(); setPlaying(false); cameraPose(true,0); dirty=true; cage.show(label);
+  const counters:Station[]=session.books?services(id=>book?.show(id)):[];
+  const cashiers = cashierStations(query, (label,id) => {
+    input.reset(); setPlaying(false); cameraPose(true,0); dirty=true; cage.show(label,id);
   }, layout.cashiers);
-  const seating=resortSeating([...tables,...cashiers],walker,floor.scene,player,canvas,camera,sit,game,
+  const seating=resortSeating([...tables,...cashiers,...counters],walker,floor.scene,player,canvas,camera,sit,game,
     materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined,guest);
   const byStation=new Map(tables.map(s=>[s.id,s]));
   const desk=session.heat;
@@ -123,6 +127,15 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
   const directory=bindGameDirectory(tables,session,game.open,seating,()=>{input.reset();setPlaying(active());},walker,cashiers);
+  const book=session.books?notebook(session,audio,{
+    available:()=>active()&&!document.querySelector('dialog[open]'),
+    pause:()=>{input.reset();seating.clearPrompt();setPlaying(false);dirty=true;},
+    resume:()=>{dirty=true;updateHud(session.current);setPlaying(active());if(active())canvas.focus();},
+    visit:id=>{
+      const point=counters.find(s=>s.id===id)??cashiers.find(s=>s.id===id);
+      return !!point && seating.go(point);
+    },
+  }):undefined;
   const cage=bindCage(session,(id,profile)=>{
     const station=byStation.get(id);
     return !!station && seating.go(station,profile);
@@ -130,18 +143,21 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     camera.clearViewOffset(); dirty=true; setPlaying(active());
     if (active()) canvas.focus();
     else if (!arrival.hidden && !welcome.open) enter.focus();
-  },audio?.playCashOut);
+  },audio?.playCashOut,book?.show);
   const talk=conversations(session,audio,reduce,()=>{
     input.reset();seating.clearPrompt();setPlaying(active());dirty=true;
     if(!talk.dialog.open){
       camera.clearViewOffset();player.visible=shadow.visible=true;
       camera.position.copy(cameraAt);camera.quaternion.copy(angleAt);
     }
-  });
+  },book?()=>{
+    const booth=cheeseBooth(session.current.data.ticks);
+    book.show(booth && `booth-${booth}`);
+  }:undefined);
   const photoDialog=element<HTMLDialogElement>('postcard'),photoButton=element('open-postcard');
   let contextLost=false;
-  function active() { return !security?.open && floorOpen(); }
-  function floorOpen() { return !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  function active():boolean { return !security?.open && floorOpen(); }
+  function floorOpen():boolean { return !book?.open && !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden){talk.close();photo.close();}
@@ -376,9 +392,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
     if(labor.workshop){labor.workshop.paint();return;}
+    const envelope=book?.frame(Math.max(0,Math.min(5,frameMs*.03)),reduce.checked);
     const cue=security?.frame(floorOpen(),game.ready);
     if(security?.open)setPlaying(security.running);
-    if (!active() && !security?.running && !dirty && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
+    if (!active() && !security?.running && !dirty && !envelope && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
     if (cage.dialog.open) {
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if (!session.current.data.cashOut && w>=760 && w>h) camera.setViewOffset(w,h,w*.23,0,w,h);
@@ -456,7 +473,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     playerFrom.set(walker.x,seating.playerY,walker.z); facingFrom = walker.facing;
     input.step(dt,seating.mounted ? seating.look : undefined,!reduce.checked && seating.autoTrot);
     seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
-    if (!cage.dialog.open) {
+    if (!cage.dialog.open && !book?.open) {
       game.step(session.current.data.ticks);
       const ticks=session.current.data.ticks;
       if(desk){
