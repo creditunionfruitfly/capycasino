@@ -60,3 +60,9 @@ and Composer. M2-2 covers public observations, the nine signals, the
 staff response, security room, saved release and GitHub verification.
 It is M2 carryover. The session did not report a metered share. The
 planned Week B allocations and hardware budgets are unchanged.
+
+The 28 December Week B session uses GPT-6 across Master, Engine,
+Artist and Composer for M3-1. It covers the black ledger, VIP access,
+enforcers, the poker challenge, Gazette and the economy replay. This
+continues M3’s planned 25% Week A scope as carryover. Metered session
+usage is unavailable. Week B shares and hardware budgets stay unchanged.

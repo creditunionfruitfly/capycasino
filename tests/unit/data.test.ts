@@ -21,7 +21,7 @@ it('enables the posted floor games and sets valid limits and edges', () => {
     'parcel-post','sock-hop','shelf-shuffle','seedling-squad'];
   expect(jobs.jobs.map(job=>job.id)).toEqual(labor);
   expect(jobs.jobs.every(job=>job.status==='playable')).toBe(true);
-  expect(enabled).toEqual([...offered,'audio','floor','resort-cast','cash-out','heat','labor',...labor].sort());
+  expect(enabled).toEqual([...offered,'audio','floor','resort-cast','cash-out','heat','debt','battle','vip','labor',...labor].sort());
   for (const { limits, targetEdge } of games.games) {
     expect(limits.min).toBeGreaterThan(0);
     expect(limits.max).toBeGreaterThanOrEqual(limits.min);
