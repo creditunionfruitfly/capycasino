@@ -1,4 +1,6 @@
 import lines from '../../data/enforcers.json' with {type:'json'};
+import contract from '../../data/debt.json' with {type:'json'};
+import economy from '../../data/economy.json' with {type:'json'};
 import cast from '../../data/cast.json' with {type:'json'};
 import {debtCaption,type DebtSound} from '../audio/debt-score.ts';
 import {voiceLineTiming} from '../audio/dialogue.ts';
@@ -17,6 +19,7 @@ interface Floor {
   resume():void;
   exit(fresh:boolean):void;
   chair():DebtCue['seat'];
+  freeSpring():boolean;
 }
 type Command=BattleAction|'settle';
 type Phase='approach'|'fight'|'resolution'|'ending';
@@ -80,6 +83,20 @@ export function collections(session:RunSession,audio:ResortAudio|undefined,reduc
     if(!audio)begin();
     host.querySelector('small')!.textContent=[syllables,caption].filter(Boolean).join(' ');
     words.onclick=()=>{audio?.stopVoice();type=undefined;words.textContent=text;};
+  }
+  // A loss can leave the guest below the next ante with no cash. Offer
+  // the public walk explicitly, without gifting Nerve or skipping the trip.
+  function recovery(nerve:number){
+    const row=document.createElement('div'),tip=document.createElement('span'),walk=document.createElement('button');
+    row.className='recover-nerve';
+    const need=nerve<contract.battle.ante?' · Need '+contract.battle.ante+' to ante':'';
+    tip.textContent='Nerve '+nerve+need+' · Soak for +'+economy.onsenNervePerMinute+' per minute.';
+    walk.type='button';walk.textContent='Walk to free spring';
+    walk.onclick=()=>{
+      if(floor.freeSpring())close();
+      else{tip.setAttribute('role','alert');tip.textContent='Step into the aisle, then choose Public spring in your ledger.';}
+    };
+    row.append(tip,walk);host.querySelector('.collector')!.append(row);
   }
   function failure(retry:()=>void){
     host.innerHTML='<section class="collector"><h2>Save interrupted</h2><p role="alert"></p><button type="button">Try again</button></section>';
@@ -148,6 +165,7 @@ export function collections(session:RunSession,audio:ResortAudio|undefined,reduc
     const loss=balance-data().balanceCents;
     say(won?line.won:line.lost,'Back to the floor',()=>close(),sound(won?'won':'lost'),
       won?'Win · Poker Face '+Math.round(game!.pokerFace*100)+'%':'Collected '+cash(loss)+' · Debt unchanged');
+    if(!won)recovery(data().ledger!.nerve);
   }
 
   function frame(enabled:boolean,ready:boolean,dt:number,x:number,z:number,station?:string):DebtCue|undefined{

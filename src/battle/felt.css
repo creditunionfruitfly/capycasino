@@ -40,6 +40,11 @@
 .duel-felt::before { content:""; position:absolute; inset:7% 3%; border:3px double #c7b16880; border-radius:inherit }
 .duel-stage .portrait { display:grid; justify-items:center; position:relative; align-content:end; height:100% }
 .duel-stage canvas { position:absolute; bottom:calc(var(--card)*.89 + 1.5dvh); width:min(110%,36dvh,360px); z-index:-1; filter:drop-shadow(0 7px 4px #15090b88) }
+/* Clear the wrist and its tell above the nearer card backs. The compact
+   layouts retain the extra headroom under the Nerve bars. */
+@media(min-height:531px) and (min-width:801px) {
+  .duel-stage canvas { bottom:calc(var(--card)*1.3 + 1.5dvh) }
+}
 .duel-stage .middle { align-self:end; display:grid; justify-items:center; gap:clamp(5px,1.7dvh,20px) }
 .duel .pot { font:700 clamp(17px,2.4vw,34px)/1 Georgia,serif; display:flex; align-items:center; justify-content:center; gap:.6em; color:#ffdfa3; text-shadow:0 2px 0 #120a0a;
   border-block:1px solid #bc995f; padding:.26em 1.15em .3em; background:linear-gradient(90deg,transparent,#190e13b5 22% 78%,transparent) }

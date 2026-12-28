@@ -23,7 +23,8 @@ function pair(label:string,value:string){
   const row=node('div');
   row.append(node('span',label),node('strong',value));return row;
 }
-type Hooks={pause:()=>void;resume:()=>void;visit:(site:Site)=>boolean;available:()=>boolean};
+type Destination=Site|'public-spring';
+type Hooks={pause:()=>void;resume:()=>void;visit:(site:Destination)=>boolean;available:()=>boolean};
 
 export function notebook(session:RunSession,audio:ResortAudio|undefined,ui:Hooks){
   const toggle=button('',()=>{if(ui.available())show();});
@@ -106,7 +107,7 @@ export function notebook(session:RunSession,audio:ResortAudio|undefined,ui:Hooks
     if(action.kind==='spot'){envelope=0;dialog.classList.add('sliding');}
     dialog.scrollTop=0;back.focus({preventScroll:true});
   }
-  function travel(id:Site){
+  function travel(id:Destination){
     if(saving)return;
     if(ui.visit(id)){focus=undefined;dialog.close();}
     else label('There’s no clear path from here. Step into the aisle and try again.');
@@ -123,18 +124,20 @@ export function notebook(session:RunSession,audio:ResortAudio|undefined,ui:Hooks
     const caption=node('p',level?'In the red · Tier '+level:b.owed?'On account':'In good standing');
     caption.className='book-stamp';caption.dataset.tier=String(level);
     cover.replaceChildren(caption,node('small','Outstanding debt'),node('h3',cash(b.owed)),
-      pair('Cash',cash(g.balanceCents)),pair('Next spot',b.spotAt<=now?'Ready':countdown(b.spotAt-now)),
-      pair('Next juice',b.interestAt===undefined?'—':countdown(b.interestAt-now)),
-      pair('Nerve',b.nerve+' / 100'),pair('Poker losses',g.consecutiveLosses+' / '+cfg.killScreen.straightLosses),
-      pair('Comp credit',cash(b.compCents)),pair('VIP',b.invited?'Invited':vipAllowed(g)?'Admitted':'Behind the rope'));
-    if(b.wins)cover.append(pair('Poker Face',Math.round(100*pokerFaceFor(b))+'%'));
+      pair('Cash',cash(g.balanceCents)),pair('Nerve',b.nerve+' / 100'));
+    // Keep the next visit and truce visible on a short landscape screen.
+    if(b.order)cover.append(pair('Enforcer',b.order.due<=now?'Due now':countdown(b.order.due-now)));
     for(const [actor,until] of Object.entries(b.rest)){
       if(until<=now)continue;
       const name=cast.cast.find(c=>c.id===actor)?.displayName;
       if(name)cover.append(pair(name+' off duty',countdown(until-now)));
     }
-    if(b.order)cover.append(pair('Enforcer',b.order.due<=now?'Due now':countdown(b.order.due-now)));
-    else if(b.owed)cover.append(pair('Overdue in',countdown(overdueAt(b)-now)));
+    if(b.wins)cover.append(pair('Poker Face',Math.round(100*pokerFaceFor(b))+'%'));
+    cover.append(pair('Next spot',b.spotAt<=now?'Ready':countdown(b.spotAt-now)),
+      pair('Next juice',b.interestAt===undefined?'—':countdown(b.interestAt-now)),
+      pair('Poker losses',g.consecutiveLosses+' / '+cfg.killScreen.straightLosses),
+      pair('Comp credit',cash(b.compCents)),pair('VIP',b.invited?'Invited':vipAllowed(g)?'Admitted':'Behind the rope'));
+    if(!b.order&&b.owed)cover.append(pair('Overdue in',countdown(overdueAt(b)-now)));
     const stock=b.items.map(k=>menu.bar[k].name);
     cover.append(node('p',stock.length?stock.join(' · '):'Pockets empty'));
     if(!vipAllowed(g))cover.append(node('p',vipNotice));
@@ -180,7 +183,9 @@ export function notebook(session:RunSession,audio:ResortAudio|undefined,ui:Hooks
       if(booth!=='citrus')paper.append(node('p','Citrus return in '+countdown(ticksToCitrus(now))+' of play.'));
       paper.append(button('Big Cheese · '+(booth==='vip'?'VIP':booth?'Citrus':'In transit'),()=>key&&travel(key),!open),
         button('Public cage',()=>travel('cashier-main')),button('Citrus Bar',()=>travel('citrus-bar')),
-        button('Grazing Garden',()=>travel('grazing-garden')));
+        button('Grazing Garden',()=>travel('grazing-garden')),
+        button('Public spring',()=>travel('public-spring')));
+      if(b.nerve<100)paper.append(node('p','A free soak restores '+economy.onsenNervePerMinute+' Nerve per minute.'));
     }
     const history=node('div');history.className='book-history';
     for(const entry of b.entries.slice().reverse()){
