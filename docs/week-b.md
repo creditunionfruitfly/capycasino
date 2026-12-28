@@ -58,9 +58,14 @@ squash merges. Keep the standard path playable with Ultra off.
   Decisions survive reload. Timed receipts that have already matured settle
   before a new challenge. Work, security and an active hand take priority.
   Losing three challenges in a row ends the run, even with cash left.
-- **Recovery.** Soak at a spring, buy a plate at Grazing Garden, accept a
-  drink, or pack items from Citrus Bar. Comp credit accrues on eligible
-  wagers and pays for plates or items below Heat 50.
+- **Recovery.** Choose **Walk to free spring** after a loss or **Public
+  spring** in the ledger. Soaking restores Nerve at any balance. Plates,
+  drinks and Citrus Bar items give more options. Eligible wagers earn
+  comp credit for plates and items below Heat 50.
+- **Evidence.** The [playtest record](tasks/M3-1.md#playtest-record) covers
+  the booth, cashier, VIP boundary, poker challenges and render counts.
+  The [5,000-run replay](tasks/M3-1.md#economy-baseline) shows how often
+  scripted guests reached the pond with and without recovery.
 
 ## Milestone status
 
