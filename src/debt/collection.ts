@@ -8,7 +8,7 @@ import {quietArea} from './quiet-area.ts';
 /** A challenge stays tied to its dated order until a single final write
  * transfers Nerve, inventory, streak and collection to the guest book. */
 export interface Collection {visit:number; game?:Battle}
-const face=(b:Ledger)=>Math.min(cfg.pokerFace.max,b.wins*cfg.pokerFace.step);
+export const pokerFaceFor=(b:Ledger)=>Math.min(cfg.pokerFace.max,b.wins*cfg.pokerFace.step);
 const seed=(g:SaveData)=>g.seed+':collection:'+g.ledger!.sequence;
 function stock({items}:Ledger){
   return {spritzer:+items.includes('spritzer'),cigar:+items.includes('cigar'),yuzu:+items.includes('yuzu')};
@@ -48,7 +48,7 @@ export function approach(g:SaveData,foe:Enforcer){
 export function deal(g:SaveData,visit:number){
   const b=g.ledger,c=g.collection,foe=dueActor(g);
   if(!b||!foe||!c||c.visit!==visit||c.game)return false;
-  const game=startBattle(seed(g),foe,b.nerve,face(b),stock(b));
+  const game=startBattle(seed(g),foe,b.nerve,pokerFaceFor(b),stock(b));
   g.collection={visit,game};
   return true;
 }
@@ -84,6 +84,6 @@ export function validCollection(g:SaveData,raw:unknown):raw is Collection {
   if(f===undefined)return true;
   if(!validBattle(f)||f.seed!==seed(g)||f.foe!==foe)return false;
   const {nerve,pokerFace,items}=f.initial,left=stock(b);
-  return nerve===b.nerve && Math.abs(pokerFace-face(b))<1e-9 && items.spritzer===left.spritzer
+  return nerve===b.nerve && Math.abs(pokerFace-pokerFaceFor(b))<1e-9 && items.spritzer===left.spritzer
     && items.cigar===left.cigar && items.yuzu===left.yuzu;
 }
