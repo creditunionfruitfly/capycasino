@@ -3,6 +3,8 @@ import manifest from '../../audio/cues.json' with { type: 'json' };
 import { heatArrangement, shorten } from '../../src/audio/heat-score.ts';
 import { barSeconds, nextBar } from '../../src/audio/music.ts';
 import { createResortAudio } from '../../src/audio/resort-audio.ts';
+import { debtCaption } from '../../src/audio/debt-score.ts';
+import { contactClip } from '../../src/audio/station-foley.ts';
 
 vi.mock('../../src/core/assets.ts', () => ({ assetUrl: (path: string) => '/decoy/assets/' + path }));
 afterEach(() => vi.unstubAllGlobals());
@@ -46,7 +48,8 @@ async function floor() {
   const connect = () => vi.fn((destination: unknown) => destination);
   const bus = () => ({ connect: connect(), disconnect: vi.fn(), gain: { cancelScheduledValues: vi.fn(),
     setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() } });
-  const source = () => ({ buffer: { name: '' }, connect: connect(), start: vi.fn(), stop: vi.fn(), disconnect: vi.fn() });
+  const source = () => Object.assign(new EventTarget(), { buffer: { name: '' }, loop: false, loopEnd: 0,
+    connect: connect(), start: vi.fn(), stop: vi.fn(), disconnect: vi.fn() });
   const sources: ReturnType<typeof source>[] = [], buses: ReturnType<typeof bus>[] = [];
   let now = 1, tick = () => {}, missing = '';
   const paths: string[] = [];
@@ -82,7 +85,7 @@ async function floor() {
     tick(); now += .6; tick();
     return audio.getPlaybackState();
   }
-  return { audio, advance, drop(name: string) { missing = name; }, effects: () =>
+  return { audio, advance, sources, buses, paths, drop(name: string) { missing = name; }, effects: () =>
     sources.filter(node => node.connect.mock.calls[0]?.[0] === buses[2]) };
 }
 
@@ -117,5 +120,86 @@ it('recovers the zone theme on a missing part and respects a muted Effects bus',
   audio.setHeat(100, 'surround');
   expect((await advance(true)).cue).toBe('surround_hum');
   expect(effects()).toEqual([]);
+  audio.dispose();
+});
+
+it('moves the reed fader on the room clock without requesting another loop and yields to security', async () => {
+  const { audio, advance, sources, buses, paths, effects } = await floor();
+  expect(paths.some(path => path.includes('debt_red'))).toBe(false);
+  audio.setDebt(1, 0, 'floor');
+  const first = await advance(true);
+  expect(first.motifGain).toBeGreaterThan(0);
+  const reed = sources.at(-1)!, room = sources.at(-2)!;
+  expect(reed.buffer.name).toContain('debt_red_grand_lobby');
+  expect(reed.start.mock.calls).toEqual(room.start.mock.calls);
+  expect(reed.loopEnd).toBe(room.loopEnd);
+  const level = buses.find(bus => bus === reed.connect.mock.calls[0]![0])!.gain;
+  const count = paths.length;
+  audio.setDebt(3, 1, 'approach');
+  expect(audio.playDebt('approach')).toBe('[enforcer approaching]');
+  const near = await advance();
+  expect(near.startedAt).toBe(first.startedAt);
+  expect(near.motifGain).toBeGreaterThan(first.motifGain);
+  expect(level.setTargetAtTime).toHaveBeenLastCalledWith(near.motifGain, expect.any(Number), .06);
+  expect(paths).toHaveLength(count);
+  audio.setHeat(75);
+  expect((await advance(true)).cue).toBe('heat_75_grand_lobby');
+  expect(reed.stop).toHaveBeenCalledOnce();
+  expect(sources.at(-1)!.loopEnd).toBeCloseTo(1/1.06);
+  audio.setHeat(100, 'surround');
+  expect((await advance(true)).motifGain).toBe(0);
+  const before = effects().length;
+  expect(audio.playDebt('item')).toBe(debtCaption('item'));
+  expect(effects()).toHaveLength(before);
+  audio.dispose();
+});
+
+it('starts the mambo on a brass hit, releases its contacts and lets the ending play only once', async () => {
+  const { audio, advance, effects, sources } = await floor();
+  audio.setDebt(2, 1, 'battle');
+  expect(audio.playDebt('start')).toBe(debtCaption('start'));
+  const duel = await advance();
+  expect(duel.cue).toBe('poker_battle');
+  expect(effects()[0]!.buffer.name).toContain('battle_start');
+  expect(effects()[0]!.start.mock.calls[0]![0]).toBeCloseTo(duel.startedAt);
+  for (const cue of ['item', 'card', 'reveal'] as const) expect(audio.playDebt(cue)).toBe(debtCaption(cue));
+  await advance();
+  const hits = effects().slice(1);
+  expect(hits).toHaveLength(3);
+  for (const name of ['card-pitch', 'card-flip'] as const) {
+    const {offset,duration} = contactClip(name);
+    expect(hits.some(hit => hit.start.mock.calls[0]![1] === offset && hit.start.mock.calls[0]![2] === duration)).toBe(true);
+  }
+  for (const outcome of ['won','lost'] as const) {
+    expect(audio.playDebt(outcome)).toBe(debtCaption(outcome));
+    await advance();
+    expect(effects().at(-1)!.buffer.name).toContain('battle_' + outcome);
+  }
+  audio.setDebt(0, 0, 'ending');
+  expect((await advance()).cue).toBe('kill_screen');
+  for (const hit of hits) expect(hit.stop).toHaveBeenCalledOnce();
+  const tail = sources.at(-1)!;
+  expect(tail.loop).toBe(false);
+  audio.setZone('Loan Shark Booth');
+  for (let i = 0; i < 6; i++) await advance(true);
+  expect(sources.at(-1)).toBe(tail);
+  expect(tail.start).toHaveBeenCalledOnce();
+  audio.setTitle(true);
+  expect((await advance()).cue).toBe('menu');
+  audio.dispose();
+});
+
+it('retains the Heat arrangement if only the debt stem is unavailable and captions a silent battle', async () => {
+  const { audio, advance, effects, drop } = await floor();
+  drop('debt_red');
+  audio.setHeat(50);
+  audio.setDebt(1, .5, 'floor');
+  expect(await advance(true)).toMatchObject({ cue:'heat_50_grand_lobby', motifGain:0 });
+  audio.setVolumes({ master:1, music:1, effects:0, voices:1, ambience:1, ui:1, mono:true, muted:false });
+  audio.setDebt(1, 1, 'battle');
+  for (const cue of ['card','item','start','won','lost','reveal'] as const)
+    expect(audio.playDebt(cue)).toBe(debtCaption(cue));
+  await advance();
+  expect(effects()).toHaveLength(0);
   audio.dispose();
 });
