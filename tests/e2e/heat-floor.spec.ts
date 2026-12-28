@@ -19,8 +19,10 @@ async function visit(page:Page,station:string,profile:string,heat:number,mobile:
     const spawn=layout.stations.find((s:{id:string})=>s.id===station).seats[0].exit;
     await route.fulfill({response,json:{...layout,spawn}});
   });
-  const key=await seedSave(page,{...freshRun('tangerine'),name:'Tulip',heat});
-  await page.goto('?stats=1&flags=heat&tier='+(mobile?'phone':'desktop'));
+  const run=freshRun('tangerine'),vip=profile==='salon-baccarat';
+  if(vip)run.balanceCents=25100000;
+  const key=await seedSave(page,{...run,name:'Tulip',heat});
+  await page.goto('?stats=1&flags=heat'+(vip?',vip':'')+'&tier='+(mobile?'phone':'desktop'));
   await enterResort(page);
   await page.locator('#floor-directory-button').click();
   await page.locator('#floor-directory select').selectOption(profile);

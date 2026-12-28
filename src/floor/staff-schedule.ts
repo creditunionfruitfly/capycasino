@@ -1,5 +1,6 @@
 import { PlayClock } from '../core/clock.ts';
 import { createRng } from '../core/rng.ts';
+import {boothCycle} from '../debt/vip.ts';
 import { seatPaths, type Point } from './seat-path.ts';
 import type { Layout, Rect } from './navigation.ts';
 
@@ -180,19 +181,18 @@ export function staffSchedule(roster: Roster, seed: string, layout?:Layout) {
     else {p.position=point(marlowe!.position);p.yaw=marlowe!.yaw;p.action='clipboard-note';}
   }
   const booths=roster.cheeseRoute;
-  const segments=booths.slice(1).map((k,i)=>distance(booths[i]!.position,k.position)/.8);
-  const travel=segments.reduce((a,b)=>a+b,0), leg=roster.boothSeconds+travel;
+  const {segments,phase:boothPhase,transition}=boothCycle(roster);
   function cheese(p: CastPose, seconds: number) {
     if (!booths.length) return;
-    const reverse=Math.floor(seconds/leg)%2===1;
+    const {reverse,time,movement}=boothPhase(seconds);
     const end=reverse?booths.length-1:0;
-    let t=seconds%leg;
+    let t=time;
     p.position=point(booths[end]!.position); p.height=booths[end]!.height??0; p.yaw=booths[end]!.yaw??p.yaw;
     if (t<roster.boothSeconds) {
       p.action=['booth-sit','count-bills','coin-flip','slow-beckon','envelope-slide'][Math.floor(t/9)%5]!;
       p.time=t%9;
-      if(t>roster.boothSeconds-2){p.action='stand-from-stool';p.time=(t-roster.boothSeconds+2)*1.9;}
-      else if(t<2 && seconds>=leg){p.action='sit-on-stool';p.time=t*1.9;}
+      if(movement==='stand-from-stool'){p.action=movement;p.time=(t-roster.boothSeconds+transition)*1.9;}
+      else if(movement==='sit-on-stool'){p.action=movement;p.time=t*1.9;}
       return;
     }
     t-=roster.boothSeconds;
