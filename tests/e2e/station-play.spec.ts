@@ -1,8 +1,21 @@
-import {expect,test} from '@playwright/test';
+import {expect,test,type Page} from '@playwright/test';
+import type {SaveData} from '../../src/core/player-run.ts';
 import {desktopCaptureViewport,enterResort,seedSave} from './guest.ts';
 
+// The station posts a receipt only after the shared wager and ledger
+// write succeeds. Check the guest save independently of the painted frame.
+async function waitForRound(page:Page,key:string,profile:string,settled:boolean){
+  await expect.poll(()=>page.evaluate(({key,profile,settled})=>{
+    const g=JSON.parse(localStorage.getItem(key)!) as SaveData;
+    return Object.entries(g.wagers).some(([station,{round}])=>!station.startsWith('npc-') &&
+      round?.profileId===profile && (round.grossCents!==undefined)===settled);
+  },{key,profile,settled}),{timeout:30000,message:'Waiting for the saved guest round at '+profile}).toBe(true);
+}
+
 test('settles a real wheel wager from the directory and keeps the receipt through Leave and reload',async({page,isMobile},info)=>{
-  test.setTimeout(180_000);
+  // In run 52234173098 the first screenshot took 39 seconds and
+  // the reload took another 33. Keep both and check the actual saved spin.
+  test.setTimeout(240_000);
   if(!isMobile)await page.setViewportSize(desktopCaptureViewport);
   await page.route(/\/assets\/art\/resort\/layout\.json(?:\?|$)/,async route=>{
     const response=await route.fetch();await route.fulfill({response,json:{...await response.json(),spawn:[-4.75,18.3]}});
@@ -22,7 +35,8 @@ test('settles a real wheel wager from the directory and keeps the receipt throug
   await spot.click();await page.locator('[data-remove="1"]').click();await expect(spin).toBeDisabled();
   await page.locator('#chip-tray [data-cents="500"]').click();await spot.click();
   await page.getByRole('button',{name:'Spin',exact:true}).click();
-  await expect(page.locator('#station-receipt')).toContainText('Gross');
+  await waitForRound(page,key,'money-wheel',true);
+  await expect(page.locator('#station-receipt')).toContainText('Gross',{timeout:30000});
   const data=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
   const round=data.wagers['big-six'].round;
   expect(round.stakeCents).toBe(500);expect(data.balanceCents).toBe(9501+round.grossCents);
@@ -65,7 +79,7 @@ test('video poker uses quarter chips and keeps the focused card through a hold a
     const response=await route.fetch();
     await route.fulfill({response,json:{...await response.json(),spawn:[-46.53,-17.33]}});
   });
-  await seedSave(page,{schemaVersion:3,name:'Clover',seed:'draw-hold',balance:500,ticks:30,heat:0,coolingTicks:0,
+  const key=await seedSave(page,{schemaVersion:3,name:'Clover',seed:'draw-hold',balance:500,ticks:30,heat:0,coolingTicks:0,
     consecutiveLosses:0,consecutiveLaborGigs:0,lastLaborCompletionTick:0});
   await page.goto('?stats=1&tier='+(isMobile?'phone':'desktop'));await enterResort(page);
   await page.locator('#floor-directory-button').click();
@@ -76,7 +90,8 @@ test('video poker uses quarter chips and keeps the focused card through a hold a
   await page.locator('[data-spot="Hand"]').click();
   await expect(page.locator('#chip-total')).toHaveText('CB$ 0.25');
   await page.locator('#station-actions').getByText('Deal',{exact:true}).click();
-  await expect(page.locator('[data-card-index="1"]')).toBeVisible();
+  await waitForRound(page,key,'jacks-or-better',false);
+  await expect(page.locator('[data-card-index="1"]')).toBeVisible({timeout:30000});
   await page.locator('#floor-directory-button').click();
   await expect(page.locator('#directory-game')).toHaveValue('jacks-or-better');
   await expect(page.locator('#directory-go')).toHaveText('Return to wager');
@@ -98,7 +113,8 @@ test('video poker uses quarter chips and keeps the focused card through a hold a
   if(!isMobile)await expect(first).toBeFocused();
   await page.screenshot({path:info.outputPath('video-poker-hold.png')});
   await draw.click();
-  await expect(page.locator('#station-receipt')).toContainText('Gross');
+  await waitForRound(page,key,'jacks-or-better',true);
+  await expect(page.locator('#station-receipt')).toContainText('Gross',{timeout:30000});
   await expect(page.locator('.station-card').first()).toHaveAttribute('aria-label',card!);
 });
 
