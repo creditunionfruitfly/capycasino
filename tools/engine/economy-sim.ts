@@ -7,10 +7,11 @@ import jobs from '../../data/jobs.json' with { type: 'json' };
 import battle from '../../data/battle.json' with { type: 'json' };
 import catalog from '../../data/floor-programs.json' with { type: 'json' };
 import heat from '../../data/heat.json' with { type: 'json' };
-import { battleView, enforcers, playBattle, startBattle, type BattleAction, type BattleView } from '../../src/battle/engine.ts';
+import { battleView, type BattleAction, type BattleView } from '../../src/battle/engine.ts';
 import { freshRun, PlayerRun } from '../../src/core/player-run.ts';
+import { act, approach, deal, dueActor, settle } from '../../src/debt/collection.ts';
 import { price, receipt, serve, type Service, type Site } from '../../src/debt/counter.ts';
-import { finished, minute, spotCents, startBook, vigCents } from '../../src/debt/ledger.ts';
+import { minute, spotCents, startBook, vigCents } from '../../src/debt/ledger.ts';
 import { wheelAdapter } from '../../src/games/floor-wheels.ts';
 import { initialHeat } from '../../src/heat/desk.ts';
 import { watchedWager } from '../../src/heat/play.ts';
@@ -63,16 +64,22 @@ function service(run: PlayerRun, site: Site, request: Service) {
 function security(run: PlayerRun, skip: boolean, totals: Counters) {
   const guest = run.data;
   const {surroundTicks, escortTicks, releaseTicks} = heat.scene;
-  guest.pit!.custody!.started = guest.ticks;
+  assert(run.stageObservation(next => {
+    next.pit!.custody!.started = next.ticks;
+    return true;
+  })?.apply());
   run.advanceTo(guest.ticks + surroundTicks + escortTicks, false);
   const state = custodyAt(guest);
   assert(state?.phase === 'room');
   totals.roomTicks = skip ? 0 : state.remaining;
   totals.skipCents = skip ? heat.timeOut.skipCost * 100 : 0;
   run.advanceTo(guest.ticks + totals.roomTicks, false);
-  assert(release(guest, skip));
+  assert(run.stageObservation(next => release(next, skip))?.apply());
   run.advanceTo(guest.ticks + releaseTicks, false);
-  delete guest.pit!.custody;
+  assert(run.stageObservation(next => {
+    delete next.pit!.custody;
+    return true;
+  })?.apply());
 }
 
 function wheel(run: PlayerRun, totals: Counters) {
@@ -119,37 +126,28 @@ function choose(view: BattleView): BattleAction {
 }
 
 function challenge(run: PlayerRun, totals: Counters) {
-  const guest = run.data, book = guest.ledger!;
-  const actor = enforcers.find(id => id === book.order!.actor);
-  assert(actor);
-  const face = Math.min(battle.pokerFace.max, book.wins * battle.pokerFace.step);
-  const items = {spritzer: 0, cigar: 0, yuzu: 0};
-  for (const item of book.items) items[item]++;
-  const seed = guest.seed + ':collection:' + book.sequence;
-  let duel = startBattle(seed, actor, book.nerve, face, items);
-  let view = battleView(duel), moves = 0;
-  while (!view.outcome) {
-    assert(++moves <= 2000, 'Unfinished challenge ' + seed);
-    const next = playBattle(duel, choose(view));
-    assert(next, 'Illegal public move in ' + seed);
-    duel = next;
-    view = battleView(next);
-  }
-  book.items = book.items.filter(item => view.items[item] > 0);
-  book.nerve = view.nerve;
-  if (book.nerve === battle.maxNerve) book.soak = 0;
-  book.hands += view.hand - Number(view.last?.reason === 'exhausted');
-  const won = view.outcome === 'win';
-  if (!won) {
-    const cost = Math.max(100 * debt.battleLoss.minimum, Math.round(guest.balanceCents * debt.battleLoss.share));
-    totals.collectionsCents += Math.min(cost, guest.balanceCents);
-    totals.losses++;
-  }
-  run.finishBattle(view.outcome);
-  finished(guest, actor, won);
+  // Replay the frozen encounter on one staged book. The production commands
+  // own the deal, inventory, escalation, result and post-fight cooldown.
+  const change = run.stageLedger(next => {
+    const actor = dueActor(next), visit = next.ledger!.sequence;
+    assert(actor && approach(next, actor) && deal(next, visit));
+    let view = battleView(next.collection!.game!), step = 0;
+    while (!view.outcome) {
+      assert(step < 2000, 'Unfinished challenge ' + next.seed);
+      assert(act(next, visit, step++, choose(view)), 'Illegal public move in ' + next.seed);
+      view = battleView(next.collection!.game!);
+    }
+    if (view.outcome === 'loss') {
+      const cost = Math.max(100 * debt.battleLoss.minimum, Math.round(next.balanceCents * debt.battleLoss.share));
+      totals.collectionsCents += Math.min(cost, next.balanceCents);
+      totals.losses++;
+    }
+    return settle(next, visit);
+  });
+  assert(change?.apply(), 'Could not settle challenge ' + run.data.seed);
   totals.battles++;
-  totals.battleHands = book.hands - spins;
-  totals.wins = book.wins;
+  totals.battleHands = run.data.ledger!.hands - spins;
+  totals.wins = run.data.ledger!.wins;
 }
 
 function replay(seed: string, policy: Strategy) {
@@ -176,17 +174,20 @@ function replay(seed: string, policy: Strategy) {
     if (comp) totals.usedCompsCents = cost;
     else totals.ordersCents = cost;
   }
-  const book = guest.ledger!;
-  if (book.owed) {
-    if (!book.order) run.advanceTo(debt.inTheRed.unpaidMinutes * minute, false);
-    assert(book.order, 'No collection scheduled for overdue debt');
-    while (!run.ended && book.order && book.order.due <= horizon) {
-      assert(book.order.due > guest.ticks, 'Collection date did not advance');
-      run.advanceTo(book.order.due, policy === 'recover');
+  if (guest.ledger!.owed) {
+    if (!guest.ledger!.order) run.advanceTo(debt.inTheRed.unpaidMinutes * minute, false);
+    while (!run.ended) {
+      // Each successful staged visit replaces the live book, including its next order.
+      const order = guest.ledger!.order;
+      assert(order, 'No collection scheduled for overdue debt');
+      if (order.due > horizon) break;
+      assert(order.due > guest.ticks, 'Collection date did not advance');
+      run.advanceTo(order.due, policy === 'recover');
       challenge(run, totals);
     }
     if (!run.ended) run.advanceTo(horizon, policy === 'recover');
   }
+  const book = guest.ledger!;
   for (const line of book.entries) if (line.kind === 'juice') totals.interestCents += line.cents;
   totals.cashCents = guest.balanceCents;
   totals.debtCents = book.owed;

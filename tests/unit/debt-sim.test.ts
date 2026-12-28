@@ -29,6 +29,7 @@ it('replays a matched block including the real time out, shift and collection pa
     expect(row.debtCents).toBe(1273388);
     expect(row.interestCents).toBe(173388);
     expect(row.battles).toBeGreaterThanOrEqual(3);
+    expect(row.battleHands).toBeGreaterThan(0);
     expect(row.wins + row.losses).toBe(row.battles);
     expect(row.cashCents).toBe(cash.cashCents + row.borrowedCents - row.collectionsCents);
   }
