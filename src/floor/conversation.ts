@@ -44,7 +44,7 @@ export function conversations(session:RunSession,audio:ResortAudio|undefined,red
     cancel();if(dialog.open)dialog.close();
   }
   dialog.oncancel=e=>{e.preventDefault();close();};
-  dialog.onclose=()=>{cancel();change();if(!prompt.hidden&&!document.querySelector('dialog[open]'))prompt.focus({preventScroll:true});};
+  dialog.onclose=()=>{if(!document.querySelector('dialog[open]'))cancel();change();if(!prompt.hidden&&!document.querySelector('dialog[open]'))prompt.focus({preventScroll:true});};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open){cancel();line.textContent=phrase;}});
   next.onclick=()=>{cancel();line.textContent=phrase;pie.querySelector('button')?.focus();};
   function open(){
