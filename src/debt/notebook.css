@@ -1,0 +1,76 @@
+/* Small brass tab, blind-stamped cover and ruled stock. */
+.player-hud:has(#debt-tab:not([hidden])) { grid-template-columns:max-content max-content 1fr }
+#resort #debt-tab {
+  pointer-events:auto; min-height:44px; min-width:82px; padding:3px 11px; display:grid; align-content:center; gap:1px;
+  background:linear-gradient(110deg,#302825,#141513); border:1px solid #caa365; border-left:4px double #d7ae6b;
+  color:#ffe6af; font:600 13px/1.25 system-ui; border-radius:1px 5px 5px 1px; font-variant-numeric:tabular-nums;
+}
+#debt-tab span { color:var(--paper); font-size:12px }
+#resort #debt-tab:is(:hover,:focus-visible),#resort #debt-tab[data-alert=invite] { background:#61482d }
+#resort #debt-tab[data-alert=red] { background:#642630 }
+#resort #debt-tab[data-alert=due] { background:#972e38; color:white; border-color:#ffdda0 }
+#black-book {
+  --parchment:#f7e8c9; --gilt:#e3be7d; --ebony:#211e1e;
+  padding:0; width:min(782px,94vw); max-width:none; max-height:92dvh; box-sizing:border-box;
+  border:1px solid #b38c53; border-radius:6px 15px 15px 6px; color:var(--parchment); background:var(--ebony);
+  box-shadow:0 18px 70px #120d0cd9, inset 0 0 0 4px #201916, inset 0 0 0 5px #b99a64;
+  overflow:auto; overscroll-behavior:contain; scrollbar-color:#b08c53 #3e3128; font-variant-numeric:tabular-nums;
+}
+#resort:has(#black-book[open]) #floor-hud { visibility:hidden }
+#black-book::backdrop { background:linear-gradient(#110e1190,#100b0ce0) }
+#black-book header { display:flex; align-items:center; gap:14px; padding:10px 18px 6px }
+#black-book h2 { color:#ffe2ac; font-size:clamp(25px,4.5vw,38px); margin:0; line-height:1.1 }
+#black-book header span { color:var(--gilt); font:italic 16px Georgia,serif }
+#resort #black-book button,#resort #cashier-pay {
+  border:1px solid #af8a53; background:#143e34; color:#ffedc8; padding:6px 12px; border-radius:4px;
+  min-height:44px; font-size:14px; font-weight:650; margin:3px 4px 3px 0; vertical-align:middle;
+}
+#resort #black-book header button { margin-left:auto; background:transparent }
+#resort #black-book button:enabled:hover,#resort #cashier-pay:hover { background:#7d2631 }
+#black-book button:disabled { opacity:.58; cursor:default }
+#resort #cashier-pay { display:block; margin:7px auto }
+#book-line { margin:0 19px 12px; color:#f4ddbb; line-height:1.36 }
+#book-line b { color:#ffcf77; white-space:nowrap }
+.book-spread { display:grid; grid-template-columns:40% minmax(0,1fr); margin:0 10px 12px }
+.book-cover,.book-page { padding:clamp(12px,2.5vw,24px); box-sizing:border-box; min-width:0 }
+.book-cover {
+  background:linear-gradient(95deg,#191817,#302925 48%,#201e1b 96%,#11100f); border:1px solid #a08456;
+  border-radius:4px 0 0 6px; box-shadow:inset 0 0 0 4px #1f1a18,inset 0 0 0 5px #b691556b;
+}
+.book-cover>div,.book-history>div { display:flex; flex-wrap:wrap; gap:3px 8px; justify-content:space-between; padding:5px 0; font-size:14px; border-bottom:1px dotted #c6a25e66 }
+.book-cover small { color:var(--gilt); text-transform:uppercase; font-size:11px; letter-spacing:.15em }
+.book-cover h3 { font:500 clamp(23px,3.1vw,33px)/1.12 Georgia,serif; margin:0 0 12px; color:#ffe7ad; overflow-wrap:anywhere }
+.book-cover strong,.book-page strong { font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.book-cover p { font-size:13px; color:#e0d0ad }
+.book-cover .book-stamp {
+  color:#f5c986; text-align:center; text-transform:uppercase; font-size:11px; font-weight:bold; letter-spacing:.14em; margin:0 auto 15px;
+  border-block:3px double currentColor; padding:5px;
+}
+.book-cover .book-stamp:not([data-tier="0"]) { color:#ffa394 }
+.book-page {
+  color:#36241c; background:linear-gradient(93deg,#ccb48580,transparent 8%,#85562005 97%,#63361b20),repeating-linear-gradient(#fffbeb35 0 25px,#8f684d18 25px 26px),var(--parchment);
+  border-radius:0 8px 8px 0; box-shadow:0 3px #b29b70,0 5px #e9d4ad;
+}
+.book-page h3 { margin:16px 0 3px; font:700 22px/1.15 Georgia,serif; color:#682130 }
+.book-page h3:first-child { margin-top:0 }
+.book-page p { margin:5px 0; font-size:14px }
+.book-page article+article { padding-top:12px; margin-top:10px; border-top:1px solid #ae8952 }
+.book-page form { display:flex; align-items:center; flex-wrap:wrap; gap:3px }
+#resort .book-page input { width:100px; min-width:78px; flex:1; padding:4px 8px; background:#fff8e6; color:#271612; box-sizing:border-box; min-height:44px; border:1px solid #825334 }
+#resort .book-page :focus-visible { outline-color:#772230 }
+.book-history { max-height:220px; overflow:auto; margin-block:8px }
+.book-history small { flex-basis:100% }
+#black-book.sliding { margin:auto auto 5dvh }
+#black-book.sliding .book-spread { display:none }
+#black-book.sliding::backdrop { background:#140c110f }
+@media(max-height:420px),(max-width:700px) {
+  #black-book { font-size:13px; width:96vw; max-height:95dvh }
+  #black-book header { padding:6px 10px 0 }
+  #book-line { margin:0 12px 6px }
+  .book-cover,.book-page { padding:10px 12px }
+  .book-cover>div,.book-history>div,.book-cover p,.book-page p { font-size:12px; padding-block:2px }
+  .book-cover .book-stamp { font-size:10px; margin-bottom:6px }
+  .book-page h3 { font-size:18px; margin-top:8px }
+  #resort #debt-tab { min-width:66px; padding-inline:6px; font-size:12px }
+  #resort #debt-tab span { font-size:11px }
+}

@@ -9,7 +9,7 @@ import lines from '../../data/conversations.json' with {type:'json'};
 type Speaker=keyof typeof lines;
 const names=new Map(cast.cast.map(c=>[c.id,c.displayName]));
 const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
-export function conversations(session:RunSession,audio:ResortAudio|undefined,reduced:HTMLInputElement,change:()=>void){
+export function conversations(session:RunSession,audio:ResortAudio|undefined,reduced:HTMLInputElement,change:()=>void,books?:()=>void){
   const prompt=get<HTMLButtonElement>('talk-prompt'),dialog=get<HTMLDialogElement>('conversation');
   const pie=get('pie-menu'),name=get('speaker'),next=get<HTMLButtonElement>('dialogue-next');
   const line=get('dialogue-line'),transcript=get('dialogue-transcript');
@@ -58,6 +58,7 @@ export function conversations(session:RunSession,audio:ResortAudio|undefined,red
       [entry.topic,()=>speak(id,entry.reply)],
       ['Chat',()=>speak(id,entry.aside)],
       ['Goodbye',close],
+      id==='the-big-cheese'&&books?['Ledger',()=>{close();books();}]:
       directory.hidden?['Hello',()=>speak(id,entry.greeting)]:['Directory',()=>{close();directory.click();}],
     ];
     const buttons=options.map(([label,act])=>{
