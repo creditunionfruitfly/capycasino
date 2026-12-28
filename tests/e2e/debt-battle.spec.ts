@@ -121,6 +121,9 @@ test('a saved sleeve twitch survives an item, a reload and a correct Call it',as
   await use(host.locator('.pocket'),isMobile);
   const guide=host.locator('.duel-guide');
   if(isMobile){
+    // The first tap locks landscape on supported devices. Leave fullscreen
+    // like a player would before rotating the window with the guide open.
+    await page.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen();});
     await page.setViewportSize({width:320,height:568});
     await expect(page.locator('#debt-rotate')).toBeVisible();
     await page.setViewportSize({width:568,height:320});
