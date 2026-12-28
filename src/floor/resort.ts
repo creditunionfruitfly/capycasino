@@ -38,8 +38,7 @@ import {collections} from '../debt/encounters.ts';
 import {debtScene} from '../debt/staging.ts';
 import {notebook} from '../debt/notebook.ts';
 import {services} from '../debt/services.ts';
-import {cheeseBooth} from '../debt/vip.ts';
-import {vipAllowed,vipEnabled} from '../debt/vip.ts';
+import {cheeseBooth,vipAllowed,vipEnabled,vipStation} from '../debt/vip.ts';
 import {inVip} from './velvet.ts';
 import type { RunSession } from '../main.ts';
 import { bindPlayerHud, bindWelcome } from './player-interface.ts';
@@ -129,11 +128,16 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
   const directory=bindGameDirectory(tables,session,game.open,seating,()=>{input.reset();setPlaying(active());},walker,cashiers);
+  function freeSpring(){
+    const distance=(s:Station)=>Math.hypot(s.target[0]-walker.x,s.target[2]-walker.z);
+    return springs.filter(s=>!vipStation(s.id)).sort((a,b)=>distance(a)-distance(b)).some(s=>seating.go(s));
+  }
   const book=session.books?notebook(session,audio,{
     available:()=>active()&&!document.querySelector('dialog[open]'),
     pause:()=>{input.reset();seating.clearPrompt();setPlaying(false);dirty=true;},
     resume:()=>{dirty=true;updateHud(session.current);setPlaying(active());if(active())canvas.focus();},
     visit:id=>{
+      if(id==='public-spring')return freeSpring();
       const point=counters.find(s=>s.id===id)??cashiers.find(s=>s.id===id);
       return !!point && seating.go(point);
     },
@@ -217,6 +221,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       titleView();
       if(fresh)register(true);else enter.focus();
     },
+    freeSpring,
     chair(){
       const id=seating.stationId;
       return id?byStation.get(id)?.seats[seating.info.seatIndex??0]:undefined;
