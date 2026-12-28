@@ -2,7 +2,7 @@
 
 **A low-poly capybara casino roguelike for the browser.** Name your capybara, carry 100,000 CB$ onto the floor of a luxury resort casino, and see how long you can stay calm.
 
-You play one capybara with one life. Every table and slot machine plays by real casino rules at real odds. Find an edge and the house notices: count cards, scout slot machines or play any angle, and security capybaras surround you and walk you to time out. Run low and you can work a shift, or borrow from the Big Cheese, the loan shark in the lounge bar. Owe him too much and his enforcers start dealing you in. Lose three hands to them in a row and the *Capy Gazette* prints your name.
+You play one capybara with one life. Every table and slot machine plays by real casino rules at real odds. Find an edge and the house notices: count cards, scout slot machines or play any angle, and security capybaras surround you and walk you to time out. Run low and you can work a shift, or borrow from the Big Cheese, the loan shark in the lounge bar. Owe him too much and his enforcers start dealing you in. Lose three poker challenges to them in a row and the *Capy Gazette* prints your name.
 
 > **Status:** pre-production
 >
@@ -66,9 +66,9 @@ Capy Casino is the first game in a line of capybara games.
 
 **Cashing out.** Walk to the public cage or VIP window, tap the teller, or choose **Walk to nearest cashier** in the Directory. The cashier pauses the play clock. If you have a hand, working bet or scheduled draw, follow the link back to its station. Finish the decision or let the draw run on the floor. Cashing out of a poker table ends that table session only.
 
-Review the balance, outstanding debt and net score. **Cancel** takes you back to the floor. **Confirm cash-out** closes this play-money run and saves your best local score. The *Capy Gazette* records the time played, seed and final totals. Reloading returns to that edition. **Start a new game** keeps your settings and best score, even when the next run uses the same daily seed. Debt is zero until the loan ledger ships.
+Review the balance, outstanding debt and net score. **Cancel** takes you back to the floor. **Confirm cash-out** closes this play-money run and saves your best local score. The *Capy Gazette* records the time played, seed and final totals. Reloading returns to that edition. **Start a new game** keeps your settings and best score, even when the next run uses the same daily seed. The cashier deducts the unpaid ledger balance from your score, even when the result is negative. Paying down the loan reduces cash and debt equally.
 
-**Other ending.** The M3 kill screen follows three straight losses to enforcers.
+**Other ending.** Lose three straight challenges to enforcers and the *Capy Gazette* runs a different front page. One challenge can span several hands.
 
 **Pillars.**
 
@@ -104,7 +104,7 @@ Seed roster; tune freely in `data/cast.json`. The dealer concept sheet in `art/c
 
 The Big Cheese spends about twenty active minutes in each booth and walks between them through the two room entrances. The Baroness and Admiral Reed have a cigarillo and a cigar in the VIP lounge, with ashtrays on the tables. Staff actions on the public floor include greeting, scanning and preparing. Open the [cast rehearsal](https://creditunionfruitfly.github.io/capycasino/?lookdev=cast) to inspect a station or actor. Choose a repertoire and action, then use **Replay** to watch the sequence or **Hold contact** to inspect a grip. The handoff and booth controls advance the rehearsal clock independently of the saved run. Card, dice and wheel rehearsals use neutral props. Future game engines will supply their seeded result before the animation begins.
 
-Mrs. Tusk, Mr. Marlowe, the five enforcers and the Big Cheese offer conversations at their current floor positions. Approach and choose **Talk** or press T. Pick a topic, chat, open the Directory or say goodbye from the pie menu. The arrow keys focus a wedge and Enter selects it. Tap the dialogue cloud to finish a line or press Escape to leave. Dialogue pauses the floor and never changes a wager, Heat or debt.
+Mrs. Tusk, Mr. Marlowe, the five enforcers and the Big Cheese offer conversations at their current floor positions. Approach and choose **Talk** or press T. Pick a topic, chat, open the Directory or say goodbye from the pie menu. The arrow keys focus a wedge and Enter selects it. Tap the dialogue cloud to finish a line or press Escape to leave. Conversation pauses the floor. Choose **Ledger** at the Big Cheese’s occupied booth to review the terms before you borrow or repay.
 
 **NPC gamblers.** Each one has a bankroll, a favorite game or machine family, a session length, a bet style and a superstition or two. They walk in small groups of three to eight, a nod to the social groups real capybaras live in, sit down, play by the same rules engines you do, tip, cheer, groan and leave. Because they really play, must-hit-by meters really climb while you watch, which is what makes slot scouting possible.
 
@@ -200,7 +200,7 @@ The owner's *Master Game & Floor Specification* (`docs/floor-spec.md`) sets the 
 | The loan shark’s booths | A lamp-lit corner in the Citrus Bar and a private booth in the VIP lounge | Warm brass, restrained cigar smoke |
 | Staff corridor | Ms. Ledger's office and the service doors, reserved for future resort use | Plain service lighting |
 
-**VIP access.** Guests can visit VIP from a fresh save during the cast phase. When wins and invitations are available, the velvet rope will open for a capybara holding 250,000 CB$ or more at the cage, or one Primrose invites after a single win of 50,000 CB$.
+**VIP access.** The velvet rope opens at a current balance of **250,000 CB$**, or with an invitation from Primrose after a **single net win of at least 50,000 CB$**. The invitation lasts for the run. Only a settled guest win qualifies. A returning stake, wages and borrowed money do not earn an invitation. If your balance dips below the threshold without an invitation, finish any reserved wager and leave. New bets, the private spring, VIP cage and the Big Cheese’s VIP booth require admission.
 
 **Hot springs.** Select either public spring or the private VIP spring to soak. An exterior camera faces the guest across the water, with the nose, eyes and ears visible above the surface. Steam rises from the pool. Leave returns the guest to the deck and restores their walking camera.
 
@@ -364,7 +364,11 @@ You can count however you like, in your head or on paper. The detector only sees
 
 ## Debt spec
 
-**The Big Cheese.** His Citrus Bar booth sits under one hanging lamp. He also keeps a booth in VIP and visits both on his resort schedule. When lending is available, once per hour of play he spots you 10,000 CB$, no questions asked, and writes it in a small black ledger.
+**The Big Cheese.** He spends about 20 minutes of active play under the lamp at Citrus Bar, then walks to the Hot Spring VIP Lounge for his next sitting. Anyone can do business at Citrus. Only admitted guests can reach his VIP booth. He closes the book to stand up, walk and settle into the other seat. His enforcers keep their appointments wherever he is.
+
+**Find him.** Open **Ledger** under your player card. Choose **Big Cheese** to walk to his current booth, or approach him and choose **Talk → Ledger**. If he’s in VIP and you can’t get in, the ledger shows the time until he sits down at Citrus. The **Public cage** accepts payments throughout the rotation. The directions in your notebook never issue a loan.
+
+**Borrow or repay.** Check the terms at the booth, then choose **Borrow**. One envelope adds 10,000 CB$ to your balance and records 11,000 CB$ owed. At the cage or his occupied booth, enter a payment to the cent or choose **Max**, then **Pay**. Every spot, fee, interest charge and payment stays in the ledger. Interest compounds on the unpaid total every hour from the first outstanding spot. A top-up or partial payment keeps that clock running. Clearing the balance starts a clean page for the next loan.
 
 | Rule | Value in `data/debt.json` |
 | --- | --- |
@@ -372,9 +376,17 @@ You can count however you like, in your head or on paper. The detector only sees
 | Juice | 5% of the unpaid balance at every further hour |
 | In the red | Owing 50,000 CB$ or more, or any balance unpaid for three hours |
 | Repaying | At his booth or the cashier cage, any amount, any time |
-| Getting clear | Paying below the threshold stops new enforcers; paying in full restores his trust |
+| Getting clear | Pay below 50,000 CB$ before three hours, or pay in full once the balance is three hours old |
 
-**Enforcers.** While you are in the red, an enforcer finds you every 8 to 15 minutes of play, steps into your path and sits you down for a hand. There is no running. If you are mid-hand at a table, he waits behind your chair until it ends. Enforcers never enter the staff corridor or the time-out room. Which enforcers can come depends on how deep you are: at 50,000 CB$ owed, Mudslide and Pinstripe; at 100,000, Knuckles and Lefty too; at 200,000, The Accountant.
+**Pressure.** Once a balance is three hours old, even a few unpaid cents can put you in the red. The higher tiers add opponents and give greater weight to their specialists. Reaching a new tier can bring a visit forward. Going below every trigger cancels a pending visit. Winning a challenge gives you 15 minutes free of that particular enforcer. Other enforcers can still visit.
+
+| Outstanding balance or age | Time to next visit in active minutes | Eligible enforcers |
+| --- | --- | --- |
+| 50,000 CB$ or any amount unpaid for three hours | 8–15 | Mudslide and Pinstripe |
+| 100,000 CB$ | 8–12 | Add Knuckles and Lefty |
+| 200,000 CB$ | 8–11 | Add The Accountant |
+
+**At the table.** A visitor waits behind your chair while you finish a hand. Already-due tickets settle first. The crew waits outside the staff corridor and time-out room, and until the current shift or security encounter is over. Leaving a seat or reloading won’t cancel a summons. A collection, the notebook and the cashier all pause the play clock.
 
 | Enforcer | Nerve | Style | Tell |
 | --- | --- | --- | --- |
@@ -399,7 +411,13 @@ Tells are right about 80% of the time, so reading them pays without solving the 
 - **Lefty's palm:** the sleeve twitch shows first. Press *Call it* when he has palmed a card and he forfeits the hand and takes 20 damage; call it wrongly and you take 10.
 - **Enforcer AI:** each decision estimates hand strength from 200 random run-outs, then applies the enforcer's aggression, bluff rate and calling threshold from `data/cast.json`.
 
-**Winning and losing.** Win and you walk away; that enforcer stays off you for 15 minutes and your losing streak resets. Lose and he collects 10% of your CB$ (at least 1,000, or everything if you hold less) toward the vig; it doesn't reduce what you owe. An ashtray on the HUD holds one cigar stub per straight loss.
+**Playing a challenge.** Tap the action rail, or use **C** to check or call, **1** or **2** to raise 10 or 20, **B** to bluff and **F** to fold. Against Lefty, use **I** or **Call it** on the street where you see the twitch. A twitch can be a bluff. **Items** and **Rules** open the pocket and guide. The optional **Hand strength helper** samples 200 possible outcomes from your own cards and the visible board. Take as long as you like. Reloading restores the current decision.
+
+**Between visits.** The notebook shows Nerve, losses, Poker Face and who has backed off. Walk to **Grazing Garden** for a plate, **Citrus Bar** for an item, or soak in a spring. The bar sells a yuzu spritzer for 200 CB$, a cigar for 150 and a lucky yuzu for 250. Carry one of each. Eligible guests can also spend comp credit. A complimentary drink at a settled hand restores up to five Nerve, at most once per five active minutes. The poker room also offers its own citrus tea. Heat of 50 or higher puts comps on hold.
+
+**Playtest.** On a fresh run, `?flags=debt,battle,vip&owe=200000` opens a ledger at the highest tier without crediting the guest’s cash. It uses the regular schedule. The test amount never replaces an existing book. For a repeatable economy comparison, run `npm run sim:economy -- --runs 5000`. The [simulator](tools/engine/economy-sim.ts) follows seven scripted strategies on matched seeds and checks cash, debt, comp credit, wagers and saved results.
+
+**Winning and losing.** Win and you walk away. Your losing streak resets and that enforcer stays away for 15 minutes. Lose and he collects 10% of your CB$ (at least 1,000, or everything if you hold less) toward the vig; it doesn't reduce what you owe. An ashtray on the HUD holds one cigar stub per straight loss.
 
 **The kill screen.** The third straight loss ends the run. The frame freezes for half a second and fades to sepia. A calm lily pond fills the screen with a bowler hat floating on it, then the *Capy Gazette* spins in with the headline **"[NAME] SLEEPS WITH THE KOI"**. The run summary follows: hands played, biggest win, time outs served, debt owed, and the enforcer who dealt the last hand. The music is solo piano and one sad trombone. No weapons, injuries or bodies are ever shown.
 
@@ -452,7 +470,7 @@ A perfect shift pays for one time-out skip. Ten perfect shifts earn 10,000 CB$ i
 
 **Pause and return.** Use **Pause** or Escape to stop the shift. Backgrounding the game or turning a phone upright also pauses it. Resume in landscape or choose **Abandon shift** to return unpaid. Live tickets can mature while you work. The stage keeps your seat and blocks floor movement and table shortcuts. After your wage saves, choose **Work again** or **Back to board**. If saving fails, retry before leaving to keep the earned wage.
 
-**Resort continuity.** The HUD opens the arcade from any station. The main pit, slot floor, front drive, Yuzu Onsen Spa, back of house, hotel tower and staff corridor with Ms. Ledger’s office remain available for resort play. Future enforcer encounters must wait outside the work scene.
+**Resort continuity.** The HUD opens the arcade from any station. The main pit, slot floor, front drive, Yuzu Onsen Spa, back of house, hotel tower and staff corridor with Ms. Ledger’s office remain available for resort play. Enforcers wait until you finish the shift and return to the floor.
 
 ## Camera and controls spec
 
@@ -612,7 +630,7 @@ Rebuild the voice banks with `python3 tools/audio/make-dialogue.py` and the casi
   - **The Heat eye:** closed below 25, half open at 25, open at 50, wide at 75, red at 100. Its shape changes at each step, not only its color. Settings can show Heat as a number.
   - **The debt tab:** what you owe, the next juice and spot timers, and the ashtray of straight losses.
   - **At a table seat.** Two rectangular bars sit below the felt or terminal display, with **Leave** at the lower right on the Menu side. The table, its pieces and the dealer's hands stay the focal point. Future playable games add a net-result banner, hand history and Rules & Odds.
-  - **The cage.** Review open bets, close a run and see the *Capy Gazette*. The loan repayment option belongs to M3.
+  - **The cage.** Review open bets, pay the ledger or close a run and see the *Capy Gazette*.
   - **The ledger:** the Big Cheese's black notebook, listing every spot, the vig and the juice.
   - **Poker battle:** both Nerve bars, the community cards, action buttons, items, *Call it* during Lefty's fights, and an optional hand-strength helper.
   - **Labor.** Open the illustrated gig selector below the left HUD. Each tile opens a control card and its own 2D shift. Completing the shift earns a rank stamp and wage.
