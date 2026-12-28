@@ -1,4 +1,5 @@
 import { cashOutTotals, freshRun, lossLimit, maxHeat, normalizeName, pendingWagers, ticksPerMinute, type SaveData } from '../core/player-run.ts';
+import { validCollection } from '../debt/collection.ts';
 import { validBook } from '../debt/valid-book.ts';
 import { validPit } from '../heat/valid-pit.ts';
 import { validLedger } from '../games/station-ledger.ts';
@@ -56,6 +57,10 @@ export function migrateSave(value: unknown): SaveData | null {
     if (!validPit(value.pit, ticks, heat)) return null;
     if (cashOut !== undefined && (value.pit.warning || value.pit.custody)) return null;
     data.pit = value.pit;
+  }
+  if (value.schemaVersion === 6 && value.collection !== undefined) {
+    if (cashOut !== undefined || consecutiveLosses === lossLimit || !validCollection(data,value.collection)) return null;
+    data.collection = value.collection;
   }
   if (cashOut !== undefined) {
     const totals = cashOutTotals(balanceCents, data.ledger?.owed);
