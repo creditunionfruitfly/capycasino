@@ -133,6 +133,15 @@ test('a saved sleeve twitch survives an item, a reload and a correct Call it',as
   await use(move('spritzer'),isMobile);
   await expect(host.locator('.home.corner')).toContainText('Nerve 97');
   await expect(host.locator('.holding')).toContainText('equity');
+  // Lefty's moving cuff extends into the lower fifth of the sprite.
+  // Both the gesture and the scoreboard must clear the card backs.
+  const tell=await host.evaluate(el=>{
+    const box=(s:string)=>el.querySelector(s)!.getBoundingClientRect();
+    const sprite=box('.portrait.away canvas'),cards=box('.portrait.away .cards');
+    return {clearance:sprite.top-box('.duel-score').bottom,visible:(cards.top-sprite.top)/sprite.height};
+  });
+  expect(tell.clearance).toBeGreaterThanOrEqual(0);
+  expect(tell.visible).toBeGreaterThanOrEqual(.84);
   await page.screenshot({path:info.outputPath('debt-tell.png')});
   const before=await read(page,key);
   if(!isMobile){
