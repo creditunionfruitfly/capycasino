@@ -74,7 +74,7 @@ export async function renderedTheme(ctx: AudioContext, bus: GainNode, cue: Cue, 
         const gain = ctx.createGain(), source = ctx.createBufferSource();
         source.buffer = buffer;
         source.loop = cue.loop !== false;
-        source.loopEnd = Math.min(buffer.duration / (cue.speed ?? 1), barSeconds(cue) * cue.bars);
+        if (source.loop) source.loopEnd = Math.min(buffer.duration / (cue.speed ?? 1), barSeconds(cue) * cue.bars);
         source.connect(gain).connect(bus);
         gain.gain.setValueAtTime(fade ? 0 : 1, at);
         if (fade) gain.gain.linearRampToValueAtTime(1, at + fade);
