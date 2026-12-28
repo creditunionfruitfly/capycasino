@@ -90,10 +90,14 @@ describe('player run', () => {
     resumed.advanceTo(2000, false);
     resumed.applyHeatSignal('slotScouting');
     expect(resumed.data).toMatchObject({ heat: 11, coolingTicks: 0 });
+    const quiet = new PlayerRun(migrateSave(resumed.data)!);
+    quiet.advanceTo(2000 + 100 * ticksPerMinute, false);
+    expect(quiet.data).toMatchObject({ heat: 0, coolingTicks: 0 });
     for (let i = 0; i < 4; i++) resumed.applyHeatSignal('luck');
     expect(resumed.data.heat).toBe(100);
     resumed.advanceTo(2000 + 100 * ticksPerMinute, false);
-    expect(resumed.data).toMatchObject({ heat: 0, coolingTicks: 0 });
+    expect(resumed.data).toMatchObject({ heat: 100, coolingTicks: 0, pit: { timeOuts: 1 } });
+    expect(resumed.data.pit?.custody).toBeDefined();
   });
 
   it('charges actual enforcer losses, resets the streak on a win, and freezes on the third straight loss', () => {

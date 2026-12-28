@@ -6,7 +6,7 @@ import {wagerTransition,type WagerCommand} from '../games/station-ledger.ts';
 import type {GameAdapter,TableProfile} from '../games/station-types.ts';
 import {cabinetRest,readMeters,swoop} from './banks.ts';
 import {cardSignals,shoeRead,turnedBack,type CardPolicy} from './cards.ts';
-import {followsCount,luckyReceipt,observe,pit,tip,visitTable} from './watch.ts';
+import {compsAllowed,tableComp,followsCount,luckyReceipt,observe,pit,tip,visitTable} from './watch.ts';
 
 export interface Seat {
   station:string; profile:ResolvedProfile; table:boolean; dealer?:string; played:boolean;
@@ -59,11 +59,13 @@ export function flatOffer(g:SaveData,seat:Seat){
 export function warningReply(g:SaveData,seat:Seat|undefined,reply:'leave'|'flat'|'continue'){
   const p=g.pit;
   if(!p?.warning || p.custody)return false;
+  // A delayed house ticket can settle during poker. The player can
+  // acknowledge the floor warning without abandoning that pot.
   if(reply==='flat'){
     const cents=seat && flatOffer(g,seat);
     if(!seat || p.warning!=='backoff' || !cents)return false;
     p.flat={profile:seat.profile.id,cents};
-  }else if(reply==='continue' && seat && (p.warning==='backoff'||p.warning==='host'))return false;
+  }else if(reply==='continue' && seat && house(seat.profile) && (p.warning==='backoff'||p.warning==='host'))return false;
   p.warning=undefined;
   return true;
 }
@@ -119,7 +121,13 @@ function opening(g:SaveData,cmd:WagerCommand,p:TableProfile,s?:Seat):CardPolicy 
  * and redemptions always finish with their original cards and terms. */
 export function watchedWager(g:SaveData,cmd:WagerCommand,p:TableProfile,adapter:GameAdapter,resolve:NpcResolver,seat?:Seat){
   const {station,action}=cmd;
+  // An order may already be visible on a saved hand. Enforce the same
+  // cutoff at acceptance without removing any legitimate play or receipt.
+  if(action===tableComp && !compsAllowed(g))throw Error('Complimentary service is on hold while you are watched.');
   const current=seat?.station===station && seat.profile.id===cmd.profileId?seat:undefined;
+  const neighbor=g.wagers['npc-'+station]?.round;
+  if(!action && p.gameId==='casino-war' && neighbor && neighbor.grossCents===undefined)
+    throw Error('The dealer is finishing the tie. Wait for the next hand.');
   const policy=!action && house(p)?opening(g,cmd,p,current):undefined;
   if(cmd.spots && action && g.heat>=levels.backedOff && cmd.stakeCents!==g.pit?.flat?.cents)
     throw Error('Keep new chips at the flat stake or roll the existing bets.');

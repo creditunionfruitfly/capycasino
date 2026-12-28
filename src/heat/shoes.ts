@@ -9,6 +9,7 @@ import type {JsonObject, Piece} from '../games/station-types.ts';
 export interface CardPolicy { heat:number; raised?:boolean; entering?:boolean; careless?:boolean }
 
 const shoes=new Set(['blackjack','free-bet-blackjack','spanish-21','baccarat','ez-baccarat','casino-war']);
+export const usesShoe=(p:DealerProfile)=>shoes.has(p.gameId);
 const perDeck=(p:DealerProfile)=>p.gameId==='spanish-21'?48:52;
 const capacity=(p:DealerProfile)=>perDeck(p)*(p.decks??1);
 const watched=(policy:CardPolicy)=>policy.heat>=heat.thresholds.watched && (policy.raised || policy.entering);
@@ -54,7 +55,7 @@ export function tally(p:DealerProfile, memory:JsonObject, visible?:Piece[]) {
 /** With no policy, read what is exposed now. With a policy, quote the
  * count at which the next wager can actually be placed. No deck scans. */
 export function shoeRead(wagers:StationLedger, station:string, p:DealerProfile, tick:number, policy?:CardPolicy) {
-  if(!shoes.has(p.gameId))return;
+  if(!usesShoe(p))return;
   const source=p.sourceStation??station;
   const shared=wagers['floor-meters']?.memory['live-table/'+source] as JsonObject|undefined;
   const live=!!shared && tick<Number(shared.dueTick);

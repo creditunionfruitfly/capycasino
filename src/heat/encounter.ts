@@ -35,7 +35,7 @@ const layout = `
   </section>
   <span id="heat-transcript" role="status" aria-atomic="true"></span>`;
 
-const fields = ['phase','heat','signal','boss','balanceCents','flatCents','paused','busy','seated','disabled','error'] as const;
+const fields = ['phase','heat','signal','boss','balanceCents','flatCents','paused','busy','seated','disabled','error','repeat'] as const;
 
 /** The floor owns every decision and every tick. This view only owns the local
  * skip confirmation and the reveal synchronized with the Voices bus. */

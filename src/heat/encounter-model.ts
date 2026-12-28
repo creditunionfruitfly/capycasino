@@ -17,6 +17,7 @@ export interface HeatView {
   balanceCents?: number;
   flatCents?: number;
   seated?: boolean;
+  repeat?: boolean;
   paused?: boolean;
   busy?: boolean;
   disabled?: boolean;
@@ -48,10 +49,29 @@ export function staffLine(view: HeatView) {
   const { phase, ticks } = view;
   const boss = view.boss ?? heatBoss(ticks);
   const [title, detail] = headings[phase];
-  const text = phase === 'host' ? { id: 'primrose', line: dialogue.primrose.host }
-    : phase === 'room' || phase === 'release' ? { id: 'officer-doze', line: dialogue['officer-doze'][phase] }
-    : { id: boss, line: dialogue[boss][phase === 'backoff' && !view.seated ? 'standing' : phase] };
-  return { ...text, title, detail };
+  const { signal, repeat } = view;
+  if (phase === 'host') {
+    const key = signal === 'swoop' ? 'swoop' : signal === 'luck' ? 'lucky' : 'host';
+    return { id: 'primrose', line: dialogue.primrose[key], title, detail };
+  }
+  if (phase === 'room' || phase === 'release') {
+    const key = repeat ? (phase === 'room' ? 'again' : 'solved') : phase;
+    return { id: 'officer-doze', line: dialogue['officer-doze'][key], title, detail };
+  }
+  const bank = signal === 'swoop' || signal === 'slotScouting';
+  let key: keyof typeof dialogue['mrs-tusk'] = phase;
+  if (phase === 'notice' && signal === 'luck') key = 'lucky';
+  else if (phase === 'notice' && bank) key = 'machines';
+  else if (phase === 'watch' && bank) key = 'watchBank';
+  else if (phase === 'surround' && repeat) key = 'again';
+  else if (phase === 'backoff') {
+    if (!view.seated) key = 'standing';
+    else if (signal === 'edgeSortRequest') key = 'turn';
+    else if (signal === 'tableHopping') key = 'hopping';
+    else if (signal === 'betTracksCount' || signal === 'indexPlay') key = 'count';
+    else if (signal === 'luck') key = 'windfall';
+  }
+  return { id: boss, line: dialogue[boss][key], title, detail };
 }
 export function response(view: HeatView, confirming: boolean): { reason: string; choices: Choice[] } {
   const { phase, signal, seated, flatCents, balanceCents = 0, error } = view;
