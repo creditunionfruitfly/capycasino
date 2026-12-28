@@ -85,7 +85,8 @@ test('a public collection from behind the rope ends on the third loss and reprin
   await expect(pageOne).toContainText('CB$ 200,000.00');
   await expect(pageOne).toContainText('CB$ 10,000.99');
   await expect(pageOne).toContainText('floating assets');
-  if(!isMobile)await expect.poll(()=>pageOne.evaluate(p=>p.getAnimations().length)).toBe(0);
+  // The newspaper keeps its final transform with animation-fill-mode: both.
+  if(!isMobile)await expect.poll(()=>pageOne.evaluate(p=>p.getAnimations().every(a=>a.playState==='finished'))).toBe(true);
   await page.screenshot({path:info.outputPath('debt-gazette.png')});
   const final=await read(page,key);
   expect(final).toMatchObject({balanceCents:9000000,consecutiveLosses:3,

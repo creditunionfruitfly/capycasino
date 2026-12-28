@@ -71,6 +71,15 @@ it('routes speech through Voices, ducks music and releases on skip; interactions
   await vi.waitFor(()=>expect(sources[1]?.connect).toHaveBeenCalledWith(gains[2]));
   audio.dispose();
 });
+it('keeps the caption when rotation interrupts a cold enforcer line', async () => {
+  const {audio,sources}=installMixer(), started=vi.fn();
+  audio.playVoice('lefty','Would you look at the time?',started);
+  audio.silenceVoice();
+  await Promise.resolve();
+  expect(started).toHaveBeenCalledOnce();
+  expect(sources).toHaveLength(0);
+  audio.dispose();
+});
 it('skips an undecoded line, never replays speech across mute and starts captions when speech is silent', async () => {
   const {audio,sources,setDecoder}=installMixer();
   let ready!: (sheet:AudioBuffer)=>void;

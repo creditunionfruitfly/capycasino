@@ -423,7 +423,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     const frameMs = time - previous; previous = time;
     if(labor.workshop){labor.workshop.paint();return;}
     if(portrait.matches&&(book?.open||visits?.open)){
-      if(!upright.open){audio?.stopVoice();upright.showModal();}
+      if(!upright.open){audio?.silenceVoice();upright.showModal();}
       if(!firstFrame)return;
     }else if(upright.open){upright.close();dirty=true;}
     const elapsed=Math.max(0,Math.min(5,frameMs*.03));
