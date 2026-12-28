@@ -123,7 +123,7 @@ it('pins the grade after quota failure and never replays an already issued write
 });
 
 it('protects a future save and refuses unsafe cents without spending an allowance', async () => {
-  for (const port of [memory({ schemaVersion: 6, seed: 'future' }), memory(guest({ balanceCents: Number.MAX_SAFE_INTEGER }))]) {
+  for (const port of [memory({ schemaVersion: 7, seed: 'future' }), memory(guest({ balanceCents: Number.MAX_SAFE_INTEGER }))]) {
     const raw = port.raw;
     const { run, begin } = await visit(port);
     run.setName('Clover');

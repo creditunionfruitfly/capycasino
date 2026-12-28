@@ -13,11 +13,11 @@ function requireWagerLock(previous:string|null,next:string) {
   const recorded=(raw:string|null)=>{
     try {
       const run = JSON.parse(raw ?? 'null');
-      return run?.bestScoreCents != null || run?.lastLaborCompletionTick > 0 || Object.keys(run?.wagers ?? {}).length > 0;
+      return run?.ledger?.entries?.length > 0 || run?.bestScoreCents != null || run?.lastLaborCompletionTick > 0 || Object.keys(run?.wagers ?? {}).length > 0;
     } catch {return false;}
   };
   if(recorded(previous)||recorded(next)){
-    const error=new Error('This browser needs IndexedDB or Web Locks to save wagers, wages and scores across tabs.');
+    const error=new Error('This browser needs IndexedDB or Web Locks to save wagers, wages, loans and scores across tabs.');
     error.name='WagerLockRequired';throw error;
   }
 }
