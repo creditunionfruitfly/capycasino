@@ -9,7 +9,7 @@
 #collection[data-scene=fight]::backdrop,#collection[data-scene=pond]::backdrop { background:#1b1018 }
 #resort:has(#collection[open]) #floor-hud { visibility:hidden }
 #collection:is([data-scene=approach],[data-scene=resolution])[open] {
-  display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
+  display:flex; flex-direction:column; justify-content:safe flex-end; align-items:center;
   padding-bottom:max(4dvh,env(safe-area-inset-bottom));
 }
 .collector {
@@ -28,6 +28,11 @@
   border:1px solid #ffe2a5; background:#ecc177; border-radius:4px; padding:10px 17px; line-height:1.2;
   box-shadow:inset 0 0 0 3px #ecc177,inset 0 0 0 4px #926534;
 }
+.collector .recover-nerve { border-top:1px solid #c9a56680; padding-top:7px; color:#f6e2b6; font-size:clamp(12px,1.6vw,16px) }
+#resort .collector .recover-nerve button {
+  color:#ffe3a7; background:#103a33; box-shadow:none; flex-shrink:0; min-height:44px;
+}
+#resort .collector .recover-nerve button:hover { color:#321718; background:#ffe3a7 }
 #resort .collector button:hover { background:#ffe3a7 }
 #debt-wait {
   pointer-events:none; position:fixed; margin:auto; left:50%; transform:translateX(-50%);

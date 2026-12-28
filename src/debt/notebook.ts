@@ -23,7 +23,8 @@ function pair(label:string,value:string){
   const row=node('div');
   row.append(node('span',label),node('strong',value));return row;
 }
-type Hooks={pause:()=>void;resume:()=>void;visit:(site:Site)=>boolean;available:()=>boolean};
+type Destination=Site|'public-spring';
+type Hooks={pause:()=>void;resume:()=>void;visit:(site:Destination)=>boolean;available:()=>boolean};
 
 export function notebook(session:RunSession,audio:ResortAudio|undefined,ui:Hooks){
   const toggle=button('',()=>{if(ui.available())show();});
@@ -106,7 +107,7 @@ export function notebook(session:RunSession,audio:ResortAudio|undefined,ui:Hooks
     if(action.kind==='spot'){envelope=0;dialog.classList.add('sliding');}
     dialog.scrollTop=0;back.focus({preventScroll:true});
   }
-  function travel(id:Site){
+  function travel(id:Destination){
     if(saving)return;
     if(ui.visit(id)){focus=undefined;dialog.close();}
     else label('There’s no clear path from here. Step into the aisle and try again.');
@@ -182,7 +183,9 @@ export function notebook(session:RunSession,audio:ResortAudio|undefined,ui:Hooks
       if(booth!=='citrus')paper.append(node('p','Citrus return in '+countdown(ticksToCitrus(now))+' of play.'));
       paper.append(button('Big Cheese · '+(booth==='vip'?'VIP':booth?'Citrus':'In transit'),()=>key&&travel(key),!open),
         button('Public cage',()=>travel('cashier-main')),button('Citrus Bar',()=>travel('citrus-bar')),
-        button('Grazing Garden',()=>travel('grazing-garden')));
+        button('Grazing Garden',()=>travel('grazing-garden')),
+        button('Public spring',()=>travel('public-spring')));
+      if(b.nerve<100)paper.append(node('p','A free soak restores '+economy.onsenNervePerMinute+' Nerve per minute.'));
     }
     const history=node('div');history.className='book-history';
     for(const entry of b.entries.slice().reverse()){
