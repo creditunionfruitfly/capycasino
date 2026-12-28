@@ -5,9 +5,15 @@ import {boothApproach,boothCycle,cheeseBooth,ticksToCitrus,vipAllowed,vipEnabled
   vipVisitAllowed,vipWagerAllowed} from '../../src/debt/vip.ts';
 import {staffSchedule} from '../../src/floor/staff-schedule.ts';
 import {seatPaths} from '../../src/floor/seat-path.ts';
-import type {Layout,Rect} from '../../src/floor/navigation.ts';
+import {Walker,type Layout,type Rect} from '../../src/floor/navigation.ts';
+import {guestPaths,inVip,returnToPit} from '../../src/floor/velvet.ts';
+import type {Station} from '../../src/floor/resort-seating.ts';
 import {adapterFor,resolveProfile} from '../../src/games/floor-catalog.ts';
 import {wagerTransition} from '../../src/games/station-ledger.ts';
+
+const file=new URL('../../public/assets/art/resort/layout.json',import.meta.url);
+const layout=JSON.parse(readFileSync(file,'utf8')) as Layout & {castColliders:Rect[];stations:Station[]};
+layout.colliders.push(...layout.castColliders);
 
 it('honors the cents boundary and only a real invitation',()=>{
   expect(vipEnabled(['vip'])).toBe(true);
@@ -26,6 +32,19 @@ it('resumes one reserved VIP hand after reload without granting admission elsewh
   expect(vipWagerAllowed(initial,deal)).toBe(true);
   const reserved=wagerTransition('rope',initial.balanceCents,initial.wagers,deal,p,adapterFor(p)!);
   const low={balanceCents:reserved.balanceCents,wagers:JSON.parse(JSON.stringify(reserved.wagers))};
+  const walker=new Walker({...layout,spawn:[-10.4,-9.25]});
+  let destination:string|undefined=station;
+  const paths=guestPaths(walker,()=>low,()=>destination);
+  const chair=layout.stations.find(s=>s.id===station)!.seats[1]!.exit;
+  expect(paths.route(walker.layout.spawn,chair,station,profileId)).toBeDefined();
+  expect(paths.route(walker.layout.spawn,chair,station,'vip-double-blackjack')).toBeUndefined();
+  walker.target=[-10.4,-11];
+  for(let i=0;i<12;i++)walker.step(0,0,false,1/30);
+  expect(inVip(walker.x,walker.z)).toBe(true);
+  destination=undefined; // manual movement cancels the reserved trip
+  const stopped=walker.z;
+  walker.step(0,1,true,1/30);
+  expect(walker.z).toBe(stopped);
   expect(vipAllowed(low)).toBe(false);
   expect(vipVisitAllowed(low,station)).toBe(true);
   expect(vipVisitAllowed(low,station,profileId)).toBe(true);
@@ -69,12 +88,44 @@ it('opens lending only at the seated booth on the same tick as the visible sched
 });
 
 it('routes to within speaking range of both authored booths without walking through a fixture',()=>{
-  const file=new URL('../../public/assets/art/resort/layout.json',import.meta.url);
-  const layout=JSON.parse(readFileSync(file,'utf8')) as Layout & {castColliders:Rect[]};
-  const aisles=seatPaths({...layout,colliders:layout.colliders.concat(layout.castColliders)});
+  const aisles=seatPaths(layout);
   for(const side of ['vip','citrus'] as const){
     const [x,z]=boothApproach(side),actor=staff.cheeseRoute.at(side==='vip'?-1:0)!.position;
     expect(Math.hypot(x-actor[0]!,z-actor[1]!)).toBeLessThan(1.55);
     expect(aisles.route(layout.spawn,[x,z])).toBeDefined();
   }
+});
+
+it('checks walks, trots and floor taps across the whole opening, leaving flag-off movement intact',()=>{
+  for(const x of [-12.65,-10.4,-8.15]){
+    const spawn:[number,number]=[x,-9.25];
+    for(const mode of ['walk','trot','tap','off']){
+      const walker=new Walker({...layout,spawn});
+      guestPaths(walker,mode==='off'?undefined:()=>({balanceCents:24999999,wagers:{}}),()=>undefined);
+      if(mode==='tap')walker.target=[x,-11];
+      for(let i=0;i<24;i++)walker.step(0,mode==='tap'?0:1,mode==='trot',1/30);
+      expect(walker.z).toBeLessThan(spawn[1]);
+      expect(inVip(walker.x,walker.z)).toBe(mode==='off');
+      expect(walker.target).toBeUndefined();
+    }
+  }
+});
+
+it('rechecks the live guest on every route and keeps public aisles and exits open',()=>{
+  const walker=new Walker(layout),g={balanceCents:24999999,ledger:{invited:false},wagers:{}};
+  const paths=guestPaths(walker,()=>g,()=>undefined);
+  const salon=layout.stations.filter(s=>inVip(s.target[0],s.target[2]));
+  expect(salon).toHaveLength(4);
+  for(const s of salon) {
+    const seat=s.seats[0]!.exit;
+    expect(paths.route(layout.spawn,seat,s.id)).toBeUndefined();
+    g.ledger.invited=true;
+    expect(paths.route(layout.spawn,seat,s.id)).toBeDefined();
+    g.ledger.invited=false;
+    expect(paths.route(seat,returnToPit.seats[0]!.exit,returnToPit.id)).toBeDefined();
+  }
+  expect(paths.route(layout.spawn,boothApproach('citrus'),'booth-citrus')).toBeDefined();
+  expect(paths.route(layout.spawn,boothApproach('vip'),'booth-vip')).toBeUndefined();
+  g.balanceCents++;
+  expect(paths.route(layout.spawn,boothApproach('vip'),'booth-vip')).toBeDefined();
 });

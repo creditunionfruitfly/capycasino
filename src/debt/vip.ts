@@ -9,8 +9,8 @@ type Guest={balanceCents:number;ledger?:{invited?:boolean}};
 export type VipGuest=Guest & {wagers:StationLedger};
 export const vipEnabled=(flags:readonly string[])=>flags.includes('vip')||features.flags.some(f=>f.id==='vip'&&f.enabled);
 export const vipAllowed=(g:Guest)=>g.balanceCents>=economy.vipThreshold*100 || g.ledger?.invited===true;
-export const vipNotice='VIP · Hold CB$ '+economy.vipThreshold.toLocaleString('en-US')+
-  ' or net CB$ '+economy.inviteWin.toLocaleString('en-US')+' on one wager.';
+export const vipNotice='VIP · Bring CB$ '+economy.vipThreshold.toLocaleString('en-US')+
+  ' or net CB$ '+economy.inviteWin.toLocaleString('en-US')+' on one wager for Primrose’s invite.';
 
 const vipProfile=(id:string)=>/^(salon-|vip-)/.test(id);
 const tables=new Map(Object.entries(catalog.stations).filter(([,profiles])=>profiles.some(vipProfile)));

@@ -34,6 +34,8 @@ import { bindCage, cashierStations, type Cashier } from './cage.ts';
 import { bindLaborBoard } from './labor-board.ts';
 import { resortSeating, type Station } from './resort-seating.ts';
 import { Walker, type Layout } from './navigation.ts';
+import {vipAllowed,vipEnabled} from '../debt/vip.ts';
+import {inVip} from './velvet.ts';
 import type { RunSession } from '../main.ts';
 import { bindPlayerHud, bindWelcome } from './player-interface.ts';
 import type { ResortAudio } from './resort-audio-controls.ts';
@@ -85,7 +87,9 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const idle = idleClip && mixer.clipAction(idleClip).play();
   const sit=mixer.clipAction(avatar.animations.find(a=>a.name==='capy.player.shared.sit')!);
   const stage=stationStage(scene,tier,staff,audio,()=>session.current.data.ticks,()=>session.current.data.seed);
-  const game=bindStationPlay(session,query.get('flags')?.split(',')??[],stage.view,()=>audio?.playInteraction('chip'));
+  const flags=query.get('flags')?.split(',')??[];
+  const guest=vipEnabled(flags)?()=>session.current.data:undefined;
+  const game=bindStationPlay(session,flags,stage.view,()=>audio?.playInteraction('chip'));
   const tables=[...layout.stations,...standingStations.filter(s=>game.posted(s)),...springs];
   const signs=game.enabled?programSigns(scene,tables,game.posted):undefined;
   await signs?.ready;
@@ -93,7 +97,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     input.reset(); setPlaying(false); cameraPose(true,0); dirty=true; cage.show(label);
   }, layout.cashiers);
   const seating=resortSeating([...tables,...cashiers],walker,floor.scene,player,canvas,camera,sit,game,
-    materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined);
+    materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined,guest);
   const byStation=new Map(tables.map(s=>[s.id,s]));
   const desk=session.heat;
   const stroll=desk && bankWalk(tables.filter(s=>{
@@ -403,7 +407,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     camera.updateMatrixWorld();
     staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics,traffic?.poses(seating.stationId));
     surveillance?.live();
-    talk.update(staff?.poses??[],walker.x,walker.z,!security?.open&&!seating.mounted&&!seating.approaching);
+    const poses=staff?.poses??[];
+    const speakers=guest && walker.z< -8 && !vipAllowed(guest())?
+      poses.filter(p=>p.actor!=='the-big-cheese'||!inVip(...p.position)):poses;
+    talk.update(speakers,walker.x,walker.z,!security?.open&&!seating.mounted&&!seating.approaching);
     showRooms?.(camera.position);
     shadow.update(player.position,player.rotation.y,staff?.poses);
     vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips,staff?.smokeRings);

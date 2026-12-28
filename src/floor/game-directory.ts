@@ -1,4 +1,5 @@
 import type {RunSession} from '../main.ts';
+import {vipNotice} from '../debt/vip.ts';
 import {stationZone,type Station,type resortSeating} from './resort-seating.ts';
 import type {Walker} from './navigation.ts';
 import {floorPlan} from './directory-map.ts';
@@ -8,7 +9,7 @@ import type {ResolvedProfile} from '../games/floor-catalog.ts';
 import {nextPokerEvent,pokerEventKey,pokerStartLabel} from '../games/poker-schedule.ts';
 
 type Entry=ReturnType<typeof programEntries>[number];
-type Seating=Pick<ReturnType<typeof resortSeating>,'go'|'routeTo'>;
+type Seating=Pick<ReturnType<typeof resortSeating>,'go'|'routeTo'|'canVisit'>;
 function wing(station: Station) {
   return station.id.startsWith('bank-') ? (station.target[0]<0?'West wing':'East wing') : 'Atrium';
 }
@@ -39,6 +40,7 @@ export function bindGameDirectory(stations:Station[],session:RunSession,open:(p:
   const cashier=document.getElementById('directory-cashier')!;
   cashier.hidden=!cashiers.length;
   const entries=()=>programEntries(stations,session.current.data.wagers,session.current.data.ticks,open,[walker.x,walker.z]);
+  const locked=(e:Entry)=>!seating.canVisit(e.station.id,e.profile.id);
   let map:ReturnType<typeof floorPlan>|undefined;
   show.hidden=entries().length===0;
   show.onclick=()=>{
@@ -53,12 +55,17 @@ export function bindGameDirectory(stations:Station[],session:RunSession,open:(p:
       else post.textContent='There’s no clear path to the cashier from here.';
     };
     function update(){
-      const e=selected(),route=e && seating.routeTo(e.station);
+      const e=selected(),route=e && seating.routeTo(e.station,e.profile.id);
       draw(e?.station,route);
       visit.disabled=!route || !!e?.occupied;
       if (!e) {
         visit.textContent='Go to station';
         post.textContent='No matching games. Try another name or clear the search.';
+        return;
+      }
+      if(locked(e)){
+        visit.textContent='VIP locked';
+        post.textContent=vipNotice;
         return;
       }
       const {ticks,wagers}=session.current.data;
@@ -82,8 +89,8 @@ export function bindGameDirectory(stations:Station[],session:RunSession,open:(p:
       clear.hidden=!search.value;
       select.disabled=!matches.length;
       select.replaceChildren();
-      const groupFor=(e: Entry)=>e.resume?'Your wagers':e.receipt?'Settled tickets':'Games';
-      for (const label of ['Your wagers','Settled tickets','Games']) {
+      const groupFor=(e: Entry)=>locked(e)?'VIP · locked':e.resume?'Your wagers':e.receipt?'Settled tickets':'Games';
+      for (const label of ['Your wagers','Settled tickets','Games','VIP · locked']) {
         const games=matches.filter(e=>groupFor(e)===label);
         if (!games.length) continue;
         const group=document.createElement('optgroup');
@@ -92,7 +99,7 @@ export function bindGameDirectory(stations:Station[],session:RunSession,open:(p:
         select.append(group);
       }
       if (!search.value && !matches.some(e=>e.resume||e.receipt)) {
-        const closest=matches.filter(e=>e.now&&!e.occupied).sort((a,b)=>a.distance-b.distance)[0];
+        const closest=matches.filter(e=>e.now&&!e.occupied&&!locked(e)).sort((a,b)=>a.distance-b.distance)[0];
         if (closest) select.value=closest.profile.id;
       }
       update();
@@ -112,6 +119,7 @@ export function bindGameDirectory(stations:Station[],session:RunSession,open:(p:
     visit.onclick=()=>{
       const e=selected();
       if (!e || visit.disabled) return;
+      if(locked(e)){update();return;}
       if(!seating.go(e.station,e.profile.id)){post.textContent='This seat has no clear approach from here.';return;}
       dialog.close();
     };
