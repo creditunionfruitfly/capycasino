@@ -27,9 +27,23 @@ test('browses all eight Labor gigs and resumes the same run', async ({ page, isM
   expect(button.height).toBeGreaterThanOrEqual(44);
   if (isMobile) expect(button.y + button.height).toBeLessThan((await page.locator('#stick').boundingBox())!.y);
   expect(requests).toEqual([]);
+  if (!isMobile) {
+    // Follow the displayed order from the guest card to the Labor launcher.
+    const eye = page.getByRole('button', { name: 'Heat details and dealer options', exact: true });
+    await page.keyboard.press('Tab');
+    await expect(eye).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#heat-close')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(eye).toBeFocused();
+  }
   await page.keyboard.down('w');
   if (isMobile) await launcher.tap();
-  else { await page.keyboard.press('Tab'); await expect(launcher).toBeFocused(); await page.keyboard.press('Enter'); }
+  else {
+    await page.keyboard.press('Tab');
+    await expect(launcher).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
   await expect(board).toHaveAccessibleDescription('After 10 shifts, take a 60-minute break in play time.');
   await expect(gigs).toHaveCount(8);
   await expect(gigs.first()).toBeFocused();
