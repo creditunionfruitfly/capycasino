@@ -1,6 +1,6 @@
 import cfg from '../../data/battle.json' with {type:'json'};
 import {enforcers,playBattle,startBattle,validBattle,type Battle,type BattleAction,type Enforcer} from '../battle/engine.ts';
-import {PlayerRun,type SaveData} from '../core/player-run.ts';
+import {PlayerRun,pendingWagers,type SaveData} from '../core/player-run.ts';
 import type {WagerCommand} from '../games/station-ledger.ts';
 import {finished,type Ledger} from './ledger.ts';
 import {quietArea} from './quiet-area.ts';
@@ -21,9 +21,16 @@ export function underway(g:SaveData,station?:string){
   const hand=station&&g.wagers[station]?.round;
   return !!hand&&hand.grossCents===undefined&&!hand.actions.includes('Next hand');
 }
+// The clock enters the next tick just after station-play.step(). On that
+// boundary, and immediately after reload, a receipt can already be due even
+// though the station has not started its write. Drain every such receipt.
+function maturing(g:SaveData){
+  return pendingWagers(g.wagers).some(({dueTick,actions})=>dueTick!==undefined && dueTick<=g.ticks &&
+    (actions.includes('Reveal')||actions.includes('Redeem')));
+}
 export function meeting(g:SaveData,x:number,z:number,station?:string){
   const foe=dueActor(g);
-  if(!foe||g.pit?.warning||g.pit?.custody||g.cashOut||quietArea(x,z))return;
+  if(!foe||g.pit?.warning||g.pit?.custody||g.cashOut||quietArea(x,z)||(!g.collection&&maturing(g)))return;
   return {foe,wait:underway(g,station)};
 }
 export function mayContinue(g:SaveData,cmd:WagerCommand){
@@ -34,7 +41,7 @@ export function mayContinue(g:SaveData,cmd:WagerCommand){
   return !!cmd.action && cmd.action!=='Next hand' && !cmd.action.endsWith(' and roll') && !cmd.spots?.length;
 }
 export function approach(g:SaveData,foe:Enforcer){
-  if(!g.ledger||g.collection||dueActor(g)!==foe||g.pit?.warning||g.pit?.custody||g.cashOut)return false;
+  if(!g.ledger||g.collection||maturing(g)||dueActor(g)!==foe||g.pit?.warning||g.pit?.custody||g.cashOut)return false;
   g.collection={visit:g.ledger.sequence};
   return true;
 }

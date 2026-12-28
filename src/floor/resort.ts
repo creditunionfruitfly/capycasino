@@ -34,6 +34,8 @@ import { bindCage, cashierStations, type Cashier } from './cage.ts';
 import { bindLaborBoard } from './labor-board.ts';
 import { resortSeating, type Station } from './resort-seating.ts';
 import { Walker, type Layout } from './navigation.ts';
+import {collections} from '../debt/encounters.ts';
+import {debtScene} from '../debt/staging.ts';
 import {notebook} from '../debt/notebook.ts';
 import {services} from '../debt/services.ts';
 import {cheeseBooth} from '../debt/vip.ts';
@@ -156,8 +158,14 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   }:undefined);
   const photoDialog=element<HTMLDialogElement>('postcard'),photoButton=element('open-postcard');
   let contextLost=false;
-  function active():boolean { return !security?.open && floorOpen(); }
+  function active():boolean { return !visits?.open && !security?.open && floorOpen(); }
   function floorOpen():boolean { return !book?.open && !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  // A native dialog must cover the notebook and the nested item guide,
+  // which otherwise sit above the regular portrait overlay.
+  const upright=document.createElement('dialog');
+  upright.id='debt-rotate';upright.setAttribute('aria-label','Turn to landscape');
+  upright.innerHTML='<h2>Turn to landscape</h2><p>Your place is saved. Rotate your phone to continue.</p>';
+  upright.oncancel=e=>e.preventDefault();document.getElementById('resort')!.append(upright);
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden){talk.close();photo.close();}
@@ -193,6 +201,27 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       if(active())(seating.mounted?element('leave-seat'):canvas).focus({preventScroll:true});
     },
   });
+  const staging=session.books?debtScene(scene,camera,player,walker,staff,tier,ranker):undefined;
+  const visits=session.battles?collections(session,audio,reduce,fourColor,{
+    freeze(){
+      setPlaying(false);leaveSeat();seating.clearPrompt();dirty=true;
+      if(walking)walking.weight=0;
+      if(idle)idle.weight=1;
+      mixer.update(0);
+    },
+    resume(){
+      input.reset();dirty=true;findZone();updateHud(session.current);setPlaying(active());
+      if(active())canvas.focus({preventScroll:true});
+    },
+    exit(fresh){
+      titleView();
+      if(fresh)register(true);else enter.focus();
+    },
+    chair(){
+      const id=seating.stationId;
+      return id?byStation.get(id)?.seats[seating.info.seatIndex??0]:undefined;
+    },
+  }):undefined;
   const inform=desk && attention(session,audio);
   const report:HTMLDialogElement|undefined=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
     input.reset();seating.clearPrompt();dirty=true;setPlaying(active());
@@ -260,7 +289,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     audio?.setTitle(true);
     element('new-game').hidden = !session.current.data.name || session.current.ended;
     element('ended-note').hidden = !session.current.ended || !!session.current.data.cashOut;
-    enter.textContent = session.current.data.cashOut ? 'Read the Gazette' : session.current.ended ? 'Start a new game' : 'Enter the casino';
+    enter.textContent = session.current.data.cashOut || (session.current.ended&&session.current.data.ledger?.lastOpponent) ? 'Read the Gazette' : session.current.ended ? 'Start a new game' : 'Enter the casino';
     canvas.setAttribute('aria-hidden','true');
     arrival.hidden = false; hud.hidden = true; setPlaying(false);
     walker.x = layout.spawn[0]; walker.z = layout.spawn[1];
@@ -294,6 +323,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   }
   function enterRun() {
     if (session.current.data.cashOut) cage.show();
+    else if (session.current.ended && visits?.ending(true)) return;
     else if (session.current.data.name && !session.current.ended) enterFloor();
     else register(session.current.ended);
   }
@@ -392,10 +422,20 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
     if(labor.workshop){labor.workshop.paint();return;}
-    const envelope=book?.frame(Math.max(0,Math.min(5,frameMs*.03)),reduce.checked);
-    const cue=security?.frame(floorOpen(),game.ready);
+    if(portrait.matches&&(book?.open||visits?.open)){
+      if(!upright.open){audio?.silenceVoice();upright.showModal();}
+      if(!firstFrame)return;
+    }else if(upright.open){upright.close();dirty=true;}
+    const elapsed=Math.max(0,Math.min(5,frameMs*.03));
+    const envelope=book?.frame(elapsed,reduce.checked);
+    const cue=security?.frame(!visits?.open&&floorOpen(),game.ready);
     if(security?.open)setPlaying(security.running);
-    if (!active() && !security?.running && !dirty && !envelope && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
+    const visit=visits?.frame(!security?.open&&floorOpen(),game.ready&&!desk?.waiting,elapsed,
+      walker.x,walker.z,seating.stationId);
+    // A completely opaque 2D table or newspaper needs no background WebGL
+    // work. Keep the first render and the existing diagnostic entry path.
+    if(visits?.covered&&!firstFrame)return;
+    if (!active() && !security?.running && !dirty && !visit && !envelope && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
     if (cage.dialog.open) {
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if (!session.current.data.cashOut && w>=760 && w>h) camera.setViewOffset(w,h,w*.23,0,w,h);
@@ -420,14 +460,15 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       player.rotation.y = facingFrom + (walker.facing-facingFrom) * blend;
       camera.position.lerpVectors(cameraFrom,cameraAt,blend); camera.quaternion.slerpQuaternions(angleFrom,angleAt,blend);
     }
-    surveillance?.frame(cue,session.current.data.ticks,reduce.checked);
+    surveillance?.frame(visits?.open?undefined:cue,session.current.data.ticks,reduce.checked);
+    staging?.frame(visit??envelope,reduce.checked);
     camera.updateMatrixWorld();
     staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics,traffic?.poses(seating.stationId));
     surveillance?.live();
     const poses=staff?.poses??[];
     const speakers=guest && walker.z< -8 && !vipAllowed(guest())?
       poses.filter(p=>p.actor!=='the-big-cheese'||!inVip(...p.position)):poses;
-    talk.update(speakers,walker.x,walker.z,!security?.open&&!seating.mounted&&!seating.approaching);
+    talk.update(speakers,walker.x,walker.z,!visits?.open&&!security?.open&&!seating.mounted&&!seating.approaching);
     showRooms?.(camera.position);
     shadow.update(player.position,player.rotation.y,staff?.poses);
     vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips,staff?.smokeRings);
@@ -446,9 +487,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics) {
       samples.push(frameMs); if (samples.length > 120) samples.shift();
       document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
-        ...seating.info,heatScene:surveillance?.stats,ultra:lighting.stats,textures:renderer.info.memory.textures,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(shadow.mesh.count?1:0)+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+shadow.mesh.count*2+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        ...seating.info,heatScene:surveillance?.stats,debtScene:staging?.stats,ultra:lighting.stats,textures:renderer.info.memory.textures,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(shadow.mesh.count?1:0)+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+shadow.mesh.count*2+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
         frameMs, meanFrameMs:samples.reduce((a,b)=>a+b,0)/samples.length });
     }
+    staging?.restore();
     surveillance?.restore();
   });
   return (dt: number) => {
