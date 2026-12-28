@@ -31,7 +31,7 @@ export function mayContinue(g:SaveData,cmd:WagerCommand){
   if(!dueActor(g))return true;
   // Protect an open contract and automatic redemptions. Do not add
   // optional new bets to a working craps layout to postpone a visit.
-  return !!cmd.action && cmd.action!=='Next hand' && !cmd.spots?.length;
+  return !!cmd.action && cmd.action!=='Next hand' && !cmd.action.endsWith(' and roll') && !cmd.spots?.length;
 }
 export function approach(g:SaveData,foe:Enforcer){
   if(!g.ledger||g.collection||dueActor(g)!==foe||g.pit?.warning||g.pit?.custody||g.cashOut)return false;
