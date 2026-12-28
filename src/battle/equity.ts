@@ -10,13 +10,16 @@ function straight(mask:number){
 // Pack like poker-hands.highFive (ranks 1..13). The AI compares 400
 // seven-card hands per estimate. Avoid building 8,400 five-card arrays.
 function pack(category:number,kickers:number,first=0,second=0){
+  // The repeated copies of each pair/trip occupy cards in the best five
+  // without adding rank digits to its tiebreak. Pad the unused places.
+  const places=category===1?4:category===2||category===3?3:5;
   let value=category;
-  for(let i=0;i<5;i++){
+  for(let i=0;i<places;i++){
     const fixed=i===0?first:i===1?second:0;
     value=value*15+(fixed||high(kickers));
     if(!fixed && kickers)kickers=drop(kickers);
   }
-  return value;
+  return value*15**(5-places);
 }
 export function rankSeven(cards:number[]){
   const suits=[0,0,0,0];
@@ -49,7 +52,7 @@ export function rankSeven(cards:number[]){
     const other=drop(pairs);
     if(other){
       const kickers=all^(1<<(high(pairs)-1))^(1<<(high(other)-1));
-      return pack(2,0,high(pairs),high(other))+high(kickers)*15**2;
+      return pack(2,kickers,high(pairs),high(other));
     }
     return pack(1,all^pairs,high(pairs));
   }

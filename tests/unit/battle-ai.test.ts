@@ -21,6 +21,16 @@ it('agrees with the table evaluator including two trips, three pairs, wheels and
 
 const royal={hole:[11,12],board:[8,9,10,13,26]};
 const split={hole:[13,27],board:[8,9,10,11,12]};
+it('ties unused kickers after a pair, two pairs or trips',()=>{
+  for(const cards of [[1,36,35,40,28,51,32],[1,14,27,12,36,35,32],[1,14,10,23,12,35,32]]){
+    const changed=[...cards.slice(0,6),30];
+    const rank=bestHigh(cards);
+    expect(rankSeven(cards)).toBe(rank);
+    expect(rankSeven(changed)).toBe(rank);
+    expect(bestHigh(changed)).toBe(rank);
+  }
+});
+
 it('deals 200 independent run-outs per choice from visible cards and the owner’s discard alone',()=>{
   const rng=createRng('unknown'),roll=vi.spyOn(rng,'int');
   expect(estimate(split,rng)).toBe(.5);
