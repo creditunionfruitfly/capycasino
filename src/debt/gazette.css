@@ -5,6 +5,7 @@
 }
 .pond-scene canvas { z-index:-1; position:fixed; inset:0; width:100vw; height:100dvh }
 .pond-scene small { color:#fff4d1; position:fixed; bottom:4dvh; left:3vw; width:24vw; font-size:12px; line-height:1.3; text-shadow:0 1px 3px black,0 0 10px #100 }
+.pond-scene small:not(:empty) { background:#201507d9; padding:4px 7px; border-radius:4px; box-sizing:border-box }
 .pond-scene article {
   width:min(61vw,695px); border:1px solid #8d653e; outline:1px solid #765331; outline-offset:-8px;
   text-align:center; padding:clamp(20px,3vw,32px); box-sizing:border-box; color:#301f12;

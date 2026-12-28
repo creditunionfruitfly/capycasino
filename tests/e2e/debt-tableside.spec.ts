@@ -76,6 +76,7 @@ test('Mudslide waits for a draw and honours the cooldown after losing a real sho
   for(const action of moves)await host.locator('[data-move="'+action+'"]').click();
   await expect(host.locator('.hand-id')).toContainText('Victory');
   await expect(host.locator('.away .face-down')).toHaveCount(0);
+  await expect(host.locator('.away.portrait canvas')).toBeInViewport({ratio:1});
   await page.screenshot({path:info.outputPath('debt-victory.png')});
   await host.getByRole('button',{name:'Finish challenge'}).click();
   await expect(host.locator('.collector b')).toContainText('Poker Face 5%');
@@ -93,5 +94,6 @@ test('Mudslide waits for a draw and honours the cooldown after losing a real sho
   const book=page.locator('#black-book');
   await expect(book.locator('.book-cover')).toContainText(/Poker Face\s*5%/);
   await expect(book.locator('.book-cover')).toContainText('Mudslide off duty');
+  await expect(book.getByText('Mudslide off duty',{exact:true})).toBeInViewport({ratio:1});
   await page.screenshot({path:info.outputPath('debt-cooldown.png')});
 });
