@@ -4,7 +4,7 @@ import { adapterFor, resolveProfile } from '../../src/games/floor-catalog.ts';
 import { wagerTransition } from '../../src/games/station-ledger.ts';
 import { desktopCaptureViewport, enterResort, seedSave } from './guest.ts';
 
-const flags = '?flags=cash-out&stats=1';
+const flags = '?stats=1&flags=cash-out';
 const saved = (page: Page, key: string): Promise<SaveData> => page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key);
 async function nearWindow(page: Page, id = 'main', distance = 0) {
   await page.route(/\/assets\/art\/resort\/layout\.json(?:\?|$)/, async route => {
@@ -87,12 +87,12 @@ for (const [station, profileId, desk] of [
     await nearWindow(page,desk);
     const p = resolveProfile(profileId)!, run = { ...freshRun('cashier'), name:'Pepper' };
     const command={station,profileId,sequence:0,step:0,stakeCents:p.minCents,bet:p.bets[0]!,selection:['10']};
-    const open=wagerTransition(run.seed,run.balanceCents,{},command,p,adapterFor(p)!);
+    const open=wagerTransition(run.seed,desk==='vip'?25100000:run.balanceCents,{},command,p,adapterFor(p)!);
     const poker=profileId==='jacks-or-better';
     const {wagers,balanceCents}=poker?wagerTransition(run.seed,open.balanceCents,open.wagers,
       {...command,sequence:1,action:'Hold 1'},p,adapterFor(p)!):open;
     const key = await seedSave(page,{...run,schemaVersion:4,balanceCents,wagers});
-    await page.goto(flags+'&tier=low&seed=cashier');
+    await page.goto(flags+(desk==='vip'?',vip':'')+'&tier=low&seed=cashier');
     await enterResort(page);
     await page.locator('#sit-prompt').click();
     await expect(page.locator('#cashier-confirm')).toBeHidden();
