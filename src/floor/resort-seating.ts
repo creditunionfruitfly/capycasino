@@ -2,7 +2,8 @@ import { Box3, LoopOnce, Matrix4, Quaternion, Raycaster, Vector2, Vector3,
   type AnimationAction, type Object3D, type PerspectiveCamera } from 'three';
 import { bindTablePreview } from './table-preview.ts';
 import type { Walker } from './navigation.ts';
-import { pathLength, seatPaths, type Point } from './seat-path.ts';
+import { pathLength, type Point } from './seat-path.ts';
+import {guestPaths,returnToPit,velvetSign,type GuestSource} from './velvet.ts';
 
 export interface Station {
   id: string;
@@ -10,6 +11,7 @@ export interface Station {
   zone?: string;
   kind: 'table' | 'cabinet' | 'terminal' | 'booth' | 'spring' | 'rail' | 'counter';
   visit?: () => void;
+  visitLabel?: string;
   bounds: [number,number,number,number,number,number];
   target: [number,number,number];
   dealer?: [number,number];
@@ -28,16 +30,18 @@ const clamp = (x: number,n: number) => Math.min(n,Math.max(-n,x));
 
 export function resortSeating(stations: Station[], walker: Walker, floor: Object3D, player: Object3D,
   canvas: HTMLCanvasElement, camera: PerspectiveCamera, sit: AnimationAction,
-  live: {seat(s?:Station,index?:number,request?:string):boolean;title(s:Station):string;posted(s:Station):unknown}, highlight: (bounds?: number[], position?: Point, yaw?: number) => void, soak?: AnimationAction) {
+  live: {seat(s?:Station,index?:number,request?:string):boolean;title(s:Station):string;posted(s:Station):unknown}, highlight: (bounds?: number[], position?: Point, yaw?: number) => void, soak?: AnimationAction, guest?:GuestSource) {
   const prompt=document.getElementById('sit-prompt')!, leave=document.getElementById('leave-seat')!, stick=document.getElementById('stick')!;
   const preview = bindTablePreview();
-  const paths=seatPaths(walker.layout), ray=new Raycaster(), screen=new Vector2(), p=new Vector3();
+  const ray=new Raycaster(), screen=new Vector2(), p=new Vector3();
   const bounds=stations.map(station=>new Box3(new Vector3().fromArray(station.bounds),new Vector3().fromArray(station.bounds,3)).expandByScalar(.001));
   const origin=new Vector3(), startAngle=new Quaternion(), eye=new Vector3(), target=new Vector3();
   const up=new Vector3(0,1,0), baseAngle=new Quaternion(), lookMatrix=new Matrix4();
   let request:string|undefined, longWalk=false;
   let selected: Choice | undefined, hovered: Choice | undefined, nearby: Choice | undefined;
   let phase: Phase='roaming', path: Point[] = [], pointer: Point | undefined;
+  const paths=guestPaths(walker,guest,()=>phase==='approaching'?selected?.station.id:undefined);
+  const sign=guest && velvetSign(walker,guest);
   let time=0, look=0, playerY=0, cursorDirty=false, refresh=0;
   let entryYaw=0, entryPitch=0, entryFacing=0, action=sit;
   for (const clip of soak ? [sit,soak] : [sit]) {
@@ -71,26 +75,27 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     }
   }
   function setHover(choice?: Choice) {
+    if(choice && !paths.canVisit(choice.station.id))choice=undefined;
     if (hovered?.station===choice?.station && hovered?.index===choice?.index) return;
     hovered=choice;
     const seat=choice?.station.seats[choice.index];
     highlight(choice?.station.bounds,seat?.position,seat?.yaw);
     canvas.style.cursor=choice?'pointer':'';
   }
-  function clearPrompt() { nearby=undefined; prompt.hidden=true; }
+  function clearPrompt() { nearby=undefined; prompt.hidden=true; sign?.clear(); }
   function clearPointer() { pointer=undefined; setHover(); }
   // A trip from a chair starts at its aisle exit, just as stand() does. Plan
   // without moving so browsing the Directory never discards the current seat.
-  function approach(station: Station) {
+  function approach(station: Station,program?:string) {
     const from=selected && phase!=='approaching' ? selected.station.seats[selected.index]!.exit : position();
     const choices=station.seats.map(({exit},index)=>({exit,index,d:Math.hypot(from[0]-exit[0],from[1]-exit[1])}));
     for (const {exit,index} of choices.sort((a,b)=>a.d-b.d)) {
-      const route=paths.route(from,exit);
+      const route=paths.route(from,exit,station.id,program);
       if (route) return {from,route,choice:{station,index}};
     }
   }
-  function select(choice: Choice, profileId?:string, route=paths.route(position(),choice.station.seats[choice.index]!.exit)) {
-    if (!route) return false;
+  function select(choice: Choice, profileId?:string, route=paths.route(position(),choice.station.seats[choice.index]!.exit,choice.station.id,profileId)) {
+    if (!route || !paths.canVisit(choice.station.id,profileId)) return false;
     longWalk=!!(profileId || choice.station.visit) && pathLength([position(),...route])>=8;
     request=profileId; selected=choice; phase='approaching'; path=route; walker.target=path.shift();
     clearPrompt(); clearPointer(); return true;
@@ -157,12 +162,13 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     get mounted() { return phase==='seated' || phase==='sitting'; },
     get info() { return {seatPhase:phase,station:selected?.station.id??null,seatIndex:selected?.index??null,
       hoveredStation:hovered?.station.id??null,sitTime:action.time,sitClip:selected?.station.kind!=='rail'&&(action.isRunning()||phase==='seated')?action.getClip().name:null}; },
-    routeTo(station: Station) {
-      const trip=approach(station);
+    canVisit:paths.canVisit,
+    routeTo(station: Station,program?:string) {
+      const trip=approach(station,program);
       return trip && [trip.from,...trip.route];
     },
     go(station: Station, program?: string) {
-      const trip=approach(station);
+      const trip=approach(station,program);
       if (!trip) return false;
       if(phase!=='roaming')stand();
       return select(trip.choice,program,trip.route);
@@ -172,6 +178,10 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     tap(x: number,y: number) {
       if (phase==='sitting'||phase==='seated') return true;
       const choice=pick(x,y);
+      if(choice && !paths.canVisit(choice.station.id)){
+        if(phase==='approaching')reset();
+        sign?.deny();return true;
+      }
       return choice ? select(choice) : false;
     },
     usePrompt() { return nearby && select(nearby); },
@@ -179,6 +189,7 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
     look(delta: number) { if (phase==='seated' && selected?.station.kind==='table') look=clamp(look+delta,Math.PI/3); },
     updateTargets(dt: number, moved: boolean) {
       if (phase!=='roaming') return;
+      if(hovered && !paths.canVisit(hovered.station.id))setHover();
       refresh-=dt;
       if (moved) cursorDirty=true;
       if (pointer && cursorDirty && refresh<=0) {
@@ -189,16 +200,17 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       for (const station of stations) for (const [index,seat] of station.seats.entries()) {
         const approach=station.kind==='spring' ? seat.exit : seat.position;
         const d=Math.hypot(walker.x-approach[0],walker.z-approach[1]);
-        if (d>nearest || !paths.clear(position(),seat.exit)) continue;
+        if (d>nearest || !paths.canVisit(station.id) || !paths.clear(position(),seat.exit)) continue;
         p.set(seat.position[0],1.1,seat.position[1]).project(camera);
         if (!station.visit && (p.z < -1 || p.z>1 || Math.abs(p.x)>.94 || Math.abs(p.y)>.90)) continue;
         nearby={station,index}; nearest=d;
       }
+      if(sign?.update(dt) && !nearby)nearby={station:returnToPit,index:0};
       prompt.hidden=!nearby;
       if (nearby) {
         const seat=nearby.station.seats[nearby.index]!;
         p.set(seat.position[0],1.1,seat.position[1]).project(camera);
-        const text=nearby.station.visit ? 'Cash out · '+nearby.station.label :
+        const text=nearby.station.visit ? nearby.station.visitLabel??'Cash out · '+nearby.station.label :
           (nearby.station.kind==='spring'?'Soak in ':nearby.station.kind==='rail'?'Play at ':'Sit at ')+live.title(nearby.station);
         if (nearby.station.visit) p.set(0,-.38,0);
         if (prompt.textContent!==text) prompt.textContent=text;
@@ -206,6 +218,9 @@ export function resortSeating(stations: Station[], walker: Walker, floor: Object
       }
     },
     step(dt: number,reduced: boolean) {
+      if(selected && (phase!=='seated'||selected.station.kind==='spring') && !paths.canVisit(selected.station.id,request)){
+        stand();sign?.deny();return;
+      }
       if (phase==='approaching' && !walker.target) {
         const {station, index}=selected!, seat=station.seats[index]!;
         if (path.length) walker.target=path.shift();

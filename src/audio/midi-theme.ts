@@ -37,21 +37,26 @@ export async function openSynth(ctx: AudioContext, bus: GainNode, bank: string, 
         .map(event => ({ time: midi.midiTicksToSeconds(event.ticks) / speed,
           bytes: [event.statusByte + shift, ...event.data] }));
     }
-    // In the authored overlays channels 0 and 9 become 6 and 15. Both parts
-    // run in one deck, on one loop clock and under the existing voice cap.
-    const [lead, layer] = await Promise.all([read(cue, 0, cue.speed ?? 1), cue.overlay ? read(cue.overlay, 6, 1) : []]);
-    const events = lead.concat(layer).sort((a, b) => a.time - b.time);
+    // The band uses 0–3 and 9. Heat takes 6 and 15. The baritone alone
+    // uses 7, sharing the band's clock, cross-fade and synth voice cap.
+    const reed = 7;
+    const [lead, layer, motif] = await Promise.all([read(cue, 0, cue.speed ?? 1),
+      cue.overlay ? read(cue.overlay, 6, 1) : [],
+      cue.motif ? read(cue.motif, reed, cue.tempoBpm / cue.motif.tempoBpm) : []]);
+    const events = lead.concat(layer, motif).sort((a, b) => a.time - b.time);
     if (!events.length) throw new Error('Empty MIDI theme');
     const channels = [...new Set(events.map(event => event.bytes[0]! & 15))];
     const duration = barSeconds(cue) * cue.bars;
 
     return { mode: 'midi', start(at, fade, slot) {
       const offset = slot * 16;
-      let index = 0, loop = at, fadeOutAt = Infinity, ends = Infinity, lastGain = -1;
+      let index = 0, loop = at, fadeOutAt = Infinity, ends = Infinity, lastGain = -1, level = 0;
+      const volume = (ch: number) => synth.midiChannels[offset + ch]!.setSystemParameter('gain',
+        lastGain * (cue.motif && ch === reed ? level : 1));
       function gain(value: number) {
         if (lastGain === value) return;
         lastGain = value;
-        for (const ch of channels) synth.midiChannels[offset + ch]!.setSystemParameter('gain', value);
+        for (const ch of channels) volume(ch);
       }
       for (const ch of channels) {
         synth.controllerChange(offset + ch, 121, 0);
@@ -59,6 +64,7 @@ export async function openSynth(ctx: AudioContext, bus: GainNode, bank: string, 
       }
       gain(fade ? 0 : 1);
       return {
+        setMotifGain(value) { if (cue.motif && level !== value) { level = value; volume(reed); } },
         tick(now, until) {
           const up = fade ? Math.max(0, (now - at) / fade) : 1;
           const down = now < fadeOutAt ? 1 : Math.max(0, (ends - now) / (ends - fadeOutAt));
@@ -66,7 +72,10 @@ export async function openSynth(ctx: AudioContext, bus: GainNode, bank: string, 
           while (loop + events[index]!.time < Math.min(ends, until)) {
             const event = events[index++]!;
             synth.sendMessage(event.bytes, offset, { time: loop + event.time });
-            if (index === events.length) { index = 0; loop += duration; }
+            if (index === events.length) {
+              index = 0;
+              loop = cue.loop === false ? Infinity : loop + duration;
+            }
           }
         },
         fadeOut(start, end) { fadeOutAt = start; ends = end; },

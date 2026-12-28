@@ -4,6 +4,8 @@ import { audioBytes, barSeconds, nextBar, renderedTheme, type Cue, type Deck, ty
 import { renderVoiceLine, voiceLineTiming, voiceSpeaker } from './dialogue.ts';
 import { heatClip } from './heat-foley.ts';
 import { heatArrangement, release, surround, type HeatPhase } from './heat-score.ts';
+import { battleCards, battleStings, debtArrangement, debtCaption, debtLevel, duel, ending, type DebtMode, type DebtSound } from './debt-score.ts';
+import { debtClip } from './debt-foley.ts';
 import { laborCaption, laborClip, laborSheet, pour, type LaborSound } from './labor-foley.ts';
 import { contactCaption, contactClip, settlementCue, type StationContact } from './station-foley.ts';
 
@@ -23,6 +25,9 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
   let pending: { cue: Cue; theme: Theme; at: number; immediate: boolean } | undefined;
   let labor: string | undefined, floorTheme: { cue: Cue; theme: Theme } | undefined;
   let heat = 0, phase: HeatPhase | undefined, staffSound: AudioBufferSourceNode | undefined;
+  let debtMode: DebtMode = 'floor', reed = 0, detail: AudioBufferSourceNode | undefined;
+  let scene: AbortController | undefined;
+  let battleEvent = 0;
   let staffEpoch = 0, brass: AudioBuffer | undefined;
   let requested = '', loading: Promise<void> | undefined, request = new AbortController();
   const synthLife = new AbortController();
@@ -35,7 +40,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
   function setVolumes(value: ResortVolumes) {
     volumes = { ...value };
     if (value.muted || value.master <= 0 || value.voices <= 0) silenceVoice();
-    if (value.muted || value.master <= 0 || value.effects <= 0) { stopLabor(); stopStaff(); }
+    if (value.muted || value.master <= 0 || value.effects <= 0) { stopLabor(); stopStaff(); stopDebt(); }
     if (!mix || !ctx) return;
     if (value.muted || value.master <= 0 || value.effects <= 0) stopStinger();
     mix.master.channelCountMode = 'explicit';
@@ -96,25 +101,37 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     return renderedTheme(context, music, cue, signal);
   }
 
+  const motifGain = () => title || labor || phase ? 0 : reed;
+  function mixMotif() {
+    const gain = motifGain();
+    current?.deck.setMotifGain?.(gain);
+    outgoing?.deck.setMotifGain?.(gain);
+  }
+  const interlude = (cue?: Cue) => cue === duel || cue === ending || cue?.trigger === 'labor';
   function select() {
     if (!ctx || disposed) return;
     const escorted = phase === 'surround' || phase === 'escort';
     const room = phase === 'room' || phase === 'release';
+    const story = phase || labor ? undefined : debtMode === 'ending' ? ending : !title && debtMode === 'battle' ? duel : undefined;
     const id = labor ?? (title ? 'menu' : escorted ? surround.afterCue : room ? 'timeout_room' : score.zoneCues?.[zone] ?? 'main_pit');
-    const base = score.cues.find(c => c.id === id && c.status === 'ready' && (c.trigger !== 'deferred' || escorted))
+    const base: Cue | undefined = story ?? score.cues.find(c => c.id === id && c.status === 'ready' && (c.trigger !== 'deferred' || escorted))
       ?? score.cues.find(c => c.id === 'lounge_m0');
     if (!base) return;
-    const cue = room ? base : heatArrangement(base, heat);
-    if (requested === cue.id) return loading;
+    const lead = room ? base : heatArrangement(base, heat);
+    // Keep an already loaded reed at zero when the ledger clears. The next
+    // room drops it, without restarting the current arrangement mid-phrase.
+    const retained = requested === lead.id + ':reed' || floorTheme?.cue.id === lead.id && floorTheme.cue.motif;
+    const cue: Cue = motifGain() || retained ? debtArrangement(base, lead) : lead;
+    const key = cue.motif ? cue.id + ':reed' : cue.id;
+    if (requested === key) return loading;
     request.abort();
     request = new AbortController();
     const signal = request.signal;
-    requested = cue.id;
+    requested = key;
     pending = undefined;
     error = null;
     if (cue === current?.cue && !(renderedOnly && current.mode === 'midi')) return;
-    // Keep only the room we just left, so abandoning a shift can restore
-    // its music even if the connection dropped during work.
+    // A shift or duel can restore the last room even after losing connection.
     const cached = floorTheme?.cue === cue && !(renderedOnly && floorTheme.theme.mode === 'midi')
       ? floorTheme.theme : undefined;
     if (phase === 'surround' && cue.id === surround.afterCue && current?.cue.id !== cue.id && effectsEnabled()) {
@@ -125,22 +142,26 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       }).catch(() => {});
     }
     let playing = cue;
-    const ready = cached ? Promise.resolve(cached) : prepare(cue, signal).catch(reason => {
+    const ready = cached ? Promise.resolve(cached) : prepare(cue, signal).catch(async reason => {
       if (signal.aborted || base === cue) throw reason;
+      if (cue.motif && lead !== base) {
+        playing = lead;
+        try { return await prepare(lead, signal); } catch { signal.throwIfAborted(); }
+      }
       playing = base;
       return prepare(base, signal);
     });
     loading = ready.then(theme => {
       if (signal.aborted) return;
       const now = ctx!.currentTime + 0.035;
-      const immediate = cue.trigger === 'labor' || current?.cue.trigger === 'labor' || room || phase === 'escort';
+      const immediate = interlude(cue) || interlude(current?.cue) || room || phase === 'escort';
       const at = current && !immediate ? nextBar(current.at, barSeconds(current.cue), now) : now;
       pending = { cue: playing, theme, at, immediate };
       tick();
     }).catch(reason => {
       if (signal.aborted) return;
       error = reason instanceof Error ? reason.message : String(reason);
-      if (current?.cue.trigger === 'labor' && current.cue.id !== labor || escorted || room || current?.cue.id === surround.afterCue) {
+      if (story || interlude(current?.cue) || escorted || room || current?.cue.id === surround.afterCue) {
         current?.deck.stop(); outgoing?.deck.stop();
         current = outgoing = undefined;
       }
@@ -151,7 +172,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
   function tick() {
     if (ctx?.state !== 'running' || document.hidden || pageHidden || disposed) return;
     const now = ctx.currentTime;
-    if (current?.mode === 'midi' && lastTick && now - lastTick > 0.22 && !renderedOnly) {
+    if (current?.mode === 'midi' && current.cue.loop !== false && lastTick && now - lastTick > 0.22 && !renderedOnly) {
       missed = missed.filter(time => now - time < 6);
       missed.push(now);
       if (missed.length >= 3) useRenders();
@@ -172,13 +193,14 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
         const fade = !current ? 0 : immediate || cue.id === surround.afterCue ? .22 : Math.min(0.5, barSeconds(current.cue) / 4);
         const slot = current?.slot === 0 ? 1 : 0;
         const deck = theme.start(start, fade, slot);
+        deck.setMotifGain?.(motifGain());
         if (brass && cue.id === surround.afterCue && phase === 'surround' && effectsEnabled()) {
           stopStinger();
           settlement = playSound(brass, 'effects', { stinger: true, at: start });
           brass = undefined;
         }
-        if (cue.trigger !== 'labor') floorTheme = undefined;
-        else if (current && current.cue.trigger !== 'labor') floorTheme = {cue: current.cue, theme: current.theme};
+        if (cue.trigger !== 'labor' && cue !== duel) floorTheme = undefined;
+        else if (current?.cue.trigger === 'zone') floorTheme = {cue: current.cue, theme: current.theme};
         outgoing = current;
         outgoing?.deck.fadeOut(start, start + fade);
         current = { cue, theme, mode: theme.mode, at: start, slot, deck, fade };
@@ -281,6 +303,39 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
   function effectsEnabled() {
     return !disposed && ctx?.state === 'running' && !hidden() && !volumes.muted && volumes.master > 0 && volumes.effects > 0;
   }
+  function stopDebt() {
+    scene?.abort();
+    scene = undefined;
+    detail?.stop();
+    detail = undefined;
+  }
+  function setDebt(tier: number, progress: number, mode: DebtMode) {
+    const level = debtLevel(tier, progress, mode);
+    if (disposed || (mode === debtMode && Math.abs(level - reed) < .001)) return;
+    const change = mode !== debtMode;
+    const selectPart = !reed && level > 0;
+    if (change) stopDebt();
+    debtMode = mode;
+    reed = level;
+    mixMotif();
+    if (change || selectPart) void select();
+  }
+  function playDebt(sound: DebtSound) {
+    const caption = debtCaption(sound);
+    if (!effectsEnabled() || title || labor || phase || debtMode === 'quiet') return caption;
+    const { signal } = (scene ??= new AbortController());
+    if (sound === 'card' || sound === 'reveal') return playContact(battleCards[sound], undefined, signal);
+    if (sound === 'item' || sound === 'approach') {
+      detail?.stop();
+      detail = playSound(debtClip(ctx!, sound), 'effects');
+    } else {
+      const event = ++battleEvent;
+      const fire = () => { if (!signal.aborted && event === battleEvent) playStinger(battleStings[sound], undefined, signal); };
+      if (sound === 'start' && requested === duel.id && loading) void loading.then(fire);
+      else fire();
+    }
+    return caption;
+  }
   function stopStaff() {
     staffEpoch++;
     staffSound?.stop();
@@ -293,6 +348,8 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     heat = value;
     phase = next;
     if (changed) {
+      if (phase) stopDebt();
+      mixMotif();
       stopStaff();
       if (phase === 'release') playStinger(release);
       if (effectsEnabled() && (phase === 'surround' || phase === 'room')) {
@@ -316,6 +373,8 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     if (labor === cue?.id) return;
     stopLabor();
     labor = cue?.id;
+    if (labor) stopDebt();
+    mixMotif();
     if (labor && effectsEnabled()) void readSound(laborSheet).catch(() => {});
     void select();
   }
@@ -344,17 +403,22 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     return caption;
   }
 
-  function playContact(name: StationContact, position?: [number, number, number]) {
+  function playContact(name: StationContact, position?: [number, number, number], signal?: AbortSignal) {
     if (effectsEnabled()) {
       const { path, offset, duration } = contactClip(name);
       const epoch = soundEpoch, deadline = ctx!.currentTime + .35;
       void readSound(path).then(buffer => {
-        if (!effectsEnabled() || epoch !== soundEpoch || ctx!.currentTime > deadline ||
+        if (signal?.aborted || !effectsEnabled() || epoch !== soundEpoch || ctx!.currentTime > deadline ||
           contactsPlaying.size >= (tier === 'desktop' ? 8 : 4)) return;
         const source = playSound(buffer, 'effects', { position, offset, duration });
         if (source) {
           contactsPlaying.add(source);
-          source.addEventListener('ended', () => contactsPlaying.delete(source), { once: true });
+          const stop = () => source.stop();
+          signal?.addEventListener('abort', stop, { once: true });
+          source.addEventListener('ended', () => {
+            signal?.removeEventListener('abort', stop);
+            contactsPlaying.delete(source);
+          }, { once: true });
         }
       }).catch(() => {});
     }
@@ -384,7 +448,8 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
         if (!eligible()) return;
         // The cashier can switch to the title as a room's final bar finishes.
         const now = ctx!.currentTime;
-        const track = current && current.at <= now ? current : outgoing ?? current;
+        const track = current && (current.at <= now || cue === battleStings.start && current.cue === duel)
+          ? current : outgoing ?? current;
         const beat = track && 60 / track.cue.tempoBpm;
         const at = track && beat ? track.at + Math.max(0, Math.ceil((now-track.at) / beat)) * beat : now;
         settlement = playSound(buffer, 'effects', { position, stinger: true, at });
@@ -399,6 +464,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     lastTick = 0;
     if (hidden()) {
       soundEpoch++;
+      stopDebt();
       stopLabor();
       stopStaff();
       silenceVoice();
@@ -438,7 +504,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       await select();
       if (error) throw new Error(error);
     },
-    playSound, playContact, playSettlement, playVoice, stopVoice, setHeat, setLabor, playLabor, stopLabor,
+    playSound, playContact, playSettlement, playVoice, stopVoice, silenceVoice, setHeat, setDebt, playDebt, setLabor, playLabor, stopLabor,
     playInteraction(kind: 'pie-open' | 'pie-choose' | 'chip') { return playContact(kind); },
     playCashOut(signal?: AbortSignal) { return playStinger(cashOutCue, undefined, signal); },
     async auditionEffects() {
@@ -455,6 +521,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
     setVolumes,
     setTitle(onTitle: boolean) {
       title = onTitle;
+      if (title) { stopDebt(); reed = 0; debtMode = 'floor'; mixMotif(); }
       if (title) setHeat(0);
       if (title && labor) setLabor();
       else void select();
@@ -464,6 +531,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       const track = current && ctx!.currentTime >= current.at ? current : outgoing;
       return {
         cue: track?.cue.id ?? null, mode: track?.mode ?? null, startedAt: track?.at ?? 0,
+        motifGain: track?.cue.motif ? motifGain() : 0,
         barSeconds: track ? barSeconds(track.cue) : 0, fadingUntil: track ? track.at + track.fade : 0, error,
       };
     },
@@ -471,6 +539,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       if (disposed) return;
       disposed = true;
       generated.clear();
+      stopDebt();
       stopStaff();
       stopStinger();
       stopLabor();

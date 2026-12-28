@@ -1,4 +1,5 @@
 import features from '../../data/flags.json' with { type: 'json' };
+import { vipAllowed } from '../debt/vip.ts';
 import { cashOutCue } from '../audio/resort-audio.ts';
 import { PlayClock } from '../core/clock.ts';
 import { cashOutTotals, pendingWagers } from '../core/player-run.ts';
@@ -14,7 +15,7 @@ const originalCounters: Cashier[] = [
 ];
 
 /** Share the aisle routes and pointer hit test with games, without adding a seat or wager. */
-export function cashierStations(query: URLSearchParams, visit: (label: string) => void, counters = originalCounters): Station[] {
+export function cashierStations(query: URLSearchParams, visit: (label: string, id: Cashier['id']) => void, counters = originalCounters): Station[] {
   if (!query.get('flags')?.split(',').includes('cash-out') &&
     !features.flags.some(f => f.id === 'cash-out' && f.enabled)) return [];
   return counters.map(({ id, label, position, target }) => {
@@ -22,7 +23,7 @@ export function cashierStations(query: URLSearchParams, visit: (label: string) =
     const yaw = Math.atan2(x-u,z-v);
     const wide = Math.abs(x-u) < Math.abs(z-v);
     const w = wide ? 1.65 : .8, h = wide ? .8 : 1.65;
-    return { id: 'cashier-'+id, kind: 'counter', label, target, visit: () => visit(label),
+    return { id: 'cashier-'+id, kind: 'counter', label, target, visit: () => visit(label,id),
       bounds: [(x+u)/2-w,.6,(z+v)/2-h,(x+u)/2+w,2.4,(z+v)/2+h],
       seats: [{ position, exit: position, yaw }] };
   });
@@ -48,15 +49,20 @@ function nextStep({ actions, dueTick }: ReturnType<typeof pendingWagers>[number]
 }
 
 export function bindCage(session: RunSession, go: (station: string, profile: string) => boolean,
-  title: () => void, register: () => void, resume: () => void, signOff?: (signal: AbortSignal) => string) {
+  title: () => void, register: () => void, resume: () => void, signOff?: (signal: AbortSignal) => string,
+  repay?: (site:'cashier-vip'|'cashier-main', refresh:()=>void)=>void) {
   const dialog = element<HTMLDialogElement>('cashier'), error = element('cashier-error');
   const back = element<HTMLButtonElement>('cashier-back'), confirm = element<HTMLButtonElement>('cashier-confirm');
   const again = element<HTMLButtonElement>('gazette-new'), list = element('cashier-pending');
   let saving = false, closing: AbortController | undefined;
-  function show(desk = 'Resort edition') {
+  const pay = document.createElement('button');
+  pay.id='cashier-pay'; pay.type='button';pay.textContent='Repay debt'; pay.hidden=true;
+  element('cashier-error').before(pay);
+  function show(desk = 'Resort edition', id:Cashier['id']='main') {
+    if(id==='vip' && session.rope && !vipAllowed(session.current.data)){dialog.close();return;}
     closing?.abort();
     const { cashOut, name, seed, ticks, balanceCents, bestScoreCents, runNumber, wagers } = session.current.data;
-    const totals = cashOut ?? cashOutTotals(balanceCents);
+    const totals = cashOut ?? cashOutTotals(balanceCents, session.current.data.ledger?.owed);
     const pending = pendingWagers(wagers);
     dialog.classList.toggle('gazette', !!cashOut);
     dialog.setAttribute('aria-describedby', pending.length ? 'cashier-note' : 'cashier-note cashier-account');
@@ -74,6 +80,8 @@ export function bindCage(session: RunSession, go: (station: string, profile: str
     element('cashier-best').textContent = bestScoreCents === null ? '' : money(bestScoreCents);
     element('cashier-seed').hidden = again.hidden = !cashOut;
     element('cashier-seed').querySelector('bdi')!.textContent = seed;
+    pay.hidden = !repay || !!cashOut || !totals.debtCents;
+    pay.onclick = () => { if (!saving && !pay.hidden) repay?.(`cashier-${id}`,()=>show(desk,id)); };
     list.hidden = !pending.length;
     list.replaceChildren(...pending.map(wager => {
       const item = document.createElement('li'), button = document.createElement('button');
@@ -103,7 +111,7 @@ export function bindCage(session: RunSession, go: (station: string, profile: str
         element('cashier-note').append(caption);
         caption.textContent = ' ' + (signOff?.(closing.signal) ?? cashOutCue.caption);
       } else {
-        show(desk);
+        show(desk,id);
         error.textContent = element('save-notice').textContent || 'The balance changed. Review the totals and try again.';
       }
     };

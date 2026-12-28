@@ -78,7 +78,7 @@ export function heatReport(session:RunSession,desk:HeatDesk,allowed:()=>boolean,
     service.append(b);
   }
   function refresh(){
-    const {data:g}=session.current,{heat,ticks}=g,s=desk.seat;
+    const {data:g}=session.current,{heat,ticks}=g,s=desk.serviceSeat;
     const terms=g.pit?.flat;
     get('total').textContent=heat+' / '+levels.surround;
     const stage=ladder.filter(([value])=>heat>=value).at(-1);

@@ -39,11 +39,12 @@ for (const [index,tier] of ['desktop','phone','low'].entries()) {
       const response=await route.fetch();
       await route.fulfill({response,json:{...await response.json(),spawn:spring.exit}});
     });
-    const key=await seedSave(page,{schemaVersion:2,name:'Clover',seed:'spring-bath',ticks:0,balance:8050,heat:15,coolingTicks:0,consecutiveLosses:0});
+    const vip=spring.id==='vip-spring';
+    const key=await seedSave(page,{schemaVersion:2,name:'Clover',seed:'spring-bath',ticks:0,balance:vip?250000:8050,heat:15,coolingTicks:0,consecutiveLosses:0});
     const errors:string[]=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.type()==='error') errors.push(m.text());});
-    await page.goto('?flags=resort-cast&stats=1&tier='+tier);
+    await page.goto('?flags=resort-cast'+(vip?',vip':'')+'&stats=1&tier='+tier);
     await enterResort(page);
     await page.waitForFunction(()=>Boolean(document.body.dataset.floorStats));
     const angle=Math.atan2(spring.exit[0]-spring.center[0],spring.exit[1]-spring.center[2]);

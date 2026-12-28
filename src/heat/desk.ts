@@ -1,4 +1,5 @@
 import cfg from '../../data/heat.json' with {type:'json'};
+import {vipAllowed,vipStation} from '../debt/vip.ts';
 import {ticksPerMinute,type SaveData} from '../core/player-run.ts';
 import type {StationRound} from '../games/station-types.ts';
 import {service,standUp,takeSeat,type Seat,type Service} from './play.ts';
@@ -52,7 +53,8 @@ export function railWatch(){
 
 /** Playback-only state (seat, line of sight, uninterrupted quiet seat
  * time) never survives standing up. All sanctions and payments do. */
-export function heatDesk(current:()=>Readonly<SaveData>,commit:Commit){
+export function heatDesk(current:()=>Readonly<SaveData>,commit:Commit,rope=false){
+  const served=(g:SaveData,s:Seat)=>!rope||!vipStation(s.station)||vipAllowed(g);
   const rail=railWatch();
   let seat:Seat|undefined,plainAt:number|undefined,waiting=0;
   const book=async (fn:Change)=>{
@@ -61,6 +63,7 @@ export function heatDesk(current:()=>Readonly<SaveData>,commit:Commit){
   };
   return {
     get seat(){return seat;},
+    get serviceSeat(){return seat&&served(current(),seat)?seat:undefined;},
     get waiting(){return waiting>0;},
     reset(){seat=plainAt=undefined;rail.take();},
     move:rail.move,
@@ -110,7 +113,7 @@ export function heatDesk(current:()=>Readonly<SaveData>,commit:Commit){
       const expected=seat;
       let result:ReturnType<typeof service>;
       const done=await book(g=>{
-        if(!expected || expected!==seat)return false;
+        if(!expected || expected!==seat || !served(g,expected))return false;
         result=service(g,expected,which);
         return !!result;
       });

@@ -1,7 +1,11 @@
 import features from '../data/flags.json' with { type: 'json' };
 import { heatDesk, initialHeat } from './heat/desk.ts';
 import { watchedWager } from './heat/play.ts';
-import { PlayerRun, freshRun } from './core/player-run.ts';
+import { mayContinue } from './debt/collection.ts';
+import { receipt } from './debt/counter.ts';
+import { startBook } from './debt/ledger.ts';
+import { vipEnabled, vipNotice, vipWagerAllowed } from './debt/vip.ts';
+import { PlayerRun, freshRun, lossLimit, type SaveData } from './core/player-run.ts';
 import { PlayClock } from './core/clock.ts';
 import { createResortAudio } from './audio/resort-audio.ts';
 import { bindResortAudio } from './floor/resort-audio-controls.ts';
@@ -30,7 +34,7 @@ let playing = false;
 let resetFrame=()=>{};
 let interpolation = 1;
 let advanceFrame = (_time: number): void => { void _time; };
-let stepScene: (dt: number) => boolean | void = () => {};
+let stepScene: (dt: number) => boolean | 'spa' | void = () => {};
 const storage = listenTest ? undefined : browserStorage(buildInfo.channel);
 function runSeed(): string {
   const requested = query.get('seed');
@@ -43,6 +47,13 @@ async function startEngine() {
   const watching = !lightTest && (flags.includes('heat') || features.flags.some(f => f.id === 'heat' && f.enabled));
   const startHeat = flags.includes('heat') ? query.get('heat') : null;
   if (watching) initialHeat(loaded.data, loaded.status === 'new' ? startHeat : null);
+  const enabled = (id:string) => flags.includes(id) || features.flags.some(f => f.id===id && f.enabled);
+  const rope = vipEnabled(flags);
+  const books = !lightTest && (enabled('debt') || rope || !!loaded.data.ledger);
+  const battles = books && (enabled('battle') || !!loaded.data.collection);
+  const opening = flags.includes('debt') ? query.get('owe') : null;
+  if (books && !loaded.data.cashOut && loaded.data.consecutiveLosses < lossLimit)
+    startBook(loaded.data, loaded.status === 'new' ? opening : null);
   let run = new PlayerRun(loaded.data);
   let clock = new PlayClock(run.data.ticks);
   let savedTicks = clock.ticks;
@@ -63,6 +74,7 @@ async function startEngine() {
   let previous: number | undefined;
   resetFrame=()=>{previous=undefined;clock.resetFrame();};
   body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
+  if (run.data.name) body.dataset.playTicks = String(clock.ticks);
   body.dataset.saveStatus = loaded.status;
   const notice = document.getElementById('save-notice')!;
   function showNotice(message: string) {
@@ -94,17 +106,17 @@ async function startEngine() {
       if (!staged || !await write(staged.candidate)) return false;
       return staged.apply();
     });
-  }) : undefined;
+  }, rope) : undefined;
   function persist(): void {
     if (committing || run.data.cashOut || (!lightTest && !run.data.name) || savedTicks === clock.ticks) return;
     savedTicks = clock.ticks;
     void write(run);
   }
   function frame(timestamp: number): void {
-    if (!document.hidden && (lightTest || playing) && previous !== undefined) {
+    if (!document.hidden && !run.data.collection && (lightTest || playing) && previous !== undefined) {
       clock.advance((timestamp - previous) / 1000, dt => {
         const inOnsen = stepScene(dt);
-        run.advanceTo(clock.ticks, inOnsen === true);
+        run.advanceTo(clock.ticks, !!inOnsen, inOnsen === true);
       });
       interpolation = clock.interpolation;
       body.dataset.playTicks = String(clock.ticks);
@@ -138,9 +150,19 @@ async function startEngine() {
   return {
     get current() { return run; },
     heat,
+    rope, books, battles,
+    ledger(change: (next: SaveData) => boolean) {
+      const expected = run;
+      return guestCommit(async () => {
+        if (expected !== run || playing) return false;
+        const staged = run.stageLedger(change);
+        return !!staged && await write(staged.candidate) && staged.apply();
+      });
+    },
     fresh: () => {
       const fresh = freshRun(runSeed(), run.data);
       if (watching) initialHeat(fresh, startHeat);
+      if (books) startBook(fresh, opening);
       return new PlayerRun(fresh);
     },
     commit,
@@ -153,7 +175,7 @@ async function startEngine() {
       return candidate ? commit(candidate) : false;
     },
     async npcWager(playerStation:string|undefined,resolve:NpcResolver) {
-      if(committing || guestsWaiting || !run.data.name || run.ended || !npcTurnDue(run.data.wagers,run.data.ticks))return;
+      if(committing || guestsWaiting || !run.data.name || run.ended || run.data.collection || !npcTurnDue(run.data.wagers,run.data.ticks))return;
       const release=beginCommit();
       try {
         const next=npcRound(run.data.seed,run.data.wagers,run.data.ticks,playerStation,resolve,watching);
@@ -168,22 +190,31 @@ async function startEngine() {
       const expectedRun=run,seat=heat?.seat;
       return guestCommit(async () => {
         if(expectedRun!==run || !run.data.name || run.ended || command.station.startsWith('npc-'))throw Error('This guest wager is unavailable.');
+        if(battles && !mayContinue(run.data,command))throw Error('An enforcer is waiting. Finish the current hand first.');
+        if(rope && !vipWagerAllowed(run.data,command))throw Error(vipNotice);
+        const prior=run.data.wagers[command.station]?.round;
         if(heat){
-          let receipt:ReturnType<typeof visibleRound>|undefined;
+          let ticket:ReturnType<typeof visibleRound>|undefined;
           const staged=run.stageObservation(next=>{
-            receipt=visibleRound(watchedWager(next,command,profile,adapter,resolveNpc,seat));
+            const round=watchedWager(next,command,profile,adapter,resolveNpc,seat);
+            receipt(next,profile.gameId,command.action,prior,round);
+            ticket=visibleRound(round);
             return true;
           });
-          if(!staged || !receipt || !await write(staged.candidate) || !staged.apply())
+          if(!staged || !ticket || !await write(staged.candidate) || !staged.apply())
             throw Error(saves.notice || 'Could not save this wager. Try again.');
           if(!command.action && seat?.station===command.station && seat.profile.id===command.profileId)heat.accepted(seat);
-          return receipt;
+          return ticket;
         }
         const wagers=command.action?run.data.wagers:finishNpcShoe(run.data.seed,run.data.wagers,command.station,run.data.ticks,resolveNpc);
         const result = wagerTransition(run.data.seed,run.data.balanceCents,wagers,command,profile,adapter,run.data.ticks);
-        const candidate = new PlayerRun({...run.data,balanceCents:result.balanceCents,wagers:result.wagers});
-        if (!await write(candidate)) throw Error(saves.notice || 'Could not save this wager. Try again.');
-        run.applyWager(result);
+        const staged=run.stageObservation(next=>{
+          next.balanceCents=result.balanceCents;
+          next.wagers=result.wagers;
+          receipt(next,profile.gameId,command.action,prior,result.round);
+          return true;
+        });
+        if (!staged || !await write(staged.candidate) || !staged.apply()) throw Error(saves.notice || 'Could not save this wager. Try again.');
         return visibleRound(result.round);
       });
     },

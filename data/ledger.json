@@ -1,0 +1,46 @@
+{
+  "freeDrinkMinutes": 5,
+  "bar": {
+    "spritzer": {
+      "name": "Yuzu spritzer",
+      "price": 200,
+      "help": "Restore 20 Nerve during a challenge."
+    },
+    "cigar": {
+      "name": "Cigar",
+      "price": 150,
+      "help": "Add 25 percentage points to your next bluff, up to 85%."
+    },
+    "yuzu": {
+      "name": "Lucky yuzu",
+      "price": 250,
+      "help": "Cancel the next hand bonus against you."
+    }
+  },
+  "sites": {
+    "citrus-bar": {
+      "label": "Citrus Bar",
+      "target": [
+        0,
+        1.28,
+        -22.2
+      ],
+      "position": [
+        0,
+        -20.46
+      ]
+    },
+    "grazing-garden": {
+      "label": "Grazing Garden",
+      "target": [
+        11.4,
+        1.2,
+        -24
+      ],
+      "position": [
+        11.4,
+        -22.45
+      ]
+    }
+  }
+}

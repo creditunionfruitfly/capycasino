@@ -22,7 +22,7 @@ describe('player run', () => {
     const player = { seed: 'legacy', name: 'Miso', ticks: 1900, balance: 99210.5,
       heat: 42, coolingTicks: 17, consecutiveLosses: 2 };
     const {balance,...stats} = player;
-    expect(migrateSave({ ...player, schemaVersion: 2 })).toEqual({ ...stats, balanceCents:balance*100, wagers:{}, schemaVersion: 5,
+    expect(migrateSave({ ...player, schemaVersion: 2 })).toEqual({ ...stats, balanceCents:balance*100, wagers:{}, schemaVersion: 6,
       runNumber: 1, bestScoreCents: null,
       consecutiveLaborGigs: 0, lastLaborCompletionTick: 0 });
   });

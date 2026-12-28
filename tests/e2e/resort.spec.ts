@@ -193,7 +193,7 @@ test('migrates the guest register, resumes a named run and stages a replacement'
   await expect(page.locator('#player-balance')).toHaveText('CB$ 100,000');
   await expect(page.getByRole('meter',{name:'Heat'})).toHaveJSProperty('value',0);
   await expect(page.locator('#loss-count')).toHaveText('3 of 3 poker losses left');
-  const expected={schemaVersion:5,runNumber:1,name:longName,seed:'old-guest-book'};
+  const expected={schemaVersion:6,runNumber:1,name:longName,seed:'old-guest-book'};
   expect((await registration.jsonValue()).save).toMatchObject({...expected,ticks:137});
   await registration.dispose();
   expect(await stored()).toMatchObject(expected);

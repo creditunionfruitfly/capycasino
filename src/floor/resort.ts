@@ -34,6 +34,12 @@ import { bindCage, cashierStations, type Cashier } from './cage.ts';
 import { bindLaborBoard } from './labor-board.ts';
 import { resortSeating, type Station } from './resort-seating.ts';
 import { Walker, type Layout } from './navigation.ts';
+import {collections} from '../debt/encounters.ts';
+import {debtScene} from '../debt/staging.ts';
+import {notebook} from '../debt/notebook.ts';
+import {services} from '../debt/services.ts';
+import {cheeseBooth,vipAllowed,vipEnabled,vipStation} from '../debt/vip.ts';
+import {inVip} from './velvet.ts';
 import type { RunSession } from '../main.ts';
 import { bindPlayerHud, bindWelcome } from './player-interface.ts';
 import type { ResortAudio } from './resort-audio-controls.ts';
@@ -85,15 +91,18 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const idle = idleClip && mixer.clipAction(idleClip).play();
   const sit=mixer.clipAction(avatar.animations.find(a=>a.name==='capy.player.shared.sit')!);
   const stage=stationStage(scene,tier,staff,audio,()=>session.current.data.ticks,()=>session.current.data.seed);
-  const game=bindStationPlay(session,query.get('flags')?.split(',')??[],stage.view,()=>audio?.playInteraction('chip'));
+  const flags=query.get('flags')?.split(',')??[];
+  const guest=vipEnabled(flags)?()=>session.current.data:undefined;
+  const game=bindStationPlay(session,flags,stage.view,()=>audio?.playInteraction('chip'));
   const tables=[...layout.stations,...standingStations.filter(s=>game.posted(s)),...springs];
   const signs=game.enabled?programSigns(scene,tables,game.posted):undefined;
   await signs?.ready;
-  const cashiers = cashierStations(query, label => {
-    input.reset(); setPlaying(false); cameraPose(true,0); dirty=true; cage.show(label);
+  const counters:Station[]=session.books?services(id=>book?.show(id)):[];
+  const cashiers = cashierStations(query, (label,id) => {
+    input.reset(); setPlaying(false); cameraPose(true,0); dirty=true; cage.show(label,id);
   }, layout.cashiers);
-  const seating=resortSeating([...tables,...cashiers],walker,floor.scene,player,canvas,camera,sit,game,
-    materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined);
+  const seating=resortSeating([...tables,...cashiers,...counters],walker,floor.scene,player,canvas,camera,sit,game,
+    materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined,guest);
   const byStation=new Map(tables.map(s=>[s.id,s]));
   const desk=session.heat;
   const stroll=desk && bankWalk(tables.filter(s=>{
@@ -119,6 +128,20 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const showWelcome = bindWelcome(), updateHud = bindPlayerHud();
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
   const directory=bindGameDirectory(tables,session,game.open,seating,()=>{input.reset();setPlaying(active());},walker,cashiers);
+  function freeSpring(){
+    const distance=(s:Station)=>Math.hypot(s.target[0]-walker.x,s.target[2]-walker.z);
+    return springs.filter(s=>!vipStation(s.id)).sort((a,b)=>distance(a)-distance(b)).some(s=>seating.go(s));
+  }
+  const book=session.books?notebook(session,audio,{
+    available:()=>active()&&!document.querySelector('dialog[open]'),
+    pause:()=>{input.reset();seating.clearPrompt();setPlaying(false);dirty=true;},
+    resume:()=>{dirty=true;updateHud(session.current);setPlaying(active());if(active())canvas.focus();},
+    visit:id=>{
+      if(id==='public-spring')return freeSpring();
+      const point=counters.find(s=>s.id===id)??cashiers.find(s=>s.id===id);
+      return !!point && seating.go(point);
+    },
+  }):undefined;
   const cage=bindCage(session,(id,profile)=>{
     const station=byStation.get(id);
     return !!station && seating.go(station,profile);
@@ -126,18 +149,27 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     camera.clearViewOffset(); dirty=true; setPlaying(active());
     if (active()) canvas.focus();
     else if (!arrival.hidden && !welcome.open) enter.focus();
-  },audio?.playCashOut);
+  },audio?.playCashOut,book?.show);
   const talk=conversations(session,audio,reduce,()=>{
     input.reset();seating.clearPrompt();setPlaying(active());dirty=true;
     if(!talk.dialog.open){
       camera.clearViewOffset();player.visible=shadow.visible=true;
       camera.position.copy(cameraAt);camera.quaternion.copy(angleAt);
     }
-  });
+  },book?()=>{
+    const booth=cheeseBooth(session.current.data.ticks);
+    book.show(booth && `booth-${booth}`);
+  }:undefined);
   const photoDialog=element<HTMLDialogElement>('postcard'),photoButton=element('open-postcard');
   let contextLost=false;
-  function active() { return !security?.open && floorOpen(); }
-  function floorOpen() { return !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  function active():boolean { return !visits?.open && !security?.open && floorOpen(); }
+  function floorOpen():boolean { return !book?.open && !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  // A native dialog must cover the notebook and the nested item guide,
+  // which otherwise sit above the regular portrait overlay.
+  const upright=document.createElement('dialog');
+  upright.id='debt-rotate';upright.setAttribute('aria-label','Turn to landscape');
+  upright.innerHTML='<h2>Turn to landscape</h2><p>Your place is saved. Rotate your phone to continue.</p>';
+  upright.oncancel=e=>e.preventDefault();document.getElementById('resort')!.append(upright);
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden){talk.close();photo.close();}
@@ -173,6 +205,28 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       if(active())(seating.mounted?element('leave-seat'):canvas).focus({preventScroll:true});
     },
   });
+  const staging=session.books?debtScene(scene,camera,player,walker,staff,tier,ranker):undefined;
+  const visits=session.battles?collections(session,audio,reduce,fourColor,{
+    freeze(){
+      setPlaying(false);leaveSeat();seating.clearPrompt();dirty=true;
+      if(walking)walking.weight=0;
+      if(idle)idle.weight=1;
+      mixer.update(0);
+    },
+    resume(){
+      input.reset();dirty=true;findZone();updateHud(session.current);setPlaying(active());
+      if(active())canvas.focus({preventScroll:true});
+    },
+    exit(fresh){
+      titleView();
+      if(fresh)register(true);else enter.focus();
+    },
+    freeSpring,
+    chair(){
+      const id=seating.stationId;
+      return id?byStation.get(id)?.seats[seating.info.seatIndex??0]:undefined;
+    },
+  }):undefined;
   const inform=desk && attention(session,audio);
   const report:HTMLDialogElement|undefined=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
     input.reset();seating.clearPrompt();dirty=true;setPlaying(active());
@@ -240,7 +294,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     audio?.setTitle(true);
     element('new-game').hidden = !session.current.data.name || session.current.ended;
     element('ended-note').hidden = !session.current.ended || !!session.current.data.cashOut;
-    enter.textContent = session.current.data.cashOut ? 'Read the Gazette' : session.current.ended ? 'Start a new game' : 'Enter the casino';
+    enter.textContent = session.current.data.cashOut || (session.current.ended&&session.current.data.ledger?.lastOpponent) ? 'Read the Gazette' : session.current.ended ? 'Start a new game' : 'Enter the casino';
     canvas.setAttribute('aria-hidden','true');
     arrival.hidden = false; hud.hidden = true; setPlaying(false);
     walker.x = layout.spawn[0]; walker.z = layout.spawn[1];
@@ -274,6 +328,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   }
   function enterRun() {
     if (session.current.data.cashOut) cage.show();
+    else if (session.current.ended && visits?.ending(true)) return;
     else if (session.current.data.name && !session.current.ended) enterFloor();
     else register(session.current.ended);
   }
@@ -372,9 +427,20 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
     if(labor.workshop){labor.workshop.paint();return;}
-    const cue=security?.frame(floorOpen(),game.ready);
+    if(portrait.matches&&(book?.open||visits?.open)){
+      if(!upright.open){audio?.silenceVoice();upright.showModal();}
+      if(!firstFrame)return;
+    }else if(upright.open){upright.close();dirty=true;}
+    const elapsed=Math.max(0,Math.min(5,frameMs*.03));
+    const envelope=book?.frame(elapsed,reduce.checked);
+    const cue=security?.frame(!visits?.open&&floorOpen(),game.ready);
     if(security?.open)setPlaying(security.running);
-    if (!active() && !security?.running && !dirty && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
+    const visit=visits?.frame(!security?.open&&floorOpen(),game.ready&&!desk?.waiting,elapsed,
+      walker.x,walker.z,seating.stationId);
+    // A completely opaque 2D table or newspaper needs no background WebGL
+    // work. Keep the first render and the existing diagnostic entry path.
+    if(visits?.covered&&!firstFrame)return;
+    if (!active() && !security?.running && !dirty && !visit && !envelope && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
     if (cage.dialog.open) {
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if (!session.current.data.cashOut && w>=760 && w>h) camera.setViewOffset(w,h,w*.23,0,w,h);
@@ -399,11 +465,15 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       player.rotation.y = facingFrom + (walker.facing-facingFrom) * blend;
       camera.position.lerpVectors(cameraFrom,cameraAt,blend); camera.quaternion.slerpQuaternions(angleFrom,angleAt,blend);
     }
-    surveillance?.frame(cue,session.current.data.ticks,reduce.checked);
+    surveillance?.frame(visits?.open?undefined:cue,session.current.data.ticks,reduce.checked);
+    staging?.frame(visit??envelope,reduce.checked);
     camera.updateMatrixWorld();
     staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics,traffic?.poses(seating.stationId));
     surveillance?.live();
-    talk.update(staff?.poses??[],walker.x,walker.z,!security?.open&&!seating.mounted&&!seating.approaching);
+    const poses=staff?.poses??[];
+    const speakers=guest && walker.z< -8 && !vipAllowed(guest())?
+      poses.filter(p=>p.actor!=='the-big-cheese'||!inVip(...p.position)):poses;
+    talk.update(speakers,walker.x,walker.z,!visits?.open&&!security?.open&&!seating.mounted&&!seating.approaching);
     showRooms?.(camera.position);
     shadow.update(player.position,player.rotation.y,staff?.poses);
     vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips,staff?.smokeRings);
@@ -422,9 +492,10 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics) {
       samples.push(frameMs); if (samples.length > 120) samples.shift();
       document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
-        ...seating.info,heatScene:surveillance?.stats,ultra:lighting.stats,textures:renderer.info.memory.textures,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(shadow.mesh.count?1:0)+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+shadow.mesh.count*2+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        ...seating.info,heatScene:surveillance?.stats,debtScene:staging?.stats,ultra:lighting.stats,textures:renderer.info.memory.textures,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(shadow.mesh.count?1:0)+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+shadow.mesh.count*2+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
         frameMs, meanFrameMs:samples.reduce((a,b)=>a+b,0)/samples.length });
     }
+    staging?.restore();
     surveillance?.restore();
   });
   return (dt: number) => {
@@ -449,7 +520,7 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     playerFrom.set(walker.x,seating.playerY,walker.z); facingFrom = walker.facing;
     input.step(dt,seating.mounted ? seating.look : undefined,!reduce.checked && seating.autoTrot);
     seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
-    if (!cage.dialog.open) {
+    if (!cage.dialog.open && !book?.open) {
       game.step(session.current.data.ticks);
       const ticks=session.current.data.ticks;
       if(desk){
@@ -483,6 +554,6 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     camera.updateMatrixWorld();
     seating.updateTargets(dt, camera.position.distanceToSquared(cameraFrom)>1e-10 || camera.quaternion.angleTo(angleFrom)>.00001);
     ranker.update(lights,staff?.lightAt??player.position,dt); findZone();
-    return seating.soaking || zone.textContent==='Yuzu Onsen Spa';
+    return seating.soaking ? true : zone.textContent==='Yuzu Onsen Spa' ? 'spa' as const : false;
   };
 }

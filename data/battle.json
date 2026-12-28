@@ -1,0 +1,15 @@
+{
+  "maxNerve": 100,
+  "pokerFace": { "step": 0.05, "max": 0.25 },
+  "items": { "spritzer": 20, "cigar": 0.25 },
+  "palm": { "attempt": 0.24, "caught": 20, "falseCall": 10 },
+  "bonus": [0, 0, 5, 10, 15, 20, 30, 50, 80],
+  "ai": { "samples": 200, "strong": 0.65, "sizeRead": 0.1 },
+  "gesture": {
+    "mudslide": "He sips his drink.",
+    "pinstripe": "He straightens his tie.",
+    "knuckles": "He cracks his knuckles.",
+    "lefty": "His sleeve twitches.",
+    "accountant": "He taps his calculator."
+  }
+}

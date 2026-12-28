@@ -4,10 +4,14 @@ import heat from '../../data/heat.json' with { type: 'json' };
 import jobs from '../../data/jobs.json' with { type: 'json' };
 import type { StationLedger } from '../games/station-ledger.ts';
 import { compsAllowed, cool, observe, reconcileTerms, type Pit } from '../heat/watch.ts';
+import type { Collection } from '../debt/collection.ts';
+import { advanceBook, type Ledger } from '../debt/ledger.ts';
 import { PlayClock } from './clock.ts';
 
 export interface SaveData {
-  schemaVersion: 5;
+  schemaVersion: 6;
+  ledger?: Ledger;
+  collection?: Collection;
   runNumber: number;
   bestScoreCents: number | null;
   cashOut?: ReturnType<typeof cashOutTotals>;
@@ -44,7 +48,7 @@ export function normalizeName(raw: string): string {
 }
 
 export function freshRun(seed: string, previous?: Pick<SaveData, 'runNumber' | 'bestScoreCents'>): SaveData {
-  return { schemaVersion: 5, runNumber: (previous?.runNumber ?? 0) + 1, bestScoreCents: previous?.bestScoreCents ?? null,
+  return { schemaVersion: 6, runNumber: (previous?.runNumber ?? 0) + 1, bestScoreCents: previous?.bestScoreCents ?? null,
     seed, ticks: 0, name: '', balanceCents: 100 * economy.startingBalance, wagers: {},
     heat: 0, coolingTicks: 0, consecutiveLosses: 0, consecutiveLaborGigs: 0, lastLaborCompletionTick: 0 };
 }
@@ -59,8 +63,7 @@ export function pendingWagers(wagers: StationLedger) {
   });
 }
 
-export function cashOutTotals(balanceCents: number) {
-  const debtCents = 0; // Outstanding principal and vig enter here when the debt ledger lands.
+export function cashOutTotals(balanceCents: number, debtCents = 0) {
   return { reason: 'cash-out' as const, balanceCents, debtCents, scoreCents: balanceCents - debtCents };
 }
 
@@ -76,8 +79,11 @@ export class PlayerRun {
    * write leaves the live histories, clock, balance and shoe untouched. */
   stageObservation(change: (next: SaveData) => boolean) {
     const live = this.#data;
-    if (this.ended) return;
-    const next = { ...live, pit: structuredClone(live.pit) };
+    if (this.ended || live.collection) return;
+    // Observation only updates receipt counters. Share immutable history here
+    // so every bet needn't copy pages of interest, items and cooldowns.
+    const next = { ...live, pit: structuredClone(live.pit), ledger: live.ledger && { ...live.ledger } };
+    const beforeNerve = live.ledger?.nerve ?? 0;
     if (!change(next)) return;
     const candidate = new PlayerRun(next);
     const quiet = next.heat === live.heat && next.coolingTicks === live.coolingTicks;
@@ -88,6 +94,12 @@ export class PlayerRun {
         if (applied || this.ended) return false;
         applied = true;
         live.pit = next.pit;
+        if (live.ledger && next.ledger) {
+          const { hands, biggest, invited, unread, drinksAt, compCents, nerve } = next.ledger;
+          const restored = Math.min(100, live.ledger.nerve + nerve - beforeNerve);
+          Object.assign(live.ledger, { hands, biggest, invited, unread, drinksAt, compCents, nerve: restored });
+          if (restored === 100) live.ledger.soak = 0;
+        }
         this.applyWager(next);
         // The clock may have moved while storage was writing a quiet receipt.
         // Never roll back time or a quiet minute of cooling.
@@ -101,6 +113,29 @@ export class PlayerRun {
     };
   }
 
+  /** Ledger decisions pause the clock and use the same durable write lock
+   * as wagers and payroll. A rejected revision never changes the live book. */
+  stageLedger(change: (next: SaveData) => boolean) {
+    const live = this.#data;
+    if (!live.ledger || !live.name || this.ended || this.#laborAttempt || live.pit?.custody || live.pit?.warning) return;
+    const next: SaveData = { ...live, ledger: structuredClone(live.ledger) };
+    if (!change(next)) return;
+    let applied = false;
+    return {
+      candidate: new PlayerRun(next),
+      apply: () => {
+        if (applied || this.ended || next.ticks !== live.ticks) return false;
+        applied = true;
+        live.balanceCents = next.balanceCents;
+        live.consecutiveLosses = next.consecutiveLosses;
+        live.ledger = next.ledger;
+        if (next.collection) live.collection = next.collection;
+        else delete live.collection;
+        return true;
+      },
+    };
+  }
+
   get compsAvailable() {
     return !this.ended && compsAllowed(this.#data);
   }
@@ -108,9 +143,9 @@ export class PlayerRun {
   /** Stage the entire change without touching the live run until storage commits. */
   cashOut(): PlayerRun | undefined {
     const data = this.#data;
-    if (data.pit?.custody || data.pit?.warning || data.heat >= maxHeat) return;
+    if (data.collection || data.pit?.custody || data.pit?.warning || data.heat >= maxHeat) return;
     if (!data.name || this.ended || this.#laborAttempt || pendingWagers(data.wagers).length) return;
-    const cashOut = cashOutTotals(data.balanceCents);
+    const cashOut = cashOutTotals(data.balanceCents, data.ledger?.owed);
     const bestScoreCents = Math.max(data.bestScoreCents ?? cashOut.scoreCents, cashOut.scoreCents);
     return new PlayerRun({ ...data, cashOut, bestScoreCents });
   }
@@ -129,7 +164,7 @@ export class PlayerRun {
 
   /** One attempt per run. Only a completed shift consumes an allowance. */
   startLaborShift(jobId: string) {
-    if (this.#data.pit?.custody || this.#data.pit?.warning) return;
+    if (this.#data.collection || this.#data.pit?.custody || this.#data.pit?.warning) return;
     if (!this.#data.name || this.ended || this.#laborAttempt || this.laborCooldownTicks > 0
       || !jobs.jobs.some(job => job.id === jobId)) return;
     const attempt = Symbol();
@@ -170,8 +205,8 @@ export class PlayerRun {
   }
 
   /** Advance only from the fixed play clock. A signal restarts the quiet interval. */
-  advanceTo(ticks: number, inOnsen: boolean): void {
-    if (this.ended) return;
+  advanceTo(ticks: number, inOnsen: boolean, soaking = inOnsen): void {
+    if (this.ended || this.#data.collection) return;
     const state = this.#data;
     if (!Number.isSafeInteger(ticks) || ticks < state.ticks) throw new RangeError('Invalid play ticks');
     if (state.heat > 0 && !state.pit?.custody) {
@@ -180,6 +215,7 @@ export class PlayerRun {
       if (cooling >= ticksPerMinute) cool(state, Math.floor(cooling / ticksPerMinute));
       state.coolingTicks = state.heat === 0 ? 0 : cooling % ticksPerMinute;
     }
+    advanceBook(state, ticks, soaking);
     state.ticks = ticks;
   }
 
