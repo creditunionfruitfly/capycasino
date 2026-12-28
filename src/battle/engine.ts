@@ -1,9 +1,10 @@
 import cfg from '../../data/battle.json' with {type:'json'};
 import debt from '../../data/debt.json' with {type:'json'};
 import {createRng} from '../core/rng.ts';
-import {bestHigh,categoryOf,highName} from '../games/poker-hands.ts';
+import {bestHigh,cardGlyph,categoryOf,highName} from '../games/poker-hands.ts';
 import {actor,plan,sleeve} from './ai.ts';
-import {enforcers,type Battle,type BattleAction,type BattleItems,type BattleResult,type Enforcer,type Street} from './types.ts';
+import {estimate} from './equity.ts';
+import {enforcers,type Battle,type BattleAction,type BattleItems,type BattleResult,type BattleView,type Enforcer,type Street} from './types.ts';
 
 export type {Battle,BattleAction,BattleItems,BattleResult,BattleView,Enforcer,Move,Street} from './types.ts';
 export {enforcers};
@@ -125,7 +126,7 @@ export function startBattle(seed:string,foe:Enforcer,nerve:number,pokerFace:numb
     initial:{nerve,pokerFace:face,items:{...stock}},history:[],hand:1,street:'preflop',
     hole:[],enemy:[],board:[],stake:0,enemyStake:0,cigar:false,yuzu:false,falseCall:false};
   openHand(b);
-  return b;
+  return remember(b);
 }
 
 function challenge(b:Battle){
@@ -173,9 +174,101 @@ function advance(b:Battle,action:BattleAction){
 
 /** Stage one legal event on a detached copy for the guest-book transaction. */
 export function playBattle(current:Battle,action:BattleAction):Battle|undefined {
-  if(!actions(current).includes(action))return;
+  if(!validBattle(current)||!actions(current).includes(action))return;
   const next=structuredClone(current);
   next.history.push(action);
   advance(next,action);
-  return next;
+  return remember(next);
+}
+
+// The save store validates every write. Cache the exact, detached snapshot
+// for an issued object, but recheck it for edits even on a cache hit.
+const verified=new WeakMap<Battle,Battle>();
+function remember(b:Battle){
+  verified.set(b,structuredClone(b));
+  return b;
+}
+function matches(actual:unknown,expected:unknown):boolean {
+  if(actual===expected)return true;
+  if(!actual||!expected||typeof actual!=='object'||typeof expected!=='object')return false;
+  if(Array.isArray(actual)!==Array.isArray(expected))return false;
+  if(Array.isArray(expected) && (actual as unknown[]).length!==expected.length)return false;
+  const keys=Object.keys(expected);
+  return keys.length===Object.keys(actual).length && keys.every(k=>Object.hasOwn(actual,k)&&
+    matches((actual as Record<string,unknown>)[k],(expected as Record<string,unknown>)[k]));
+}
+
+/** Cold saves replay the legal action log once. Compare the complete state,
+ * including the current prompt, outstanding stakes and any concealed swap.
+ * No saved private card, opponent choice or award is accepted on trust. */
+export function validBattle(raw:unknown):raw is Battle {
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return false;
+  const b=raw as Battle;
+  const known=verified.get(b);
+  if(known)return matches(b,known);
+  // At most four decisions, four accusations and one deal per hand,
+  // plus the three inventory actions across the entire challenge.
+  if(!b.initial || !Array.isArray(b.history) || !Number.isSafeInteger(b.hand) ||
+    b.hand<1 || b.hand>b.history.length+1 || b.history.length>b.hand*9+3)return false;
+  try {
+    const {nerve,pokerFace,items}=b.initial;
+    const replay=startBattle(b.seed,b.foe,nerve,pokerFace,items);
+    for(const action of b.history){
+      if(!actions(replay).includes(action))return false;
+      replay.history.push(action);
+      advance(replay,action);
+    }
+    if(!matches(b,replay))return false;
+    verified.set(b,replay);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function prompt(b:Battle,name:string,toCall:number){
+  const result=b.last;
+  if(!result){
+    if(!b.decision)return 'You need '+ante+' Nerve to ante. Drink a spritzer or concede.';
+    const note=b.falseCall?'Empty sleeve. You lost '+cfg.palm.falseCall+' Nerve. ':'';
+    if(!toCall)return note+name+' checks. Your move.';
+    return note+name+' raises. Call '+toCall+' Nerve to stay in.';
+  }
+  if(result.reason==='exhausted')return 'Too little Nerve for the '+ante+'-point ante.';
+  if(result.reason==='falseCall')return 'Empty sleeve. You lost '+result.damage+' Nerve.';
+  if(result.reason==='caught')return 'Caught in the act. Lefty forfeits the hand and loses '+result.damage+' Nerve.';
+  if(result.winner==='tie')return 'Split pot. You each take back '+b.stake+' Nerve.';
+  const won=result.winner==='player';
+  const verb=result.reason==='fold'?(won?name+' folds.':'You fold.'):(won?'You win the hand.':name+' wins the hand.');
+  const bonus=result.cancelled?' Lucky yuzu blocks '+result.bonus+'.':'';
+  return verb+' '+(won?name+' loses':'You lose')+' '+result.damage+' Nerve.'+bonus;
+}
+function holding(b:Battle){
+  if(!b.hole.length)return 'No cards dealt';
+  if(b.board.length)return highName(bestHigh([...b.hole,...b.board]));
+  const first=b.hole[0]!,second=b.hole[1]!;
+  if(first%13===second%13)return 'Pocket pair';
+  return Math.floor(first/13)===Math.floor(second/13)?'Suited cards':'High card';
+}
+
+/** No seed, opponent model or private deck data goes to the renderer.
+ * The optional helper samples a fresh unknown opponent from the guest's
+ * own point of view. Its stream cannot affect a future hand. */
+export function battleView(b:Battle,assist=false):BattleView {
+  const {foe,nerve,enemyNerve,pokerFace,hand,street,stake,enemyStake,cigar,yuzu,falseCall}=b;
+  const style=actor(foe),tell=b.decision?.tell??false;
+  const toCall=b.decision?Math.min(nerve,enemyStake)-stake:0;
+  const view:BattleView={
+    foe,nerve,enemyNerve,pokerFace,hand,street,stake,enemyStake,cigar,yuzu,falseCall,items:{...b.items},
+    actions:actions(b),hole:b.hole.map(cardGlyph),board:b.board.map(cardGlyph),
+    enemy:b.last?.reason==='showdown'?b.enemy.map(cardGlyph):[],
+    pot:stake+enemyStake,toCall,bluffChance:bluffChance(b),
+    tell,tellText:tell?cfg.gesture[foe]:'',move:b.decision?.move??'check',
+    prompt:prompt(b,style.displayName,toCall),handName:holding(b),foeName:style.displayName,
+    maxEnemyNerve:style.nerve!,exhausted:b.hole.length===0,
+  };
+  if(b.last)view.last={...b.last};
+  if(b.outcome)view.outcome=b.outcome;
+  if(assist&&b.decision)view.strength=estimate({hole:b.hole,board:b.board},streetRng(b).fork('helper'));
+  return view;
 }
