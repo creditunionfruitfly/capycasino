@@ -58,6 +58,12 @@ export function resortVapor(layout: SpringLayout, tier: keyof typeof tiers) {
   batch.frustumCulled=false;
   batch.renderOrder=2;
   const matrix=new Matrix4(), color=new Color(), point=new Vector3();
+  // A saved room can render a CCTV pass before the first floor update.
+  // Declare the shader's per-instance data up front, but draw no ribbons
+  // until the lens and the actual sources have been positioned.
+  batch.setColorAt(0,color);
+  batch.count=0;
+  batch.visible=false;
   const rings: {at: number; origin: Vector3; forward: Vector3}[]=[];
   const activeMouths=new Set<Object3D>(), drift=new Vector3();
   const stats={steam:0,ashtrays:0,cigars:0,rings:0};

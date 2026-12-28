@@ -123,7 +123,7 @@
     },
     {
       "id": "heat",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "debt",

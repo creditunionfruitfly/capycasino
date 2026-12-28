@@ -1,3 +1,10 @@
+import heat from '../../data/heat.json' with {type:'json'};
+import {director} from '../heat/director.ts';
+import {heatScene} from '../heat/scene.ts';
+import {bankWalk} from '../heat/banks.ts';
+import {reels} from '../heat/play.ts';
+import {heatReport} from '../heat/report.ts';
+import {attention} from '../heat/attention.ts';
 import {occupiedStations} from './occupied-stations.ts';
 import {npcPresentation} from './npc-presentation.ts';
 import {adapterFor,resolveProfile} from '../games/floor-catalog.ts';
@@ -88,13 +95,18 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   const seating=resortSeating([...tables,...cashiers],walker,floor.scene,player,canvas,camera,sit,game,
     materials.highlight,springs.length ? mixer.clipAction(soakClip()) : undefined);
   const byStation=new Map(tables.map(s=>[s.id,s]));
+  const desk=session.heat;
+  const stroll=desk && bankWalk(tables.filter(s=>{
+    const p=s.kind==='cabinet' && game.posted(s);
+    return p && reels(p);
+  }));
   const traffic=game.enabled?occupiedStations(tables,session,(id,_tick,pinned)=>{
     const location=byStation.get(id);
     const profile=pinned?resolveProfile(pinned):location&&game.posted(location);
     const adapter=profile&&game.open(profile)&&adapterFor(profile);
     return profile&&adapter?{profile,adapter}:undefined;
-  }):undefined;
-  const npcPieces=traffic?npcPresentation(scene,tier,tables):undefined;
+  },!!desk):undefined;
+  const npcPieces=traffic?npcPresentation(scene,tier,tables,!!desk):undefined;
   const fourColor=element<HTMLInputElement>('four-color-deck');
   const clockPreference = matchMedia('(prefers-reduced-motion:reduce)');
   const reduce = element<HTMLInputElement>('reduce-motion');
@@ -124,7 +136,8 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   });
   const photoDialog=element<HTMLDialogElement>('postcard'),photoButton=element('open-postcard');
   let contextLost=false;
-  function active() { return !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
+  function active() { return !security?.open && floorOpen(); }
+  function floorOpen() { return !report?.open && !contextLost && !cage.dialog.open && !photoDialog.open && !talk.dialog.open && !directory.open && arrival.hidden === true && !welcome.open && !guide.open && !labor.dialog.open && rotate.hidden === true; }
   function orientation() {
     rotate.hidden = !arrival.hidden || !portrait.matches;
     if (!rotate.hidden){talk.close();photo.close();}
@@ -143,6 +156,28 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     ray.setFromCamera(new Vector2(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2),camera);
     if (ray.ray.intersectPlane(floorPlane,hit)) return [hit.x,hit.z];
   },seating.pointer,seating.cancelApproach,()=>seating.approaching);
+  const surveillance=desk && heatScene(scene,renderer,camera,player,walker,staff,tier,
+    {...heat.scene,noticed:heat.thresholds.noticed},ranker);
+  const security=desk && director(session,desk,audio,reduce,{
+    freeze(){
+      input.reset();seating.clearPrompt();dirty=true;setPlaying(false);
+    },
+    stand:leaveSeat,
+    returnToFloor(){
+      walker.x=heat.scene.exitX;walker.z=heat.scene.exitZ;
+      walker.yaw=-Math.PI/2;walker.pitch=.18;walker.facing=Math.PI/2;
+      leaveSeat();findZone();
+    },
+    refresh(){
+      input.reset();dirty=true;game.flatStake();updateHud(session.current);setPlaying(active());
+      if(active())(seating.mounted?element('leave-seat'):canvas).focus({preventScroll:true});
+    },
+  });
+  const inform=desk && attention(session,audio);
+  const report:HTMLDialogElement|undefined=desk && heatReport(session,desk,()=>active()&&game.ready,()=>{
+    input.reset();seating.clearPrompt();dirty=true;setPlaying(active());
+    if(active())updateHud(session.current);
+  });
   const aim = new Vector3(), desired = new Vector3();
   const velocity = new Vector3();
   const cameraAt = new Vector3(), cameraFrom = new Vector3();
@@ -192,6 +227,9 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
   photoButton.onclick=openPhoto;
   canvas.addEventListener('webglcontextlost',()=>{
     contextLost=true; labor.environment(!rotate.hidden,true); photo.close(); input.reset(); setPlaying(false);
+    // No animation frame reaches the director while the context is lost.
+    // Revoke its input now, including any outstanding paid skip quote.
+    if(security?.open)security.frame(false,false);
   });
   canvas.addEventListener('webglcontextrestored',()=>{
     contextLost=false; labor.environment(!rotate.hidden,false); dirty=true; setPlaying(active());
@@ -334,7 +372,9 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     const blend = advance(time);
     const frameMs = time - previous; previous = time;
     if(labor.workshop){labor.workshop.paint();return;}
-    if (!active() && !dirty && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
+    const cue=security?.frame(floorOpen(),game.ready);
+    if(security?.open)setPlaying(security.running);
+    if (!active() && !security?.running && !dirty && !talk.dialog.open && !lighting.refining && !(photo.refining && lighting.stats)) return;
     if (cage.dialog.open) {
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if (!session.current.data.cashOut && w>=760 && w>h) camera.setViewOffset(w,h,w*.23,0,w,h);
@@ -353,14 +393,17 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
       }
     }
     if (active()) {
+      inform?.();
       updateHud(session.current);
       player.position.lerpVectors(playerFrom, candidate.set(walker.x,seating.playerY,walker.z),blend);
       player.rotation.y = facingFrom + (walker.facing-facingFrom) * blend;
       camera.position.lerpVectors(cameraFrom,cameraAt,blend); camera.quaternion.slerpQuaternions(angleFrom,angleAt,blend);
     }
+    surveillance?.frame(cue,session.current.data.ticks,reduce.checked);
     camera.updateMatrixWorld();
     staff?.update(session.current.data.seed,session.current.data.ticks,camera,reduce.checked,diagnostics,traffic?.poses(seating.stationId));
-    talk.update(staff?.poses??[],walker.x,walker.z,!seating.mounted&&!seating.approaching);
+    surveillance?.live();
+    talk.update(staff?.poses??[],walker.x,walker.z,!security?.open&&!seating.mounted&&!seating.approaching);
     showRooms?.(camera.position);
     shadow.update(player.position,player.rotation.y,staff?.poses);
     vapor?.update(camera,seconds,reduce.checked,staff?.cigarTips,staff?.smokeRings);
@@ -379,14 +422,26 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     if (diagnostics) {
       samples.push(frameMs); if (samples.length > 120) samples.shift();
       document.body.dataset.floorStats = JSON.stringify({tier,x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,
-        ...seating.info,ultra:lighting.stats,textures:renderer.info.memory.textures,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(shadow.mesh.count?1:0)+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+shadow.mesh.count*2+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        ...seating.info,heatScene:surveillance?.stats,ultra:lighting.stats,textures:renderer.info.memory.textures,pieces:stage.readback(),vapor:vapor?.stats,cameraQuaternion:camera.quaternion.toArray(),gpu,playerDraws,floorDraws,floorTriangles,characterDraws:playerDraws+(shadow.mesh.count?1:0)+(staff?.stats.characterDraws??0),characterTriangles:playerTriangles+shadow.mesh.count*2+(staff?.stats.characterTriangles??0),camera:camera.position.toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
         frameMs, meanFrameMs:samples.reduce((a,b)=>a+b,0)/samples.length });
     }
+    surveillance?.restore();
   });
   return (dt: number) => {
     if(labor.workshop){
       labor.workshop.step();
       game.step(session.current.data.ticks);
+      return;
+    }
+    if(security?.open){
+      if(security.running && floorOpen()){
+        // Keep the floor on the monitors alive and settle reserved tickets.
+        // No input, movement, new wagers or normal seat bonuses in custody.
+        seconds+=dt;
+        game.step(session.current.data.ticks);
+        void traffic?.step(seating.stationId).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});
+        stage.step(session.current.data.ticks,reduce.checked);
+      }
       return;
     }
     if (!active()) return;
@@ -396,7 +451,24 @@ export async function mountResort(canvas: HTMLCanvasElement, tier: keyof typeof 
     seconds += dt; seating.step(dt,reduce.checked); syncPlayer();
     if (!cage.dialog.open) {
       game.step(session.current.data.ticks);
-      void traffic?.step(seating.stationId).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});
+      const ticks=session.current.data.ticks;
+      if(desk){
+        if(desk.seat)desk.seat.dealer=staff?.poses.find(actor=>actor.station===desk.seat!.station)?.actor;
+        if(ticks%3===0){
+          if(seating.mounted)stroll?.();
+          else {
+            desk.move(walker.x,walker.z);
+            const pass=stroll?.(walker.x,walker.z);
+            if(pass)void desk.pass(pass);
+          }
+        }
+        if(ticks%30===0)void desk.quiet();
+      }
+      void traffic?.step(seating.stationId).then(event=>{
+        if(!desk||!event||seating.mounted||!active())return;
+        const site=byStation.get(event.station);
+        if(site?.kind==='table')desk.witness(site,event,walker.x,walker.z);
+      }).catch(error=>{if(diagnostics)document.body.dataset.npcError=String(error);});
     }
     npcPieces?.update(session.current.data.wagers,session.current.data.ticks,camera,seating.stationId,reduce.checked,fourColor.checked);
     signs?.(walker.x,walker.z,session.current.data.ticks,seating.stationId,npcPieces?.stationId);

@@ -1,5 +1,5 @@
-import cast from '../../audio/dialogue.json' with { type: 'json' };
-import { isVoiceSpeaker, renderVoiceLine, voiceLineTiming } from './dialogue.ts';
+import { isVoiceSpeaker, renderVoiceLine, voiceLineTiming, voiceProfiles } from './dialogue.ts';
+import { heatCaptions, heatClip, isHeatSound, type HeatSound } from './heat-foley.ts';
 import cues from '../../audio/cues.json' with { type: 'json' };
 import flags from '../../data/flags.json' with { type: 'json' };
 import { isLaborSound, laborCaption, laborClip, type LaborSound } from './labor-foley.ts';
@@ -34,8 +34,9 @@ export function mountListen(params = new URLSearchParams(location.search)): void
     document.body.append(panel);
     return;
   }
-  if (isStationContact(requested) || isLaborSound(requested)) {
-    title.textContent = isLaborSound(requested) ? 'Labor sound audition' : 'Station sound audition';
+  if (isStationContact(requested) || isLaborSound(requested) || isHeatSound(requested)) {
+    title.textContent = isHeatSound(requested) ? 'Staff sound audition'
+      : isLaborSound(requested) ? 'Labor sound audition' : 'Station sound audition';
     panel.setAttribute('aria-label', title.textContent);
     auditionContact(panel, requested);
     document.body.append(panel);
@@ -72,7 +73,7 @@ export function mountListen(params = new URLSearchParams(location.search)): void
   document.body.append(panel);
 }
 
-function auditionContact(panel: HTMLElement, name: StationContact | LaborSound) {
+function auditionContact(panel: HTMLElement, name: StationContact | LaborSound | HeatSound) {
   const button = document.createElement('button');
   const status = document.createElement('p');
   button.textContent = 'Play ' + name.replaceAll('-', ' ');
@@ -91,14 +92,14 @@ function auditionContact(panel: HTMLElement, name: StationContact | LaborSound) 
     try {
       ctx ??= new AudioContext();
       await ctx.resume();
-      const { path, offset, duration } = isLaborSound(name) ? laborClip(name) : contactClip(name);
-      buffer ??= await ctx.decodeAudioData(await audioBytes(path, life.signal));
+      const clip = isHeatSound(name) ? undefined : isLaborSound(name) ? laborClip(name) : contactClip(name);
+      buffer ??= isHeatSound(name) ? heatClip(ctx, name) : await ctx.decodeAudioData(await audioBytes(clip!.path, life.signal));
       const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(ctx.destination);
       source.onended = () => { source.disconnect(); button.disabled = false; };
-      source.start(0, offset, duration);
-      status.textContent = isLaborSound(name) ? laborCaption(name) : contactCaption(name);
+      source.start(0, clip?.offset ?? 0, clip?.duration);
+      status.textContent = isHeatSound(name) ? heatCaptions[name] : isLaborSound(name) ? laborCaption(name) : contactCaption(name);
     } catch {
       status.textContent = 'Sound unavailable.';
       button.disabled = false;
@@ -106,15 +107,15 @@ function auditionContact(panel: HTMLElement, name: StationContact | LaborSound) 
   };
 }
 
-function auditionVoice(panel: HTMLElement, initial: keyof typeof cast.speakers) {
+function auditionVoice(panel: HTMLElement, initial: keyof typeof voiceProfiles) {
   const speaker = document.createElement('select'), line = document.createElement('input');
   const play = document.createElement('button'), stop = document.createElement('button'), status = document.createElement('p');
   speaker.setAttribute('aria-label', 'Speaker');
-  for (const [id, voice] of Object.entries(cast.speakers)) speaker.add(new Option(voice.name, id));
+  for (const [id, voice] of Object.entries(voiceProfiles)) speaker.add(new Option(voice.name, id));
   speaker.value = initial;
   line.setAttribute('aria-label', 'Line to audition');
   line.maxLength = 240;
-  line.value = 'One moment, please. Have you seen the floor tonight?';
+  line.value = initial === 'dealer' ? 'Checks play.' : 'One moment, please. Have you seen the floor tonight?';
   play.textContent = 'Play voice';
   stop.textContent = 'Stop';
   status.setAttribute('role', 'status');
@@ -141,11 +142,12 @@ function auditionVoice(panel: HTMLElement, initial: keyof typeof cast.speakers) 
     silence();
     const id = speaker.value, seq = request;
     if (!isVoiceSpeaker(id) || !line.value.trim()) return;
-    const voice = cast.speakers[id], timing = voiceLineTiming(id, line.value);
+    const voice = voiceProfiles[id], timing = voiceLineTiming(id, line.value);
     try {
       ctx ??= new AudioContext();
       await ctx.resume();
-      const sheet = buffers.get(id) ?? await ctx.decodeAudioData(await audioBytes(voice.path, life.signal));
+      const sheet = buffers.get(id) ?? ('generate' in voice ? voice.generate(ctx)
+        : await ctx.decodeAudioData(await audioBytes(voice.path, life.signal)));
       buffers.set(id, sheet);
       if (seq !== request) return;
       source = ctx.createBufferSource();

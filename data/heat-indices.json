@@ -1,0 +1,42 @@
+{
+  "insurance": {"minimum": 3, "stakeDivisor": 2, "gross": 3},
+  "spanishMissingTensPerDeck": 4,
+  "turnedBack": {"profiles": ["salon-baccarat", "salon-prive"], "highFrom": 6},
+  "departures": {
+    "blackjack": [
+      {"hard": 16, "dealer": 10, "action": "Stand", "above": 0},
+      {"hard": 15, "dealer": 10, "action": "Stand", "minimum": 4},
+      {"hard": 16, "dealer": 9, "action": "Stand", "minimum": 5},
+      {"hard": 12, "dealer": 3, "action": "Stand", "minimum": 2},
+      {"hard": 12, "dealer": 2, "action": "Stand", "minimum": 3},
+      {"hard": 10, "dealer": 10, "action": "Double", "minimum": 4},
+      {"hard": 10, "dealer": 1, "action": "Double", "minimum": 4},
+      {"hard": 11, "dealer": 1, "action": "Double", "minimum": 1, "minDecks": 6},
+      {"hard": 9, "dealer": 2, "action": "Double", "minimum": 1, "minDecks": 6},
+      {"hard": 9, "dealer": 7, "action": "Double", "minimum": 3},
+      {"hard": 13, "dealer": 2, "action": "Hit", "below": -1},
+      {"hard": 12, "dealer": 4, "action": "Hit", "below": 0},
+      {"hard": 12, "dealer": 5, "action": "Hit", "below": -2},
+      {"hard": 12, "dealer": 6, "action": "Hit", "below": -1},
+      {"hard": 13, "dealer": 3, "action": "Hit", "below": -2},
+      {"hard": 20, "dealer": 5, "action": "Split", "minimum": 5},
+      {"hard": 20, "dealer": 6, "action": "Split", "minimum": 4},
+      {"hard": 14, "dealer": 10, "action": "Surrender", "minimum": 3},
+      {"hard": 15, "dealer": 9, "action": "Surrender", "minimum": 2},
+      {"hard": 15, "dealer": 1, "action": "Surrender", "minimum": 1},
+      {"hard": 15, "dealer": 10, "action": "Hit", "below": 0, "lateSurrender": true}
+    ],
+    "spanish-21": [
+      {"hard": 16, "dealer": 10, "action": "Stand", "above": 0},
+      {"hard": 12, "dealer": 2, "action": "Stand", "minimum": 3},
+      {"hard": 12, "dealer": 3, "action": "Stand", "minimum": 2},
+      {"hard": 10, "dealer": 10, "action": "Double", "minimum": 4}
+    ],
+    "free-bet-blackjack": [
+      {"hard": 16, "dealer": 10, "action": "Stand", "minimum": 4},
+      {"hard": 12, "dealer": 2, "action": "Stand", "minimum": 5},
+      {"hard": 12, "dealer": 3, "action": "Stand", "minimum": 4},
+      {"hard": 20, "dealer": 6, "action": "Split", "minimum": 6}
+    ]
+  }
+}

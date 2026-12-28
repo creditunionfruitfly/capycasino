@@ -1,4 +1,6 @@
 import features from '../data/flags.json' with { type: 'json' };
+import { heatDesk, initialHeat } from './heat/desk.ts';
+import { watchedWager } from './heat/play.ts';
 import { PlayerRun, freshRun } from './core/player-run.ts';
 import { PlayClock } from './core/clock.ts';
 import { createResortAudio } from './audio/resort-audio.ts';
@@ -38,6 +40,9 @@ function runSeed(): string {
 async function startEngine() {
   const saves = new SaveStore(buildInfo.channel, await storage);
   const loaded = await saves.load(runSeed());
+  const watching = !lightTest && (flags.includes('heat') || features.flags.some(f => f.id === 'heat' && f.enabled));
+  const startHeat = flags.includes('heat') ? query.get('heat') : null;
+  if (watching) initialHeat(loaded.data, loaded.status === 'new' ? startHeat : null);
   let run = new PlayerRun(loaded.data);
   let clock = new PlayClock(run.data.ticks);
   let savedTicks = clock.ticks;
@@ -79,6 +84,17 @@ async function startEngine() {
     }
     return stored;
   }
+  // Reuse the wager/payroll lock. Only the accepted copy reaches the live
+  // run, so a failed tip or paid skip cannot debit the player's balance.
+  const heat = watching ? heatDesk(() => run.data, change => {
+    const expected = run;
+    return guestCommit(async () => {
+      if (expected !== run || !run.data.name) return false;
+      const staged = run.stageObservation(change);
+      if (!staged || !await write(staged.candidate)) return false;
+      return staged.apply();
+    });
+  }) : undefined;
   function persist(): void {
     if (committing || run.data.cashOut || (!lightTest && !run.data.name) || savedTicks === clock.ticks) return;
     savedTicks = clock.ticks;
@@ -110,6 +126,7 @@ async function startEngine() {
       const stored = await write(candidate);
       // An unsaved first visit can explore. Closing or replacing a saved run must be durable.
       if (!stored && (recorded || candidate.data.cashOut || saves.notice.startsWith('Another tab'))) return false;
+      heat?.reset();
       run = candidate; clock = new PlayClock(run.data.ticks); savedTicks = clock.ticks;
       body.dataset.simulationSeed = String(createRng(run.data.seed).seed);
       body.dataset.playTicks = String(clock.ticks);
@@ -120,7 +137,12 @@ async function startEngine() {
   }
   return {
     get current() { return run; },
-    fresh: () => new PlayerRun(freshRun(runSeed(), run.data)),
+    heat,
+    fresh: () => {
+      const fresh = freshRun(runSeed(), run.data);
+      if (watching) initialHeat(fresh, startHeat);
+      return new PlayerRun(fresh);
+    },
     commit,
     beginLabor: laborPayroll(() => run, guestCommit, write),
     async cashOut(quotedBalanceCents: number) {
@@ -134,7 +156,7 @@ async function startEngine() {
       if(committing || guestsWaiting || !run.data.name || run.ended || !npcTurnDue(run.data.wagers,run.data.ticks))return;
       const release=beginCommit();
       try {
-        const next=npcRound(run.data.seed,run.data.wagers,run.data.ticks,playerStation,resolve);
+        const next=npcRound(run.data.seed,run.data.wagers,run.data.ticks,playerStation,resolve,watching);
         if(!next)return;
         const candidate=new PlayerRun({...run.data,wagers:next.wagers});
         if(!await write(candidate))return;
@@ -143,9 +165,20 @@ async function startEngine() {
       } finally {release();}
     },
     async wager(command: WagerCommand, profile: TableProfile, adapter: GameAdapter, resolveNpc:NpcResolver=()=>({profile,adapter})) {
-      const expectedRun=run;
+      const expectedRun=run,seat=heat?.seat;
       return guestCommit(async () => {
         if(expectedRun!==run || !run.data.name || run.ended || command.station.startsWith('npc-'))throw Error('This guest wager is unavailable.');
+        if(heat){
+          let receipt:ReturnType<typeof visibleRound>|undefined;
+          const staged=run.stageObservation(next=>{
+            receipt=visibleRound(watchedWager(next,command,profile,adapter,resolveNpc,seat));
+            return true;
+          });
+          if(!staged || !receipt || !await write(staged.candidate) || !staged.apply())
+            throw Error(saves.notice || 'Could not save this wager. Try again.');
+          if(!command.action && seat?.station===command.station && seat.profile.id===command.profileId)heat.accepted(seat);
+          return receipt;
+        }
         const wagers=command.action?run.data.wagers:finishNpcShoe(run.data.seed,run.data.wagers,command.station,run.data.ticks,resolveNpc);
         const result = wagerTransition(run.data.seed,run.data.balanceCents,wagers,command,profile,adapter,run.data.ticks);
         const candidate = new PlayerRun({...run.data,balanceCents:result.balanceCents,wagers:result.wagers});

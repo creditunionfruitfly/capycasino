@@ -1,4 +1,5 @@
 import cfg from '../../data/floor-sessions.json' with {type:'json'};
+import {cabinetRest,cabinetStake,npcSeats,satAtCabinet} from '../heat/banks.ts';
 import {wagerTransition,type StationLedger} from './station-ledger.ts';
 import type {GameAdapter,JsonObject,StationRound,StationState,TableProfile} from './station-types.ts';
 
@@ -24,18 +25,23 @@ export function finishNpcShoe(seed:string,wagers:StationLedger,station:string,ti
   if(!physical || same)next[station]={...physical,sequence:physical?.sequence??0,memory:result.wagers[id]!.memory};
   return next;
 }
-export function npcRound(seed:string,wagers:StationLedger,ticks:number,playerStation:string|undefined,resolve:NpcResolver):{wagers:StationLedger;event?:{station:string;seat:number;round:StationRound;tick:number}}|undefined {
+export function npcRound(seed:string,wagers:StationLedger,ticks:number,playerStation:string|undefined,resolve:NpcResolver,watching=false):{wagers:StationLedger;event?:{station:string;seat:number;round:StationRound;tick:number}}|undefined {
   if(!npcTurnDue(wagers,ticks))return;
   const meta={...wagers[scheduleKey]?.memory};
   // An older save starts traffic at its current play tick. Only actual queued turns are replayed.
   const tick=Number(meta.nextTick??(ticks-ticks%cfg.npcTurnTicks));
-  const turn=Number(meta.turn??0),seat=cfg.npcSeats[turn%cfg.npcSeats.length]!;
+  const seats=npcSeats(watching),turn=Number(meta.turn??0),seat=seats[turn%seats.length]!;
   const id='npc-'+seat.station,old=wagers[id],guest=wagers[seat.station];
   const pending=old?.round?.grossCents===undefined?old?.round:undefined;
   meta.nextTick=tick+cfg.npcTurnTicks;meta.turn=turn+1;
   const pass={...wagers,[scheduleKey]:{sequence:0,memory:meta}};
   const actor=resolve(seat.station,tick,pending?.profileId);
-  if(!actor || playerStation===seat.station || (guest?.round && guest.round.grossCents===undefined))return {wagers:pass};
+  const occupied=playerStation===seat.station;
+  if(!actor || (guest?.round && guest.round.grossCents===undefined))return {wagers:pass};
+  if(watching && !pending && seat.station.startsWith('bank-') && cabinetRest(meta,seat.station,tick,occupied))return {wagers:pass};
+  // A seated guest may have to wait for the old hand to clear before the
+  // pit admits a fresh shoe. Never open a new NPC hand across their seat.
+  if(occupied && !(watching && pending))return {wagers:pass};
   const {profile,adapter}=actor;
   if(pending && old?.memory.shoeKey===pending.profileId && pending.actions.includes('Stand')){
     const next=finishNpcShoe(seed,pass,seat.station,tick,resolve);
@@ -50,7 +56,7 @@ export function npcRound(seed:string,wagers:StationLedger,ticks:number,playerSta
   // NPC's separate bankroll/command ID are independent. Use the same floor meters in either case.
   const working={...wagers,[id]:{...old,sequence:old?.sequence??0,memory:{...guest?.memory}}};
   const cmd={station:id,profileId:profile.id!,sequence:old?.sequence??0,step:round?.step??0,
-    bet:pending?.bet??profile.bets[0]!,stakeCents:pending?.stakeCents??profile.minCents,action:action||undefined};
+    bet:pending?.bet??profile.bets[0]!,stakeCents:pending?.stakeCents??(watching?cabinetStake(profile,budget):profile.minCents),action:action||undefined};
   const withClock=(s:StationState)=>Object.assign(s,{tick,runSeed:seed,selection:[]});
   const timed:GameAdapter={
     start:(p,b,c,r,s)=>adapter.start(p,b,c,r,withClock(s)),
@@ -58,6 +64,7 @@ export function npcRound(seed:string,wagers:StationLedger,ticks:number,playerSta
   };
   const next=wagerTransition(seed,budget,working,cmd,profile,timed);
   meta[id]=next.balanceCents;
+  if(watching)satAtCabinet(meta,seat.station,next.round.profileId,tick);
   const cabinet={...guest,sequence:guest?.sequence??0,memory:next.wagers[id]!.memory};
   return {wagers:{...next.wagers,[seat.station]:cabinet,[scheduleKey]:{sequence:0,memory:meta}},
     event:{station:seat.station,seat:seat.seat,round:next.round,tick}};

@@ -273,7 +273,23 @@ Free Bet Blackjack, EZ Baccarat, full-pay Deuces Wild and 8/5 Bonus Poker had no
 
 ## Heat spec
 
-Heat measures how much the house suspects you of advantage play. It runs from 0 to 100, and every rule and number lives in `data/heat.json`. It can never change a game's odds.
+Heat measures how much the house suspects you of advantage play. It runs from 0 to 100. The [pit rules](data/heat.json) and [count indices](data/heat-indices.json) set its thresholds. It can never change a game's odds.
+
+**Checking Heat in play.** Select the eye next to your name. It shows your score, the last six reports and the rules for the current seat. The eye opens as attention rises. On the floor it gives a general guide. At a game it offers actions such as **Tip dealer**, **Inspect meters** or **Turn a card** when available. A tip costs 1 CB$ and lowers Heat by 2, at most once every five minutes of play.
+
+| Where you play | What the pit can see |
+| --- | --- |
+| House games and ticket counters | A settled receipt returning at least 20× the total amount committed, including additions and side bets, gets one independent 2% luck roll. A hit adds 25. Tickets count at settlement even if you have walked away. Reloading cannot roll again. |
+| Blackjack, Yuzu 21, Free Soak, baccarat and Capy War | Public faces in a physical shoe count once across hands, splits, nearby guests and linked screens. The pit compares the last 40 opening stakes with the true count using Spearman rank correlation and average ranks for ties. It can see when you watch a hot shoe or leave a cold one. |
+| Blackjack and its variants | The pit compares your actual choice with [the indices](data/heat-indices.json) for that variant. The dealer offers insurance before peeking under an ace. |
+| Tri-Paw, Hot Spring Hold’em, closed Pai Gow, both stud games and blackjack variants | A careless dealer can expose a reserved card. **Read flash** shows that card. The following play draws Heat. In stud, it is the first shared card. A face-up hand offers no hidden card to read. |
+| Salon Midi Baccarat and Salon Privé | The leaf on a turned back marks the first Player card as 0–5 or 6–9 baccarat points. Each request counts. It never replaces the card. |
+| Slot banks and progressives | The host tracks walks past the same bank, explicit meter checks and quick entries after an actual NPC departure. Inspecting the stud progressive also counts. |
+| Poker room | Pots and tournament awards are exempt. A house ticket can still draw attention. Complimentary tea resumes below 50. |
+
+At 25 the dealer calls “Checks play” if you at least double your stake at the same table. Short shoes keep enough cards to finish every split. At 50, joining or raising requires a fresh shoe. An already reserved shared draw finishes first. At 75, agree to the stated stake or leave. You can finish a hand already on the felt. At 100, the game saves the order with the triggering event. In the room choose **Pause** or wait out the sentence. The optional skip shows the price and resulting balance before you confirm. Both exits return you to the west hall.
+
+For a fresh playtest use `?flags=heat&heat=75` or `?flags=heat&heat=100`. These starting scores apply only to new runs. Loading an existing guest preserves the saved Heat, history and any time out.
 
 **Signals**
 
@@ -309,19 +325,39 @@ You can count however you like, in your head or on paper. The detector only sees
 ```json
 {
   "thresholds": { "noticed": 25, "watched": 50, "backedOff": 75, "surround": 100 },
-  "cooling": { "perMinute": 1, "onsenMultiplier": 3, "tip": 2, "tipEveryMinutes": 5, "plainGameMinutes": 5, "plainGame": 3 },
+  "cooling": { "perMinute": 1, "onsenMultiplier": 3, "tip": 2, "tipCost": 1, "tipEveryMinutes": 5, "plainGameMinutes": 5, "plainGame": 3 },
   "signals": {
     "betTracksCount": { "window": 40, "minCorrelation": 0.4, "minSpread": 4, "heat": 3 },
     "indexPlay": { "heat": 4 },
-    "wonging": { "watchRounds": 2, "radiusM": 2, "sitAtTrueCount": 2, "leaveAtTrueCount": -1, "heat": 8 },
+    "wonging": { "watchRounds": 2, "radiusM": 2, "sitAtTrueCount": 2, "leaveAtTrueCount": -1, "leaveRounds": 2, "heat": 8 },
     "tableHopping": { "tables": 3, "minutes": 10, "heat": 5 },
-    "slotScouting": { "passes": 3, "minutes": 10, "heatPerPass": 4 },
+    "slotScouting": { "passes": 3, "minutes": 10, "heatPerPass": 4, "passM": 2.5, "aisleM": 1.6 },
     "swoop": { "ceilingWithin": 0.05, "persistenceFull": 0.8, "secondsAfterLeave": 60, "heat": 15 },
     "edgeSortRequest": { "heat": 10 },
     "holeCard": { "flashChance": 0.05, "heat": 10 },
     "luck": { "minMultiple": 20, "chance": 0.02, "heat": 25 }
   },
-  "countermeasures": { "noticedPenetration": 0.65, "basePenetration": 0.75 },
+  "countermeasures": { "checksRaise": 2, "noticedPenetration": 0.65, "basePenetration": 0.75 },
+  "plainGames": [
+    "video-slots-and-steppers", "video-poker", "keno", "big-six", "sic-bo",
+    "roulette-single-zero", "roulette-double-zero", "roulette-la-partage",
+    "craps", "crapless-craps", "sportsbook-and-racebook", "face-up-pai-gow-poker"
+  ],
+  "blackjackGames": ["blackjack", "spanish-21", "free-bet-blackjack"],
+  "reelGames": ["video-slots-and-steppers", "must-hit-by-progressive", "persistence-slot"],
+  "carelessDealers": ["clover", "staff-03", "staff-16", "truffle", "staff-07", "staff-08", "staff-09", "staff-11"],
+  "traffic": {
+    "watchSeats": [
+      {"station":"table--4.5_2.4","seat":1},{"station":"table--7.15_-18.4","seat":1},
+      {"station":"table--12_-15.25","seat":1},{"station":"table-13.97_6.5","seat":1}
+    ],
+    "machineSessionSeconds": 120, "vacancySeconds": 75
+  },
+  "scene": {
+    "ringMetres": 1.2, "minGuards": 2, "maxGuards": 4,
+    "surroundTicks": 150, "escortTicks": 150, "releaseTicks": 72,
+    "exitX": -9.5, "exitZ": 17.28
+  },
   "timeOut": { "firstMinutes": 5, "stepMinutes": 5, "skipCost": 1000, "heatAfter": 25 }
 }
 ```

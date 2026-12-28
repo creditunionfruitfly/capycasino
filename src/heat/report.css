@@ -1,0 +1,69 @@
+/* Match the shallow nameplate. The whole eye and its number are a target. */
+.player-card .heat-line:has(#heat-open:not([hidden])) {
+  position:relative; width:max-content; padding-right:16px; text-decoration:underline;
+  text-decoration-color:#eabe7775; text-underline-offset:3px;
+}
+#heat-open {
+  position:absolute; width:100%; top:50%; left:0; transform:translateY(-50%); display:flex; align-items:center; justify-content:flex-end;
+  pointer-events:auto; color:#eac77f; background:none; border:none; padding:0; margin:0;
+  font:700 20px Georgia,serif; border-radius:6px; min-height:44px; z-index:1;
+}
+#heat-open:hover,#heat-open:focus-visible { background:#dfac5726; outline:1px solid #ecc380 }
+#heat-report {
+  --trim:#deb56f; color:#fff0d0; width:min(694px,94vw); max-height:90dvh; margin:auto; padding:0;
+  background:linear-gradient(118deg,#123932,#09251f 80%); border:1px solid var(--trim);
+  border-radius:16px; box-shadow:inset 0 0 0 4px #0b2823,inset 0 0 0 5px #d3a66170,0 22px 63px #080709aa;
+  font-size:15px; line-height:1.36; overflow:auto; overscroll-behavior:contain; font-variant-numeric:tabular-nums;
+}
+#heat-report::backdrop { background:#080d14ab }
+#heat-report header { display:flex; justify-content:space-between; align-items:center; gap:10px;
+  padding:16px 22px 12px; border-bottom:1px solid #deb56f69; position:sticky; top:0; background:#102e28; z-index:2 }
+#heat-report h2,#heat-report h3,#heat-report p { margin:0 }
+#heat-report h2 { font:normal 30px Georgia,serif }
+#heat-report h2 b { color:#ffda90; font-weight:normal; padding-left:6px }
+#heat-report small { color:var(--trim); letter-spacing:.19em; font-size:11px; font-weight:bold; text-transform:uppercase }
+#heat-report .report-body { display:grid; grid-template-columns:1fr 1fr; padding:17px 22px 22px; gap:24px }
+#heat-report h3 { font:normal 21px Georgia,serif; color:#f6d9a4; margin-bottom:10px }
+#heat-report .report-body section+section { padding-left:22px; border-left:1px solid #deb56f59 }
+#heat-report li { display:flex; padding:8px 0; border-top:1px solid #deb56f42; font-size:14px; gap:10px }
+#heat-report li b { min-width:3ch; color:#ffdb8b }
+#heat-report li[aria-current] { color:#ffda90; font-weight:bold }
+#heat-report li[aria-current] b { text-decoration:underline; text-underline-offset:4px }
+#heat-report ol { list-style:none; padding:0; margin:0; color:#e6decc }
+#heat-report button { font:600 15px system-ui; min-height:44px; border:1px solid var(--trim);
+  color:#fff1ce; background:#19443a; border-radius:8px; padding:7px 18px }
+#heat-report button:disabled { opacity:.64 }
+#heat-report button:not(:disabled):hover { background:#275849 }
+#heat-report button:focus-visible,#heat-report summary:focus-visible { outline:3px solid #ffcf79; outline-offset:2px }
+#heat-report #heat-close { background:#edc887; color:#0e2c27 }
+#heat-report #heat-service { display:grid; gap:7px }
+#heat-report details { margin-top:8px }
+#heat-report summary { padding:8px 0; cursor:pointer; color:#f6cf8b }
+#heat-report p { font-size:14px; color:#eadfcf }
+#heat-answer { display:block; margin:10px 0 16px; white-space:pre-line }
+#heat-back { width:59px; height:83px; box-sizing:border-box; border:3px solid #fff0ca; border-radius:5px;
+  margin:5px 0 16px; background:repeating-linear-gradient(45deg,#c492543a 0 2px,transparent 2px 6px),
+    repeating-linear-gradient(-45deg,#c492543a 0 2px,#602737 2px 6px);
+  box-shadow:inset 0 0 0 2px #722935,inset 0 0 0 3px #e8c280; position:relative }
+#heat-back::before { content:""; width:13px; height:13px; background:#f6cf8a; position:absolute; left:20px; top:9px;
+  border-radius:0 9px 2px 9px; transform:rotate(45deg); box-shadow:10px 10px 0 -4px #eeb56d }
+#heat-back[data-high=false] { transform:rotate(180deg) }
+@media(max-width:555px){
+  #heat-report .report-body { grid-template-columns:1fr; gap:10px }
+  #heat-report .report-body section+section { padding-left:0; border:0 }
+}
+@media(max-height:505px){
+  #heat-report header { padding:8px 18px }
+  #heat-report h2 { font-size:23px }
+  #heat-report .report-body { gap:12px; padding:12px 18px 18px }
+  #heat-report .report-body section+section { padding-left:12px }
+  #heat-report li { padding-block:5px; font-size:13px }
+}
+#heat-call {
+  position:fixed; top:max(16px,env(safe-area-inset-top)); right:max(140px,env(safe-area-inset-right));
+  max-width:min(335px,34vw); pointer-events:none; color:#ffdf9f; font-size:14px; line-height:1.3;
+  background:#202320f5; border:1px solid #c99b5a; padding:10px 14px; border-radius:6px;
+}
+@media(max-width:980px){
+  #heat-call { top:max(62px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); font-size:12px; padding:7px 10px }
+}
