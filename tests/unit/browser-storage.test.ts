@@ -40,6 +40,7 @@ it('requires cross-tab coordination before replacing either side of a wagered lo
   await port.setItem('run',old);
   await expect(port.replaceItem!('run',old,next)).rejects.toThrow('Web Locks');
   await expect(port.replaceItem!('run', old, JSON.stringify({ ...freshRun('seed'), bestScoreCents: 0 }))).rejects.toThrow('Web Locks');
+  await expect(port.replaceItem!('run',old,JSON.stringify({...freshRun('seed'),ledger:{entries:[{kind:'spot'}]}}))).rejects.toThrow('Web Locks');
   expect(await port.getItem('run')).toBe(old);
   vi.stubGlobal('navigator',{locks:{request:(_key:string,fn:()=>unknown)=>Promise.resolve(fn())}});
   expect(await port.replaceItem!('run',old,next)).toBe(true);

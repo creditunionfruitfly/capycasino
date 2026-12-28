@@ -56,7 +56,7 @@ export function bindCage(session: RunSession, go: (station: string, profile: str
   function show(desk = 'Resort edition') {
     closing?.abort();
     const { cashOut, name, seed, ticks, balanceCents, bestScoreCents, runNumber, wagers } = session.current.data;
-    const totals = cashOut ?? cashOutTotals(balanceCents);
+    const totals = cashOut ?? cashOutTotals(balanceCents, session.current.data.ledger?.owed);
     const pending = pendingWagers(wagers);
     dialog.classList.toggle('gazette', !!cashOut);
     dialog.setAttribute('aria-describedby', pending.length ? 'cashier-note' : 'cashier-note cashier-account');
