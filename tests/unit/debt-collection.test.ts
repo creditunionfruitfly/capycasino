@@ -43,6 +43,8 @@ it('waits at the chair through the last decision and protects pending wagers aga
   expect(mayContinue(g,command)).toBe(false);
   expect(mayContinue(g,{...command,action:'Stand'})).toBe(true);
   expect(mayContinue(g,{...command,action:'Roll',spots:[{bet:'Field',stakeCents:100}]})).toBe(false);
+  for(const action of ['Add Come and roll','Add Place 6 and roll','Odds 2 and roll'])
+    expect(mayContinue(g,{...command,action})).toBe(false);
   expect(mayContinue(g,{...command,action:'Roll'})).toBe(true);
   r.actions=['Next hand','Cash out'];
   expect(meeting(g,0,0,'green')?.wait).toBe(false);
