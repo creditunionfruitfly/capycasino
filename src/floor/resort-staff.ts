@@ -23,7 +23,7 @@ interface Manifest {
 // A shot may direct an existing resident. The schedule still advances and
 // remains the sole source of identity, wardrobe, shifts and station posts.
 export interface CastMark extends Pick<CastPose,'position'|'action'|'time'|'yaw'> {
-  height?:number; gaze?:Vector3; grip?:{point:Vector3;hand:'l'|'r'}; layer?:number;
+  height?:number; gaze?:Vector3; grip?:{point:Vector3;hand:'l'|'r'}; layer?:number; weight?:number;
 }
 export interface CastDirection {
   marks:Map<string,CastMark>;
@@ -119,6 +119,7 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
   let activeGameStation:string|undefined,direction:CastDirection|undefined;
   const state={poses:[] as CastPose[],setGameStation(id?:string){activeGameStation=id==='craps-rail'?'craps-stick':id;},present,stats,lightAt,cigarTips:tips,smokeRings:rings,
     direct(next?:CastDirection){direction=next;},
+    get direction(){return direction;},
     playerClip(action:string){return motionFor('player',action);},
     onContact(listener:(e:GripEvent)=>void){listeners.add(listener);return ()=>listeners.delete(listener);},
     update(runSeed:string,ticks:number,camera:PerspectiveCamera,reduced:boolean,diagnostics:boolean,guests:CastPose[] = []) {
@@ -176,11 +177,13 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
             if(near.has(p.actor) && near.get(p.actor)!.file!==file) release(p.actor);
             if(!near.has(p.actor)) near.set(p.actor,rig(file));
             const direction=shot?.marks.get(p.actor);
-            const r=near.get(p.actor)!, clip=direction?.grip?escort:motionFor(role,p.action);
+            const r=near.get(p.actor)!, clip=role==='guard'&&direction?.grip?escort:motionFor(role,p.action);
             const layer=direction?.layer??0;
             if(r.root.layers.mask!==(1<<layer))r.root.traverse(o=>o.layers.set(layer));
             keep.add(p.actor); stats.near++;
             r.root.position.set(p.position[0],p.height,p.position[1]);r.root.rotation.y=p.yaw;r.root.scale.setScalar(scale);
+            // Undo the last look or hand contact before binding the next clip.
+            r.pose.reset();
             if(r.action?.getClip()!==clip){r.action?.stop();r.action=r.mixer.clipAction(clip).play();}
             const seatedAtWork=role==='whale' || (role==='big-cheese' && p.action!=='swagger') ||
               (role==='timeout-guard' && p.action!=='door-point') || (p.actor==='rehearsal-guest' || p.actor.startsWith('gambler-')) && p.appearance==='regulars';
@@ -189,7 +192,7 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
             const time=p.time%clip.duration, explicit=p.actor===selected || (!!p.station && cues.has(p.station));
             const meta=manifest.clips[role+'/'+p.action], marks=meta?.events??[];
             const clock=reduced && !explicit && !direction && !meta?.authoredSpeed && marks.length===0 ? time*.4 : time;
-            r.pose.reset();r.action.time=clock;r.mixer.update(0);
+            r.action.weight=direction?.weight??1;r.action.time=clock;r.mixer.update(0);
             const fixed=layout.stations.find(s=>s.id===(p.fixture??p.station));
             const chosen=p.station?cues.get(p.station)?.target:undefined;
             const stick=p.station?.startsWith('craps-'),side=marks[0]?.hand==='l'?.24:-.24;
@@ -231,7 +234,8 @@ export async function mountStaff(scene:Scene,tier:'desktop'|'phone'|'low',layout
             continue;
           }
         }
-        if(role==='bird'||stats.far>=farLimit) continue;
+        // Never substitute a pit boss silhouette in an enforcer close-up.
+        if(role==='bird'||stats.far>=farLimit||role==='enforcer'&&shot?.marks.has(p.actor)) continue;
         const style=role==='dealer'?silhouettes.dealer:role==='guard'?silhouettes.guard:role==='server'?silhouettes.server:
           role==='crowd'?silhouettes.crowd:['whale','big-cheese'].includes(role)?silhouettes.whale:silhouettes.boss;
         batches.get(style)!.add(p,scale);stats.far++;
