@@ -2,7 +2,10 @@
 // These are room footprints, independent of a guest's nearest zone label.
 export const quietRooms=[
   [-16,13,-7.8,18.72],
-  [-16,-9.9,-8.15,-2],
+  // The staff partition ends at z=-8.12. Only the lockers continue up
+  // to the western post. Keep the public VIP queue and pit exit playable.
+  [-16,-8.12,-8.15,-2],
+  [-16,-9.9,-13.28,-8.12],
 ] as const;
 
 export function quietArea(x:number,z:number):boolean{

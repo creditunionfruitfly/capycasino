@@ -40,7 +40,8 @@ it('checks the lens, walk and conversation marks against the real tables, slots 
   const floor=JSON.parse(readFileSync('public/assets/art/resort/layout.json','utf8')) as Layout&{castColliders:Rect[]};
   const layout={...floor,colliders:floor.colliders.concat(floor.castColliders)};
   const stage=collectionMarks(layout),{clear}=seatPaths(layout);
-  const visits:Point[]=[layout.spawn,[-4.5,11.69],[-24.73,-17.33],[-12.7,21.5],[-6.55,-14.12]];
+  const visits:Point[]=[layout.spawn,[-4.5,11.69],[-24.73,-17.33],[-12.7,21.5],[-6.55,-14.12],
+    [-10.4,-8.9],[-11.9,-9.25],[-10.4,-10.7]];
   for(const guest of visits){
     const shot=stage.duel(guest,Math.PI)!;
     expect(clear(shot.eye,shot.guest)&&clear(shot.eye,shot.to)&&clear(shot.eye,shot.from)).toBe(true);
