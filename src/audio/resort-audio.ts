@@ -504,7 +504,7 @@ export function createResortAudio(tier: 'desktop' | 'phone' | 'low' | 'lowPhone'
       await select();
       if (error) throw new Error(error);
     },
-    playSound, playContact, playSettlement, playVoice, stopVoice, setHeat, setDebt, playDebt, setLabor, playLabor, stopLabor,
+    playSound, playContact, playSettlement, playVoice, stopVoice, silenceVoice, setHeat, setDebt, playDebt, setLabor, playLabor, stopLabor,
     playInteraction(kind: 'pie-open' | 'pie-choose' | 'chip') { return playContact(kind); },
     playCashOut(signal?: AbortSignal) { return playStinger(cashOutCue, undefined, signal); },
     async auditionEffects() {

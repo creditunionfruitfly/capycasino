@@ -53,6 +53,22 @@ it('waits at the chair through the last decision and protects pending wagers aga
   expect(meeting(g,0,0,'green')?.wait).toBe(false);
 });
 
+it('drains every mature off-seat ticket before the visit can freeze the clock',()=>{
+  const g=due(),foe=dueActor(g)!;
+  for(const action of ['Redeem','Reveal']){
+    const round={...command,id:1,pieces:[],actions:[action],privateState:{dueTick:g.ticks}};
+    g.wagers[action]={round,memory:{},sequence:1};
+  }
+  for(const action of ['Redeem','Reveal']){
+    expect(meeting(g,0,0)).toBeUndefined();
+    expect(approach(g,foe)).toBe(false);
+    expect(mayContinue(g,{...command,action})).toBe(true);
+    const r=g.wagers[action]!.round!;r.grossCents=500;r.actions=[];
+  }
+  expect(meeting(g,0,0)?.wait).toBe(false);
+  expect(approach(g,foe)).toBe(true);
+});
+
 function pause(g:SaveData){
   const revived=migrateSave(JSON.parse(JSON.stringify(g)));
   expect(revived).toEqual(g);
